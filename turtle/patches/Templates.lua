@@ -1,0 +1,23 @@
+<<<<
+		text:SetPoint("TOPLEFT", dd, "TOPLEFT", S.text[1], textY)
+		text:SetPoint("TOPRIGHT", arrow, "LEFT", 0, 0)
+====
+		-- one height for both ends: 1.12 takes the last of two that differ
+		text:SetPoint("LEFT", dd, "LEFT", S.text[1], 0)
+		text:SetPoint("RIGHT", dd, "RIGHT", (S.arrow[1] - 27) * k, 0)
+>>>>
+<<<<
+				if col == 1 then
+					t:SetPoint("LEFT", r, "LEFT")
+....
+					t:SetPoint("BOTTOM", r, "BOTTOM", 0, b)
+				end
+====
+				-- by two corners: nothing left for the client to choose between
+				local x1 = col == 1 and { "LEFT", 0 } or col == 2 and { "LEFT", g } or { "RIGHT", -dr }
+				local x2 = col == 1 and { "LEFT", g } or col == 2 and { "RIGHT", -dr } or { "RIGHT", 0 }
+				local y1 = row == 1 and { "TOP", 0 } or row == 2 and { "TOP", -h } or { "BOTTOM", b }
+				local y2 = row == 1 and { "TOP", -h } or row == 2 and { "BOTTOM", b } or { "BOTTOM", 0 }
+				t:SetPoint("TOPLEFT", r, y1[1] .. x1[1], x1[2], y1[2])
+				t:SetPoint("BOTTOMRIGHT", r, y2[1] .. x2[1], x2[2], y2[2])
+>>>>

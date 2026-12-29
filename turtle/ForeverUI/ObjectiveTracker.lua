@@ -1,0 +1,220 @@
+setfenv(1, ForeverUI_Env)
+-- ForeverUI for 1.12: camelot's quest tracker, in place of QuestWatchFrame. The client's own watch
+-- list (shift-click in the quest log, automatic watching) decides which quests are in it.
+
+local ForeverUI = ForeverUI or {}
+_G.ForeverUI = ForeverUI
+
+local L = ForeverUI.L
+local T = {}
+ForeverUI.ObjectiveTracker = T
+
+local G = { width = 260, headerH = 32, textX = 7, blockX = 20, firstY = -10, gapY = -10, rowGap = 4,
+	button = 16, check = 16, x = -110, y = -275, minHeight = 140 }
+local COLOR = {
+	normal = { 0.8, 0.8, 0.8 }, normalHover = { 1, 1, 1 },
+	header = { 0.749, 0.612, 0 }, headerHover = { 1, 0.824, 0 },
+	finished = { 0.6, 0.6, 0.6 }, title = { 1, 0.824, 0 },
+}
+local FONT = "Fonts" .. string.char(92) .. "FRIZQT__.TTF"
+
+local function font(fs, size)
+	fs:SetFont(FONT, size)
+	fs:SetShadowOffset(1, -1)
+	fs:SetShadowColor(0, 0, 0, 1)
+	fs:SetJustifyH("LEFT")
+	fs:SetJustifyV("TOP")
+end
+
+local function color(fs, c)
+	fs:SetTextColor(c[1], c[2], c[3])
+end
+
+local function settings()
+	ForeverUIDB = ForeverUIDB or {}
+	ForeverUIDB.tracking = ForeverUIDB.tracking or {}
+	return ForeverUIDB.tracking
+end
+
+local frame = CreateFrame("Frame", "ForeverUIObjectiveTracker", UIParent)
+frame:SetWidth(G.width)
+frame:SetHeight(G.minHeight)
+T.frame = frame
+ForeverUI.Layout.Register(frame, "tracking", L.OBJECTIVETRACKER_EDIT_LABEL, "TOPRIGHT", "TOPRIGHT", G.x, G.y)
+
+local header = CreateFrame("Frame", nil, frame)
+header:SetWidth(G.width)
+header:SetHeight(G.headerH)
+header:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
+local background = _M.CreateTexture(header, nil, "BACKGROUND")
+ForeverUI.SetAtlas(background, "ui-questtracker-primary-objective-header")
+background:SetPoint("CENTER", header, "CENTER", 0, 0)
+local title = _M.CreateFontString(header, nil, "ARTWORK")
+font(title, 14)
+color(title, COLOR.title)
+title:SetPoint("LEFT", header, "LEFT", G.textX, 0)
+title:SetText(L.OBJECTIVETRACKER_ALL_OBJECTIVES)
+local shrink = CreateFrame("Button", nil, header)
+shrink:SetWidth(18)
+shrink:SetHeight(19)
+shrink:SetPoint("RIGHT", header, "RIGHT", -1, 0)
+shrink.up = _M.CreateTexture(shrink, nil, "ARTWORK")
+shrink.up:SetAllPoints(shrink)
+local glow = _M.CreateTexture(shrink, nil, "HIGHLIGHT")
+ForeverUI.SetAtlas(glow, "ui-questtrackerbutton-red-highlight", true)
+glow:SetAllPoints(shrink)
+glow:SetBlendMode("ADD")
+T.header, T.shrink = header, shrink
+
+local body = CreateFrame("Frame", nil, frame)
+body:SetWidth(G.width)
+body:SetHeight(1)
+body:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 0, 0)
+
+-- opens the quest log on a quest
+local function openQuest(index)
+	if not QuestLogFrame:IsShown() then ShowUIPanel(QuestLogFrame) end
+	QuestLog_SetSelection(index)
+	QuestLog_Update()
+end
+
+local function untrack(index)
+	RemoveQuestWatch(index)
+	QuestWatch_Update()
+	QuestLog_Update()
+end
+
+local blocks = {}
+local function createBlock(n)
+	local b = CreateFrame("Button", "ForeverUIObjectiveTrackerBlock" .. n, body)
+	b:SetWidth(G.width - G.blockX)
+	_M.RegisterForClicks(b, "LeftButtonUp", "RightButtonUp")
+	b.title = _M.CreateFontString(b, nil, "ARTWORK")
+	font(b.title, 12)
+	b.title:SetWidth(G.width - G.blockX - 4)
+	b.title:SetPoint("TOPLEFT", b, "TOPLEFT", 0, 0)
+	b.lines = {}
+	local function paint(self, hover)
+		color(self.title, hover and COLOR.headerHover or COLOR.header)
+		for _, l in ipairs(self.lines) do
+			color(l.text, l.done and COLOR.finished or (hover and COLOR.normalHover or COLOR.normal))
+		end
+	end
+	b.paint = paint
+	_M.SetScript(b, "OnEnter", function(self) paint(self, true) end)
+	_M.SetScript(b, "OnLeave", function(self) paint(self, false) end)
+	_M.SetScript(b, "OnClick", function(self, button)
+		PlaySound("igMainMenuOptionCheckBoxOn")
+		if button == "RightButton" or IsShiftKeyDown() then
+			untrack(self.quest)
+		else
+			openQuest(self.quest)
+		end
+	end)
+	blocks[n] = b
+	return b
+end
+
+local function createLine(b, n)
+	local l = { text = _M.CreateFontString(b, nil, "ARTWORK"), mark = _M.CreateTexture(b, nil, "ARTWORK") }
+	font(l.text, 12)
+	l.text:SetWidth(G.width - G.blockX - 18)
+	l.dash = _M.CreateFontString(b, nil, "ARTWORK")
+	font(l.dash, 12)
+	color(l.dash, COLOR.normal)
+	l.dash:SetText("-")
+	ForeverUI.SetAtlas(l.mark, "ui-questtracker-tracker-check", true)
+	l.mark:SetWidth(G.check)
+	l.mark:SetHeight(G.check)
+	b.lines[n] = l
+	return l
+end
+
+-- wrapped height of a text: 1.12's GetHeight already counts the lines once a width is set
+local function height(fs)
+	return math.max(12, fs:GetHeight() or 12)
+end
+
+function T.Update()
+	QuestWatchFrame:Hide()
+	local shown = 0
+	local y = G.firstY
+	local collapsed = settings().collapsed
+	for i = 1, GetNumQuestWatches() or 0 do
+		local index = GetQuestIndexForWatch(i)
+		local count = index and GetNumQuestLeaderBoards(index) or 0
+		if index and count > 0 then
+			shown = shown + 1
+			local b = blocks[shown] or createBlock(shown)
+			b.quest = index
+			local name, level = GetQuestLogTitle(index)
+			b.title:SetText(name or "")
+			local h = height(b.title)
+			local used, done = 0, 0
+			local texts = {}
+			for j = 1, count do
+				local text, _, finished = GetQuestLogLeaderBoard(j, index)
+				texts[j] = { text or "", finished }
+				if finished then done = done + 1 end
+			end
+			if done == count then texts = { { L.OBJECTIVETRACKER_READY, false } } end
+			for j, t in ipairs(texts) do
+				used = j
+				local l = b.lines[j] or createLine(b, j)
+				l.done = t[2]
+				l.text:SetText(t[1])
+				l.text:ClearAllPoints()
+				l.text:SetPoint("TOPLEFT", b, "TOPLEFT", 12, -h - G.rowGap)
+				l.dash:ClearAllPoints()
+				l.dash:SetPoint("TOPLEFT", b, "TOPLEFT", 2, -h - G.rowGap)
+				l.mark:ClearAllPoints()
+				l.mark:SetPoint("TOPLEFT", b, "TOPLEFT", -6, -h - G.rowGap + 2)
+				l.text:Show()
+				if t[2] then
+					l.mark:Show()
+					l.dash:Hide()
+				else
+					l.mark:Hide()
+					l.dash:Show()
+				end
+				h = h + G.rowGap + height(l.text)
+			end
+			for j = used + 1, _len(b.lines) do
+				local l = b.lines[j]
+				l.text:Hide()
+				l.mark:Hide()
+				l.dash:Hide()
+			end
+			b:SetHeight(h)
+			b:ClearAllPoints()
+			b:SetPoint("TOPLEFT", body, "TOPLEFT", G.blockX, y)
+			b.paint(b, false)
+			b:Show()
+			y = y - h + G.gapY
+		end
+	end
+	for i = shown + 1, _len(blocks) do blocks[i]:Hide() end
+	if shown == 0 then
+		header:Hide()
+		body:Hide()
+	else
+		header:Show()
+		if collapsed then body:Hide() else body:Show() end
+	end
+	ForeverUI.SetAtlas(shrink.up, collapsed and "ui-questtrackerbutton-expand-all" or "ui-questtrackerbutton-collapse-all", true)
+end
+
+_M.SetScript(shrink, "OnClick", function()
+	PlaySound("igMainMenuOptionCheckBoxOn")
+	local s = settings()
+	s.collapsed = not s.collapsed or nil
+	T.Update()
+end)
+
+_M.HookScript(QuestWatchFrame, "OnShow", function(self) self:Hide() end)
+hooksecurefunc("QuestWatch_Update", T.Update)
+
+local watcher = CreateFrame("Frame")
+_M.RegisterEvent(watcher, "PLAYER_LOGIN")
+_M.RegisterEvent(watcher, "QUEST_LOG_UPDATE")
+_M.SetScript(watcher, "OnEvent", T.Update)

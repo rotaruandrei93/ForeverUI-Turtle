@@ -1,0 +1,44 @@
+# ForeverUI for WoW 1.12 (Turtle WoW 1.18.1)
+
+A port of the [mod-forever-ui](https://github.com/Adrestie/mod-forever-ui) addon, written for 3.3.5a, to the 1.12 client.
+Same licence as the original: GPL version 2.
+
+**Tested in a simulator only** (Turtle's own interface files running in Lua 5.0 against an imitation of the game), not yet in the real client.
+
+## Install
+
+1. Close the game.
+2. Copy the `ForeverUI` folder into `Interface\AddOns\` of the game folder, so that `Interface\AddOns\ForeverUI\ForeverUI.toc` exists.
+3. Start the game, tick **ForeverUI** in the AddOns list.
+
+Turn off other addons that replace the same things (pfUI, Bartender, bag or unit frame addons).
+
+`/fui` opens the layout editor (also in the game menu, *Customize UI*): move and resize the elements.
+To uninstall, delete the folder. Settings are in `WTF\Account\<account>\SavedVariables\ForeverUI.lua`.
+
+## Ported
+
+Player, target, party, pet and raid frames, cast bars, action bars, experience bar, minimap, buffs, tooltips, quest tracker,
+bags, bank, character sheet, pet, reputation, skills, honor, spellbook, talents, quest log, world map, friends, who, guild, raid,
+professions, auction house, mail, merchant, trainer, trade, loot, inspect, flight map, stable, dressing room, tabard,
+gossip and quest dialogs, battleground score, macros, key bindings, game menu, menus and confirmation boxes.
+
+## Not ported
+
+- Login, character selection and creation screens: these are not addon code.
+- Things 1.12 does not have: achievements, statistics, dungeon finder, vehicles, runes, glyphs, barber, sockets,
+  mount and currency tabs, equipment sets, titles, focus.
+- Left with the client's look: chat windows (only moved above the bars), options, enchanting window, guild bank, Turtle's own windows.
+- Texts new to this interface exist in English, French, German, Spanish and Russian.
+- The professions overview and the grouping of spells into menus go by English spell names
+  (the professions follow the client's language if SuperWoW is installed).
+- Raid frames have no ready check marks, and fade beyond about 28 yards, the distance 1.12 can measure.
+
+SuperWoW is optional: 1.12 does not tell addons what other units cast, so the target's cast bar shows only with it.
+
+If Turtle's *Compact Group Frame* option is on, turn it off, or two sets of raid frames show.
+
+## Rebuild
+
+`python3 tools/build.py` writes `ForeverUI/` from `../data/addon/ForeverUI`, the changes in `patches/` and the files in `src/`;
+add `--art` to convert the images too.

@@ -1,0 +1,30 @@
+<<<<
+	window = { 590, 608 },
+====
+	window = { 532, 608 },
+>>>>
+<<<<
+	side = 580,                    -- camelot TAXI_MAP_WIDTH / HEIGHT
+====
+	side = 580, sideX = 522,       -- the client's image is 316 x 352
+>>>>
+<<<<
+	local C = map and CAMELOT[map]
+====
+	-- Turtle's flight maps have places camelot's images do not show: the client's image stays
+	local C = nil
+>>>>
+<<<<
+				x, y = p.u * N.side, p.v * N.side
+====
+				x, y = p.u * N.sideX, p.v * N.side
+>>>>
+<<<<
+local CAMELOT = {
+....
+}
+
+local function place(r, ...)
+====
+local function place(r, ...)
+>>>>

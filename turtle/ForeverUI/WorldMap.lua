@@ -1,0 +1,155 @@
+setfenv(1, ForeverUI_Env)
+-- ForeverUI for 1.12: the world map. Turtle's map has its own small window and full screen modes
+-- (WorldMapFrame_Minimize / _Maximize) with the client's scaling; the window gets camelot's metal
+-- frame, a header with the continent and zone menus, and a line of coordinates.
+
+local ForeverUI = ForeverUI or {}
+_G.ForeverUI = ForeverUI
+
+local Tpl = ForeverUI.Templates
+local W = {}
+ForeverUI.WorldMap = W
+
+local N = { width = 724, height = 572, mapX = 11, mapY = -66, scale = 0.7, mapW = 1002, mapH = 668, footer = 38 }
+
+local SEP = string.char(92)
+
+local function place(r, ...)
+	r:ClearAllPoints()
+	r:SetPoint(_va(arg))
+end
+
+local function windowed()
+	return WORLDMAP_WINDOWED == 1
+end
+
+local function coordinates(x, y)
+	return string.format("%.1f, %.1f", x * 100, y * 100)
+end
+
+-- The client writes the menus' text from the last list it filled, whichever that was: written here
+-- from the map shown
+function W.UpdateMenus()
+	local continent, zone = GetCurrentMapContinent(), GetCurrentMapZone()
+	local continents = { GetMapContinents() }
+	local zones = continents[continent] and { GetMapZones(continent) } or {}
+	WorldMapContinentDropDownText:SetText(continents[continent] or "")
+	WorldMapZoneDropDownText:SetText(zones[zone] or "")
+end
+
+function W.UpdateCoordinates()
+	local x, y = GetPlayerMapPosition("player")
+	if x and y and (x > 0 or y > 0) then
+		W.player:SetText(PLAYER .. ": |cffffffff" .. coordinates(x, y) .. "|r")
+	else
+		W.player:SetText("")
+	end
+	local scale = _M.GetEffectiveScale(WorldMapDetailFrame)
+	local cx, cy = GetCursorPosition()
+	local left, top = WorldMapDetailFrame:GetLeft(), WorldMapDetailFrame:GetTop()
+	if not left or not top then return end
+	cx = (cx / scale - left) / WorldMapDetailFrame:GetWidth()
+	cy = (top - cy / scale) / WorldMapDetailFrame:GetHeight()
+	if cx >= 0 and cx <= 1 and cy >= 0 and cy <= 1 then
+		W.cursor:SetText(MOUSE_LABEL .. ": |cffffffff" .. coordinates(cx, cy) .. "|r")
+	else
+		W.cursor:SetText("")
+	end
+end
+
+-- Lays the window out after the client has switched to its small mode
+function W.Minimized()
+	local f = WorldMapFrame
+	f:SetWidth(N.width)
+	f:SetHeight(N.height)
+	for i = 1, 8 do
+		local t = _G["WorldMapFrameMinimizedTexture" .. i]
+		if t then t:Hide() end
+	end
+	W.window:Show()
+	-- offsets of a scaled frame are counted in its own scale
+	WorldMapDetailFrame:SetScale(N.scale)
+	WorldMapButton:SetScale(N.scale)
+	place(WorldMapDetailFrame, "TOPLEFT", f, "TOPLEFT", N.mapX / N.scale, N.mapY / N.scale)
+	place(WorldMapFrameTitle, "TOP", f, "TOP", 0, -5)
+	WorldMapFrameTitle:SetParent(W.titleHost)
+	for _, d in ipairs({ WorldMapContinentDropDown, WorldMapZoneDropDown }) do
+		d:SetAlpha(1)
+		_G[d:GetName() .. "Button"]:EnableMouse(true)
+	end
+	place(WorldMapContinentDropDown, "TOPLEFT", f, "TOPLEFT", 150, -30)
+	place(WorldMapZoneDropDown, "LEFT", WorldMapContinentDropDown, "RIGHT", 70, 0)
+	WorldMapZoomOutButton:Show()
+	place(WorldMapZoomOutButton, "LEFT", WorldMapZoneDropDown, "RIGHT", 18, 0)
+	place(WorldMapFrameCloseButton, "TOPRIGHT", f, "TOPRIGHT", 1, 1)
+	place(WorldMapFrameMaximizeButton, "RIGHT", WorldMapFrameCloseButton, "LEFT", 2, 0)
+end
+
+function W.Maximized()
+	W.window:Hide()
+	WorldMapFrameTitle:SetParent(WorldMapFrame)
+	place(WorldMapContinentDropDown, "TOP", WorldMapPositioningGuide, "TOP", -150, -38)
+	place(WorldMapZoneDropDown, "LEFT", WorldMapContinentDropDown, "RIGHT", 40, 0)
+	place(WorldMapZoomOutButton, "LEFT", WorldMapZoneDropDown, "RIGHT", 18, 0)
+	place(WorldMapFrameCloseButton, "TOPRIGHT", WorldMapPositioningGuide, "TOPRIGHT", 4, 4)
+end
+
+function W.Skin()
+	local f = WorldMapFrame
+	if not f or f.foreverSkin or not WorldMapFrame_Minimize then return end
+	-- the metal frame, on a carrier shown in window mode only
+	local window = CreateFrame("Frame", "ForeverUIWorldMapWindow", f)
+	window:SetAllPoints(f)
+	window:SetFrameLevel(f:GetFrameLevel())
+	W.window = window
+	local skin = Tpl.PortraitWindow(window, { portraitSide = 48, portraitX = 1, portraitY = 1.5 })
+	f.foreverSkin = skin
+	SetPortraitToTexture(skin.portrait, "Interface" .. SEP .. "Icons" .. SEP .. "INV_Misc_Map_01")
+	W.titleHost = skin.banner
+	W.player = _M.CreateFontString(skin.banner, nil, "OVERLAY", "GameFontNormalSmall")
+	W.player:SetPoint("BOTTOMLEFT", window, "BOTTOMLEFT", 16, 14)
+	W.cursor = _M.CreateFontString(skin.banner, nil, "OVERLAY", "GameFontNormalSmall")
+	W.cursor:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", -16, 14)
+	local wait = 0
+	_M.SetScript(window, "OnUpdate", function(self, elapsed)
+		wait = wait - elapsed
+		if wait > 0 then return end
+		wait = 0.1
+		W.UpdateCoordinates()
+		W.UpdateMenus()
+	end)
+	for _, b in ipairs({ WorldMapFrameMinimizeButton, WorldMapFrameMaximizeButton, WorldMapFrameCloseButton }) do
+		b:SetFrameLevel(f:GetFrameLevel() + 26)
+	end
+	Tpl.CloseButton(WorldMapFrameCloseButton, f)
+	Tpl.MenuStyle1(WorldMapContinentDropDown, 150, 26)
+	Tpl.MenuStyle1(WorldMapZoneDropDown, 170, 26)
+	Tpl.PanelButton(WorldMapZoomOutButton)
+	-- their captions have no room in the header
+	for _, d in ipairs({ WorldMapContinentDropDown, WorldMapZoneDropDown }) do
+		local text = _G[d:GetName() .. "Text"]
+		for _, r in ipairs({ _M.GetRegions(d) }) do
+			if r:GetObjectType() == "FontString" and r ~= text then r:SetAlpha(0) end
+		end
+	end
+	hooksecurefunc("WorldMapFrame_Minimize", W.Minimized)
+	hooksecurefunc("WorldMapFrame_Maximize", W.Maximized)
+	if windowed() then W.Minimized() else W.Maximized() end
+end
+
+W.Skin()
+
+-- The first time only: open as a window, camelot's way. The client then remembers the choice.
+local watcher = CreateFrame("Frame")
+_M.RegisterEvent(watcher, "PLAYER_LOGIN")
+_M.SetScript(watcher, "OnEvent", function()
+	ForeverUIDB = ForeverUIDB or {}
+	if not ForeverUIDB.mapWindowChosen and WorldMapFrame_Minimize then
+		ForeverUIDB.mapWindowChosen = true
+		if not windowed() then
+			-- its "minimize" button path closes and opens the map around the change
+			WORLDMAP_WINDOWED = 1
+			WorldMapFrame_Minimize()
+		end
+	end
+end)
