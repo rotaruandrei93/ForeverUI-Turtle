@@ -485,18 +485,36 @@ Scenes.targetAuras = auraScene({ timers = "Target Auras Countdown Text", inside 
 -- ------------------------------------------------------------------- Names
 function Scenes.names(area)
 	local model = _M.CreateTexture(area, nil, "ARTWORK")
-	K.Size(model, 84)
-	model:SetPoint("CENTER", area, "CENTER", 0, -28)
+	K.Size(model, 68)
+	model:SetPoint("CENTER", area, "CENTER", 0, -38)
+	-- a nameplate, the way the game or the interface draws it
+	local plate = box(area, 112, 17)
+	plate:SetPoint("TOP", area, "TOP", 0, -30)
+	local back = K.Texture(plate, "BACKGROUND", SKIN .. "plate-back")
+	back:SetAllPoints(plate)
+	local life = K.Texture(plate, "BORDER", SKIN .. "fill", { 0.85, 0.12, 0.08 })
+	life:SetPoint("LEFT", plate, "LEFT", 4, 0)
+	life:SetHeight(9)
+	local rim = K.Texture(plate, "ARTWORK", SKIN .. "plate-rim", { 1, 0.82, 0.2 })
+	rim:SetBlendMode("ADD")
+	rim:SetAllPoints(plate)
+	local who = K.Text(plate, 11, { 1, 0.3, 0.2 }, "CENTER", "OVERLAY")
+	who:SetPoint("BOTTOM", plate, "TOP", 0, 2)
+	who:SetText(T.preview)
 	local lines = {}
 	for i = 1, 3 do lines[i] = K.Text(area, i == 1 and 15 or 12, { 0.45, 0.65, 1 }, "CENTER", "OVERLAY") end
 	return { refresh = function()
 		portrait(model)
+		local dressed = ForeverUI.Effects.Plates and not ForeverUIDB.noPlates
+		Motion.Fade(plate, dressed and 1 or 0, 0.2)
 		local shown = game("SHOW_PLAYER_NAMES") ~= false
 		local name = UnitName("player")
 		if game("SHOW_PLAYER_TITLES") then name = (_G["PVP_RANK_6_1"] or "Knight") .. " " .. name end
 		lines[1]:SetText(shown and name or "")
 		lines[2]:SetText(shown and game("SHOW_GUILD_NAMES") and "<" .. (GetGuildInfo("player") or _G["GUILD"] or "Guild") .. ">" or "")
 	end, update = function(t)
+		life:SetWidth(math.max(1, 104 * (1 - cycle(t, 8) / 8)))
+		rim:SetAlpha(cycle(t, 4) > 2 and 1 or 0)
 		lines[1]:SetPoint("BOTTOM", model, "TOP", 0, 26 + 2 * math.sin(t * 2))
 		lines[2]:SetPoint("BOTTOM", model, "TOP", 0, 10 + 2 * math.sin(t * 2))
 	end, still = 0 }

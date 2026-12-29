@@ -295,6 +295,10 @@ local PAGES = {
 			step = ForeverUI.Scale.step, format = percentText, release = true,
 			get = ForeverUI.Scale.Get, set = ForeverUI.Scale.Set, default = ForeverUI.Scale.Suited })
 		check(list, "motion", hiddenGet("noMotion"), hiddenSet("noMotion"), true)
+		check(list, "levelUp", hiddenGet("noLevelUp"), hiddenSet("noLevelUp", function()
+			local FX = ForeverUI.Effects
+			if ForeverUIDB.noLevelUp then FX.banner:Hide() else FX.LevelUp(UnitLevel("player"), { 24, 18, 1 }) end
+		end), true)
 		add(list, _G["OptionsFrame"] and { kind = "button", label = T.game, tip = T.gameTip, text = _G["OPTIONS"], click = function()
 			O.Close()
 			ShowUIPanel(_G["OptionsFrame"])
@@ -370,6 +374,11 @@ local PAGES = {
 		end
 	end },
 	{ id = "names", icon = "INV_Misc_Note_01", build = function(list)
+		if ForeverUI.Effects.Plates then
+			check(list, "plates", hiddenGet("noPlates"), hiddenSet("noPlates", function()
+				ForeverUI.Effects.Plates(not ForeverUIDB.noPlates)
+			end), true)
+		end
 		clients(list, { "SHOW_PLAYER_NAMES", "SHOW_GUILD_NAMES", "SHOW_PLAYER_TITLES", "SHOW_PLAYER_CHALLENGES_TEXT",
 			"SHOW_NPC_NAMES", "SHOW_OWN_NAME" })
 	end },

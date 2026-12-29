@@ -12,6 +12,7 @@ TEXTS.enUS = {
 	bagBar = "Bags", menuBar = "Menu", buffs = "Buffs", debuffs = "Debuffs", weapon = "Weapon Enchants", castbar = "Cast Bar",
 	targetoftarget = "Target of Target", rolls = "Loot Rolls", eagleLeft = "Left Statue", eagleRight = "Right Statue",
 	durability = "Durability",
+	levelup = "Level-Up Banner", reached = "You've Reached", level = "Level %d", talentPoint = "%d Talent Point", talentPoints = "%d Talent Points",
 	title = "Moving the Interface", help = "Drag: move     Right-click: put back     Mouse wheel: size",
 }
 TEXTS.frFR = {
@@ -21,6 +22,7 @@ TEXTS.frFR = {
 	bagBar = "Sacs", menuBar = "Menu", buffs = "Améliorations", debuffs = "Affaiblissements", weapon = "Enchantements d'arme", castbar = "Barre d'incantation",
 	targetoftarget = "Cible de la cible", rolls = "Jets de butin", eagleLeft = "Statue de gauche", eagleRight = "Statue de droite",
 	durability = "Durabilité",
+	levelup = "Bannière de niveau", reached = "Vous avez atteint", level = "Niveau %d", talentPoint = "%d point de talent", talentPoints = "%d points de talent",
 	title = "Déplacement de l'interface", help = "Glisser : déplacer     Clic droit : remettre en place     Molette : taille",
 }
 TEXTS.deDE = {
@@ -30,6 +32,7 @@ TEXTS.deDE = {
 	bagBar = "Taschen", menuBar = "Menü", buffs = "Stärkungen", debuffs = "Schwächungen", weapon = "Waffenverzauberungen", castbar = "Zauberleiste",
 	targetoftarget = "Ziel des Ziels", rolls = "Würfelfenster", eagleLeft = "Linke Statue", eagleRight = "Rechte Statue",
 	durability = "Haltbarkeit",
+	levelup = "Stufenaufstieg", reached = "Ihr habt erreicht:", level = "Stufe %d", talentPoint = "%d Talentpunkt", talentPoints = "%d Talentpunkte",
 	title = "Oberfläche verschieben", help = "Ziehen: verschieben     Rechtsklick: zurücksetzen     Mausrad: Größe",
 }
 TEXTS.esES = {
@@ -39,6 +42,7 @@ TEXTS.esES = {
 	bagBar = "Bolsas", menuBar = "Menú", buffs = "Beneficios", debuffs = "Perjuicios", weapon = "Encantamientos de arma", castbar = "Barra de lanzamiento",
 	targetoftarget = "Objetivo del objetivo", rolls = "Tiradas de botín", eagleLeft = "Estatua izquierda", eagleRight = "Estatua derecha",
 	durability = "Durabilidad",
+	levelup = "Aviso de subida de nivel", reached = "Has alcanzado", level = "Nivel %d", talentPoint = "%d punto de talento", talentPoints = "%d puntos de talento",
 	title = "Mover la interfaz", help = "Arrastrar: mover     Clic derecho: restaurar     Rueda: tamaño",
 }
 TEXTS.ruRU = {
@@ -48,6 +52,7 @@ TEXTS.ruRU = {
 	bagBar = "Сумки", menuBar = "Меню", buffs = "Положительные эффекты", debuffs = "Отрицательные эффекты", weapon = "Чары на оружии", castbar = "Полоса заклинаний",
 	targetoftarget = "Цель цели", rolls = "Розыгрыш добычи", eagleLeft = "Левая статуя", eagleRight = "Правая статуя",
 	durability = "Прочность",
+	levelup = "Новый уровень", reached = "Вы достигли", level = "Уровень %d", talentPoint = "%d очко талантов", talentPoints = "%d очков талантов",
 	title = "Перемещение интерфейса", help = "Тянуть: переместить     Правый щелчок: вернуть     Колесо: размер",
 }
 ForeverUI.MoverTexts = setmetatable(TEXTS[GetLocale()] or TEXTS.enUS, { __index = TEXTS.enUS })

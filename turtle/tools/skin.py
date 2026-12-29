@@ -5,7 +5,7 @@ openings, so the client's and ShaguTweaks' sizes, crops and texture coordinates 
 numbers are pixels of the client's file; everything is drawn twice as large.
 """
 import glob, os, re
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 import art
 
 Z = 2
@@ -322,6 +322,37 @@ def cast_border(A, name="ui-castingbar-frame"):
     return im
 
 
+def status(frame):
+    """the light around the player's frame while resting or fighting: from the frame's own outline"""
+    im = frame.copy()
+    # the small circle of the level is not part of it
+    shape = im.getchannel("A").point(lambda v: 255 if v > 90 else 0)
+    # filled: what cannot be reached from the corner
+    full = Image.new("L", (shape.width + 2, shape.height + 2), 0)
+    full.paste(shape, (1, 1))
+    ImageDraw.floodfill(full, (0, 0), 128)
+    full = full.point(lambda v: 0 if v == 128 else 255).crop((1, 1, 1 + shape.width, 1 + shape.height))
+    outer = ImageChops.subtract(full.filter(ImageFilter.MaxFilter(3)), full.filter(ImageFilter.MinFilter(5)))
+    soft = ImageChops.add(outer.filter(ImageFilter.GaussianBlur(5)).point(lambda v: min(255, int(v * 1.7))),
+                          outer.filter(ImageFilter.GaussianBlur(1)).point(lambda v: int(v * 0.6)))
+    white = Image.new("L", soft.size, 255)
+    return Image.merge("RGBA", (white, white, white, soft))
+
+
+def dragonui(name, w, h, x=None):
+    """one of tools/dragonui, stretched to w x h: the ends (x pixels) keep their shape"""
+    im = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "dragonui", name + ".png")).convert("RGBA")
+    if not x:
+        return im.convert("RGBa").resize((w, h), Image.LANCZOS).convert("RGBA")
+    k = h / im.height
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    e = round(x * k)
+    for box, at, wide in (((0, 0, x, im.height), 0, e), ((x, 0, im.width - x, im.height), e, w - 2 * e),
+                          ((im.width - x, 0, im.width, im.height), w - e, e)):
+        out.paste(im.crop(box).convert("RGBa").resize((wide, h), Image.LANCZOS).convert("RGBA"), (at, 0))
+    return out
+
+
 def make(src, out, dst):
     A = Atlas(src, out)
     files = {
@@ -351,6 +382,9 @@ def make(src, out, dst):
     files["frame-big"] = big_frame(A, None, two)
     files["frame-big-elite"] = big_frame(A, ("ui-hud-unitframe-target-portraiton-boss-gold-c60", -46, -50.5), two)
     files["frame-big-rare"] = big_frame(A, ("ui-hud-unitframe-target-portraiton-boss-rare-silver-c60", -46, -50.5), two)
+    files["status"] = status(files["frame"])
+    files["plate-back"], files["plate-rim"] = dragonui("plate-back", 256, 32, 8), dragonui("plate-rim", 256, 32, 8)
+    files["levelup-shade"], files["levelup-line"] = dragonui("levelup-shade", 256, 128), dragonui("levelup-line", 512, 8)
     for name, icon in (("character", None), ("spellbook", "spellbookabilities"), ("talents", "spectalents"), ("quest", "questlog"),
                        ("socials", "guildcommunities"), ("world", "globe"), ("mainmenu", "shop"), ("help", "gamemenu")):
         for state in ("up", "down", "disabled"):

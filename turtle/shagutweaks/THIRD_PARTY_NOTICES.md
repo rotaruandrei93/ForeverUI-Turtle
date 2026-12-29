@@ -7,6 +7,12 @@ It is intentionally additive: source comments, Git history, upstream license
 notices, and README credits remain part of the provenance trail and should not
 be removed merely because this summary exists.
 
+## Changes in this copy
+
+This copy is part of ForeverUI for 1.12 and was modified in 2026: the settings window (`config.lua`), the modules that move
+frames and the gryphon module with its three textures were removed, and the remaining modules hand their movable frames to
+ForeverUI. Files named below may therefore be absent.
+
 ## ShaguTweaks
 
 ShaguTweaks-ClassicAPI is a fork of ShaguTweaks:

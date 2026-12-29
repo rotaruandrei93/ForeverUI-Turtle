@@ -25,6 +25,7 @@ local C = K.color
 K.height, K.column = 24, 190
 
 local FONT = _G["STANDARD_TEXT_FONT"] or "Fonts\\FRIZQT__.TTF"
+K.FONT = FONT
 
 local function mix(a, b, p)
 	return a[1] + (b[1] - a[1]) * p, a[2] + (b[2] - a[2]) * p, a[3] + (b[3] - a[3]) * p

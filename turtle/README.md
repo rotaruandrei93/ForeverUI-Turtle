@@ -12,12 +12,24 @@ Each version is tested in a simulator (Turtle's own interface files running in L
 3. Start the game, tick **ForeverUI** in the AddOns list.
 
 Turn off other addons that replace the same things (pfUI, Bartender, bag or unit frame addons).
+After an update, close the game completely before starting it again: it finds new image files only then.
 
-`/fui` opens the layout editor (also in the game menu, *Customize UI*): move and resize the elements.
+*Esc > ForeverUI Settings*, `/fui` or `/st` opens the settings. **Hold Ctrl + Shift + Alt to move anything on screen.**
 The first time, the size of the whole interface is lowered to suit a large screen (it sets the client's own *UI Scale* option).
-Change it with `/fui scale 64` to `/fui scale 100`, or in the layout editor.
-Cooldowns show the time left; `/fui cooldowns` turns that off and on.
-To uninstall, delete the folder. Settings are in `WTF\Account\<account>\SavedVariables\ForeverUI.lua`.
+Change it in the settings, or with `/fui scale 64` to `/fui scale 100`.
+To uninstall, delete the folder. Settings are in `WTF\Account\<account>\SavedVariables\ForeverUI.lua` and, for each character,
+in its own `SavedVariables\ForeverUI.lua`.
+
+## Moving things
+
+Hold Ctrl + Shift + Alt: every element shows its outline and name.
+
+- Drag: move. Elements catch on their neighbours and on the middle of the screen (can be turned off).
+- Mouse wheel: size, for the elements that have one. Drag the corner of those that show a grip.
+- Right-click: back to its own place.
+- `/fui list` names the elements, `/fui reset <element>` puts one back, `/fui reset` all of them.
+
+Places saved with the layout editor of older versions or with ShaguTweaks are kept.
 
 ## Ported
 
@@ -30,31 +42,42 @@ gossip and quest dialogs, battleground score, macros, key bindings, game menu, m
 
 - Login, character selection and creation screens: these are not addon code.
 - Things 1.12 does not have: achievements, statistics, dungeon finder, vehicles, runes, glyphs, barber, sockets,
-  mount and currency tabs, equipment sets, titles, focus.
+  mount and currency tabs, equipment sets, titles.
 - Left with the client's look: chat windows (only moved above the bars), options, enchanting window, guild bank, Turtle's own windows.
 - Texts new to this interface exist in English, French, German, Spanish and Russian.
 - The professions overview and the grouping of spells into menus go by English spell names
   (the professions follow the client's language if SuperWoW is installed).
 - Raid frames have no ready check marks, and fade beyond about 28 yards, the distance 1.12 can measure.
 
+## Settings
+
+One window: categories on the left, a search box that finds an option by name, and a preview of what is being changed.
+Most options apply at once; those that need it wait for *Apply and Reload*. A small arrow puts an option back to its default.
+Sound and video stay in the game's own options.
+
+- All action buttons, on every bar, are 36 pixels wide and 6 apart.
+- *Action Bars > Eagles and Vultures*: the statues at both ends of the main bar, by faction, always the same, or hidden.
+- The player's frame glows while resting or fighting; combo points sit around the target's portrait.
+- *Names > Forever Nameplates* and *General > Level-Up Banner* can be turned off.
+
 ## ShaguTweaks inside
 
-The addon contains ShaguTweaks (ClassicAPI edition 3.13.3, in the folder `ShaguTweaks` with its licenses and credits). It
-runs the bars, unit frames, minimap, cast bars and buffs, with all its options; ForeverUI gives them the art of WoW Forever
-and adds its windows. It needs ClassicAPI 1.25.3 or later: without it, ForeverUI's own bars and frames are used.
+The addon contains ShaguTweaks (ClassicAPI edition 3.13.3, in the folder `ShaguTweaks` with its licenses and credits),
+**modified**: its settings window, its ways of moving frames and its gryphons are gone, ForeverUI does all three. It needs
+ClassicAPI 1.25.3 or later; without it, its options are not there and the client's bars and frames only take the Forever art.
 
-- Every option is in *Esc > ForeverUI Settings* (`/st` opens it too). *Apply and Reload* starts the changes.
-- Page *Forever Look*: the art of each element, on or off, and the layout: *Standard*, or *WoW Forever* for ForeverUI's own
-  bars, frames and minimap (also `/fui shagutweaks`).
 - The separate ShaguTweaks addon is not needed any more. To keep its settings, leave it enabled for the first login with each
   character: ForeverUI takes them over and offers to turn it off.
 - Two textures of ShaguTweaks that belong to another addon (all rights reserved) are left out; one is redrawn.
 
-## Settings
+## Credits
 
-*Esc > ForeverUI Settings*, or `/fui settings`: interface size, action bars, size of each element, unit frames, minimap,
-names, chat, combat text, camera and mouse, addons. The game's own options are the ones of its Options window (same
-values); video and sound stay there. The search box finds an option by name. Everything applies at once.
+- [mod-forever-ui](https://github.com/Adrestie/mod-forever-ui), the original (GPL 2).
+- [ShaguTweaks](https://github.com/shagu/ShaguTweaks) by Shagu and its ClassicAPI edition by Dusk (MIT).
+- [DragonUI](https://github.com/NeticSoul/DragonUI) by NeticSoul and contributors, and
+  [EvilTactician's edition](https://github.com/EvilTactician/wow-addon-DragonUI) (MIT): art pieces for the nameplates and the
+  level-up banner; layout and timings of these and of the combo points. Licence in `LICENSE-DragonUI.txt`.
+- Interface artwork is (c) Blizzard Entertainment.
 
 ## With other addons
 

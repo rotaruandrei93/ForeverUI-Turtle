@@ -204,5 +204,6 @@ Loot.lua
 OptionsTexts.lua
 Tweaks.lua
 Kit.lua
+Effects.lua
 Preview.lua
 Options.lua

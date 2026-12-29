@@ -25,7 +25,7 @@ CharacterFrame.lua ReputationTab.lua SkillsTab.lua PvPTab.lua PetTab.lua
 Social.lua SocialWho.lua SocialRaid.lua TabardFrame.lua Chat.lua Tooltips.lua Templates.lua WorldMap.lua QuestLog.lua ObjectiveTracker.lua Talents.lua
 GuildFrame.lua GuildRoster.lua GuildInfo.lua GameMenu.lua Bindings.lua Macros.lua ColorPicker.lua 
 DressUp.lua Inspect.lua Merchant.lua Trade.lua Mail.lua Bank.lua AuctionHouse.lua NpcDialog.lua Trainer.lua Taxi.lua Stable.lua
-PvPScoreboard.lua Dialogs.lua TradeSkill.lua ProfessionsBook.lua Loot.lua OptionsTexts.lua Tweaks.lua Kit.lua Preview.lua Options.lua""".split()
+PvPScoreboard.lua Dialogs.lua TradeSkill.lua ProfessionsBook.lua Loot.lua OptionsTexts.lua Tweaks.lua Kit.lua Effects.lua Preview.lua Options.lua""".split()
 
 # too many upvalues for Lua 5.0
 INLINE = {"PvPTab.lua"}
