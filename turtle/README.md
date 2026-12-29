@@ -58,7 +58,9 @@ Sound and video stay in the game's own options.
 - All action buttons, on every bar, are 36 pixels wide and 6 apart.
 - *Action Bars > Eagles and Vultures*: the statues at both ends of the main bar, by faction, always the same, or hidden.
 - The player's frame glows while resting or fighting; combo points sit around the target's portrait.
-- *Names > Forever Nameplates* and *General > Level-Up Banner* can be turned off.
+- *Names > Forever Nameplates*, *General > Level-Up Banner*, *General > Dragons in the Game Menu* and *Loot & Items > New Item
+  Glow* can be turned off.
+- *Swing Timer*, *Wand Timer*, *Personal Resource Display* and *Minimap Square* are off until you turn them on.
 
 ## ShaguTweaks inside
 
@@ -75,8 +77,9 @@ ClassicAPI 1.25.3 or later; without it, its options are not there and the client
 - [mod-forever-ui](https://github.com/Adrestie/mod-forever-ui), the original (GPL 2).
 - [ShaguTweaks](https://github.com/shagu/ShaguTweaks) by Shagu and its ClassicAPI edition by Dusk (MIT).
 - [DragonUI](https://github.com/NeticSoul/DragonUI) by NeticSoul and contributors, and
-  [EvilTactician's edition](https://github.com/EvilTactician/wow-addon-DragonUI) (MIT): art pieces for the nameplates and the
-  level-up banner; layout and timings of these and of the combo points. Licence in `LICENSE-DragonUI.txt`.
+  [EvilTactician's edition](https://github.com/EvilTactician/wow-addon-DragonUI) (MIT): art pieces for the nameplates, the
+  level-up banner, the swing timers, the personal resource bars, the square minimap, new items, the game menu's dragons and the
+  battleground and dungeon buttons; layout and timings of these and of the combo points. Licence in `LICENSE-DragonUI.txt`.
 - Interface artwork is (c) Blizzard Entertainment.
 
 ## With other addons

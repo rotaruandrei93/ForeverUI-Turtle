@@ -26,17 +26,19 @@ local wand = ShaguTweaks:register({
   enabled = false,
 })
 
-local WIDTH, HEIGHT = 195, 13
+local WIDTH, HEIGHT = 230, 15
+local ART = "Interface\\AddOns\\ForeverUI\\art\\skin\\"
+local FILLS = { mainhand = ART .. "swing-main", offhand = ART .. "swing-off", ranged = ART .. "swing-ranged" }
 local SPACING = 24      -- one bar plus its cast bar border
 local GRACE = .15       -- bridge the frame or two until the next PLAYER_SWING
 local AUTOSHOT_WINDUP = .5
 
 local COLORS = {
-  mainhand = { 1, .7, 0 },    -- the cast bar's own gold
-  offhand  = { 0, 1, 0 },     -- the channel bar's green
-  ranged   = { .3, .6, 1 },
+  mainhand = { 1, 1, 1 },     -- each hand has a stone of its own
+  offhand  = { 1, 1, 1 },
+  ranged   = { 1, 1, 1 },
   far      = { .5, .5, .5 },  -- target out of range
-  windup   = { 1, 0, 0 },     -- Auto Shot wind-up: don't move
+  windup   = { 1, .25, .2 },  -- Auto Shot wind-up: don't move
   -- queued on-next-swing abilities, on the main-hand bar
   hs       = { .4, .8, 1 },   -- Heroic Strike: light blue (gold would hide pfUI's yellow)
   cleave   = { .2, .9, .2 },  -- Cleave: green, as in pfUI
@@ -48,7 +50,7 @@ local QUEUE_SPELLS = { hs = 78, cleave = 845, maul = 6807 }
 
 local SLOTS = { mainhand = 16, offhand = 17, ranged = 18 }
 local ORDER = { "mainhand", "offhand", "ranged" }
-local PREVIEW = { mainhand = T["Main Hand"], offhand = T["Off Hand"], ranged = T["Ranged"] }
+local LABELS = { mainhand = T["Main Hand"], offhand = T["Off Hand"], ranged = T["Ranged"] }
 
 -- Everything lives in one table: Lua 5.0 allows only 32 upvalues per function.
 local S = {
@@ -145,16 +147,6 @@ local function UpdateSpeeds()
   S.bars.ranged.speed = (ra and ra > 0) and ra or 0
 end
 
-local function UpdateIcon(bar)
-  local texture = GetInventoryItemTexture("player", bar.slot)
-  if texture then
-    bar.icon.texture:SetTexture(texture)
-    bar.icon:Show()
-  else
-    bar.icon:Hide()
-  end
-end
-
 local function Wanted(bar)
   if bar.key == "ranged" then return S.ranged end
   return S.melee
@@ -214,6 +206,12 @@ local function UpdateColors()
     if bar.key == "mainhand" and S.queued then color = COLORS[S.queued] end
     if bar.key == "ranged" and S.hunter and bar.active and bar.inWindup then color = COLORS.windup end
     if S.far[bar.swingType] then color = COLORS.far end
+    -- a color shows on the bare stone only
+    local file = color == COLORS[bar.key] and FILLS[bar.key] or ART .. "swing-tint"
+    if bar.file ~= file then
+      bar.file = file
+      bar:GetStatusBarTexture():SetTexture(file)
+    end
     bar:SetStatusBarColor(unpack(color))
   end
 end
@@ -239,7 +237,6 @@ local function StartBar(bar, remaining)
   bar.active = true
   bar.graced = nil
   bar.inWindup = bar.key == "ranged" and S.hunter and remaining > 0 and remaining <= AUTOSHOT_WINDUP
-  UpdateIcon(bar)
 
   if bar.wake then bar.wake:Cancel() end
   if bar.windupWake then bar.windupWake:Cancel(); bar.windupWake = nil end
@@ -264,28 +261,33 @@ local function ResetAll()
   Layout()
 end
 
-local function ThemeBar(bar)
-  ShaguTweaks.ThemeCastbar(bar, bar.icon)
-end
-
 local function CreateBar(key)
   local bar = CreateFrame("StatusBar", "ShaguTweaksSwingTimer_" .. key, S.container)
   bar:SetWidth(WIDTH)
   bar:SetHeight(HEIGHT)
-  bar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
+  bar:SetStatusBarTexture(FILLS[key])
   bar:SetMinMaxValues(0, 1)
   bar:SetValue(0)
   bar:Hide()
 
-  bar.bg = bar:CreateTexture(nil, "BACKGROUND")
-  bar.bg:SetAllPoints(bar)
-  bar.bg:SetTexture(0, 0, 0, .5)
+  -- The frame around the bar is one image: 5 units at the ends, 4 above and below, at .68
+  bar.art = bar:CreateTexture(nil, "BACKGROUND")
+  bar.art:SetTexture(ART .. "swing-frame")
+  bar.art:SetTexCoord(0, 474 / 512, 0, 41 / 64)
+  bar.art:SetPoint("TOPLEFT", bar, "TOPLEFT", -3.5, 2.8)
+  bar.art:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", 3.5, -2.8)
 
-  ShaguTweaks.StyleCastbar(bar)
-  bar.spark = ShaguTweaks.CreateCastbarSpark(bar)
+  bar.sparkY = 0
+  bar.spark = bar:CreateTexture(nil, "OVERLAY")
+  bar.spark:SetTexture(ART .. "swing-pip")
+  bar.spark:SetWidth(4)
+  bar.spark:SetHeight(20)
 
-  bar.text = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-  ShaguTweaks.PlaceCastbarText(bar.text, bar, 3)
+  bar.label = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  bar.label:SetPoint("LEFT", bar, "LEFT", 7, 0)
+  bar.label:SetText(LABELS[key])
+  bar.text = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  bar.text:SetPoint("RIGHT", bar, "RIGHT", -7, 0)
 
   -- As in pfUI, native duration objects own the fill and countdown. The
   -- spark follows the native fill texture without a Lua position updater.
@@ -317,22 +319,6 @@ local function CreateBar(key)
     UpdateColors()
   end
 
-  bar.icon = CreateFrame("Frame", nil, bar)
-  bar.icon:SetBackdrop({
-    edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-    tile = true, tileSize = 8, edgeSize = 12,
-    insets = { left = 2, right = 2, top = 2, bottom = 2 }
-  })
-
-  bar.icon.texture = bar.icon:CreateTexture(nil, "BACKGROUND")
-  bar.icon.texture:SetPoint("CENTER", 0, 0)
-  bar.icon.texture:SetTexCoord(.08, .92, .08, .92)
-  ShaguTweaks.PlaceCastbarIcon(bar.icon, bar.icon.texture, bar, 28, 10)
-  ThemeBar(bar)
-  -- Modules initialize in arbitrary order. Read the final palette when a real
-  -- timer or mover preview appears, without an idle update or recolor scan.
-  bar:SetScript("OnShow", function() ThemeBar(this) end)
-
   bar:SetMovable(true)
   bar:SetClampedToScreen(true)
 
@@ -357,10 +343,9 @@ local function SetPreview(on)
     end
     if on and Wanted(bar) then
       bar.binding:Disable(); bar:SetMinMaxValues(0, 1)
-      UpdateIcon(bar)
       local r, g, b = unpack(COLORS[bar.key])
       SetProgress(bar, 1, r, g, b)
-      bar.text:SetText(PREVIEW[bar.key])
+      bar.text:SetText("0.0")
       bar:Show()
     elseif bar.active then
       bar:SetTimerDuration(bar.duration, _G.Enum.StatusBarInterpolation.Immediate,
@@ -482,7 +467,6 @@ local function CreateCore()
       UpdateSpeeds()
       for i = 1, 3 do
         local bar = S.bars[ORDER[i]]
-        UpdateIcon(bar)
         if bar.active and bar.speed <= 0 then StopBar(bar) end
       end
       Layout()
@@ -503,7 +487,7 @@ local function CreateCore()
   for i = 1, 3 do
     local bar = S.bars[ORDER[i]]
     -- each on its own; the others stay on the stack
-    ForeverUI_MovableKey("swing" .. bar.key, PREVIEW[bar.key], bar, "SwingTimerPosition_" .. bar.key, Layout, SetPreview,
+    ForeverUI_MovableKey("swing" .. bar.key, LABELS[bar.key], bar, "SwingTimerPosition_" .. bar.key, Layout, SetPreview,
       function() return Wanted(bar) end)
   end
 

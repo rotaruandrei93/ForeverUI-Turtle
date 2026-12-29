@@ -353,6 +353,20 @@ def dragonui(name, w, h, x=None):
     return out
 
 
+def onto(im, w, h):
+    """at the upper left of a canvas of w x h"""
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    out.paste(im, (0, 0))
+    return out
+
+
+def bare_stone(im):
+    """the swing bar's stone, gray and light enough to take a color"""
+    a = im.getchannel("A")
+    g = im.convert("L").point(lambda v: min(255, int(v * 1.55)))
+    return Image.merge("RGBA", (g, g, g, a))
+
+
 def make(src, out, dst):
     A = Atlas(src, out)
     files = {
@@ -385,6 +399,18 @@ def make(src, out, dst):
     files["status"] = status(files["frame"])
     files["plate-back"], files["plate-rim"] = dragonui("plate-back", 256, 32, 8), dragonui("plate-rim", 256, 32, 8)
     files["levelup-shade"], files["levelup-line"] = dragonui("levelup-shade", 256, 128), dragonui("levelup-line", 512, 8)
+    files["swing-frame"] = onto(dragonui("swing-frame", 474, 41, 16), 512, 64)
+    for hand in ("main", "off", "ranged"):
+        files["swing-" + hand] = dragonui("swing-" + hand, 512, 32, 6)
+    files["swing-tint"] = bare_stone(files["swing-main"])
+    files["swing-pip"] = dragonui("swing-pip", 16, 64)
+    files["resource-back"], files["resource-rim"] = (onto(dragonui("resource-" + n, 264, 32), 512, 32) for n in ("back", "rim"))
+    files["resource-fill"] = dragonui("resource-fill", 512, 32)
+    files["minimap-square"] = dragonui("minimap-square", 256, 256)
+    files["newitem-glow"], files["newitem-flash"] = dragonui("newitem-glow", 512, 64), dragonui("newitem-flash", 64, 64)
+    files["dragonbreath"], files["eye"] = dragonui("dragonbreath", 512, 256), dragonui("eye", 512, 256)
+    for side in ("alliance", "horde"):
+        files["battleground-" + side] = dragonui("battleground-" + side, 64, 64)
     for name, icon in (("character", None), ("spellbook", "spellbookabilities"), ("talents", "spectalents"), ("quest", "questlog"),
                        ("socials", "guildcommunities"), ("world", "globe"), ("mainmenu", "shop"), ("help", "gamemenu")):
         for state in ("up", "down", "disabled"):

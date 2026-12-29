@@ -240,6 +240,51 @@ end
 
 function E.minimap()
 	walk({ "MinimapCluster" }, FILES.minimap, 6)
+	E.rounds()
+end
+
+-- The battleground and dungeon buttons: one coin each, with its rim drawn in it
+function E.rounds()
+	local function rimless(button)
+		for _, region in ipairs({ _M.GetRegions(button) }) do
+			local path = region:GetObjectType() == "Texture" and region:GetTexture()
+			if type(path) == "string" and (string.find(string.lower(path), "trackingborder", 1, true)
+				or string.lower(path) == string.lower(ART .. "tracking")) then region:SetAlpha(0) end
+		end
+	end
+	local function coin(button, icon, size)
+		if not button or not icon or icon.foreverCoin then return end
+		icon.foreverCoin = icon.SetTexture
+		rimless(button)
+		icon:ClearAllPoints()
+		icon:SetPoint("CENTER", button, "CENTER", 0, 0)
+		icon:SetWidth(size)
+		icon:SetHeight(size)
+		return true
+	end
+	local function crest(button, icon)
+		if not coin(button, icon, 32) then return end
+		icon.SetTexture = function(self)
+			local side = UnitFactionGroup("player")
+			self:foreverCoin(ART .. (side == "Horde" and "battleground-horde" or "battleground-alliance"))
+		end
+		_M.SetTexture(icon)
+	end
+	crest(_G["MiniMapBattlefieldFrame"], _G["MiniMapBattlefieldIcon"])
+	crest(_G["TWMiniMapBattlefieldFrame"], _G["TWMiniMapBattlefieldFrameIcon"])
+	-- the client counts through 29 files; here they are cells of one, in the same order
+	local eye = _G["LFTMinimapButtonEye"]
+	if coin(_G["LFTMinimapButton"], eye, 44) then
+		eye.SetTexture = function(self, path)
+			local _, _, index = string.find(path or "", "(%d+)$")
+			index = math.min(28, tonumber(index) or 0)
+			local row = math.floor(index / 8)
+			local column = index - row * 8
+			self:SetTexCoord(column / 8, (column + 1) / 8, row / 4, (row + 1) / 4)
+		end
+		eye:foreverCoin(ART .. "eye")
+		_M.SetTexture(eye, "0")
+	end
 end
 
 function E.castbar(late)
@@ -258,7 +303,48 @@ end
 -- ------------------------------------------------------------------- Windows
 -- ForeverUI has its own title bars and parchment. Bronze would shade the client's title bars, which
 -- are no longer there, and lay copies of the client's paper on top: marked as done beforehand.
+-- The client's own options: its frame is an image, gone for the frame of our dialogs
+local function gameOptions()
+	local f, Tpl = _G["OptionsFrame"], ForeverUI.Templates
+	if not f or not Tpl or f.foreverFrame or not _G["OptionsFrameTopLeft"] then return end
+	f.foreverFrame = true
+	for _, name in ipairs({ "TopLeft", "TopRight", "Top", "BottomLeft", "BottomRight", "Bottom" }) do
+		local t = _G["OptionsFrame" .. name]
+		if t then t:SetAlpha(0) end
+	end
+	Tpl.DialogFrame(f)
+	-- the image reached to the edges of the window, our frame takes a little of it
+	local function place(name, ...)
+		local part = _G["OptionsFrame" .. name]
+		if not part then return end
+		part:ClearAllPoints()
+		for i = 1, _len(arg), 3 do part:SetPoint(arg[i], f, arg[i], arg[i + 1], arg[i + 2]) end
+		return part
+	end
+	place("Content", "TOPLEFT", 230, -68, "BOTTOMRIGHT", -30, 54)
+	place("Cancel", "BOTTOMRIGHT", -16, 20)
+	place("Defaults", "BOTTOMLEFT", 18, 20)
+	local search = place("SearchBox", "BOTTOMLEFT", 234, 50)
+	if search then search:SetWidth(394) end
+	for _, name in ipairs({ "OptionsFrameCategoryList", "OptionsFrameContentScrollFrame" }) do
+		local area = _G[name]
+		if area then
+			local back = _M.CreateTexture(f, nil, "BORDER")
+			_M.SetTexture(back, 0, 0, 0, 0.45)
+			local wide = name == "OptionsFrameCategoryList" and 0 or 4
+			back:SetPoint("TOPLEFT", area, "TOPLEFT", -wide, 0)
+			back:SetPoint("BOTTOMRIGHT", area, "BOTTOMRIGHT", 0, -wide)
+			Tpl.Inset(f, back)
+		end
+	end
+	for _, name in ipairs({ "Top", "Middle", "Bottom" }) do
+		local t = _G["OptionsFrameCategoryListScrollFrameScrollBar" .. name]
+		if t then t:SetAlpha(0) end
+	end
+end
+
 local function windows()
+	gameOptions()
 	for _, name in ipairs({ "MerchantFrame", "SpellBookFrame", "FriendsFrame", "QuestFrame", "GossipFrame", "QuestLogFrame",
 			"CharacterFrame", "MacroFrame", "WorldMapFrame" }) do
 		local frame = _G[name]

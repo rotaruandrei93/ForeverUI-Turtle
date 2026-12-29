@@ -298,6 +298,7 @@ local PAGES = {
 			local FX = ForeverUI.Effects
 			if ForeverUIDB.noLevelUp then FX.banner:Hide() else FX.LevelUp(UnitLevel("player"), { 24, 18, 1 }) end
 		end), true)
+		check(list, "dragons", hiddenGet("noDragons"), hiddenSet("noDragons", function() ForeverUI.Dragons.Apply() end), true)
 		add(list, _G["OptionsFrame"] and { kind = "button", label = T.game, tip = T.gameTip, text = _G["OPTIONS"], click = function()
 			O.Close()
 			ShowUIPanel(_G["OptionsFrame"])
@@ -394,7 +395,9 @@ local PAGES = {
 			"COMBAT_TEXT_SHOW_COMBO_POINTS_TEXT", "COMBAT_TEXT_SHOW_MANA_TEXT", "COMBAT_TEXT_SHOW_HONOR_GAINED_TEXT" })
 	end },
 	{ id = "tooltip", icon = "INV_Misc_Book_09" },
-	{ id = "loot", icon = "INV_Misc_Bag_08" },
+	{ id = "loot", icon = "INV_Misc_Bag_08", build = function(list)
+		check(list, "newItems", hiddenGet("noNewItems"), hiddenSet("noNewItems", function() ForeverUI.NewItems.Apply() end), true)
+	end },
 	{ id = "merchant", icon = "INV_Misc_Coin_02" },
 	{ group = "groupSystem", id = "macro", icon = "INV_Scroll_03" },
 	{ id = "controls", icon = "Ability_Rogue_Sprint", build = function(list)

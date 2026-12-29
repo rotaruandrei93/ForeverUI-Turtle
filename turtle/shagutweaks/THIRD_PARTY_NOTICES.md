@@ -288,3 +288,8 @@ Energy/mana tick phase locking and native fill-edge spark movement were also
 adapted from that commit's `modules/energytick.lua`; native equipment comparison
 was informed by `modules/eqcompare.lua` (MIT, Shagu and contributors). Existing
 ShaguTweaks presentation and older-API paths remain separate.
+
+## Changed for ForeverUI
+
+The swing and wand timers, the personal resource display and the square minimap show frames and fills taken from DragonUI
+(NeticSoul and contributors, MIT; the artwork is Blizzard's) in place of the client's.

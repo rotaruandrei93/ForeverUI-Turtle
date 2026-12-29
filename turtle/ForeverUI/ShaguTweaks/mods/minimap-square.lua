@@ -34,24 +34,18 @@ module.enable = function(self)
   end
   Minimap.border = self.border
 
-  Minimap.border:SetFrameStrata("BACKGROUND")
-  Minimap.border:SetFrameLevel(1)
-  Minimap.border:ClearAllPoints()
-  Minimap.border:SetPoint("TOPLEFT", Minimap, "TOPLEFT", -3, 3)
-  Minimap.border:SetPoint("BOTTOMRIGHT", Minimap, "BOTTOMRIGHT", 3, -3)
-  Minimap.border:SetBackdrop({
-    edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-    tile = true, tileSize = 8, edgeSize = 16,
-    insets = { left = 3, right = 3, top = 3, bottom = 3 }})
-  local color = ShaguTweaks.MinimapBorderColor
-  if color then
-    Minimap.border:SetBackdropBorderColor(color.r, color.g, color.b, color.a)
-  else
-    Minimap.border:SetBackdropBorderColor(.9,.8,.5,1)
-    ShaguTweaks.ApplyMinimapSilverBorder(Minimap.border)
+  local art = self.border.art
+  if not art then
+    art = self.border:CreateTexture(nil, "OVERLAY")
+    art:SetTexture("Interface\\AddOns\\ForeverUI\\art\\skin\\minimap-square")
+    self.border.art = art
   end
-  Minimap.border:SetBackdropColor(.4,.4,.4,1)
-  Minimap.border:Show()
+  local out = size * .0685
+  self.border:SetAllPoints(Minimap)
+  art:ClearAllPoints()
+  art:SetPoint("TOPLEFT", Minimap, "TOPLEFT", -out, out)
+  art:SetPoint("BOTTOMRIGHT", Minimap, "BOTTOMRIGHT", out, -out)
+  self.border:Show()
 
   if _G.MinimapClock then
     if not self.clockOriginalPoint then
