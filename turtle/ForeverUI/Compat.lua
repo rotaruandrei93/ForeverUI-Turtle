@@ -247,6 +247,10 @@ function M.SetFormattedText(o, text, ...)
 end
 
 function M.SetTexture(o, a, b, c, d)
+	if not o then
+		-- the line of this function says nothing: name the ones that called it
+		error("no texture to put " .. tostring(a) .. " on\n" .. (debugstack and debugstack(3, 4, 0) or ""), 3)
+	end
 	if type(a) == "number" then
 		return o:SetTexture(a, b, c, d or 1)
 	end

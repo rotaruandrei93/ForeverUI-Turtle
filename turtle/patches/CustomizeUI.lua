@@ -87,3 +87,11 @@ end
 	controls.scale:SetText(ForeverUI.Scale.Get() .. L.CUSTOMIZEUI_PERCENT)
 end
 >>>>
+<<<<
+			local t = r[get](r)
+			ForeverUI.SetAtlas(t, atlas, true)
+====
+			local t = r[get](r)
+			if not t then return end
+			ForeverUI.SetAtlas(t, atlas, true)
+>>>>

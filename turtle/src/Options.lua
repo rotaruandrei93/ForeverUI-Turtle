@@ -440,22 +440,25 @@ local function tooltip(f, option)
 	end)
 end
 
+-- The box and its check are ours: the client does not always give back a button's own state
+-- textures, and nothing can be placed on what it does not give.
 local function checkbox(parent, side)
 	local b = CreateFrame("CheckButton", nil, parent)
 	b:SetWidth(side)
 	b:SetHeight(side)
-	local function state(set, get, atlas)
-		b[set](b, ForeverUI.AtlasEntry(atlas)[1])
-		local t = b[get](b)
-		ForeverUI.SetAtlas(t, atlas, true)
-		t:ClearAllPoints()
-		t:SetAllPoints(b)
-	end
-	state("SetNormalTexture", "GetNormalTexture", "checkbox-minimal")
-	state("SetPushedTexture", "GetPushedTexture", "checkbox-minimal")
-	state("SetCheckedTexture", "GetCheckedTexture", "checkmark-minimal")
-	state("SetDisabledCheckedTexture", "GetDisabledCheckedTexture", "checkmark-minimal-disabled")
+	local box = b:CreateTexture(nil, "BORDER")
+	ForeverUI.SetAtlas(box, "checkbox-minimal", true)
+	box:SetAllPoints(b)
+	b.mark = b:CreateTexture(nil, "OVERLAY")
+	ForeverUI.SetAtlas(b.mark, "checkmark-minimal", true)
+	b.mark:SetAllPoints(b)
+	b.mark:Hide()
 	return b
+end
+
+local function tick(b, on)
+	b:SetChecked(on and 1 or nil)
+	Tpl.SetShown(b.mark, on and true or false)
 end
 
 local BUILD = {}
@@ -470,7 +473,7 @@ function BUILD.check(row, option)
 		O.Refresh()
 	end)
 	tooltip(b, option)
-	option.show = function() b:SetChecked(option.get() and 1 or nil) end
+	option.show = function() tick(b, option.get()) end
 	option.enable = function(on) if on then b:Enable() else b:Disable() end end
 	option.control = b
 end
@@ -494,6 +497,10 @@ function BUILD.slider(row, option)
 	middle:SetPoint("BOTTOMRIGHT", right, "BOTTOMLEFT", 0, 0)
 	s:SetThumbTexture(ForeverUI.AtlasEntry("minimal_sliderbar_button")[1])
 	local thumb = s:GetThumbTexture()
+	if not thumb then
+		thumb = s:CreateTexture(nil, "OVERLAY")
+		s:SetThumbTexture(thumb)
+	end
 	ForeverUI.SetAtlas(thumb, "minimal_sliderbar_button", true)
 	thumb:SetWidth(20)
 	thumb:SetHeight(19)
@@ -635,7 +642,7 @@ function BUILD.addon(row, option)
 		else
 			local installed, enabled, reason = addonState(a.name)
 			Tpl.SetShown(box, installed)
-			box:SetChecked(enabled and 1 or nil)
+			tick(box, enabled)
 			local loaded = truthy(IsAddOnLoaded(a.name))
 			if not installed then
 				text, color = T.missing, "|cff909090"

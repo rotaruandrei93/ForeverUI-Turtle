@@ -678,6 +678,7 @@ local function buildOrigin(f, column)
 		local function state(set, get, atlas)
 			r[set](r, ForeverUI.AtlasEntry(atlas)[1])
 			local t = r[get](r)
+			if not t then return end
 			ForeverUI.SetAtlas(t, atlas, true)
 			t:ClearAllPoints()
 			t:SetAllPoints(r)
