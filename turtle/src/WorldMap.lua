@@ -36,6 +36,9 @@ function W.UpdateMenus()
 	WorldMapZoneDropDownText:SetText(zones[zone] or "")
 end
 
+-- 1.12 has no text for it
+local MOUSE_TEXT = MOUSE_LABEL or ({ deDE = "Maus", frFR = "Souris", esES = "Ratón", ruRU = "Мышь" })[GetLocale()] or "Mouse"
+
 function W.UpdateCoordinates()
 	local x, y = GetPlayerMapPosition("player")
 	if x and y and (x > 0 or y > 0) then
@@ -50,7 +53,7 @@ function W.UpdateCoordinates()
 	cx = (cx / scale - left) / WorldMapDetailFrame:GetWidth()
 	cy = (top - cy / scale) / WorldMapDetailFrame:GetHeight()
 	if cx >= 0 and cx <= 1 and cy >= 0 and cy <= 1 then
-		W.cursor:SetText(MOUSE_LABEL .. ": |cffffffff" .. coordinates(cx, cy) .. "|r")
+		W.cursor:SetText(MOUSE_TEXT .. ": |cffffffff" .. coordinates(cx, cy) .. "|r")
 	else
 		W.cursor:SetText("")
 	end
