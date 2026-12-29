@@ -596,8 +596,24 @@ _M.RegisterEvent(frame, "PLAYER_TARGET_CHANGED")
 _M.RegisterEvent(frame, "UNIT_TARGET")
 
 ForeverUI.PlayerFrame = frame
--- under the character, left of the middle; the target's faces it (TargetFrame.lua)
-ForeverUI.Layout.Register(frame, "playerframe", L.PLAYERFRAME_EDIT_LABEL, "BOTTOMRIGHT", "BOTTOM", -135, 267)
+-- as on camelot: under the character, 300 left of the middle; the target's faces it
+-- (TargetFrame.lua). On a narrow screen they come closer, to stay clear of the chat.
+local CHAT_EDGE = 480
+function ForeverUI.UnitFrameX(side)
+	return side * math.max(135, math.min(300, _M.GetWidth(UIParent) / 2 - CHAT_EDGE - FRAME_WIDTH))
+end
+local screenWatcher = CreateFrame("Frame")
+for _, event in ipairs({ "PLAYER_LOGIN", "DISPLAY_SIZE_CHANGED", "UI_SCALE_CHANGED" }) do
+	_M.RegisterEvent(screenWatcher, event)
+end
+_M.SetScript(screenWatcher, "OnEvent", function(self) self:Show() end)
+-- a frame later: the interface has its new size by then
+_M.SetScript(screenWatcher, "OnUpdate", function(self)
+	self:Hide()
+	ForeverUI.Layout.SetDefaults("playerframe", "BOTTOMRIGHT", "BOTTOM", ForeverUI.UnitFrameX(-1), 250)
+	ForeverUI.Layout.SetDefaults("targetframe", "BOTTOMLEFT", "BOTTOM", ForeverUI.UnitFrameX(1), 250)
+end)
+ForeverUI.Layout.Register(frame, "playerframe", L.PLAYERFRAME_EDIT_LABEL, "BOTTOMRIGHT", "BOTTOM", ForeverUI.UnitFrameX(-1), 250)
 -- moved or resized by the player: the hidden client frame follows (scale; the anchor follows
 -- by itself)
 hooksecurefunc(ForeverUI.Layout, "Apply", function(id)

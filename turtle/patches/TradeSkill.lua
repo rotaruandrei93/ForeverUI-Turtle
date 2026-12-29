@@ -99,3 +99,12 @@
 	glow:SetTexture("Interface\\Buttons\\ButtonHilight-Square")
 	glow:SetWidth(Rs.icon) glow:SetHeight(Rs.icon)
 >>>>
+<<<<
+	atlas(linkIcon, "common-icon-chatlink", true)
+	linkIcon:SetWidth(Ln.icon) linkIcon:SetHeight(Ln.icon)
+====
+	-- a plain bubble, without the arrow of camelot's icon; its art has a black ground: added
+	atlas(linkIcon, "communities-icon-chat", true)
+	linkIcon:SetBlendMode("ADD")
+	linkIcon:SetWidth(20) linkIcon:SetHeight(20)
+>>>>

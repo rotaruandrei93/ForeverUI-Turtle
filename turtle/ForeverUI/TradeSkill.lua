@@ -1255,8 +1255,10 @@ function M.Skin()
 	linkBackground:SetWidth(Ln.background) linkBackground:SetHeight(Ln.background)
 	linkBackground:SetPoint("CENTER", link, "CENTER", 0, 0)
 	local linkIcon = _M.CreateTexture(link, nil, "ARTWORK")
-	atlas(linkIcon, "common-icon-chatlink", true)
-	linkIcon:SetWidth(Ln.icon) linkIcon:SetHeight(Ln.icon)
+	-- a plain bubble, without the arrow of camelot's icon; its art has a black ground: added
+	atlas(linkIcon, "communities-icon-chat", true)
+	linkIcon:SetBlendMode("ADD")
+	linkIcon:SetWidth(20) linkIcon:SetHeight(20)
 	linkIcon:SetPoint("CENTER", link, "CENTER", 0, 0)
 	local function applyLinkState(state) atlas(linkBackground, "common-button-tertiary-square-" .. state, true) end
 	applyLinkState("normal")
