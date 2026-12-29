@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 if ForeverUI.Aside("hud") then return end
 -- Pet action bar: the client's secure PetActionButtons, reskinned as camelot's
 -- SmallActionButtonTemplate (shared/PetActionBar.lua UpdateButtonState); never recreated,
@@ -332,3 +332,4 @@ all()
 ForeverUI.Layout.Register(carrier, "pet", L.PETBAR_EDIT_LABEL,
 	"BOTTOMLEFT", "BOTTOM", LEFT_EDGE, ROW_Y)
 placeDefault()
+end)

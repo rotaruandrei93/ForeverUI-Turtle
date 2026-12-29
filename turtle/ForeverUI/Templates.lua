@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: Camelot templates for the in-game windows restyled over 3.3.5 (Esc menu,
 -- settings), ported from the glue screen ones (ForeverUIGlue.lua, ForeverUIGlueTemplates.lua).
 -- ART holds Camelot's atlas data (ForeverUIGlueAtlas.lua): size (OverrideWidth / OverrideHeight),
@@ -1368,3 +1368,4 @@ if DropDownList1 and DropDownList1.HookScript then
 		for _, dd in ipairs(filterMenus) do paintFilter(dd) end
 	end)
 end
+end)

@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- camelot's MinimalScrollBar, rebuilt: 3.3.5 has neither it nor the ScrollBox that drives it.
 -- The caller gives the row count, the rows that fit and the offset; the bar returns the new
 -- offset and touches no list.
@@ -237,3 +237,4 @@ function ForeverUI.CreateScrollBar(name, parent, list)
 	bar:Hide()
 	return bar
 end
+end)

@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: the macro window (MacroFrame) and its icon picker (MacroPopupFrame) from the
 -- load-on-demand Blizzard_MacroUI, moved to camelot's places (ButtonFrameTemplate 338 x 424).
 -- camelot's Save / Cancel do not exist in 3.3.5 (a macro saves on switch or close): not added.
@@ -518,3 +518,4 @@ _M.SetScript(watcher, "OnEvent", function(self, _, name)
 	end
 end)
 M.watcher = watcher
+end)

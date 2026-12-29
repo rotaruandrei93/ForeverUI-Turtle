@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: the Guild Info view of the guild window (GuildFrame.lua), after camelot's
 -- GuildDetailsFrame (guildinfo.xml, guildnews.xml): on the left the message of the day and
 -- the guild information, each with its Edit link; on the right, where camelot shows the guild
@@ -297,4 +297,5 @@ end
 _M.SetScript(listener, "OnEvent", function(_, event)
 	if event == "GUILD_ROSTER_UPDATE" then I.savedText = nil end
 	if I.motd and I.motd:IsVisible() then I.update() end
+end)
 end)

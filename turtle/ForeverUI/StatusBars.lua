@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 if ForeverUI.Aside("hud") then return end
 -- Bottom status bars: experience and reputation.
 -- mainline/StatusTrackingBarTemplate.xml: both bars are the same object (background, fill,
@@ -265,3 +265,4 @@ ForeverUI.StatusBarsLayout = function()
 	updateExperience()
 	updateReputation()
 end
+end)

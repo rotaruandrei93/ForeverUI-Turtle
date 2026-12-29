@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: camelot borders on the game's confirmation boxes (StaticPopup1 to 4).
 -- camelot (gamedialog.xml): UI-DiamondDialogBox-Border nine-sliced over the box,
 -- UI-DialogBox-Background-Dark tiled 7 inside it, RedButton-Exit close button at (-3, -3).
@@ -75,4 +75,5 @@ hooksecurefunc("StaticPopup_Show", function()
 		local f = _G["StaticPopup" .. i]
 		if f and f:IsShown() then D.CloseButton(f) end
 	end
+end)
 end)

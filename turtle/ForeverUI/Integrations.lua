@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- Other addons and client extensions ForeverUI works with, when the player has them. None is
 -- needed. ClassicAPI and SuperWoW are used in Compat.lua (cast bars, auras), BetterCharacterStats
 -- also in CharacterFrame.lua. This file must load before the windows.
@@ -10,12 +10,11 @@ local L = ForeverUI.L
 local I = {}
 ForeverUI.Integrations = I
 
--- ------------------------------------------------------------- ShaguTweaks as the base
--- With ShaguTweaks (and the ClassicAPI it needs) the bars, unit frames, minimap, cast bars and
--- buffs stay the client's own: ShaguTweaks works on them with all its options, and Skin.lua gives
--- them the Forever art. The files of ForeverUI that would replace them stop at their first line.
--- The switches are in ShaguTweaks' own window (/st), under "ForeverUI", and saved with its options.
--- Its saved options are there already: it loads before this addon.
+-- ------------------------------------------------------------- ShaguTweaks, the base
+-- ShaguTweaks is part of this addon (folder ShaguTweaks, src/Start.lua). It works on the client's
+-- own bars, unit frames, minimap, cast bars and buffs with all its options, and Skin.lua gives them
+-- the Forever art. The files of ForeverUI that would replace them stop at their first line.
+-- Which of the two, and the art of each element: page "Forever Look" of the settings.
 local LOOK = "foreverLayout"
 local ELEMENTS = {
 	{ id = "bars", title = "Forever Action Bars", text = "Forever art on the action bars, gryphons, menu buttons, bag slots and experience bar. The Gryphons option still applies." },
@@ -61,15 +60,15 @@ local function registerElements()
 	-- the category is set after: register adds the name of a provider to it, or not
 	local function register(mod) st:register(mod).category = "ForeverUI" end
 	register({ title = "Bars, Frames and Minimap", section = "Layout",
-		description = "ShaguTweaks: its options work on the bars, unit frames, minimap, cast bars and buffs, with the art chosen below. "
-			.. "ForeverUI: the layout of WoW Forever replaces them and the ShaguTweaks options for them are skipped, not forgotten.",
+		description = "Standard: the places you know, in the art chosen below; every option of these pages works on them. "
+			.. "WoW Forever: its own bars, frames and minimap, moved with Customize UI; the options that cannot work on them turn gray, but are kept.",
 		expansions = { vanilla = true }, enabled = true, key = LOOK, default = "shagu",
-		values = { "shagu", "forever" }, labels = { "ShaguTweaks", "ForeverUI" }, enable = none })
+		values = { "shagu", "forever" }, labels = { "Standard", "WoW Forever" }, enable = none })
 	for _, e in ipairs(ELEMENTS) do
 		register({ title = e.title, description = e.text, section = "Look",
 			expansions = { vanilla = true }, enabled = true, enable = none,
 			unavailable = function(config)
-				return config and config[LOOK] == "forever" and "ForeverUI's own layout is chosen above." or nil
+				return config and config[LOOK] == "forever" and "The WoW Forever layout is chosen above." or nil
 			end })
 	end
 end
@@ -199,6 +198,18 @@ local TWEAKS = {
 }
 local function nothing() end
 
+-- one of them, while ForeverUI's own layout is in use
+local quiet
+function I.Quiet(title)
+	if I.base then return false end
+	if not quiet then
+		quiet = {}
+		local st = _G["ShaguTweaks"]
+		for _, name in ipairs(TWEAKS) do quiet[st and st.T and st.T[name] or name] = true end
+	end
+	return quiet[title] or false
+end
+
 local function tweak(title)
 	local st = _G["ShaguTweaks"]
 	return st.mods[st.T and st.T[title] or title]
@@ -284,6 +295,7 @@ local function dressMeter()
 	end
 end
 
+quietTweaks()
 local watcher = CreateFrame("Frame")
 _M.RegisterEvent(watcher, "ADDON_LOADED")
 _M.RegisterEvent(watcher, "PLAYER_LOGIN")
@@ -297,4 +309,5 @@ _M.SetScript(watcher, "OnEvent", function(self, event)
 	if event == "PLAYER_ENTERING_WORLD" then
 		dressMeter()
 	end
+end)
 end)

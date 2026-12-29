@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- Camelot's professions book (ProfessionsFrame.BookPage): the overview page opened by the
 -- professions micro-button (BottomBar.lua), and the side tabs of the professions window.
 -- 3.3.5 has no GetProfessions: professions come from the skill lines, their spells from the
@@ -1204,3 +1204,4 @@ if hooksecurefunc then
 		if PB.book and PB.book:IsShown() then HideUIPanel(PB.book) end
 	end)
 end
+end)

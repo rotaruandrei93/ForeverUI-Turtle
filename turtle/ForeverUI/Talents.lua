@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI for 1.12: camelot's talent window, the three trees side by side. Points are spent at
 -- once, one click each, as in 1.12: there is no preview to apply. The client's TalentFrame is not
 -- used; its key and micro button open this window.
@@ -275,3 +275,4 @@ function T.Toggle()
 end
 
 ToggleTalentFrame = T.Toggle
+end)

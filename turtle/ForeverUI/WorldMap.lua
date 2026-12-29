@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI for 1.12: the world map. Turtle's map has its own small window and full screen modes
 -- (WorldMapFrame_Minimize / _Maximize) with the client's scaling; the window gets camelot's metal
 -- frame, a header with the continent and zone menus, and a line of coordinates.
@@ -163,4 +163,5 @@ _M.SetScript(watcher, "OnEvent", function()
 			WorldMapFrame_Minimize()
 		end
 	end
+end)
 end)

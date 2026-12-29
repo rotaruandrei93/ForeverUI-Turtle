@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- 04_unit_frames: atlas table for the 3.3.5 client
 -- generated from manifeste_interface.json (client wow_classic_beta 1.60.1.69893);
 -- unit frame sheets 12-14 from 1.60.1.70450 by tools/refresh_unitframes_c60.py
@@ -220,3 +220,4 @@ for name, entry in pairs(D) do
 	entry[1] = S[entry[1]]
 	UIAtlas.data[name] = entry
 end
+end)

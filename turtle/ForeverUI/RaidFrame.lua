@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: compact raid frames in the camelot style (CompactUnitFrame, CompactRaidGroup).
 -- Eight SecureRaidGroupHeaderTemplate headers, one per group, place the players, even in combat.
 -- 3.3.5 has no heal or absorb prediction, phase, summon or incoming resurrection icons, and
@@ -717,3 +717,4 @@ ForeverUI.OutOfCombat(function()
 	R.layout()
 end)
 ForeverUI.Layout.Register(container, "raidframe", L.RAIDFRAME_EDIT_LABEL, "TOPLEFT", "TOPLEFT", P.x, P.y)
+end)

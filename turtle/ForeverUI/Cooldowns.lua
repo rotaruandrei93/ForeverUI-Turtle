@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- Time left on the cooldowns (1.12 only draws the sweep): action, stance and pet bars, bags,
 -- character. /fui cooldowns turns them off and on. Not under an addon that has its own.
 
@@ -110,3 +110,4 @@ function C.Toggle()
 	ForeverUIDB.hideCooldowns = enabled() and true or nil
 	ForeverUI.Layout.Say(enabled() and L.COOLDOWNS_ON or L.COOLDOWNS_OFF)
 end
+end)

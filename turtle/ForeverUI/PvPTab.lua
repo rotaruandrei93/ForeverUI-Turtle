@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 
 
 
@@ -711,11 +711,4 @@ _M.SetScript(listener, "OnEvent", function()
 		updateBlock()
 	end
 end)
-
-
-
-
-
-
-
-
+end)

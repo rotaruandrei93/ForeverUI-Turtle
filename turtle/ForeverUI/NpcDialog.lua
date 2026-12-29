@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: NPC gossip (GossipFrame) and quest (QuestFrame) windows in Camelot's style.
 -- The client's frames and logic stay, moved to Camelot's places (portrait ButtonFrameTemplate
 -- 338 x 496, QuestBG-Parchment background). The gossip keeps the 3.3.5 ScrollFrame instead of
@@ -424,3 +424,4 @@ D.SkinQuest()
 D.SkinBook()
 D.SkinPetition()
 D.SkinRegistrar()
+end)

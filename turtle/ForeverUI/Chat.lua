@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: the chat window with Camelot's layout. The art files are the same as in 3.3.5;
 -- only the positions change, plus a scroll bar, a scroll-to-bottom button and Camelot's friends
 -- button. The WotLK chat code is kept: no function is replaced, the ones that reset what we
@@ -1134,10 +1134,9 @@ C.skinAll()
 -- On first load, each window's saved background opacity is set to 0 once, so only messages
 -- show at rest. The client keeps it; later changes from the tab menu are respected.
 local watcher = CreateFrame("Frame")
-_M.RegisterEvent(watcher, "ADDON_LOADED")
-_M.SetScript(watcher, "OnEvent", function(self, _, addon)
-	if addon ~= "ForeverUI" then return end
-	_M.UnregisterEvent(self, "ADDON_LOADED")
+_M.RegisterEvent(watcher, "PLAYER_LOGIN")
+_M.SetScript(watcher, "OnEvent", function(self)
+	_M.UnregisterEvent(self, "PLAYER_LOGIN")
 	ForeverUIDB = ForeverUIDB or {}
 	if ForeverUIDB.chatIdleBackground then return end
 	for i = 1, (NUM_CHAT_WINDOWS or 10) do
@@ -1163,3 +1162,4 @@ if PanelTemplates_TabResize then
 end
 if FCFDock_UpdateTabs then hooksecurefunc("FCFDock_UpdateTabs", C.placeDock) end
 if FCFDock_SetPrimary then hooksecurefunc("FCFDock_SetPrimary", C.placeDockAnchor) end
+end)

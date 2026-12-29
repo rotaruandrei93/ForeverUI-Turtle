@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: the Esc menu (GameMenuFrame) in Camelot's style (MainMenuFrameTemplate: column
 -- margins 48 top, 34 bottom, 28 sides; a section adds 20 above its first button).
 -- The client's buttons stay, in their order: their clicks are secure (Logout, Quit) and a
@@ -137,3 +137,4 @@ if GameMenuFrame then
 	_M.HookScript(f, "OnShow", M.Layout)
 	M.Layout()
 end
+end)

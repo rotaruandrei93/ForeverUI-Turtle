@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: camelot's battleground scoreboard and end-of-match screen (blizzard_pvpmatch,
 -- [Game] PVPMatchScoreboard.xml and PVPMatchResults.xml, 1.60.1.71542) over WotLK's
 -- WorldStateScoreFrame, which stays the frame: its columns, sorting, rows, scrolling, AFK report,
@@ -219,3 +219,4 @@ function P.Skin()
 end
 
 P.Skin()
+end)

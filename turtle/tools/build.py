@@ -13,6 +13,7 @@ sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 from lua51to50 import convert
 import patches
+import tweaks
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 UP = os.path.join(ROOT, "data", "addon", "ForeverUI")
@@ -56,7 +57,8 @@ def main():
         if f.endswith((".lua", ".toc")):
             os.remove(os.path.join(OUT, f))
     own = {f for f in os.listdir(SRC) if f.endswith(".lua")}
-    files, bad = [], 0
+    files, bad = tweaks.make(os.path.join(ROOT, "turtle", "shagutweaks"), OUT)
+    files.insert(0, "Start.lua")
     for name in patches.ORDER:
         if name in own:
             text = open(os.path.join(SRC, name), encoding="utf-8").read()
@@ -85,8 +87,12 @@ def main():
         for part, names in patches.ASIDE.items():
             if name in names:
                 text = text.replace("setfenv(1, ForeverUI_Env)\n", f'setfenv(1, ForeverUI_Env)\nif ForeverUI.Aside("{part}") then return end\n', 1)
+        if name not in patches.RAW:
+            # run once the saved settings are there (src/Start.lua)
+            text = "ForeverUI_File(function() " + text.rstrip() + "\nend)\n"
         open(os.path.join(OUT, name), "w", encoding="utf-8", newline="\n").write(text)
-        files.append(name)
+        if name not in files:
+            files.append(name)
     open(os.path.join(OUT, "ForeverUI.toc"), "w", newline="\r\n").write(patches.TOC + "\n".join(files) + "\n")
     print(f"{len(files)} files, {bad} patches failed")
     if "--art" in sys.argv:

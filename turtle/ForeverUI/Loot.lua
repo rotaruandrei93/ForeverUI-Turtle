@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: the loot window with camelot's LootFrame (blizzard_uipanels_game/mainline/
 -- lootframe.xml / .lua, scrollingflatpanel.xml / .lua): a flat panel titled ITEMS, 220 wide and
 -- 290 high at most, listing one card per loot slot (looting_itemcard_*: background tinted by the
@@ -535,4 +535,5 @@ _M.SetScript(events, "OnEvent", function(_, event, slot)
 	else
 		fill(card, slot)
 	end
+end)
 end)

@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: bank window (BankFrame) in the camelot style (bankframe.xml, bankframetemplates.xml).
 -- The bank and its bags share one 8-column grid, 88 cells per page. The 28 client cells stay;
 -- bag cells are ContainerFrameItemButtonTemplate buttons (client clicks, tooltips, stack split).
@@ -580,3 +580,4 @@ function B.Skin()
 end
 
 B.Skin()
+end)

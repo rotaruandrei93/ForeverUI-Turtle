@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- Hunter stable (PetStableFrame) reskinned after camelot's blizzard_stableui ([Game] flavor).
 -- 3.3.5 has five slots (current + 4) against three: the row is centered under the scene.
 -- 3.3.5 has no loyalty, and the STABLES title stays in the title band.
@@ -384,3 +384,4 @@ function E.Skin()
 end
 
 E.Skin()
+end)

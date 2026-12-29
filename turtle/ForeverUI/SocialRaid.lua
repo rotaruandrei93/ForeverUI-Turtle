@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: Raid page of the Social window (client tab 5), after RaidFrame and Blizzard_RaidUI.
 -- Outside a raid: description, raid browser and convert buttons. In a raid: eight groups, class
 -- row (at the bottom, no room on the right), ready check state and saved instances. WotLK's
@@ -597,4 +597,5 @@ _M.SetScript(listener, "OnEvent", function(self, ev)
 		timer:Show()
 	end
 	if R.outside and R.outside:GetParent():IsVisible() then R.update() end
+end)
 end)

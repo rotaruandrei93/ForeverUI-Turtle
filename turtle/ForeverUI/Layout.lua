@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: movable positions.
 -- Every frame ForeverUI builds registers here with a default position; this table places it
 -- on load and remembers where the player moves it. Everything is anchored to UIParent, never
@@ -473,3 +473,4 @@ SlashCmdList["FOREVERUI"] = function(message)
 		say(L.LAYOUT_HELP)
 	end
 end
+end)

@@ -37,6 +37,19 @@ gossip and quest dialogs, battleground score, macros, key bindings, game menu, m
   (the professions follow the client's language if SuperWoW is installed).
 - Raid frames have no ready check marks, and fade beyond about 28 yards, the distance 1.12 can measure.
 
+## ShaguTweaks inside
+
+The addon contains ShaguTweaks (ClassicAPI edition 3.13.3, in the folder `ShaguTweaks` with its licenses and credits). It
+runs the bars, unit frames, minimap, cast bars and buffs, with all its options; ForeverUI gives them the art of WoW Forever
+and adds its windows. It needs ClassicAPI 1.25.3 or later: without it, ForeverUI's own bars and frames are used.
+
+- Every option is in *Esc > ForeverUI Settings* (`/st` opens it too). *Apply and Reload* starts the changes.
+- Page *Forever Look*: the art of each element, on or off, and the layout: *Standard*, or *WoW Forever* for ForeverUI's own
+  bars, frames and minimap (also `/fui shagutweaks`).
+- The separate ShaguTweaks addon is not needed any more. To keep its settings, leave it enabled for the first login with each
+  character: ForeverUI takes them over and offers to turn it off.
+- Two textures of ShaguTweaks that belong to another addon (all rights reserved) are left out; one is redrawn.
+
 ## Settings
 
 *Esc > ForeverUI Settings*, or `/fui settings`: interface size, action bars, size of each element, unit frames, minimap,
@@ -53,16 +66,12 @@ All optional; nothing of theirs is included here. Each goes in its own folder in
 - **BetterCharacterStats**: its statistics and menus fill the character sheet, three groups at once.
 - **Questline**: its quest tracker takes the place of this one.
 - **EqMaps**: keeps its own minimap if its minimap option is on.
-- **ShaguTweaks** (needs ClassicAPI) becomes the base: the bars, unit frames, minimap, cast bars and buffs are its own, with all its options, and ForeverUI gives them the Forever art and adds its windows. The switches are in the ShaguTweaks window (Esc > ForeverUI Settings > Action Bars > ShaguTweaks), category **ForeverUI**:
-  - *Bars, Frames and Minimap*: `ShaguTweaks`, or `ForeverUI` for the layout of WoW Forever; then the ShaguTweaks options for those frames are skipped, not forgotten. `/fui shagutweaks` changes it too.
-  - *Forever Action Bars, Unit Frames, Minimap, Cast Bars, Bags*: the art of each, on or off.
-  - Every change needs a reload; Apply does it.
-  `/fui shagutweaks` turns them back on or off (then `/reload`).
 - **ShaguDPS**: its window takes these colors.
 
 If Turtle's *Compact Group Frame* option is on, turn it off, or two sets of raid frames show.
 
 ## Rebuild
 
-`python3 tools/build.py` writes `ForeverUI/` from `../data/addon/ForeverUI`, the changes in `patches/` and the files in `src/`;
+`python3 tools/build.py` writes `ForeverUI/` from `../data/addon/ForeverUI`, the changes in `patches/`, the files in `src/` and
+ShaguTweaks in `shagutweaks/`;
 add `--art` to convert the images too.

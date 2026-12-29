@@ -2,10 +2,11 @@
 
 TOC = """## Interface: 11200
 ## Title: ForeverUI
-## Notes: The modern interface, for 1.12 (Turtle WoW). /fui moves and resizes everything.
-## Version: 1.3-turtle.1
+## Notes: ShaguTweaks and the modern interface in one, for 1.12 (Turtle WoW). /fui settings
+## Version: 2.0-turtle.1
 ## OptionalDeps: !!!ClassicAPI, BetterCharacterStats, EqMaps, Questline, ShaguDPS, ShaguTweaks
-## SavedVariables: ForeverUIDB
+## SavedVariables: ForeverUIDB, ShaguTweaks_player_cache, ShaguTweaks_social_cache
+## SavedVariablesPerCharacter: ShaguTweaks_config, ShaguTweaks_cache
 
 """
 
@@ -16,9 +17,9 @@ ActionBar.lua MultiBars.lua StanceBar.lua PetBar.lua BottomBar.lua StatusBars.lu
          "bags": ["Bags.lua"]}
 
 # hand-written for 1.12: not run through the converter
-RAW = {"Compat.lua"}
+RAW = {"Start.lua", "Compat.lua"}
 
-ORDER = """Compat.lua
+ORDER = """Start.lua Compat.lua
 UIAtlas.lua UIAtlas_01_character_select.lua UIAtlas_02_character_create.lua UIAtlas_03_action_bar.lua UIAtlas_04_unit_frames.lua
 UIAtlas_05_character_sheet.lua UIAtlas_06_extras.lua UIAtlas_07_cutouts.lua
 Texts.lua Texts_enUS.lua Texts_frFR.lua Texts_deDE.lua Texts_esES.lua Texts_ruRU.lua
@@ -31,7 +32,7 @@ CharacterFrame.lua ReputationTab.lua SkillsTab.lua PvPTab.lua PetTab.lua
 Social.lua SocialWho.lua SocialRaid.lua TabardFrame.lua Chat.lua Buffs.lua Tooltips.lua Templates.lua WorldMap.lua QuestLog.lua ObjectiveTracker.lua Talents.lua
 GuildFrame.lua GuildRoster.lua GuildInfo.lua GameMenu.lua CustomizeUI.lua Bindings.lua Macros.lua ColorPicker.lua 
 DressUp.lua Inspect.lua Merchant.lua Trade.lua Mail.lua Bank.lua AuctionHouse.lua NpcDialog.lua Trainer.lua Taxi.lua Stable.lua
-PvPScoreboard.lua Dialogs.lua TradeSkill.lua ProfessionsBook.lua Loot.lua OptionsTexts.lua Options.lua""".split()
+PvPScoreboard.lua Dialogs.lua TradeSkill.lua ProfessionsBook.lua Loot.lua OptionsTexts.lua Tweaks.lua Options.lua""".split()
 
 # too many upvalues for Lua 5.0
 INLINE = {"Minimap.lua", "PvPTab.lua"}

@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- Dropdown lists with camelot's art. 3.3.5 opens every menu (dropdowns and right-click menus)
 -- in the global DropDownList1 (DropDownList2 for a submenu), so skinning it skins them all.
 -- Style 1 follows camelot's MenuStyle1Mixin (Blizzard_Menu, mainline family, c60 art):
@@ -629,3 +629,4 @@ _M.SetScript(watcher, "OnEvent", function()
 	end
 end)
 M.watcher = watcher
+end)

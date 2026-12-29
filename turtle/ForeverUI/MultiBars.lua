@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 if ForeverUI.Aside("hud") then return end
 -- ForeverUI: the four extra action bars of 3.3.5 placed as camelot's Action Bars 2 to 5
 -- (mainline EditModePresetLayouts, shared EditModeManager): twelve buttons of 45, 2 apart, no
@@ -267,3 +267,4 @@ _M.SetScript(watcher, "OnEvent", function(_, event)
 	end
 end)
 setup()
+end)

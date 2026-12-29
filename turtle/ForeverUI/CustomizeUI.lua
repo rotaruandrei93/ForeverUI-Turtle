@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: Customize UI, the edit mode (camelot EditModeManagerFrame, blizzard_editmode).
 -- A grid over the screen, every movable element under a blue veil (the edit mode highlight),
 -- and a window for the grid (spacing, origin), snapping, and the session: Cancel restores the
@@ -1057,3 +1057,4 @@ if GameMenuFrame then
 	end)
 	ForeverUI.GameMenu.Layout()
 end
+end)

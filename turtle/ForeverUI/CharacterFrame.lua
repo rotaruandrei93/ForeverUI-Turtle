@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: the character sheet in Camelot's layout: metal frame, left pane (model, gear
 -- slots), right pane (stats, gear manager, titles) and a column of side tabs on the right.
 -- Client frames (slots, tabs, model, stat rows) are resized and moved, never recreated, and
@@ -2298,3 +2298,4 @@ if CharacterFrame then
 end
 
 applySkin()
+end)

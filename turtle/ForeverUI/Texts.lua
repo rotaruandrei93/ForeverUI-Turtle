@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: texts in the client's language. Texts the 3.3.5 client has (GlobalStrings.lua)
 -- are read from their globals; any other displayed text comes from ForeverUI.L.KEY.
 -- A language is a Texts_<GetLocale code>.lua file calling ForeverUI.AddTexts, listed in the
@@ -36,3 +36,4 @@ ForeverUI.L = setmetatable({}, {
 function ForeverUI.TextsFor(language)
 	return languages[language]
 end
+end)

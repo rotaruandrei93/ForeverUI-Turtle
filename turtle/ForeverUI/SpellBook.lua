@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: camelot's spellbook (blizzard_playerspells), drawn inside WotLK's SpellBookFrame.
 -- SpellBookFrame keeps its open/close paths (ToggleSpellBook, P key, micro button) and its close
 -- button, re-skinned, so closing never goes through our code. Its art and its twelve spell
@@ -1689,3 +1689,4 @@ if S.book then
 		S.mark()
 	end)
 end
+end)

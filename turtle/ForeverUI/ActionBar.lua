@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 if ForeverUI.Aside("hud") then return end
 -- Main action bar: the client's secure action buttons, kept and reskinned (camelot
 -- ActionButtonTemplate, MainActionBar), with the bar border, page arrows and end caps (gryphons,
@@ -566,3 +566,4 @@ for _, name in ipairs({ "BeginEdit", "Commit", "Revert", "Reset", "SetDefaults" 
 	hooksecurefunc(Layout, name, updateEndCaps)
 end
 updateEndCaps()
+end)

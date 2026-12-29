@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 if ForeverUI.Aside("hud") then return end
 -- ForeverUI: the pet frame, from Camelot's mainline PetFrame template as camelot/PetFrame.lua
 -- (1.60.1.70450, PetFrameMixin:OnLoad) re-anchors it. The 3.3.5 PetFrame is a
@@ -370,3 +370,4 @@ frame.happiness = happiness
 frame.happinessTexture = happinessTexture
 ForeverUI.PetFrame = frame
 ForeverUI.PetFrameUpdate = updateAll
+end)

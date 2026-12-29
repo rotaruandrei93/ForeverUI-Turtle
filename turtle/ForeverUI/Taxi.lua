@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- Flight master map (TaxiFrame) with camelot's art (blizzard_uipanels_game/shared/taxiframe).
 -- Camelot uses TaxiFrame for its flight maps 1463 (Eastern Kingdoms) and 1464 (Kalimdor). The
 -- client's TaxiRouteMap is suppressed and its TaxiMap hidden (its texture name gives the map);
@@ -336,3 +336,4 @@ function V.Skin()
 end
 
 V.Skin()
+end)

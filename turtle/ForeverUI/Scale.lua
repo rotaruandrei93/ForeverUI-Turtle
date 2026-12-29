@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- Size of the whole interface: the client's own UI scale (options: "Use UI Scale", 0.64 to 1).
 -- 1.12 draws every screen at the same share of its height, so on a big one all is huge: the first
 -- time, the scale is lowered to suit the screen. After that only the player changes it.
@@ -45,4 +45,5 @@ _M.SetScript(watcher, "OnEvent", function(self)
 		ForeverUI.Layout.Say(string.format(L.SCALE_FIRST, suited))
 	end
 	ForeverUIDB.scaleChosen = true
+end)
 end)

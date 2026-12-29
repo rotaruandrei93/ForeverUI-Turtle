@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 if ForeverUI.Aside("hud") then return end
 -- ForeverUI: buff and debuff bars in camelot style (blizzard_buffframe, AuraContainerMixin).
 -- Data and options come from 3.3.5; the client's BuffFrame, enchants and consolidation are hidden.
@@ -609,3 +609,4 @@ end)
 B.watcher = watcher
 
 B.update()
+end)

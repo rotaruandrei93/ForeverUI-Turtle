@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- Social window skinned like camelot: the frame, its tabs and the Contacts page (friends
 -- and ignores). The Who, Guild, Chat and Raid pages are in SocialWho.lua, GuildFrame.lua,
 -- SocialChat.lua and SocialRaid.lua and register with S.registerPage; the Guild page, after
@@ -1170,3 +1170,4 @@ if S.frame then
 		end)
 	end
 end
+end)

@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- UIAtlas: SetAtlas for the 3.3.5 client.
 -- One texture per sheet, addressed with SetTexCoord; no file slicing.
 UIAtlas = UIAtlas or { sheets = {}, data = {} }
@@ -31,3 +31,4 @@ function UIAtlas.Get(name)
 
 	return e[1], e[2], e[3], e[4], e[5], e[6], e[7]
 end
+end)

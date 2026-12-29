@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: the mail windows (MailFrame inbox and send, OpenMailFrame) with Camelot's layout.
 -- The client's frames and logic stay; the layouts it redoes on every update (attachments, bars,
 -- text height) are redone after it with Camelot's numbers. Auction invoices keep the 3.3.5
@@ -548,3 +548,4 @@ function C.Skin()
 end
 
 C.Skin()
+end)

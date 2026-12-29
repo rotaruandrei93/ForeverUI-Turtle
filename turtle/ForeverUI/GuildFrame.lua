@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: the Guild page of the Social window (client tab 3), after camelot's Communities
 -- frame (Blizzard_Communities, CommunitiesFrame 814 x 426) reduced to the guild: on this page
 -- the Social window takes that size; the guild list column on the left, side tabs on the right
@@ -488,3 +488,4 @@ end)
 
 -- Built now, so that modules find the page (G.frame, G.column) as they load.
 S.prepare(3)
+end)

@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: spell book search, after camelot's blizzard_spellsearch and
 -- blizzard_spellbooksearch.lua. Search box, preview (5 rows; camelot: 3), full results as a
 -- tab-less category (0) in sections, and the "Missing from action bar" filter.
@@ -774,3 +774,4 @@ _M.SetScript(bars, "OnUpdate", function(self)
 	if R.state and R.state.filter == "bars" and S.book:IsVisible() then S.update() end
 end)
 R.barWatcher = bars
+end)

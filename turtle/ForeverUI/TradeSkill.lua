@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: the profession crafting page (TradeSkillFrame, from Blizzard_TradeSkillUI) with
 -- Camelot's ProfessionsFrame layout; the overview page and side tabs are in ProfessionsBook.lua.
 -- The client's TradeSkillFrame stays the host (panel, events, selection): its widgets are hidden
@@ -1391,4 +1391,5 @@ _M.SetScript(watcher, "OnEvent", function(_, event, name)
 		M.skin.buttons.counter:SetNumber(GetTradeskillRepeatCount())
 		M.UpdateArrows()
 	end
+end)
 end)

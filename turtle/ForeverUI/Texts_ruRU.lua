@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: Russian texts (see Texts.lua). Same keys as Texts_enUS.lua;
 -- a key missing here falls back to the English text.
 
@@ -286,3 +286,4 @@ ForeverUI.AddTexts("ruRU", {
 	RENDER_NEEDS = "Не действует, пока «%s» выключено.",
 	RENDER_EMPTY = "Графические расширения не установлены.",
 })
+end)

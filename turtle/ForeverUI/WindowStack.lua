@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: keeps the large windows (character sheet, spellbook, talents) from interleaving,
 -- lets them be moved, and scales them down or raises them on a small screen. Each window sets
 -- explicit frame levels relative to its root, so two roots of the same strata mix on screen,
@@ -315,3 +315,4 @@ for _, name in ipairs({ "RaidWarningFrame", "RaidBossEmoteFrame" }) do
 		f:SetFrameStrata("DIALOG")
 	end
 end
+end)

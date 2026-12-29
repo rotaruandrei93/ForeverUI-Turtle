@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- Hosts and their contents: the single place that decides what a window shows.
 -- A host is a fixed surface (a pane, a column) in which contents replace each other, like
 -- LeftPaneHost / RightPaneHost in camelot CharacterFrame.xml. A content is built once, on
@@ -211,4 +211,4 @@ function Panes.Refresh()
 		apply(hosts[name])
 	end
 end
-
+end)

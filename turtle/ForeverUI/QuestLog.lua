@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI for 1.12: the quest log. The client's two-pane window stays, with its list, details
 -- and buttons; the frame, the backgrounds and the buttons become camelot's.
 
@@ -91,3 +91,4 @@ function Q.Skin()
 end
 
 Q.Skin()
+end)

@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- The Forever art on the client's own bars, unit frames, minimap and cast bars, for when ShaguTweaks
 -- works on them (Integrations.lua). Only the files change: each one here has the size and the
 -- openings of the client's file it takes the place of (tools/skin.py), so everything ShaguTweaks
@@ -24,8 +24,11 @@ local FILES = {
 		["interface\\targetingframe\\ui-partyframe"] = "party",
 		-- Unit Frame Big Health: the name and the health in one opening
 		["interface\\addons\\shagutweaks\\img\\ui-targetingframe"] = "frame-big",
+		["interface\\addons\\foreverui\\shagutweaks\\img\\ui-targetingframe"] = "frame-big",
 		["interface\\addons\\shagutweaks\\img\\ui-targetingframe-elite"] = "frame-big-elite",
+		["interface\\addons\\foreverui\\shagutweaks\\img\\ui-targetingframe-elite"] = "frame-big-elite",
 		["interface\\addons\\shagutweaks\\img\\ui-targetingframe-rare"] = "frame-big-rare",
+		["interface\\addons\\foreverui\\shagutweaks\\img\\ui-targetingframe-rare"] = "frame-big-rare",
 	},
 	bars = {
 		["interface\\mainmenubar\\ui-mainmenubar-dwarf"] = "bar",
@@ -373,3 +376,4 @@ _M.SetScript(watcher, "OnUpdate", function(self, elapsed)
 	windows()
 end)
 watcher:Hide()
+end)

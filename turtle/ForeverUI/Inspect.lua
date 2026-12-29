@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: the inspect window (InspectFrame, load-on-demand Blizzard_InspectUI) in camelot's
 -- style. The client frames, slots, model and logic stay; they are moved and re-skinned.
 -- Side tabs: character and PvP (camelot has no PvP page; this one uses the sheet's PvP art).
@@ -710,4 +710,5 @@ _M.SetScript(watcher, "OnEvent", function(_, event, arg1)
 	elseif I.pvpPage and I.pvpPage:IsShown() then
 		I.UpdatePvP()
 	end
+end)
 end)

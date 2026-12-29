@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: the guild tabard window in camelot's style (camelot: mainline/tabardframe.xml).
 -- The client's TabardFrame and TabardModel are kept, resized, re-anchored and re-skinned; none
 -- of their frames changes parent. The merchant portrait sits inside the metal ring, as in the
@@ -304,3 +304,4 @@ if TabardFrame then
 	T.applySkin()
 	_M.HookScript(TabardFrame, "OnShow", T.open)
 end
+end)

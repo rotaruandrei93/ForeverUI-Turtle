@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- Trainer window (ClassTrainerFrame, load-on-demand Blizzard_TrainerUI) in the Camelot style
 -- (blizzard_trainerui.xml / .lua, with categories). The list is ours; clicks and headers use
 -- the client's logic, and its rows, list and detail panel stay in place, invisible and
@@ -541,4 +541,5 @@ _M.SetScript(watcher, "OnEvent", function(_, _, name)
 	if name == "Blizzard_TrainerUI" then
 		T.Skin()
 	end
+end)
 end)

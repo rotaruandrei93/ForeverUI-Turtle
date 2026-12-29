@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 if ForeverUI.Aside("hud") then return end
 -- Party frames, reproduced from Camelot's blizzard_unitframe (shared/partyframe.*,
 -- mainline/partyframetemplates.xml, partymemberframe.lua). Members and pets are secure
@@ -710,3 +710,4 @@ ForeverUI.OutOfCombat(function()
 	G.layout()
 end)
 ForeverUI.Layout.Register(container, "partyframe", L.PARTYFRAME_EDIT_LABEL, "TOPLEFT", "TOPLEFT", P.x, P.y)
+end)

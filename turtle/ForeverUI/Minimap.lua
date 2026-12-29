@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 if ForeverUI.Aside("hud") then return end
 
 
@@ -1067,3 +1067,4 @@ if build() then
 			"TOPRIGHT", "TOPRIGHT", 0, 0)
 	end
 end
+end)

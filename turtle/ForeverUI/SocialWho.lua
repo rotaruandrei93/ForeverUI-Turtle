@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: the Who page of the Social window (client tab 2).
 -- Input, totals and buttons follow the 3.3.5 WhoFrame (FriendsFrame.lua); the player list
 -- uses camelot's LFGWhoListFrame cards (wholist.xml / .lua). SetWhoToUI(1) while the page is
@@ -237,4 +237,5 @@ local listener = CreateFrame("Frame")
 _M.RegisterEvent(listener, "WHO_LIST_UPDATE")
 _M.SetScript(listener, "OnEvent", function()
 	if W.list and W.list:IsVisible() then W.update() end
+end)
 end)

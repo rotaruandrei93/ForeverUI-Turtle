@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: German texts (see Texts.lua). Same keys as Texts_enUS.lua;
 -- a key missing here falls back to the English text.
 
@@ -286,3 +286,4 @@ ForeverUI.AddTexts("deDE", {
 	RENDER_NEEDS = "Ohne Wirkung, solange „%s“ aus ist.",
 	RENDER_EMPTY = "Keine Grafikerweiterung installiert.",
 })
+end)

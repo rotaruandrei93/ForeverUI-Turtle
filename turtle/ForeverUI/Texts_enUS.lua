@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: English texts, the base table (see Texts.lua). Every key exists here;
 -- other languages only translate the values.
 
@@ -286,3 +286,4 @@ ForeverUI.AddTexts("enUS", {
 	RENDER_NEEDS = "No effect while \"%s\" is off.",
 	RENDER_EMPTY = "No graphics extension installed.",
 })
+end)

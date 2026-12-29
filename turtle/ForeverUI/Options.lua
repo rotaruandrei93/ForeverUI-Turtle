@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- The settings window (camelot SettingsPanel: categories on the left, the options of one on the
 -- right, a control at the end of each line, everything applied at once). ForeverUI's own options,
 -- those of the game's Interface Options that matter with it, and the addons it works with.
@@ -18,11 +18,13 @@ ForeverUI.Options = O
 local BASE = ForeverUI.Integrations.base
 
 local N = {
-	width = 820, height = 560,
+	width = 860, height = 620,
 	list = { x = 20, y = -44, width = 175, row = 24 },
 	page = { x = 214, y = -40, right = -22, bottom = 22 },
 	head = 44,                        -- title, Defaults, rule
-	row = 32, label = 14, control = 268, slider = 180, menu = 180, button = { 170, 24 },
+	foot = 34,                        -- Apply, under the page
+	section = 40,
+	row = 32, label = 14, control = 300, slider = 180, menu = 180, button = { 170, 24 },
 	addon = 56,
 }
 
@@ -270,10 +272,6 @@ local ADDONS = {
 	{ name = "ClassicAPI", text = "classicapi", dll = function()
 		return IsAddOnLoaded("!!!ClassicAPI") or _G["ClassicAPI"] ~= nil or _G["C_Spell"] ~= nil end },
 	{ name = "SuperWoW", text = "superwow", dll = function() return _G["SUPERWOW_VERSION"] ~= nil end },
-	{ name = "ShaguTweaks", text = "tweaks", open = function()
-		local f = _G["AdvancedSettingsGUI"]
-		if f then f:Show() end
-	end },
 	{ name = "ShaguDPS", text = "dps", open = say("SHAGUMETER", "config") },
 	{ name = "BetterCharacterStats", text = "bcs" },
 	{ name = "Questline", text = "questline", open = say("QUESTLINE") },
@@ -310,14 +308,6 @@ local function check(list, name, get, set, default)
 	add(list, { kind = "check", label = T[name], tip = T[name .. "Tip"], get = get, set = set, default = default })
 end
 
-local function tweaksButton(list)
-	if not BASE then return end
-	add(list, { kind = "button", label = "ShaguTweaks", tip = T.overlapTip, text = T.settings, click = function()
-		O.window:Hide()
-		if _G["AdvancedSettingsGUI"] then _G["AdvancedSettingsGUI"]:Show() end
-	end })
-end
-
 local PAGES = {
 	{ id = "general", build = function(list)
 		add(list, { kind = "slider", label = T.scale, tip = T.scaleTip, min = ForeverUI.Scale.min, max = ForeverUI.Scale.max,
@@ -337,10 +327,10 @@ local PAGES = {
 		clients(list, { "LOOT_AT_WINDOW_CURSOR_TEXT", "AUTO_QUEST_WATCH_TEXT", "USE_UBERTOOLTIPS", "SHOW_GUILD_NAMES_ON_TOOLTIPS",
 			"HIDE_OUTDOOR_WORLD_STATE_TEXT", "SHOW_CLOAK", "SHOW_HELM", "SHOW_TUTORIALS", "SHOW_NEWBIE_TIPS_TEXT" })
 	end },
+	{ id = "look" },
 	{ id = "bars", build = function(list)
 		clients(list, { "SHOW_MULTIBAR1_TEXT", "SHOW_MULTIBAR2_TEXT", "SHOW_MULTIBAR3_TEXT", "SHOW_MULTIBAR4_TEXT",
 			"ALWAYS_SHOW_MULTIBARS_TEXT", "LOCK_ACTIONBAR_TEXT" })
-		tweaksButton(list)
 		if BASE then return end
 		check(list, "cooldowns", hiddenGet("hideCooldowns"), hiddenSet("hideCooldowns"), true)
 		check(list, "keys", hiddenGet("hideHotkeys"), hiddenSet("hideHotkeys", O.ApplyBars), true)
@@ -369,7 +359,6 @@ local PAGES = {
 	end },
 	{ id = "units", build = function(list)
 		clients(list, { "STATUS_BAR_TEXT" })
-		tweaksButton(list)
 		check(list, "percent", function() return truthy(GetCVar("statusTextPercentage")) end, function(on)
 			SetCVar("statusTextPercentage", on and "1" or "0")
 			refreshUnits()
@@ -381,7 +370,6 @@ local PAGES = {
 		clients(list, { "SHOW_BUFF_DURATION_TEXT" })
 	end },
 	{ id = "minimap", build = function(list)
-		tweaksButton(list)
 		if not BASE then check(list, "coords", hiddenGet("hideCoords"), hiddenSet("hideCoords", O.ApplyMinimap), true)
 		check(list, "clock", hiddenGet("hideClock"), hiddenSet("hideClock", O.ApplyMinimap), true) end
 		if _G["WorldMapFrame_Minimize"] and _G["WorldMapFrame_Maximize"] then
@@ -392,6 +380,8 @@ local PAGES = {
 			end, true)
 		end
 	end },
+	{ id = "playerAuras" },
+	{ id = "targetAuras" },
 	{ id = "names", build = function(list)
 		clients(list, { "SHOW_PLAYER_NAMES", "SHOW_GUILD_NAMES", "SHOW_PLAYER_TITLES", "SHOW_PLAYER_CHALLENGES_TEXT",
 			"SHOW_NPC_NAMES", "SHOW_OWN_NAME" })
@@ -408,6 +398,11 @@ local PAGES = {
 			"COMBAT_TEXT_SHOW_REPUTATION_TEXT", "COMBAT_TEXT_SHOW_REACTIVES_TEXT", "COMBAT_TEXT_SHOW_FRIENDLY_NAMES_TEXT",
 			"COMBAT_TEXT_SHOW_COMBO_POINTS_TEXT", "COMBAT_TEXT_SHOW_MANA_TEXT", "COMBAT_TEXT_SHOW_HONOR_GAINED_TEXT" })
 	end },
+	{ id = "tooltip" },
+	{ id = "loot" },
+	{ id = "merchant" },
+	{ id = "macro" },
+	{ id = "mods" },
 	{ id = "controls", build = function(list)
 		clients(list, { "MOUSE_SENSITIVITY", "MOUSE_LOOK_SPEED", "INVERT_MOUSE", "MAX_FOLLOW_DIST", "CAMERA_FOLLOWING_STYLE",
 			"AUTO_FOLLOW_SPEED", "FOLLOW_TERRAIN", "HEAD_BOB", "WATER_COLLISION", "SMART_PIVOT", "CLICK_TO_MOVE",
@@ -417,11 +412,6 @@ local PAGES = {
 		add(list, { kind = "note", text = T.addonsNote, height = 52 })
 		for _, a in ipairs(ADDONS) do
 			add(list, { kind = "addon", addon = a, height = N.addon })
-			if a.name == "ShaguTweaks" and _G["ShaguTweaks"] then
-				add(list, { kind = "check", label = T.overlap, tip = T.overlapTip, default = false,
-					get = function() return (ShaguTweaks_config or {}).foreverLayout == "forever" end,
-					set = function(on) if ShaguTweaks_config then ShaguTweaks_config.foreverLayout = on and "forever" or "shagu" end end })
-			end
 		end
 		add(list, { kind = "button", label = T.reloadNote, text = T.reload, click = function() ReloadUI() end })
 	end },
@@ -442,10 +432,12 @@ end
 local function tooltip(f, option)
 	_M.SetScript(f, "OnEnter", function(self)
 		option.row.glow:Show()
-		if option.tip then
+		if option.tip or option.why then
 			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 			GameTooltip:SetText(option.label, 1, 1, 1)
-			GameTooltip:AddLine(option.tip, 1, 0.82, 0, 1)
+			if option.tip then GameTooltip:AddLine(option.tip, 1, 0.82, 0, 1) end
+			local why = option.why and option.why()
+			if why then GameTooltip:AddLine(why, 1, 0.3, 0.3, 1) end
 			if option.note then GameTooltip:AddLine(option.note, 1, 0.3, 0.3, 1) end
 			GameTooltip:Show()
 		end
@@ -602,13 +594,58 @@ function BUILD.menu(row, option)
 	end
 end
 
+-- A choice among values of our own
+function BUILD.choice(row, option)
+	menus = menus + 1
+	local dd = CreateFrame("Frame", "ForeverUIOptionsMenu" .. menus, row, "UIDropDownMenuTemplate")
+	Tpl.MenuStyle1(dd, N.menu, 25)
+	dd:ClearAllPoints()
+	dd:SetPoint("LEFT", row, "LEFT", N.control + 4, 0)
+	local function fill()
+		for i, label in ipairs(option.labels) do local i = i; local i = i
+			_G["UIDropDownMenu_AddButton"]({ text = label, value = i, checked = option.values[i] == option.get() and 1 or nil,
+				func = function()
+					option.set(option.values[i])
+					O.Refresh()
+				end })
+		end
+	end
+	option.show = function()
+		_G["UIDropDownMenu_Initialize"](dd, fill)
+		for i, v in ipairs(option.values) do
+			if v == option.get() then
+				_G["UIDropDownMenu_SetSelectedValue"](dd, i)
+				_G["UIDropDownMenu_SetText"](option.labels[i], dd)
+			end
+		end
+	end
+	option.control = dd
+	option.enable = function(on)
+		local b = _G[dd:GetName() .. "Button"]
+		if on then b:Enable() else b:Disable() end
+	end
+	tooltip(_G[dd:GetName() .. "Button"], option)
+end
+
+function BUILD.section(row, option)
+	_M.SetFontObject(row.name, GameFontNormalLarge)
+	row.name:SetWidth(0)
+	row.name:ClearAllPoints()
+	row.name:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", N.label, 6)
+	row.name:SetText(option.text)
+end
+
 function BUILD.button(row, option)
-	local b = ForeverUI.CreatePanelButton(row, option.text, N.button[1], N.button[2], nil, "GameFontNormal")
+	local changing = type(option.text) == "function"
+	local b = ForeverUI.CreatePanelButton(row, changing and option.text() or option.text, N.button[1], N.button[2], nil, "GameFontNormal")
 	b:SetPoint("LEFT", row, "LEFT", N.control, 0)
 	_M.SetScript(b, "OnClick", function()
 		PlaySound("igMainMenuOptionCheckBoxOn")
 		option.click()
+		if changing then O.Refresh() end
 	end)
+	if changing then option.show = function() b:SetText(option.text()) end end
+	option.enable = function(on) if on then b:Enable() else b:Disable() end end
 	option.control = b
 end
 
@@ -684,6 +721,7 @@ local rows = {}
 local function buildRow(option, parent)
 	local row = CreateFrame("Frame", nil, parent)
 	option.row = row
+	if option.kind == "section" then option.height = N.section end
 	row:SetHeight(option.height or N.row)
 	row.glow = _M.CreateTexture(row, nil, "BACKGROUND")
 	_M.SetTexture(row.glow, 1, 1, 1, 0.07)
@@ -695,7 +733,7 @@ local function buildRow(option, parent)
 	row.name:SetJustifyH("LEFT")
 	row.name:SetText(option.label or "")
 	if option.kind == "addon" then row.name:SetWidth(0) end
-	if option.kind ~= "note" and option.kind ~= "addon" then
+	if option.kind ~= "note" and option.kind ~= "addon" and option.kind ~= "section" then
 		row:EnableMouse(true)
 		tooltip(row, option)
 	end
@@ -708,6 +746,7 @@ local function buildPage(page)
 	page.frame:SetWidth(_M.GetWidth(content))
 	page.options = {}
 	if page.build then page.build(page.options) end
+	ForeverUI.Tweaks.Fill(page.id, page.options)
 	for _, option in ipairs(page.options) do buildRow(option, page.frame) end
 end
 
@@ -738,6 +777,7 @@ function O.Refresh()
 			option.enable(on)
 		end
 	end
+	O.paintApply()
 end
 
 local FOUND = { id = "found" }
@@ -790,7 +830,7 @@ function O.Search(text)
 		end
 		for _, option in ipairs(page.options) do
 			local words = string.lower((option.label or "") .. " " .. (option.tip or "") .. " " .. (option.addon and option.addon.name or ""))
-			if option.kind ~= "note" and string.find(words, text, 1, true) then
+			if option.kind ~= "note" and option.kind ~= "section" and string.find(words, text, 1, true) then
 				FOUND.options[_len(FOUND.options) + 1] = option
 			end
 		end
@@ -867,6 +907,14 @@ local function build()
 	Tpl.CloseButton(close, f)
 	close:SetFrameLevel(f:GetFrameLevel() + 12)
 	_M.SetScript(close, "OnClick", function() f:Hide() end)
+	-- without ShaguTweaks its pages have nothing to show
+	local S = ForeverUI.Tweaks
+	local shown = {}
+	for _, page in ipairs(PAGES) do
+		local own = page.build ~= nil
+		if own or (page.id == "mods" and S.HasMods()) or (page.id ~= "mods" and S.There()) then shown[_len(shown) + 1] = page end
+	end
+	PAGES = shown
 	for i, page in ipairs(PAGES) do category(f, i, page) end
 
 	local search = CreateFrame("EditBox", "ForeverUIOptionsSearch", f)
@@ -902,7 +950,7 @@ local function build()
 	local P = N.page
 	local pane = CreateFrame("Frame", nil, f)
 	pane:SetPoint("TOPLEFT", f, "TOPLEFT", P.x, P.y)
-	pane:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", P.right, P.bottom)
+	pane:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", P.right, P.bottom + (S.There() and N.foot or 0))
 	local back = _M.CreateTexture(pane, nil, "BACKGROUND")
 	_M.SetTexture(back, 0, 0, 0, 0.6)
 	back:SetAllPoints(pane)
@@ -927,6 +975,20 @@ local function build()
 	scroll:SetScrollChild(content)
 	Tpl.BarAt(_G["ForeverUIOptionsScrollScrollBar"], scroll, 8, 0, 0)
 
+	local apply = ForeverUI.CreatePanelButton(f, T.apply, 170, 24, nil, "GameFontNormal")
+	apply:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", P.right, P.bottom - 2)
+	_M.SetScript(apply, "OnClick", S.Apply)
+	local note = _M.CreateFontString(f, nil, "ARTWORK", "GameFontHighlightSmall")
+	note:SetPoint("RIGHT", apply, "LEFT", -12, 0)
+	note:SetText(T.applyNote)
+	O.paintApply = function()
+		local pending = S.There() and S.Pending()
+		Tpl.SetShown(apply, S.There() and true or false)
+		if pending then apply:Enable() else apply:Disable() end
+		Tpl.SetShown(note, pending or false)
+	end
+	S.changed = O.paintApply
+
 	table.insert(UISpecialFrames, "ForeverUIOptions")
 	_M.SetScript(f, "OnShow", function()
 		PlaySound("igMainMenuOpen")
@@ -935,9 +997,19 @@ local function build()
 	_M.SetScript(f, "OnHide", function()
 		PlaySound("igMainMenuClose")
 		CloseDropDownMenus()
+		if S.Pending() then StaticPopup_Show("FOREVERUI_OPTIONS_APPLY") elseif S.staged then S.Discard() end
 	end)
 	O.Select("general")
 end
+
+O.paintApply = function() end
+
+-- closed with changes that were not applied
+StaticPopupDialogs["FOREVERUI_OPTIONS_APPLY"] = {
+	text = T.applyAsk, button1 = YES, button2 = NO, timeout = 0, whileDead = 1, hideOnEscape = 1,
+	OnAccept = function() ForeverUI.Tweaks.Apply() end,
+	OnCancel = function() ForeverUI.Tweaks.Discard() end,
+}
 
 StaticPopupDialogs["FOREVERUI_OPTIONS_RESET"] = {
 	text = T.resetConfirm, button1 = YES, button2 = NO, timeout = 0, whileDead = 1, hideOnEscape = 1,
@@ -968,6 +1040,7 @@ if GameMenuFrame then
 	end)
 	ForeverUI.GameMenu.Layout()
 end
+ForeverUI.Tweaks.Adopt()
 
 -- what was chosen before, once the saved settings are there
 local watcher = CreateFrame("Frame")
@@ -978,4 +1051,5 @@ _M.SetScript(watcher, "OnEvent", function()
 	if db().hideTargetOfTarget then O.ApplyTargetOfTarget() end
 	O.ApplyOpacity()
 	O.ApplyMinimap()
+end)
 end)

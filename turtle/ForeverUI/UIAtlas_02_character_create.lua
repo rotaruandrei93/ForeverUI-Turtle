@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- 02_creation_perso: atlas table for the 3.3.5 client.
 -- Generated from manifeste_interface.json (client wow_classic_beta 1.60.1.69893).
 -- Usage: UIAtlas.Apply(texture, "atlas-name")
@@ -196,3 +196,4 @@ for name, entry in pairs(D) do
 	entry[1] = S[entry[1]]
 	UIAtlas.data[name] = entry
 end
+end)

@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 if ForeverUI.Aside("hud") then return end
 -- Target frame and target-of-target frame, rebuilt from camelot.
 -- Sizes and anchors: mainline/TargetFrame.xml, as camelot/TargetFrame.lua overrides them since
@@ -745,3 +745,4 @@ tot.nameText = totName
 
 ForeverUI.TargetFrame = frame
 ForeverUI.Layout.Register(frame, "targetframe", L.TARGETFRAME_EDIT_LABEL, "BOTTOMLEFT", "BOTTOM", ForeverUI.UnitFrameX(1), 250)
+end)

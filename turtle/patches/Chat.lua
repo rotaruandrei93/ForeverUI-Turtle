@@ -39,3 +39,13 @@ end)
 hooksecurefunc("UIParent_ManageFramePositions", C.PlaceDefault)
 if FCF_UpdateDockPosition then hooksecurefunc("FCF_UpdateDockPosition", C.PlaceDefault) end
 >>>>
+<<<<
+watcher:RegisterEvent("ADDON_LOADED")
+watcher:SetScript("OnEvent", function(self, _, addon)
+	if addon ~= "ForeverUI" then return end
+	self:UnregisterEvent("ADDON_LOADED")
+====
+watcher:RegisterEvent("PLAYER_LOGIN")
+watcher:SetScript("OnEvent", function(self)
+	self:UnregisterEvent("PLAYER_LOGIN")
+>>>>

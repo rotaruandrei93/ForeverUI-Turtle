@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- Merchant window (MerchantFrame) in camelot style.
 -- The client's frames and logic stay, placed and dressed as in camelot's merchantframe.xml /
 -- .lua (ButtonFrameTemplate 336 x 444); N holds its offsets. What the client re-places on
@@ -327,3 +327,4 @@ function M.Skin()
 end
 
 M.Skin()
+end)

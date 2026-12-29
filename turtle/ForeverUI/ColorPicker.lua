@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- Color picker (ColorPickerFrame) and small opacity window (OpacityFrame) in camelot style
 -- (blizzard_colorpickerframe/mainline): DialogBorderTemplate, DialogHeaderTemplate; N holds
 -- camelot's sizes and offsets (388 x 210, 331 wide without opacity).
@@ -114,3 +114,4 @@ function CP.Skin()
 end
 
 CP.Skin()
+end)

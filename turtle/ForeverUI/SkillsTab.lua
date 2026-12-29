@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- Skills tab of the character frame (camelot SkillsFrame.xml / skillsframe.lua), the same
 -- screen as the reputation tab. Headers are 26 high (not 28), entries 30. The entry bar
 -- (SkillsBarTemplate 160 x 29) is blue through its sprite, not a tint, and always shows
@@ -611,3 +611,4 @@ ForeverUI.SkillsTab = { Build = build, BuildRight = buildDetail, Rows = rows }
 if hooksecurefunc and type(_G["SkillFrame_UpdateSkills"]) == "function" then
 	hooksecurefunc("SkillFrame_UpdateSkills", layoutList)
 end
+end)

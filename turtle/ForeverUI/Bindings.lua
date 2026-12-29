@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: the key bindings window (KeyBindingFrame, load-on-demand Blizzard_BindingUI) in
 -- Camelot's style, like the settings: the client's rows, buttons and logic stay, and Camelot's
 -- window covers the visible part of the 3.3.5 art. Binding buttons are silver buttons
@@ -174,3 +174,4 @@ _M.SetScript(watcher, "OnEvent", function(self, _, name)
 	end
 end)
 K.watcher = watcher
+end)

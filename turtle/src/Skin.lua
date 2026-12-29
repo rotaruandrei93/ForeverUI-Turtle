@@ -23,8 +23,11 @@ local FILES = {
 		["interface\\targetingframe\\ui-partyframe"] = "party",
 		-- Unit Frame Big Health: the name and the health in one opening
 		["interface\\addons\\shagutweaks\\img\\ui-targetingframe"] = "frame-big",
+		["interface\\addons\\foreverui\\shagutweaks\\img\\ui-targetingframe"] = "frame-big",
 		["interface\\addons\\shagutweaks\\img\\ui-targetingframe-elite"] = "frame-big-elite",
+		["interface\\addons\\foreverui\\shagutweaks\\img\\ui-targetingframe-elite"] = "frame-big-elite",
 		["interface\\addons\\shagutweaks\\img\\ui-targetingframe-rare"] = "frame-big-rare",
+		["interface\\addons\\foreverui\\shagutweaks\\img\\ui-targetingframe-rare"] = "frame-big-rare",
 	},
 	bars = {
 		["interface\\mainmenubar\\ui-mainmenubar-dwarf"] = "bar",

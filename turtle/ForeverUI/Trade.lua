@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: the trade window (TradeFrame) reskinned after camelot tradeframe.xml; the client's
 -- frames and logic stay. Portraits are 48, centered in their ring hole, as in Inspect.lua.
 -- Names are copied into a frame above the metal, which would cover them.
@@ -227,3 +227,4 @@ function T.Skin()
 end
 
 T.Skin()
+end)

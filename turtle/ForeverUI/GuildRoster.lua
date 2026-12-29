@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: the Roster view of the guild window (GuildFrame.lua), after camelot's
 -- Communities roster (CommunitiesMemberList, expanded display, GUILD_COLUMN_INFO), with the
 -- WotLK GuildFrame's data and actions: member detail, guild control window, add member.
@@ -666,4 +666,5 @@ end
 _M.SetScript(listener, "OnEvent", function()
 	if Gu.list and Gu.list:IsVisible() then Gu.update() end
 	if D.frame and D.frame:IsShown() then G.updateDetail() end
+end)
 end)

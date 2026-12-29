@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: the Reputation tab, after camelot ReputationFrame.xml and ReputationFrame.lua.
 -- Rows are our own, filled from GetFactionInfo: ReputationFrame_Update re-applies its art to
 -- the client rows on every pass, so they cannot be reskinned. The client frame is only a parent.
@@ -931,3 +931,4 @@ ForeverUI.ReputationTab = { Build = build, BuildRight = buildDetail, Rows = rows
 if hooksecurefunc and type(_G["ReputationFrame_Update"]) == "function" then
 	hooksecurefunc("ReputationFrame_Update", layoutList)
 end
+end)

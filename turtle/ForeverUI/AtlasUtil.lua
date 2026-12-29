@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: drawing parts of atlas sheets.
 -- A sheet stays one texture: only the rectangle read from it moves. A partial fill
 -- (health bar at 40 %) crops that rectangle instead of stretching the image, which would
@@ -723,3 +723,4 @@ function ForeverUI.CreatePanelButton(parent, buttonText, width, height, name, fo
 	end
 	return b
 end
+end)

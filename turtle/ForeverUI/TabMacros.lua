@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- Window tabs on the action bars. 3.3.5 bars hold spells, items, macros, equipment sets and
 -- companions only: a dragged tab becomes an account macro whose body opens its window, made once
 -- and found again by its body. On a bar the macro shows the tab's icon, not the macro's. Making a
@@ -174,3 +174,4 @@ function M.EnableDrag(button, body, info)
 end
 
 M.registry = registry
+end)

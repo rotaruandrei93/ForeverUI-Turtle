@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 if ForeverUI.Aside("hud") then return end
 -- ForeverUI: the stance bar (forms, auras, aspects) with camelot's StanceBar look
 -- (SmallActionButtonTemplate, BaseActionButtonMixin:UpdateButtonArt).
@@ -275,3 +275,4 @@ ForeverUI.StanceBar.PlaceDefault = function()
 	ForeverUI.Layout.SetDefaults("stances", "BOTTOMLEFT", "BOTTOM",
 		ForeverUI.BottomRow and ForeverUI.BottomRow.left + 28 or -587.5, defaultY())
 end
+end)

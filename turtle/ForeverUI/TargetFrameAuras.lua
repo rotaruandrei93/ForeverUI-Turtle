@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 if ForeverUI.Aside("hud") then return end
 -- Auras under the target frame, as camelot's TargetFrameAuraContainer lays them out
 -- (shared/targetframeauracontainer.lua, targetframeaurashared.lua, targetframeaurabutton.xml)
@@ -258,3 +258,4 @@ if targetOfTarget then
 	_M.HookScript(targetOfTarget, "OnShow", layout)
 	_M.HookScript(targetOfTarget, "OnHide", layout)
 end
+end)

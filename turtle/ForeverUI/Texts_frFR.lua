@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: French texts (see Texts.lua). Same keys as Texts_enUS.lua;
 -- a key missing here falls back to the English text.
 
@@ -286,3 +286,4 @@ ForeverUI.AddTexts("frFR", {
 	RENDER_NEEDS = "Sans effet tant que « %s » est désactivé.",
 	RENDER_EMPTY = "Aucune extension graphique installée.",
 })
+end)

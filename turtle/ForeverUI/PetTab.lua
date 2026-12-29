@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: the pet tab, built on 3.3.5's PetPaperDollFrame (camelot shows the pet as a
 -- right-pane sidebar instead). Left pane: the client's pet model. Right pane: the level, then
 -- General (health, armor, damage, attack power, crit) and Resistances, laid out like the
@@ -548,4 +548,5 @@ _M.SetScript(listener, "OnEvent", function(_, event, unit)
     end
     updatePreview()
     updateDetail()
+end)
 end)

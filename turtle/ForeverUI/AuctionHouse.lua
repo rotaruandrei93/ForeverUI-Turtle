@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- Auction house (AuctionFrame, load-on-demand Blizzard_AuctionUI) in the Camelot style
 -- (blizzard_auctionhouseui). The WotLK structure stays: its three tabs, frames, logic and
 -- positions; the camelot window sits on the visible rectangle of the 3.3.5 art, with insets
@@ -591,4 +591,5 @@ _M.SetScript(watcher, "OnEvent", function(_, _, name)
 	if name == "Blizzard_AuctionUI" then
 		H.Skin()
 	end
+end)
 end)

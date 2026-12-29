@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 if ForeverUI.Aside("hud") then return end
 -- ForeverUI: the target's cast bar, under the target frame. The client's TargetFrameSpellBar is
 -- a child of TargetFrame, which ForeverUI hides, so the target's casts showed nowhere.
@@ -248,3 +248,4 @@ for _, event in ipairs({ "PLAYER_TARGET_CHANGED", "CVAR_UPDATE", "UNIT_SPELLCAST
 end
 
 ForeverUI.TargetCastBar = { Frame = frame, Place = place }
+end)

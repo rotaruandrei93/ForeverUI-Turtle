@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: tooltips in camelot's style (SharedTooltipTemplate, TooltipDefaultLayout).
 -- The <Backdrop> of the client templates is replaced by a nine-slice made of the tooltip's
 -- own regions (a child frame would cover the lines), stretched rather than tiled (3.3.5 tiles
@@ -210,3 +210,4 @@ _M.SetScript(watcher, "OnEvent", function()
 	T.Scan()
 end)
 T.watcher = watcher
+end)

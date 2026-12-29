@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 if ForeverUI.Aside("hud") then return end
 -- Bottom of the screen: the micro menu and the bags bar, rebuilt from camelot.
 -- Sources: camelot/MainMenuBarMicroMenu.xml, MicroMenuContainerOverrides.lua (order),
@@ -980,3 +980,4 @@ end
 ForeverUI.MicroButtons = microButtons
 ForeverUI.BagsCells = cells
 ForeverUI.BagsDividers = separators
+end)

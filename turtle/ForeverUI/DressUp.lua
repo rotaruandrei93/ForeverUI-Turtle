@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI: the dressing room (DressUpFrame) in the camelot style (mainline/dressupframes.xml).
 -- The client's model, rotation arrows, buttons and race background are kept and moved; the
 -- 3.3.5 art, portrait and instructions are hidden (camelot shows no instructions). Minimizing
@@ -113,3 +113,4 @@ function D.Skin()
 end
 
 D.Skin()
+end)

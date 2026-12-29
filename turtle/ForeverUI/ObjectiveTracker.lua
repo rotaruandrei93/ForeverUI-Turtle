@@ -1,4 +1,4 @@
-setfenv(1, ForeverUI_Env)
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- ForeverUI for 1.12: camelot's quest tracker, in place of QuestWatchFrame. The client's own watch
 -- list (shift-click in the quest log, automatic watching) decides which quests are in it.
 
@@ -224,3 +224,4 @@ local watcher = CreateFrame("Frame")
 _M.RegisterEvent(watcher, "PLAYER_LOGIN")
 _M.RegisterEvent(watcher, "QUEST_LOG_UPDATE")
 _M.SetScript(watcher, "OnEvent", T.Update)
+end)
