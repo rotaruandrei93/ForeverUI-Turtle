@@ -1,7 +1,7 @@
 ## Interface: 11200
 ## Title: ForeverUI
 ## Notes: One modern interface with all of ShaguTweaks' options, for 1.12 (Turtle WoW). /fui: settings, Ctrl+Shift+Alt: move
-## Version: 3.1-turtle.1
+## Version: 3.2-turtle.1
 ## OptionalDeps: !!!ClassicAPI, BetterCharacterStats, EqMaps, Questline, ShaguDPS, ShaguTweaks
 ## SavedVariables: ForeverUIDB, ShaguTweaks_player_cache, ShaguTweaks_social_cache
 ## SavedVariablesPerCharacter: ShaguTweaks_config, ShaguTweaks_cache
@@ -202,9 +202,21 @@ TradeSkill.lua
 ProfessionsBook.lua
 Loot.lua
 OptionsTexts.lua
+ExtrasTexts.lua
 Tweaks.lua
 Kit.lua
 Effects.lua
+Extras.lua
+MinimapExtras.lua
+UnitExtras.lua
+Compact.lua
+Casting.lua
+KeyBind.lua
+AddOnList.lua
+BagExtras.lua
+Services.lua
+Fading.lua
+Layouts.lua
 Preview.lua
 Options.lua
 NewItems.lua

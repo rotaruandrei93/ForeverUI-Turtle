@@ -84,6 +84,50 @@ local function untrack(index)
 	QuestLog_Update()
 end
 
+-- right click: what can be done with a quest
+local menu = CreateFrame("Frame", "ForeverUITrackerMenu", UIParent, "UIDropDownMenuTemplate")
+menu:Hide()
+local function share(channel)
+	return function()
+		local old = GetQuestLogSelection()
+		SelectQuestLogEntry(menu.quest)
+		if channel then
+			local title, level = GetQuestLogTitle(menu.quest)
+			local text = string.format("[%d] %s", level or 0, title or "")
+			for i = 1, GetNumQuestLeaderBoards(menu.quest) or 0 do
+				local line = GetQuestLogLeaderBoard(i, menu.quest)
+				if line and string.len(text) + string.len(line) < 240 then text = text .. (i == 1 and " - " or ", ") .. line end
+			end
+			SendChatMessage(text, channel)
+		else
+			QuestLogPushQuest()
+		end
+		SelectQuestLogEntry(old)
+	end
+end
+local function fillMenu()
+	local OT = ForeverUI.OptionsTexts
+	local add = _G["UIDropDownMenu_AddButton"]
+	local name = GetQuestLogTitle(menu.quest)
+	add({ text = name, isTitle = 1, notCheckable = 1 })
+	add({ text = OT.trackerOpen, notCheckable = 1, func = function() openQuest(menu.quest) end })
+	add({ text = OT.trackerUntrack, notCheckable = 1, func = function() untrack(menu.quest) end })
+	local old = GetQuestLogSelection()
+	SelectQuestLogEntry(menu.quest)
+	local can = GetQuestLogPushable()
+	SelectQuestLogEntry(old)
+	if can and GetNumPartyMembers() > 0 then add({ text = OT.trackerShare, notCheckable = 1, func = share() }) end
+	if GetNumPartyMembers() > 0 then add({ text = OT.trackerParty, notCheckable = 1, func = share("PARTY") }) end
+	if GetNumRaidMembers() > 0 then add({ text = OT.trackerRaid, notCheckable = 1, func = share("RAID") }) end
+	if IsInGuild() then add({ text = OT.trackerGuild, notCheckable = 1, func = share("GUILD") }) end
+end
+local function openMenu(index)
+	menu.quest = index
+	_G["UIDropDownMenu_Initialize"](menu, fillMenu, "MENU")
+	_G["ToggleDropDownMenu"](1, nil, menu, "cursor", 0, 0)
+end
+T.menu, T.fillMenu = menu, fillMenu
+
 local blocks = {}
 local function createBlock(n)
 	local b = CreateFrame("Button", "ForeverUIObjectiveTrackerBlock" .. n, body)
@@ -95,7 +139,12 @@ local function createBlock(n)
 	b.title:SetPoint("TOPLEFT", b, "TOPLEFT", 0, 0)
 	b.lines = {}
 	local function paint(self, hover)
-		color(self.title, hover and COLOR.headerHover or COLOR.header)
+		local c = not hover and self.level and not (ForeverUIDB and ForeverUIDB.noQuestColors) and GetDifficultyColor(self.level)
+		if c then
+			self.title:SetTextColor(c.r, c.g, c.b)
+		else
+			color(self.title, hover and COLOR.headerHover or COLOR.header)
+		end
 		for _, l in ipairs(self.lines) do
 			color(l.text, l.done and COLOR.finished or (hover and COLOR.normalHover or COLOR.normal))
 		end
@@ -105,7 +154,9 @@ local function createBlock(n)
 	_M.SetScript(b, "OnLeave", function(self) paint(self, false) end)
 	_M.SetScript(b, "OnClick", function(self, button)
 		PlaySound("igMainMenuOptionCheckBoxOn")
-		if button == "RightButton" or IsShiftKeyDown() then
+		if button == "RightButton" then
+			openMenu(self.quest)
+		elseif IsShiftKeyDown() then
 			untrack(self.quest)
 		else
 			openQuest(self.quest)
@@ -154,6 +205,7 @@ function T.Update()
 			local b = blocks[shown] or createBlock(shown)
 			b.quest = index
 			local name, level = GetQuestLogTitle(index)
+			b.level = level
 			b.title:SetText(name or "")
 			local h = height(b.title)
 			local used, done = 0, 0

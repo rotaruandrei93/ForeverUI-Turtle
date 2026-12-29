@@ -34,6 +34,7 @@ local ignoreList = {
   "Clock",
   "Timer",
   "GameTimeFrame",
+  "ForeverUIDial",
   "MinimapToggleButton",
   "ShaguTweaksAddonPanelButton",
   "TWMinimapShopFrame",

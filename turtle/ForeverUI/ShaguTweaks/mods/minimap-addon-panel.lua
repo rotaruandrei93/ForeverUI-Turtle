@@ -19,7 +19,7 @@ local backdrop = {
 local placementScripts = { "OnDragStart", "OnDragStop", "OnUpdate" }
 local excluded = {
   MiniMapWorldMapButton = true, MiniMapBattlefieldFrame = true, MinimapButton = true,
-  MinimapZoneTextButton = true, GameTimeFrame = true, QueueStatusMinimapButton = true,
+  MinimapZoneTextButton = true, GameTimeFrame = true, ForeverUIDial = true, QueueStatusMinimapButton = true,
   MiniMapInstanceDifficulty = true, GuildInstanceDifficulty = true,
 }
 local extraButtons = { "OutfitterMinimapButton", "TrinketMenu_IconFrame", "AtlasCFMButtonFrame", "VCB_BF_MINIMAP_FRAME" }

@@ -360,6 +360,37 @@ def onto(im, w, h):
     return out
 
 
+def compact(piece):
+    """a DragonUI frame without its portrait, on the client's bars (119 x 12, one above the other, 19 for the name)"""
+    im = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "dragonui", "compact-" + piece + ".png")).convert("RGBA")
+    out = canvas(128, 64)
+    warp(out, im, ((124, 0), (132, 3), (134, 4), (384, 123), (386, 124), (394, 127)),
+         ((21, 1), (24, 4), (50, 22), (52, 23), (92, 34.5), (94, 35.5), (114, 47), (116, 48), (124, 52)))
+    return out
+
+
+def outline(im, spread, color):
+    """a soft light around the shape of an image"""
+    a = im.getchannel("A").point(lambda v: 255 if v > 60 else 0)
+    wide = a.filter(ImageFilter.MaxFilter(spread * 2 + 1)).filter(ImageFilter.GaussianBlur(spread / 2))
+    wide = ImageChops.subtract(wide, a.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1)).point(lambda v: v * 9 // 10))
+    flat = Image.new("RGBA", im.size, color + (0,))
+    flat.putalpha(wide)
+    return flat
+
+
+def rounded_mask(frame):
+    """what shows through a round-cornered minimap frame, as the client's mask: white, clear outside"""
+    a = frame.getchannel("A").point(lambda v: 255 if v > 150 else 0)
+    ImageDraw.floodfill(a, (a.width // 2, a.height // 2), 128)
+    hole = a.point(lambda v: 255 if v == 128 else 0).filter(ImageFilter.MaxFilter(7))
+    x1, y1, x2, y2 = hole.getbbox()
+    hole = hole.crop((x1, y1, x2, y2)).resize((256, 256), Image.LANCZOS)
+    out = Image.new("RGBA", (256, 256), (255, 255, 255, 0))
+    out.putalpha(hole)
+    return out
+
+
 def bare_stone(im):
     """the swing bar's stone, gray and light enough to take a color"""
     a = im.getchannel("A")
@@ -411,6 +442,17 @@ def make(src, out, dst):
     files["dragonbreath"], files["eye"] = dragonui("dragonbreath", 512, 256), dragonui("eye", 512, 256)
     for side in ("alliance", "horde"):
         files["battleground-" + side] = dragonui("battleground-" + side, 64, 64)
+    files["dial"], files["pvp"] = dragonui("dial", 256, 128), dragonui("pvp", 256, 128)
+    files["level"], files["marker"] = dragonui("level", 128, 128), dragonui("marker", 128, 64)
+    files["power-fx"] = dragonui("power-fx", 128, 64)
+    rounded = dragonui("minimap-rounded", 512, 512).crop((40, 40, 472, 472))
+    files["minimap-rounded"], files["minimap-mask"] = rounded.convert("RGBa").resize((256, 256), Image.LANCZOS).convert("RGBA"), rounded_mask(rounded)
+    for state in ("standard", "channel", "interrupted"):
+        files["cast-" + state] = dragonui("cast-" + state, 512, 32)
+    files["compact-back"], files["compact-rim"] = compact("back"), compact("rim")
+    files["compact-status"] = outline(compact("back"), 3, (255, 255, 255))
+    for dragon in ("gold", "goldwinged", "silverwinged"):
+        files["compact-" + dragon] = dragonui("compact-" + dragon, 256, 256)
     for name, icon in (("character", None), ("spellbook", "spellbookabilities"), ("talents", "spectalents"), ("quest", "questlog"),
                        ("socials", "guildcommunities"), ("world", "globe"), ("mainmenu", "shop"), ("help", "gamemenu")):
         for state in ("up", "down", "disabled"):

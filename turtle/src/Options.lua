@@ -285,6 +285,14 @@ end
 
 local function section(list, text) add(list, { kind = "section", text = text }) end
 
+-- one that is on only when chosen
+local function wish(list, name, key, after, usable)
+	add(list, { kind = "check", label = T[name], tip = T[name .. "Tip"], get = function() return truthy(db()[key]) end, set = function(on)
+		db()[key] = on or nil
+		if after then after() end
+	end, default = false, usable = usable })
+end
+
 local ICON = "Interface\\Icons\\"
 
 -- A category with a build of its own is always there; the others come with the modules (Tweaks.lua)
@@ -299,6 +307,9 @@ local PAGES = {
 			if ForeverUIDB.noLevelUp then FX.banner:Hide() else FX.LevelUp(UnitLevel("player"), { 24, 18, 1 }) end
 		end), true)
 		check(list, "dragons", hiddenGet("noDragons"), hiddenSet("noDragons", function() ForeverUI.Dragons.Apply() end), true)
+		check(list, "questColors", hiddenGet("noQuestColors"), hiddenSet("noQuestColors", function() ForeverUI.ObjectiveTracker.Update() end), true)
+		wish(list, "acceptFriends", "acceptFriends", ForeverUI.Services.Ask)
+		wish(list, "acceptGuild", "acceptGuild", ForeverUI.Services.Ask)
 		add(list, _G["OptionsFrame"] and { kind = "button", label = T.game, tip = T.gameTip, text = _G["OPTIONS"], click = function()
 			O.Close()
 			ShowUIPanel(_G["OptionsFrame"])
@@ -315,6 +326,22 @@ local PAGES = {
 		add(list, { kind = "button", label = T.reset, tip = T.resetTip, text = T.resetButton, click = function()
 			StaticPopup_Show("FOREVERUI_OPTIONS_RESET")
 		end })
+		local L = ForeverUI.Layouts
+		section(list, T.layouts)
+		local some = function() return L.Chosen() ~= nil end
+		add(list, { kind = "menu", label = T.layoutSaved, tip = T.layoutSavedTip, usable = some, fill = function()
+			local lines = {}
+			for _, name in ipairs(L.Names()) do lines[#lines + 1] = { text = name, value = name } end
+			return lines, L.Chosen()
+		end, pick = function(name) L.chosen = name end })
+		local function button(name, click, usable)
+			add(list, { kind = "button", label = T[name], tip = T[name .. "Tip"], text = T[name .. "Button"], click = click, usable = usable })
+		end
+		button("layoutSave", function() StaticPopup_Show("FOREVERUI_LAYOUT_SAVE") end)
+		button("layoutLoad", function() StaticPopup_Show("FOREVERUI_LAYOUT_LOAD", L.Chosen()) end, some)
+		button("layoutDelete", function() StaticPopup_Show("FOREVERUI_LAYOUT_DELETE", L.Chosen()) end, some)
+		button("layoutExport", function() L.Show(true) end)
+		button("layoutImport", function() L.Show(false) end)
 		section(list, T.sizeSection)
 		local all = ForeverUI_Movables
 		for _, id in ipairs(all.order) do
@@ -336,6 +363,19 @@ local PAGES = {
 		section(list, T.keepKeys)
 		clients(list, { "SHOW_MULTIBAR1_TEXT", "SHOW_MULTIBAR2_TEXT", "SHOW_MULTIBAR3_TEXT", "SHOW_MULTIBAR4_TEXT",
 			"ALWAYS_SHOW_MULTIBARS_TEXT", "LOCK_ACTIONBAR_TEXT" })
+		add(list, { kind = "button", label = T.bind, tip = T.bindTip, text = T.bindButton, click = function() ForeverUI.KeyBind.Start() end })
+		wish(list, "pressCast", "pressCast", ForeverUI.KeyBind.PressCast)
+		section(list, T.fading)
+		local Fading, N = ForeverUI.Fading, ForeverUI.MoverTexts
+		for i, bar in ipairs(Fading.bars) do local bar = bar
+			if _G[bar[1]] then
+				add(list, { kind = "menu", label = N[bar[2]], tip = i == 1 and T.fadingTip or nil, default = "always", fill = function()
+					local lines = {}
+					for _, rule in ipairs(Fading.rules) do lines[#lines + 1] = { text = T["fade_" .. rule], value = rule } end
+					return lines, Fading.Get(bar[1])
+				end, pick = function(rule) Fading.Set(bar[1], rule) end })
+			end
+		end
 		if S.There() then return end
 		check(list, "cooldowns", hiddenGet("hideCooldowns"), hiddenSet("hideCooldowns"), true)
 		check(list, "keys", hiddenGet("hideHotkeys"), hiddenSet("hideHotkeys", O.ApplyBars), true)
@@ -356,6 +396,13 @@ local PAGES = {
 			end
 		end, false)
 		clients(list, { "SHOW_TARGET_OF_TARGET_TEXT", "TARGET_OF_TARGET_STATE_TEXT", "SHOW_BUFF_DURATION_TEXT" })
+		local U = ForeverUI.UnitExtras
+		wish(list, "compact", "compact", ForeverUI.Compact.Apply, ForeverUI.Compact.Usable)
+		check(list, "pvpBadge", hiddenGet("noPvpBadge"), hiddenSet("noPvpBadge", U.Badges), true)
+		check(list, "barMotion", hiddenGet("noBarMotion"), hiddenSet("noBarMotion"), true)
+		wish(list, "partyBuffs", "partyBuffs", U.PartyBuffs)
+		check(list, "castArt", hiddenGet("noCastArt"), hiddenSet("noCastArt", ForeverUI.Casting.Apply), true)
+		wish(list, "gcd", "gcd", ForeverUI.Casting.ApplyGCD)
 	end },
 	{ id = "playerAuras", icon = "Spell_Holy_WordFortitude" },
 	{ id = "targetAuras", icon = "Spell_Shadow_ShadowWordPain" },
@@ -372,12 +419,22 @@ local PAGES = {
 				if not ok then geterrorhandler()(message) end
 			end, true)
 		end
+		local M = ForeverUI.MinimapExtras
+		check(list, "dial", hiddenGet("noDial"), hiddenSet("noDial", M.Place), true)
+		wish(list, "roundMinimap", "roundMinimap", M.Corners, function()
+			local st = S.There()
+			return st and S.Config()[st.T["Minimap Square"]] == 1
+		end)
+		check(list, "pingName", hiddenGet("noPingName"), hiddenSet("noPingName"), true)
+		wish(list, "speed", "speed", M.Speed, M.KnowsSpeed)
 	end },
 	{ id = "names", icon = "INV_Misc_Note_01", build = function(list)
 		if ForeverUI.Effects.Plates then
 			check(list, "plates", hiddenGet("noPlates"), hiddenSet("noPlates", function()
 				ForeverUI.Effects.Plates(not ForeverUIDB.noPlates)
 			end), true)
+			check(list, "plateMark", hiddenGet("noPlateMark"), hiddenSet("noPlateMark"), true)
+			check(list, "plateCast", hiddenGet("noPlateCast"), hiddenSet("noPlateCast"), true)
 		end
 		clients(list, { "SHOW_PLAYER_NAMES", "SHOW_GUILD_NAMES", "SHOW_PLAYER_TITLES", "SHOW_PLAYER_CHALLENGES_TEXT",
 			"SHOW_NPC_NAMES", "SHOW_OWN_NAME" })
@@ -387,6 +444,17 @@ local PAGES = {
 			"PARTY_CHAT_BUBBLES_TEXT", "SHOW_LOOT_SPAM", "AUTO_JOIN_GUILD_CHANNEL", "PROFANITY_FILTER" })
 	end },
 	{ id = "combat", icon = "INV_Sword_04", build = function(list)
+		local U = ForeverUI.UnitExtras
+		wish(list, "lowHealth", "lowHealth", U.LowHealth)
+		local on = function() return truthy(db().lowHealth) end
+		add(list, { kind = "slider", label = T.lowHealthAt, tip = T.lowHealthAtTip, min = 5, max = 90, step = 5, format = percentText,
+			get = U.Threshold, set = function(v)
+				db().lowHealthAt = v
+				U.LowHealth()
+			end, default = 35, usable = on })
+		add(list, { kind = "check", label = T.lowHealthSound, tip = T.lowHealthSoundTip, get = hiddenGet("lowHealthQuiet"),
+			set = hiddenSet("lowHealthQuiet"), default = true, usable = on })
+		add(list, { kind = "button", label = T.lowHealthTest, tip = T.lowHealthTestTip, text = T.startTest, click = U.TestLowHealth })
 		clients(list, { "SHOW_DAMAGE_TEXT", "LOG_PERIODIC_EFFECTS", "SHOW_PET_MELEE_DAMAGE", "SHOW_COMBAT_TEXT_TEXT",
 			"COMBAT_TEXT_FLOAT_MODE_LABEL",
 			"COMBAT_TEXT_SHOW_LOW_HEALTH_MANA_TEXT", "COMBAT_TEXT_SHOW_AURAS_TEXT", "COMBAT_TEXT_SHOW_AURA_FADE_TEXT",
@@ -397,8 +465,14 @@ local PAGES = {
 	{ id = "tooltip", icon = "INV_Misc_Book_09" },
 	{ id = "loot", icon = "INV_Misc_Bag_08", build = function(list)
 		check(list, "newItems", hiddenGet("noNewItems"), hiddenSet("noNewItems", function() ForeverUI.NewItems.Apply() end), true)
+		local G = ForeverUI.BagExtras
+		check(list, "unusable", hiddenGet("noUnusable"), hiddenSet("noUnusable", G.Paint), true)
+		wish(list, "triage", "triage", G.Paint, function() return S.There() and true or false end)
+		check(list, "owners", hiddenGet("noOwners"), hiddenSet("noOwners"), true)
 	end },
-	{ id = "merchant", icon = "INV_Misc_Coin_02" },
+	{ id = "merchant", icon = "INV_Misc_Coin_02", build = function(list)
+		wish(list, "autoRepair", "autoRepair")
+	end },
 	{ group = "groupSystem", id = "macro", icon = "INV_Scroll_03" },
 	{ id = "controls", icon = "Ability_Rogue_Sprint", build = function(list)
 		clients(list, { "MOUSE_SENSITIVITY", "MOUSE_LOOK_SPEED", "INVERT_MOUSE", "MAX_FOLLOW_DIST", "CAMERA_FOLLOWING_STYLE",
@@ -408,6 +482,10 @@ local PAGES = {
 	{ id = "mods", icon = "INV_Misc_Wrench_01" },
 	{ id = "addons", icon = "INV_Gizmo_02", build = function(list)
 		add(list, { kind = "note", text = T.addonsNote })
+		add(list, { kind = "button", label = T.addonList, tip = T.addonListTip, text = T.addonListButton, click = function()
+			O.Close()
+			ForeverUI.AddOnList.Open()
+		end })
 		for _, a in ipairs(ADDONS) do add(list, { kind = "addon", addon = a, label = a.name, tip = T[a.text] }) end
 		add(list, { kind = "button", label = T.reload, tip = T.reloadNote, text = T.reload, click = function() ReloadUI() end })
 	end },

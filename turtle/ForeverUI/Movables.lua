@@ -85,6 +85,9 @@ local function hold(frame, store, key, label, o)
 	return element
 end
 
+-- for the files that make theirs later
+ForeverUI.Hold = hold
+
 -- ------------------------------------------------------------------- Bars
 
 local function relayout()

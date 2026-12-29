@@ -23,7 +23,7 @@ end
 
 local minimapControls = {
   "MinimapBorder", "MinimapZoomIn", "MinimapZoomOut", "MinimapToggleButton",
-  "MinimapZoneTextButton", "MinimapBorderTop", "GameTimeFrame",
+  "MinimapZoneTextButton", "MinimapBorderTop", "GameTimeFrame", "ForeverUIDial",
   "LFTMinimapButton",
   "MinimapClock", "MinimapTimer", "ShaguTweaksMinimapFPS", "ShaguTweaksMinimapLatency",
 }

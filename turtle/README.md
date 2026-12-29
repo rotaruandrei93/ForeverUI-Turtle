@@ -60,6 +60,12 @@ Sound and video stay in the game's own options.
 - The player's frame glows while resting or fighting; combo points sit around the target's portrait.
 - *Names > Forever Nameplates*, *General > Level-Up Banner*, *General > Dragons in the Game Menu* and *Loot & Items > New Item
   Glow* can be turned off.
+- *Layout > Layouts*: keep the places and sizes of everything under a name for all characters, or give them away as a text.
+- `/kb` puts keys on the buttons under the mouse, `/addons` lists the addons (also in the Esc menu), `/tt` whispers to the target.
+- On from the start: day and night dial, PvP badge, animated bars, cast bar colors with latency, target mark and cast bar on
+  nameplates, red for unusable items, who of your characters has an item, quest titles by difficulty.
+- Off until chosen: frames without portrait, party buffs, global cooldown bar, low health warning, rounded square minimap, speed,
+  cast on key press, bars that fade, cheapest items in full bags, automatic repair, joining friends or guild mates.
 - *Swing Timer*, *Wand Timer*, *Personal Resource Display* and *Minimap Square* are off until you turn them on.
 
 ## ShaguTweaks inside
@@ -79,7 +85,8 @@ ClassicAPI 1.25.3 or later; without it, its options are not there and the client
 - [DragonUI](https://github.com/NeticSoul/DragonUI) by NeticSoul and contributors, and
   [EvilTactician's edition](https://github.com/EvilTactician/wow-addon-DragonUI) (MIT): art pieces for the nameplates, the
   level-up banner, the swing timers, the personal resource bars, the square minimap, new items, the game menu's dragons and the
-  battleground and dungeon buttons; layout and timings of these and of the combo points. Licence in `LICENSE-DragonUI.txt`.
+  battleground and dungeon buttons, the day and night dial, the PvP badges, the cast bars, the frames without portrait and the
+  target mark; layout, timings and ideas of these, of the combo points and of what came with 3.2. Licence in `LICENSE-DragonUI.txt`.
 - Interface artwork is (c) Blizzard Entertainment.
 
 ## With other addons
