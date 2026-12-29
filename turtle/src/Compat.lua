@@ -1331,3 +1331,45 @@ set("SetMoneyFrameColor", function(name, r, g, b)
 		return moneyColor(name, r, g, b)
 	end
 end)
+
+-- client functions that 3.3.5 gives the frame to first, and that read it from "this" in 1.12
+local function framed(name)
+	local old = G[name]
+	if type(old) ~= "function" then return end
+	set(name, function(frame, a1, a2, a3, a4, a5, a6)
+		local before = this
+		this = frame
+		-- called through the globals: another addon may have replaced it since
+		local r = G[name](a1, a2, a3, a4, a5, a6)
+		this = before
+		return r
+	end)
+end
+for _, name in ipairs({ "CombatFeedback_Initialize", "CombatFeedback_OnCombatEvent",
+	"CombatFeedback_OnUpdate", "MoneyFrame_SetType" }) do
+	framed(name)
+end
+-- the argument says "the pet" there; a party member is found by the frame's number
+set("PartyMemberBuffTooltip_Update", function(frame)
+	local before = this
+	this = frame
+	PartyMemberBuffTooltip_Update(frame.unit == "pet" and 1 or nil)
+	this = before
+end)
+set("GameTooltip_AddNewbieTip", function(frame, text, r, g, b, newbieText, noNormalText)
+	local before = this
+	this = frame
+	if newbieText then
+		GameTooltip_AddNewbieTip(text, r, g, b, newbieText, noNormalText)
+	elseif text and not noNormalText then
+		-- no beginner's text for this button: 1.12 would fail on it
+		GameTooltip:SetOwner(frame, "ANCHOR_RIGHT")
+		GameTooltip:SetText(text, r, g, b)
+	end
+	this = before
+end)
+set("IsPassiveSpell", IsSpellPassive)
+-- 1.12 cannot take a weapon enchant off
+if not CancelItemTempEnchantment then
+	set("CancelItemTempEnchantment", function() end)
+end

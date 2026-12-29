@@ -991,12 +991,14 @@ StaticPopupDialogs["FOREVERUI_CUSTOMIZE_RESET"] = {
 	button2 = CANCEL,
 	OnAccept = function() C.Reset() end,
 	-- the client's popups sit below our windows: raised above them while shown
-	OnShow = function(self)
+	-- (1.12 gives the dialog as "this", and its data as the argument)
+	OnShow = function()
+		local self = this
 		C.popupStrata = self:GetFrameStrata()
 		self:SetFrameStrata("FULLSCREEN_DIALOG")
 	end,
-	OnHide = function(self)
-		self:SetFrameStrata(C.popupStrata or "DIALOG")
+	OnHide = function()
+		this:SetFrameStrata(C.popupStrata or "DIALOG")
 	end,
 	timeout = 0,
 	whileDead = 1,

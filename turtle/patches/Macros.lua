@@ -32,3 +32,8 @@ end
 	end
 end
 >>>>
+<<<<
+		FauxScrollFrame_OnVerticalScroll(scroll, rowLine * MACRO_ICON_ROW_HEIGHT, MACRO_ICON_ROW_HEIGHT, nil)
+====
+		_G[scroll:GetName() .. "ScrollBar"]:SetValue(rowLine * MACRO_ICON_ROW_HEIGHT)
+>>>>

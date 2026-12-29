@@ -481,7 +481,7 @@ local function tabs(skin)
 			o:SetPoint("TOPLEFT", H.tabs[i - 1], "TOPRIGHT", O.gap, 0)
 		end
 		_M.SetScript(o, "OnClick", function()
-			AuctionFrameTab_OnClick(_G["AuctionFrameTab" .. i])
+			AuctionFrameTab_OnClick(i)
 		end)
 		H.tabs[i] = o
 		ForeverUI.Suppress(_G["AuctionFrameTab" .. i])

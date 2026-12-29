@@ -180,7 +180,7 @@ local function createSkill(list, n)
 			HandleModifiedItemClick(GetTrainerServiceItemLink(self:GetID()))
 			return
 		end
-		ClassTrainerSkillButton_OnClick(self, button)
+		ClassTrainerSkillButton_OnClick(button)
 	end)
 	return b
 end

@@ -28,3 +28,8 @@ end
 	place(BrowseShowOnCharacterText, "LEFT", ShowOnPlayerCheckButton, "RIGHT", 0, 0)
 	place(BrowseSearchButton, "TOPRIGHT", AuctionFrameBrowse, "TOPLEFT", 822, -38)
 >>>>
+<<<<
+			AuctionFrameTab_OnClick(_G["AuctionFrameTab" .. i])
+====
+			AuctionFrameTab_OnClick(i)
+>>>>

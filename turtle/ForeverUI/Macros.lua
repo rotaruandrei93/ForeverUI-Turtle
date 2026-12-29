@@ -394,7 +394,7 @@ function M.Realign()
 		local last = math.floor((total - 1) / P.perRow)
 		local rowLine = math.floor((match - 1) / P.perRow)
 		rowLine = math.max(0, math.min(rowLine, last - (P.rowLines - 1)))
-		FauxScrollFrame_OnVerticalScroll(scroll, rowLine * MACRO_ICON_ROW_HEIGHT, MACRO_ICON_ROW_HEIGHT, nil)
+		_G[scroll:GetName() .. "ScrollBar"]:SetValue(rowLine * MACRO_ICON_ROW_HEIGHT)
 	end
 	M.Fill()
 end

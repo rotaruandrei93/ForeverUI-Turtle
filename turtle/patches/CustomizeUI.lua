@@ -21,3 +21,19 @@
 		handle:SetHeight(19)
 	end
 >>>>
+<<<<
+	OnShow = function(self)
+		C.popupStrata = self:GetFrameStrata()
+====
+	-- (1.12 gives the dialog as "this", and its data as the argument)
+	OnShow = function()
+		local self = this
+		C.popupStrata = self:GetFrameStrata()
+>>>>
+<<<<
+	OnHide = function(self)
+		self:SetFrameStrata(C.popupStrata or "DIALOG")
+====
+	OnHide = function()
+		this:SetFrameStrata(C.popupStrata or "DIALOG")
+>>>>
