@@ -146,6 +146,8 @@ def main(root, out):
     have |= health_fills(src, dst)
     import skin
     have |= skin.make(src, out, dst)
+    import kit
+    have |= kit.make(os.path.join(dst, "ui"))
     for d, _, files in os.walk(dst):
         for f in files:
             if os.path.normpath(os.path.join(d, f)) not in have:

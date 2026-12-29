@@ -63,13 +63,9 @@ ForeverUI.AddTexts("ruRU", {
 
 	-- Layout.lua
 	LAYOUT_EDIT_MODE_COMBAT = "режим редактирования недоступен в бою.",
-	LAYOUT_HELP = "команды: /fui (режим редактирования), /fui reset [элемент], /fui list, /fui scale 64-100, /fui cooldowns, /fui settings",
-	TWEAKS_ABSENT = "ShaguTweaks не загружен.",
-	TWEAKS_KEPT = "после перезагрузки (/rl) панели, рамки и миникарта будут от ShaguTweaks, в стиле Forever.",
-	TWEAKS_SKIPPED = "после перезагрузки (/rl) панели, рамки и миникарта будут от ForeverUI.",
+	LAYOUT_HELP = "команды: /fui (настройки), удерживайте Ctrl+Shift+Alt для перемещения, /fui reset [элемент], /fui list, /fui scale 64-100, /fui cooldowns",
 	COOLDOWNS_ON = "время восстановления показано (со следующего применения).",
 	COOLDOWNS_OFF = "время восстановления скрыто.",
-	SCALE_LABEL = "Размер интерфейса",
 	SCALE_FIRST = "размер интерфейса для этого экрана: %d%%. Изменить: /fui scale 64-100 или /fui.",
 	SCALE_NOW = "размер интерфейса: %d%% (/fui scale 64-100)",
 	LAYOUT_LIST_HEADER = "зарегистрированные элементы:",

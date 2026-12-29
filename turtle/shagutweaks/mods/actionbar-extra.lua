@@ -17,7 +17,7 @@ local nativeButtonPrefixes = {
 }
 local item, spell
 local attacking, repeating
-local buttonSize, spacing = 36, 6
+local buttonSize, spacing = ForeverUI_BUTTON, ForeverUI_GAP -- src/Start.lua
 local buttonCount = 12
 local filledTexture = "Interface\\Buttons\\UI-Quickslot2"
 local emptyTexture = "Interface\\Buttons\\UI-Quickslot"

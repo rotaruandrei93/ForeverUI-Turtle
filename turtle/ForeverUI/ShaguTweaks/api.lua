@@ -435,11 +435,6 @@ API.IsAltKeyDown = function()
   return (_G.IsLeftAltKeyDown() or _G.IsRightAltKeyDown()) and true or false
 end
 
--- All frame movers/previews use the same three-key chord.
-API.AreMoveModifiersDown = function()
-  return API.IsShiftKeyDown() and API.IsControlKeyDown() and API.IsAltKeyDown()
-end
-
 -- Direct item IDs avoid a class of Turtle WoW custom-item failures caused by
 -- relying exclusively on legacy item-link parsing.
 local function GetItemIDFromLink(link)

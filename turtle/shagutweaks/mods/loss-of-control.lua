@@ -170,14 +170,11 @@ local function RestorePosition()
   end
 end
 
-local ModifiersDown = ShaguTweaks.API.AreMoveModifiersDown
-
--- Hold Ctrl+Shift+Alt to show a preview and drag the alert.
+-- The preview shown while the interface is being arranged.
 local function SetUnlocked(on)
   if S.unlocked == on then return end
   local f = S.frame
   S.unlocked = on
-  f:EnableMouse(on)
 
   if on then
     StopTiming()
@@ -190,11 +187,10 @@ local function SetUnlocked(on)
     f.bar:SetWidth(BAR_WIDTH)
     f.bar:Show()
     f.title:SetText(T["Stunned"])
-    f.detail:SetText(T["Drag to move, right-click to reset"])
+    f.detail:SetText("")
     f.time:SetText("8.0")
     f:Show()
   else
-    f:StopMovingOrSizing()
     f:Hide()
     Refresh()
   end
@@ -278,29 +274,11 @@ local function CreateAlert()
   f.bar:SetHeight(4)
   f.bar:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", ICON + 20, 10)
 
-  f:SetScript("OnMouseDown", function()
-    if arg1 == "LeftButton" then this:StartMoving() end
-  end)
-  f:SetScript("OnMouseUp", function()
-    this:StopMovingOrSizing()
-    ShaguTweaks_config = ShaguTweaks_config or {}
-    if arg1 == "RightButton" then
-      ShaguTweaks_config[POSITION_KEY] = nil
-    else
-      ShaguTweaks_config[POSITION_KEY] = { this:GetLeft(), this:GetBottom() }
-    end
-    RestorePosition()
-  end)
+  ForeverUI_MovableKey("lossofcontrol", T["Loss of Control"], f, POSITION_KEY, RestorePosition, SetUnlocked)
 
 
   S.events = CreateFrame("Frame")
-  S.events:SetScript("OnEvent", function()
-    if event == "MODIFIER_STATE_CHANGED" then
-      SetUnlocked(ModifiersDown())
-    else
-      Refresh()
-    end
-  end)
+  S.events:SetScript("OnEvent", function() Refresh() end)
 
   ApplyTheme()
   RestorePosition()
@@ -312,7 +290,6 @@ module.enable = function(self)
   S.events:RegisterEvent("LOSS_OF_CONTROL_ADDED")
   S.events:RegisterEvent("LOSS_OF_CONTROL_UPDATE")
   S.events:RegisterEvent("PLAYER_ENTERING_WORLD")
-  S.events:RegisterEvent("MODIFIER_STATE_CHANGED")
 
   SLASH_SHAGULOSSOFCONTROL1 = "/lossofcontrol"
   SlashCmdList["SHAGULOSSOFCONTROL"] = function(msg)

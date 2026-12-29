@@ -4,7 +4,7 @@ local hooksecurefunc = hooksecurefunc or ShaguTweaks.hooksecurefunc
 
 local module = ShaguTweaks:register({
   title = T["Reduced Action Bar Size"],
-  description = T["Reduces the actionbar size by removing the bag panel and microbar. Hold Ctrl+Shift+Alt to move action, pet, stance, XP and reputation bars; right-click a marker to reset it."],
+  description = T["Reduces the actionbar size by removing the bag panel and microbar."],
   expansions = { ["vanilla"] = true },
   category = T["Action Bar"],
   enabled = nil,
@@ -29,8 +29,6 @@ module.enable = function(self)
 
     if texture and texture == 1 and frame.SetTexture then
       frame:SetTexture("")
-    elseif texture and texture == 2 and frame.SetNormalTexture then
-      frame:SetNormalTexture("")
     else
       frame:ClearAllPoints()
       frame.Show = function() return end
@@ -66,16 +64,6 @@ module.enable = function(self)
     SlidingActionBarTexture0, SlidingActionBarTexture1,
   }
 
-  -- button textures that shall be set empty
-  local normtextures = {
-    ShapeshiftButton1, ShapeshiftButton2,
-    ShapeshiftButton3, ShapeshiftButton4,
-    ShapeshiftButton5, ShapeshiftButton6,
-    ShapeshiftButton7, ShapeshiftButton8,
-    ShapeshiftButton9, ShapeshiftButton10,
-    ShapeshiftButton11, ShapeshiftButton12,
-  }
-
   -- elements that shall be resized to 511px
   local resizes = {
     MainMenuBar, MainMenuExpBar, MainMenuBarMaxLevelBar,
@@ -87,7 +75,6 @@ module.enable = function(self)
 
   -- clear textures
   for id, frame in pairs(textures) do hide(frame, 1) end
-  for id, frame in pairs(normtextures) do hide(frame, 2) end
 
   -- resize actionbar
   for id, frame in pairs(resizes) do frame:SetWidth(511) end
@@ -126,11 +113,8 @@ module.enable = function(self)
   local function UpdateActionBarPositions()
     local expVisible = MainMenuExpBar:IsVisible()
     local reputationVisible = ReputationWatchBar:IsVisible()
-    local movers = ShaguTweaks.ActionBarMovers
-    if movers then
-      expVisible = expVisible and not movers.IsMoved("MainMenuExpBar")
-      reputationVisible = reputationVisible and not movers.IsMoved("ReputationWatchBar")
-    end
+    expVisible = expVisible and not ForeverUI_IsMoved("MainMenuExpBar")
+    reputationVisible = reputationVisible and not ForeverUI_IsMoved("ReputationWatchBar")
     local bottomLeftVisible = MultiBarBottomLeft:IsVisible()
     local bottomRightVisible = MultiBarBottomRight:IsVisible()
     local shapeshiftVisible = ShapeshiftBarFrame:IsVisible()
@@ -168,8 +152,8 @@ module.enable = function(self)
     local anchor = MainMenuBarArtFrame
     anchor = bottomLeftVisible and MultiBarBottomLeft or anchor
     anchor = bottomRightVisible and MultiBarBottomRight or anchor
-    local pet_offset = petVisible and 40 or 0
-    local stance_offset = shapeshiftVisible and 40 or 0
+    local pet_offset = petVisible and ForeverUI_BUTTON + 10 or 0
+    local stance_offset = shapeshiftVisible and ForeverUI_BUTTON + 10 or 0
     CastingBarFrame:SetPoint("BOTTOM", anchor, "TOP", 0, 10 + pet_offset + stance_offset)
   end
 
@@ -190,5 +174,4 @@ module.enable = function(self)
   for i = 1, 5 do
     _G["ContainerFrame" .. i .. "PortraitButton"]:SetScript("OnClick", ReplaceBag)
   end
-  ShaguTweaks.EnableActionBarMovers()
 end

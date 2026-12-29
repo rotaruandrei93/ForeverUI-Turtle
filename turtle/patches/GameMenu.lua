@@ -66,5 +66,4 @@ local FONTS = { GameFontHighlight, GameFontHighlight, GameFontDisable }
 		{ _G["ForeverUIGameMenuButtonCustomize"] },
 ====
 		{ _G["ForeverUIGameMenuButtonSettings"] or false },
-		{ _G["ForeverUIGameMenuButtonCustomize"] },
 >>>>

@@ -1,0 +1,92 @@
+-- Forever Eagles and Vultures: the statues at both ends of the main bar. One pair for every layout
+-- of the bar: they sit where the client's gryphons would (which stay, unseen, to say where),
+-- grow with the bar, can be resized, hidden and moved like everything else. A choice shows at once.
+-- Kept in ShaguTweaks_config.EndCaps = { style, scale, left = { x, y }, right = { x, y } }.
+
+local ForeverUI = ForeverUI or {}
+_G.ForeverUI = ForeverUI
+
+local E = { styles = { "faction", "eagle", "vulture", "hidden" } }
+ForeverUI.Eagles = E
+
+local N = ForeverUI.MoverTexts
+local ART = "Interface\\AddOns\\ForeverUI\\art\\skin\\"
+local FILES = { eagle = ART .. "gryphon", vulture = ART .. "wyvern" }
+local SIZE = 128
+
+ShaguTweaks_config = ShaguTweaks_config or {}
+local C = ShaguTweaks_config
+C.EndCaps = C.EndCaps or {}
+local saved = C.EndCaps
+
+function E.Style() return saved.style or "faction" end
+function E.Scale() return saved.scale or 1 end
+
+-- file of a style, nil for hidden
+function E.File(style)
+	if style == "faction" then style = UnitFactionGroup("player") == "Horde" and "vulture" or "eagle" end
+	return FILES[style]
+end
+
+local sides = {}
+for _, side in ipairs({ "Left", "Right" }) do local side = side
+	local client = _G["MainMenuBar" .. side .. "EndCap"]
+	local f = CreateFrame("Frame", "ForeverUI" .. side .. "Eagle", MainMenuBarArtFrame)
+	f:SetFrameLevel(MainMenuBarArtFrame:GetFrameLevel())
+	f.art = f:CreateTexture(nil, "OVERLAY")
+	f.art:SetAllPoints(f)
+	if side == "Right" then f.art:SetTexCoord(1, 0, 0, 1) end
+	client:SetAlpha(0)
+	local key = string.lower(side)
+	f.place = function()
+		f:ClearAllPoints()
+		if saved[key] then
+			f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", saved[key][1], saved[key][2])
+		else
+			f:SetPoint("BOTTOM", client, "BOTTOM", 0, 0)
+		end
+	end
+	sides[#sides + 1] = f
+	ForeverUI_Movable("eagle" .. key, { label = N["eagle" .. side], frame = f,
+		shown = function() return f:IsVisible() end,
+		moved = function() return saved[key] ~= nil end,
+		move = function(left, top)
+			saved[key] = { left, top }
+			f.place()
+		end,
+		reset = function()
+			saved[key] = nil
+			f.place()
+		end,
+		scale = { get = E.Scale, set = function(v) E.SetScale(v) end } })
+end
+
+function E.Apply()
+	local file = E.File(E.Style())
+	for _, f in ipairs(sides) do
+		f:SetWidth(SIZE * E.Scale())
+		f:SetHeight(SIZE * E.Scale())
+		f.place()
+		if file then
+			f.art:SetTexture(file)
+			f:Show()
+		else
+			f:Hide()
+		end
+	end
+end
+
+function E.SetStyle(style)
+	saved.style = style
+	E.Apply()
+end
+
+function E.SetScale(scale)
+	saved.scale = scale ~= 1 and scale or nil
+	E.Apply()
+end
+
+E.Apply()
+local watcher = CreateFrame("Frame")
+watcher:RegisterEvent("PLAYER_ENTERING_WORLD")
+watcher:SetScript("OnEvent", E.Apply)

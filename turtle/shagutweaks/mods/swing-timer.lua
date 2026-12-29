@@ -123,8 +123,6 @@ local function ReconcileQueue()
   if S.queuedSeen then ClearQueue() end
 end
 
-local ModifiersDown = ShaguTweaks.API.AreMoveModifiersDown
-
 local function HasOffhandWeapon()
   local items = _G.C_Item
   if items and items.GetItemInventoryType then
@@ -335,23 +333,8 @@ local function CreateBar(key)
   -- timer or mover preview appears, without an idle update or recolor scan.
   bar:SetScript("OnShow", function() ThemeBar(this) end)
 
-  -- Each bar is dragged on its own while the preview is up.
   bar:SetMovable(true)
   bar:SetClampedToScreen(true)
-  bar:EnableMouse(false)
-  bar:SetScript("OnMouseDown", function()
-    if arg1 == "LeftButton" then this:StartMoving() end
-  end)
-  bar:SetScript("OnMouseUp", function()
-    this:StopMovingOrSizing()
-    ShaguTweaks_config = ShaguTweaks_config or {}
-    if arg1 == "RightButton" then
-      ShaguTweaks_config["SwingTimerPosition_" .. this.key] = nil
-    else
-      ShaguTweaks_config["SwingTimerPosition_" .. this.key] = { this:GetLeft(), this:GetBottom() }
-    end
-    Layout()
-  end)
 
   bar.key = key
   bar.slot = SLOTS[key]
@@ -361,17 +344,14 @@ local function CreateBar(key)
   return bar
 end
 
--- Hold Ctrl+Shift+Alt to show every enabled bar and drag each one on its own;
--- right-click a bar to put just that one back.
+-- Every enabled bar, shown while the interface is being arranged.
 local function SetPreview(on)
   if S.preview == on then return end
   S.preview = on
 
   for i = 1, 3 do
     local bar = S.bars[ORDER[i]]
-    bar:EnableMouse(on)
     if not on then
-      bar:StopMovingOrSizing()
       bar.spark:ClearAllPoints()
       bar.spark:SetPoint("CENTER", bar:GetStatusBarTexture(), "RIGHT", 0, bar.sparkY)
     end
@@ -402,9 +382,9 @@ ShaguTweaks.FreezeSwingBars = function()
   if not S.container then return end
   for i = 1, 3 do
     local bar = S.bars[ORDER[i]]
-    local key = "SwingTimerPosition_" .. bar.key
-    local left, bottom = bar:GetLeft(), bar:GetBottom()
-    if bar:IsShown() and left and bottom and not BarPosition(bar.key) then
+    local key = "SwingTimerPosition_" .. ORDER[i]
+    local left, bottom = bar and bar:GetLeft(), bar and bar:GetBottom()
+    if left and bar:IsShown() and bottom and not BarPosition(bar.key) then
       ShaguTweaks_config = ShaguTweaks_config or {}
       ShaguTweaks_config[key] = { left, bottom }
     end
@@ -507,9 +487,6 @@ local function CreateCore()
       end
       Layout()
 
-    elseif event == "MODIFIER_STATE_CHANGED" then
-      SetPreview(ModifiersDown() and true or false)
-
     elseif event == "PLAYER_DEAD" then
       ClearQueue()
       ResetAll()
@@ -523,12 +500,19 @@ local function CreateCore()
     StopWaitingBars(); UpdateColors()
   end)
 
+  for i = 1, 3 do
+    local bar = S.bars[ORDER[i]]
+    -- each on its own; the others stay on the stack
+    ForeverUI_MovableKey("swing" .. bar.key, PREVIEW[bar.key], bar, "SwingTimerPosition_" .. bar.key, Layout, SetPreview,
+      function() return Wanted(bar) end)
+  end
+
   local events = {
     "PLAYER_SWING", "PLAYER_SWING_RANGE_UPDATE", "PLAYER_TARGET_CHANGED",
     "PLAYER_ENTER_COMBAT", "PLAYER_LEAVE_COMBAT",
     "START_AUTOREPEAT_SPELL", "STOP_AUTOREPEAT_SPELL",
     "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED",
-    "PLAYER_DEAD", "PLAYER_ENTERING_WORLD", "MODIFIER_STATE_CHANGED",
+    "PLAYER_DEAD", "PLAYER_ENTERING_WORLD",
     "START_AUTOATTACK", "STOP_AUTOATTACK",
   }
   for i = 1, table.getn(events) do S.events:RegisterEvent(events[i]) end

@@ -34,7 +34,7 @@ PlayerAuras.groupBuffs = {
 
 local module = ShaguTweaks:register({
   title = TITLE,
-  description = T["Replaces your buff, debuff and weapon enchant icons. Right-click a buff to cancel it, or hold Shift over it to see who nearby is missing it. Hold Ctrl+Shift+Alt to drag a group; right-click with those keys held to reset it. Type /playerauras test to preview the layout."],
+  description = T["Replaces your buff, debuff and weapon enchant icons. Right-click a buff to cancel it, or hold Shift over it to see who nearby is missing it. Type /playerauras test to preview the layout."],
   expansions = { ["vanilla"] = true },
   category = TITLE,
   enabled = nil,
@@ -140,23 +140,23 @@ local buttonsByID, changedIDs = {}, {}
 local activeTimers, activeTimerCount, flashCount, timerElapsed = {}, 0, 0, 0
 local allHaveIDs, fullRefresh
 local hovered, tooltipActive, tooltipElapsed = nil, false, 0
-local drag, sweeps = {}, nil
+local sweeps
 
 local testMode, testBuffs, testDebuffs, testStart = false, MAX_BUFFS, MAX_DEBUFFS, 0
 
-local buffs = { key = "buffs", prefix = "ShaguTweaksPlayerBuff", max = MAX_BUFFS,
+local buffs = { key = "buffs", title = BUFFS, prefix = "ShaguTweaksPlayerBuff", max = MAX_BUFFS,
   sizeField = "buffSize", perRowField = "buffsPerRow" }
-local debuffs = { key = "debuffs", prefix = "ShaguTweaksPlayerDebuff", max = MAX_DEBUFFS,
+local debuffs = { key = "debuffs", title = DEBUFFS, prefix = "ShaguTweaksPlayerDebuff", max = MAX_DEBUFFS,
   sizeField = "debuffSize", perRowField = "debuffsPerRow" }
-local weapons = { key = "weapons", prefix = "ShaguTweaksPlayerWeapon", max = 2,
+local weapons = { key = "weapons", title = WEAPONS, prefix = "ShaguTweaksPlayerWeapon", max = 2,
   sizeField = "weaponSize" }
-local book = { key = "consolidated", max = 1, sizeField = "buffSize", buttons = {}, count = 0 }
+local book = { key = "consolidated", title = T["Consolidated Buffs"], max = 1, sizeField = "buffSize", buttons = {}, count = 0 }
 local movable = { buffs, debuffs, weapons, book }
 
 local OnUpdate
 
 local function RefreshDriver()
-  local needed = (fullRefresh or drag.group or activeTimerCount > 0 or next(changedIDs)
+  local needed = (fullRefresh or activeTimerCount > 0 or next(changedIDs)
     or hovered and tooltipActive or lists.IsPopupOpen() or lists.WantsGroup()) and true or false
   if running == needed then return end
   running = needed
@@ -342,7 +342,6 @@ PlayerAuras.RefreshTooltip = function(button)
 end
 
 local function ButtonOnEnter()
-  if drag.group then return end
   hovered = this
   GameTooltip:SetOwner(this, "ANCHOR_BOTTOMLEFT")
   ShowTooltip(this)
@@ -448,63 +447,46 @@ local function LayoutGroups()
   end
 end
 
-local function MoveTarget(button)
-  if IsInline(button.group) then return buffs end
-  return button.group.frame and button.group
-end
-
-local function StopDrag()
-  drag.group, drag.button = nil, nil
-  sweeps.SetDragging(false)
-  QueueRefresh()
-end
-
-local function MoveDrag()
-  local x, y = GetCursorPosition()
-  local scale = UIParent:GetEffectiveScale()
-  local saved = positions[drag.group.key] or {}
-  positions[drag.group.key] = saved
-  saved.x = drag.x + (x - drag.cursorX) / scale
-  saved.y = drag.y + (y - drag.cursorY) / scale
-  PlaceGroup(drag.group, saved.x, saved.y)
-  drag.group.frame:GetLeft()
-  lists.ResolvePopup()
-end
-
 sweeps = Auras.CreateSweeps(function(sweep, button)
   sweep:SetAllPoints(button)
 end, function()
-  if drag.group and drag.button:IsShown() then MoveDrag() end
+  for _, group in ipairs(movable) do if group.frame then group.frame:GetLeft() end end
 end)
-
-local function ButtonOnDragStart()
-  if drag.group or not API.AreMoveModifiersDown() then return end
-  local group = MoveTarget(this)
-  if not group then return end
-  drag.group, drag.button = group, this
-  drag.cursorX, drag.cursorY = GetCursorPosition()
-  drag.x, drag.y = group.x, group.y
-  if GameTooltip:IsOwned(this) then GameTooltip:Hide() end
-  sweeps.SetDragging(true)
-  RefreshDriver()
-end
-
-local function ButtonOnDragStop()
-  if drag.button ~= this then return end
-  if this:IsShown() then MoveDrag() end
-  StopDrag()
-end
 
 local function ResetGroup(group)
   positions[group.key] = nil
-  if drag.group == group then StopDrag() else QueueRefresh() end
+  QueueRefresh()
+end
+
+-- One group of icons (src/Mover.lua); its place is kept as an offset from the corner of the screen
+local function DeclareGroup(group)
+  ForeverUI_Movable("aura" .. group.key, { label = group.title, frame = function() return group.frame end,
+    shown = function() return PlayerAuras.active and group.frame and not IsInline(group) end,
+    parts = function()
+      if group.count == 0 then return { group.frame } end
+      local list = {}
+      for index = 1, group.count do list[index] = group.buttons[index] end
+      return list
+    end,
+    moved = function() return positions[group.key] ~= nil end,
+    start = function() sweeps.SetDragging(true) end,
+    move = function(left, top)
+      local frame = group.frame
+      local scale = frame:GetEffectiveScale() / UIParent:GetEffectiveScale()
+      positions[group.key] = { x = (left + frame:GetWidth()) * scale - UIParent:GetRight(), y = top * scale - UIParent:GetTop() }
+      PlaceGroup(group, positions[group.key].x, positions[group.key].y)
+      frame:GetLeft()
+      lists.ResolvePopup()
+    end,
+    done = function()
+      sweeps.SetDragging(false)
+      QueueRefresh()
+    end,
+    reset = function() ResetGroup(group) end })
 end
 
 local function ButtonOnClick()
-  if API.AreMoveModifiersDown() then
-    local group = MoveTarget(this)
-    if group then ResetGroup(group) end
-  elseif this.missing then
+  if this.missing then
     if API.IsShiftKeyDown() then lists.ClickMissing(this, arg1) end
   elseif testMode or this.filter ~= "HELPFUL" then
     return
@@ -542,10 +524,7 @@ PlayerAuras.CreateButton = function(group, name, parent)
   button.border:Hide()
 
   button:RegisterForClicks("RightButtonUp")
-  button:RegisterForDrag("LeftButton")
   button:SetScript("OnClick", ButtonOnClick)
-  button:SetScript("OnDragStart", ButtonOnDragStart)
-  button:SetScript("OnDragStop", ButtonOnDragStop)
   button:SetScript("OnEnter", ButtonOnEnter)
   button:SetScript("OnLeave", ButtonOnLeave)
   if ShaguTweaks.DarkenFrame then ShaguTweaks.DarkenFrame(button) end
@@ -685,11 +664,6 @@ end
 
 OnUpdate = function()
   local elapsed, now = arg1 or 0, GetTime()
-  if drag.group then
-    if drag.button:IsShown() then MoveDrag() end
-    if not API.AreMoveModifiersDown() or not drag.button:IsShown() then StopDrag() end
-  end
-
   if fullRefresh or lists.UpdateGroup() or next(changedIDs) and not UpdateChangedAuras() then
     UpdateAuras()
     return
@@ -849,6 +823,7 @@ module.enable = function()
   Create()
   HideStockAuras()
   PlayerAuras.active = true
+  for _, group in ipairs(movable) do DeclareGroup(group) end
   driver:SetScript("OnEvent", OnEvent)
   API.RegisterUnitEvent(driver, "UNIT_AURA_DELTA", "player")
   driver:RegisterEvent("WEAPON_ENCHANT_CHANGED")

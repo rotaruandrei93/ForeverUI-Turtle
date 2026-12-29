@@ -114,19 +114,15 @@ local function RestorePosition()
   end
 end
 
-local ModifiersDown = ShaguTweaks.API.AreMoveModifiersDown
-
--- Hold Ctrl+Shift+Alt to show four preview icons and drag them.
+-- Four icons shown while the interface is being arranged.
 local function SetUnlocked(on)
   if S.unlocked == on then return end
   S.unlocked = on
-  S.frame:EnableMouse(on)
 
   if on then
     for slot = 1, 4 do
       local b = S.buttons[slot]
       StopButton(b)
-      b:EnableMouse(false) -- let the drag reach the container
       b.icon:SetTexture(PREVIEW_ICONS[slot])
       b.time:SetText(FormatTime(60 - slot * 10))
       b.time:SetTextColor(1, 1, 1)
@@ -136,8 +132,7 @@ local function SetUnlocked(on)
     Layout()
     S.frame:Show()
   else
-    S.frame:StopMovingOrSizing()
-    for slot = 1, 4 do S.buttons[slot]:EnableMouse(true); S.buttons[slot]:Hide() end
+    for slot = 1, 4 do S.buttons[slot]:Hide() end
     S.frame:Hide()
     Refresh()
   end
@@ -229,29 +224,11 @@ local function CreateTimers()
 
   for slot = 1, 4 do CreateButton(slot) end
 
-  f:SetScript("OnMouseDown", function()
-    if arg1 == "LeftButton" then this:StartMoving() end
-  end)
-  f:SetScript("OnMouseUp", function()
-    this:StopMovingOrSizing()
-    ShaguTweaks_config = ShaguTweaks_config or {}
-    if arg1 == "RightButton" then
-      ShaguTweaks_config[POSITION_KEY] = nil
-    else
-      ShaguTweaks_config[POSITION_KEY] = { this:GetLeft(), this:GetBottom() }
-    end
-    RestorePosition()
-  end)
+  ForeverUI_MovableKey("totems", T["Totem Timers"], f, POSITION_KEY, RestorePosition, SetUnlocked)
 
 
   S.events = CreateFrame("Frame")
-  S.events:SetScript("OnEvent", function()
-    if event == "MODIFIER_STATE_CHANGED" then
-      SetUnlocked(ModifiersDown())
-    else
-      Refresh()
-    end
-  end)
+  S.events:SetScript("OnEvent", function() Refresh() end)
 
   RestorePosition()
 end
@@ -264,7 +241,6 @@ module.enable = function(self)
 
   S.events:RegisterEvent("PLAYER_TOTEM_UPDATE")
   S.events:RegisterEvent("PLAYER_ENTERING_WORLD")
-  S.events:RegisterEvent("MODIFIER_STATE_CHANGED")
 
   SLASH_SHAGUTOTEMTIMERS1 = "/totemtimers"
   SlashCmdList["SHAGUTOTEMTIMERS"] = function(msg)

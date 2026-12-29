@@ -21,7 +21,7 @@ local texture_removals = {
 
 local actionbars = {
   "Action", "BonusAction", "MultiBarBottomLeft", "MultiBarBottomRight",
-  "MultiBarLeft", "MultiBarRight", "Shapeshift"
+  "MultiBarLeft", "MultiBarRight", "Shapeshift", "PetAction"
 }
 
 local slotBorder = { r=.7, g=.7, b=.7, a=1 }
@@ -41,7 +41,7 @@ module.enable = function(self)
   for _, prefix in ipairs(actionbars) do
     for i = 1, NUM_ACTIONBAR_BUTTONS do
       local button = _G[prefix .. "Button" .. i]
-      local texture = _G[prefix.."Button"..i.."NormalTexture"]
+      local texture = _G[prefix.."Button"..i.."NormalTexture2"] or _G[prefix.."Button"..i.."NormalTexture"]
 
       if button and texture then
         StyleFloatingActionButton(button, texture)

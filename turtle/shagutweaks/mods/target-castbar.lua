@@ -237,10 +237,9 @@ local function RefreshCast()
   castbar.expiry = _G.C_Timer.NewTimer(math.max(0, castbar.endTime - GetTime()), ExpireCast)
 end
 
--- Hold Ctrl+Shift+Alt to show a marker where the bar goes and drag it; the
--- offset from the target frame is saved, so the bar follows the frame when it
--- is moved. Right-click the marker to go back to the automatic position.
--- The marker lives on UIParent because the bar itself hides with the target frame.
+-- A copy of the bar, shown while the interface is being arranged. Its offset from the target frame
+-- is what is saved, so the bar follows the frame when that is moved. The copy lives on UIParent
+-- because the bar itself hides with the target frame.
 local mover
 
 local function PlaceMover()
@@ -274,9 +273,6 @@ local function CreateMover()
   mover:SetStatusBarColor(1, .8, 0)
   mover:SetMinMaxValues(0, 1)
   mover:SetValue(1)
-  mover:SetMovable(true)
-  mover:SetClampedToScreen(true)
-  mover:EnableMouse(true)
   mover:Hide()
 
   mover.bg = mover:CreateTexture(nil, "BACKGROUND")
@@ -305,24 +301,6 @@ local function CreateMover()
   mover.icon.texture:SetTexture("Interface\\Icons\\Spell_Shadow_ShadowBolt")
   mover.icon.texture:SetTexCoord(.08, .92, .08, .92)
 
-  mover:SetScript("OnMouseDown", function()
-    if arg1 == "LeftButton" then
-      this.moving = true
-      this:StartMoving()
-    end
-  end)
-  mover:SetScript("OnMouseUp", function()
-    this.moving = nil
-    this:StopMovingOrSizing()
-    if arg1 == "RightButton" then
-      if ShaguTweaks_config then ShaguTweaks_config[POSITION_KEY] = nil end
-    else
-      SaveMoverPosition()
-    end
-    castbar.positionX = nil
-    UpdatePosition()
-    PlaceMover()
-  end)
 end
 
 local function SetPreview(on)
@@ -333,13 +311,32 @@ local function SetPreview(on)
     PlaceMover()
     mover:Show()
   elseif mover then
-    mover.moving = nil
-    mover:StopMovingOrSizing()
     mover:Hide()
   end
 end
 
-local ModifiersDown = ShaguTweaks.API.AreMoveModifiersDown
+ForeverUI_Movable("targetcastbar", {
+  label = T["Enemy Castbar"],
+  usable = function() return ShaguTweaks_config[module.title] == 1 end,
+  frame = function() return mover end,
+  shown = function() return mover ~= nil end,
+  follow = function() if mover then PlaceMover() end end,
+  preview = SetPreview,
+  moved = function() return ShaguTweaks_config[POSITION_KEY] ~= nil end,
+  move = function(left, top, bottom)
+    mover:ClearAllPoints()
+    mover:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", left, bottom)
+    SaveMoverPosition()
+    castbar.positionX = nil
+    UpdatePosition()
+  end,
+  reset = function()
+    ShaguTweaks_config[POSITION_KEY] = nil
+    castbar.positionX = nil
+    UpdatePosition()
+    PlaceMover()
+  end,
+})
 
 module.enable = function(self)
   local castEvents = {
@@ -371,7 +368,6 @@ module.enable = function(self)
 
   local listener = CreateFrame("Frame")
   listener:RegisterEvent("PLAYER_TARGET_CHANGED")
-  listener:RegisterEvent("MODIFIER_STATE_CHANGED")
 
   for index = 1, table.getn(castEvents) do
     API.RegisterUnitEvent(listener, castEvents[index], "target", "player")
@@ -380,7 +376,7 @@ module.enable = function(self)
   -- Layout changes are event-driven on the native animation path. Defer the
   -- aura pass so native/third-party buff rows finish laying themselves out.
   local positionQueued
-  local function MarkerShown() return mover and mover:IsShown() and not mover.moving end
+  local function MarkerShown() return mover and mover:IsShown() end
   local function RunPositionUpdate()
     positionQueued = nil
     UpdatePosition()
@@ -399,11 +395,6 @@ module.enable = function(self)
   end
 
   listener:SetScript("OnEvent", function()
-    if event == "MODIFIER_STATE_CHANGED" then
-      SetPreview(ModifiersDown())
-      return
-    end
-
     if event == "PLAYER_TARGET_CHANGED" then
       RefreshCast()
       return

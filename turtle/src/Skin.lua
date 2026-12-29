@@ -1,13 +1,11 @@
--- The Forever art on the client's own bars, unit frames, minimap and cast bars, for when ShaguTweaks
--- works on them (Integrations.lua). Only the files change: each one here has the size and the
--- openings of the client's file it takes the place of (tools/skin.py), so everything ShaguTweaks
--- moves, resizes, crops or hides goes on working.
+-- The Forever art on the client's own bars, unit frames, minimap and cast bars. Only the files
+-- change: each one here has the size and the openings of the client's file it takes the place of
+-- (tools/skin.py), so everything the modules move, resize, crop or hide goes on working.
 
 local ForeverUI = ForeverUI or {}
 _G.ForeverUI = ForeverUI
 
-local I = ForeverUI.Integrations
-if not I.base then return end
+local Bars = ForeverUI.Bars
 
 local ART = "Interface\\AddOns\\ForeverUI\\art\\skin\\"
 
@@ -69,27 +67,10 @@ local function find(set, path)
 	return set[path] and ART .. set[path] or nil
 end
 
--- The art has its colors: the Bronze palette is not laid over it. Dark is, and so is a border
--- color the player has chosen.
-local function palette()
-	local st = _G["ShaguTweaks"]
-	if st.UIBorderOverride then return st.UIBorderOverride, true end
-	local saved = _G["ShaguTweaks_config"]
-	if saved and saved[st.T["Dark"]] == 1 and st.UITint then
-		-- its gray is meant for the client's light art
-		local c = st.UITint
-		return { r = math.min(1, c.r * 1.8), g = math.min(1, c.g * 1.8), b = math.min(1, c.b * 1.8) }
-	end
-end
-
+-- The art has its colors: the Bronze palette is not laid over it
 local function paint(texture)
-	local color, plain = palette()
-	texture:SetDesaturated(plain and 1 or nil)
-	if color then
-		texture:SetVertexColor(color.r, color.g, color.b)
-	else
-		texture:SetVertexColor(1, 1, 1)
-	end
+	texture:SetDesaturated(nil)
+	texture:SetVertexColor(1, 1, 1)
 end
 
 -- From now on this texture shows the art whenever it is given the client's file
@@ -223,52 +204,21 @@ function E.units(late)
 	end
 end
 
-local BUTTONS = { "ActionButton", "BonusActionButton", "MultiBarBottomLeftButton", "MultiBarBottomRightButton",
-	"MultiBarRightButton", "MultiBarLeftButton", "PetActionButton", "ShapeshiftButton" }
 local MENU = { "CharacterMicroButton", "SpellbookMicroButton", "TalentMicroButton", "QuestLogMicroButton", "SocialsMicroButton",
 	"WorldMapMicroButton", "MainMenuMicroButton", "HelpMicroButton", "ActionBarUpButton", "ActionBarDownButton", "KeyRingButton" }
 local BAGS = { "MainMenuBarBackpackButton", "CharacterBag0Slot", "CharacterBag1Slot", "CharacterBag2Slot", "CharacterBag3Slot" }
-
--- width of the file on a button: the client draws it 66 wide on 36 pixels, 54 on 30
-local function edge(button)
-	local texture = _G[button:GetName() .. "NormalTexture2"] or _G[button:GetName() .. "NormalTexture"]
-	if not texture then return end
-	local size = button:GetWidth() * 66 / 36
-	texture:SetWidth(size)
-	texture:SetHeight(size)
-	texture:ClearAllPoints()
-	texture:SetPoint("CENTER", button, "CENTER", 0, 0)
-	return texture:GetTexture()
-end
-
-local function endCaps()
-	local saved = _G["ShaguTweaks_config"]
-	if saved and saved.gryphonStyle and saved.gryphonStyle ~= "default" then return end
-	local art = ART .. (UnitFactionGroup("player") == "Horde" and "wyvern" or "gryphon")
-	for _, name in ipairs({ "MainMenuBarLeftEndCap", "MainMenuBarRightEndCap" }) do
-		_G[name]:SetTexture(art)
-		paint(_G[name])
-	end
-end
 
 function E.bars(late)
 	local set = FILES.bars
 	walk({ "MainMenuBar", "ReputationWatchBar", "BonusActionBarFrame" }, set, 5)
 	walk(MENU, set, 0, true)
-	for _, prefix in ipairs(BUTTONS) do
-		for i = 1, 12 do
-			local button = _G[prefix .. i]
-			if button then
-				dressButton(button, set)
-				each(button, set, 0)
-				if late then
-					-- not when ShaguTweaks has emptied it (stance buttons, Reduced Action Bar Size)
-					local path = edge(button)
-					if type(path) == "string" and string.find(string.lower(path), "foreverui", 1, true) then bare(button) end
-				end
-			end
-		end
-	end
+	Bars.Each(function(button)
+		dressButton(button, set)
+		each(button, set, 0)
+		if not late then return end
+		Bars.Border(button)
+		bare(button)
+	end)
 	for i = 0, 3 do walk({ "CharacterBag" .. i .. "Slot" }, set, 0, true) end
 	walk({ "MainMenuBarBackpackButton" }, set, 0, true)
 	fill(_G["MainMenuExpBar"], "fill")
@@ -282,10 +232,9 @@ function E.bars(late)
 	for _, name in ipairs(MENU) do bare(_G[name]) end
 	bare(_G["MainMenuBarPerformanceBarFrameButton"])
 	local st, saved = _G["ShaguTweaks"], _G["ShaguTweaks_config"] or {}
-	if saved[st.T["Item Rarity Borders"]] ~= 1 then
+	if not st or saved[st.T["Item Rarity Borders"]] ~= 1 then
 		for _, name in ipairs(BAGS) do bare(_G[name]) end
 	end
-	endCaps()
 end
 
 function E.minimap()
@@ -339,9 +288,7 @@ local function windows()
 end
 
 local function all(late)
-	for id, element in pairs(E) do
-		if I.Element(id) then element(late) end
-	end
+	for _, element in pairs(E) do element(late) end
 end
 
 -- Now, before ShaguTweaks takes note of the files and colors it goes back to; and again once it

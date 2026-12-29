@@ -1,12 +1,11 @@
-"""Puts ShaguTweaks (turtle/shagutweaks: the ClassicAPI edition, MIT, unmodified but for two
-textures left out) into the addon, in its folder ShaguTweaks.
+"""Puts ShaguTweaks (turtle/shagutweaks: the ClassicAPI edition, MIT) into the addon, in its folder
+ShaguTweaks. Edited there: its own ways of moving frames, its gryphons and its settings window are
+gone, for src/Mover.lua, src/Eagles.lua and src/Options.lua do that for the whole interface.
 
 Changed on the way: the paths of its images, and a first statement in each file that leaves it out
-when it cannot or must not run (src/Start.lua). Its settings window (config.lua) is not taken:
-src/Tweaks.lua shows its options in ForeverUI's."""
+when it cannot or must not run (src/Start.lua)."""
 import os, re, shutil
 
-LEAVE = {"config.lua"}
 GUARD = "if ForeverUI_NoTweaks then return end "
 EDITS = {
     # finds its own folder by the name of the addon
@@ -34,7 +33,7 @@ def make(src, out):
     names, bad = [], 0
     for line in open(os.path.join(src, "ShaguTweaks.toc"), encoding="utf-8"):
         line = line.strip().replace("\\", "/")
-        if not line or line.startswith("#") or line in LEAVE:
+        if not line or line.startswith("#"):
             continue
         text = open(os.path.join(src, line), encoding="utf-8").read().replace("\r\n", "\n").lstrip("\ufeff")
         for old, new in EDITS.get(line, []):

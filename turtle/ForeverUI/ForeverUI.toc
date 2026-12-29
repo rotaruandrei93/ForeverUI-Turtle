@@ -1,7 +1,7 @@
 ## Interface: 11200
 ## Title: ForeverUI
-## Notes: ShaguTweaks and the modern interface in one, for 1.12 (Turtle WoW). /fui settings
-## Version: 2.0-turtle.1
+## Notes: One modern interface with all of ShaguTweaks' options, for 1.12 (Turtle WoW). /fui: settings, Ctrl+Shift+Alt: move
+## Version: 3.0-turtle.1
 ## OptionalDeps: !!!ClassicAPI, BetterCharacterStats, EqMaps, Questline, ShaguDPS, ShaguTweaks
 ## SavedVariables: ForeverUIDB, ShaguTweaks_player_cache, ShaguTweaks_social_cache
 ## SavedVariablesPerCharacter: ShaguTweaks_config, ShaguTweaks_cache
@@ -49,8 +49,6 @@ ShaguTweaks\mods\worldmap-level-range-data.lua
 ShaguTweaks\mods\worldmap-level-range.lua
 ShaguTweaks\mods\worldmap-crossings.lua
 ShaguTweaks\mods\worldmap-tweaks.lua
-ShaguTweaks\mods\move-target-of-target.lua
-ShaguTweaks\mods\move-unitframes.lua
 ShaguTweaks\mods\target-castbar.lua
 ShaguTweaks\mods\aura-common.lua
 ShaguTweaks\mods\unitframes-target-auras.lua
@@ -85,7 +83,6 @@ ShaguTweaks\mods\cooldown-numbers.lua
 ShaguTweaks\mods\turtle-wow.lua
 ShaguTweaks\mods\superwow.lua
 ShaguTweaks\mods\reduced-actionbar.lua
-ShaguTweaks\mods\actionbar-move.lua
 ShaguTweaks\mods\actionbar-extra.lua
 ShaguTweaks\mods\actionbar-cast-progress.lua
 ShaguTweaks\mods\actionbar-grid.lua
@@ -95,13 +92,10 @@ ShaguTweaks\mods\loot-history.lua
 ShaguTweaks\mods\loss-of-control.lua
 ShaguTweaks\mods\totem-timers.lua
 ShaguTweaks\mods\improved-roll-frames.lua
-ShaguTweaks\mods\loot-frames-move.lua
 ShaguTweaks\mods\castbar-style.lua
 ShaguTweaks\mods\improved-castbar.lua
-ShaguTweaks\mods\castbar-move.lua
 ShaguTweaks\mods\swing-timer.lua
 ShaguTweaks\mods\skip-gossip.lua
-ShaguTweaks\mods\actionbar-df-gryphon.lua
 ShaguTweaks\mods\actionbar-right-center.lua
 ShaguTweaks\mods\actionbar-reagents.lua
 ShaguTweaks\mods\actionbar-pet-mana.lua
@@ -145,33 +139,26 @@ Texts_frFR.lua
 Texts_deDE.lua
 Texts_esES.lua
 Texts_ruRU.lua
+Migrate.lua
 AtlasUtil.lua
 Panes.lua
 ScrollBar.lua
+Motion.lua
+MoverTexts.lua
 Layout.lua
 Scale.lua
 Integrations.lua
+Bars.lua
 Skin.lua
+Eagles.lua
+Movables.lua
+Mover.lua
 Cooldowns.lua
 WindowStack.lua
 DropDown.lua
-PlayerFrame.lua
-PetFrame.lua
-TargetFrame.lua
-TargetFrameAuras.lua
-TargetCastBar.lua
-PartyFrame.lua
 RaidFrame.lua
-CastBar.lua
-ActionBar.lua
-MultiBars.lua
 TabMacros.lua
-StanceBar.lua
-PetBar.lua
 TabardColors.lua
-BottomBar.lua
-StatusBars.lua
-Minimap.lua
 SpellBook.lua
 SpellBookSearch.lua
 Bags.lua
@@ -185,7 +172,6 @@ SocialWho.lua
 SocialRaid.lua
 TabardFrame.lua
 Chat.lua
-Buffs.lua
 Tooltips.lua
 Templates.lua
 WorldMap.lua
@@ -196,7 +182,6 @@ GuildFrame.lua
 GuildRoster.lua
 GuildInfo.lua
 GameMenu.lua
-CustomizeUI.lua
 Bindings.lua
 Macros.lua
 ColorPicker.lua
@@ -218,4 +203,6 @@ ProfessionsBook.lua
 Loot.lua
 OptionsTexts.lua
 Tweaks.lua
+Kit.lua
+Preview.lua
 Options.lua

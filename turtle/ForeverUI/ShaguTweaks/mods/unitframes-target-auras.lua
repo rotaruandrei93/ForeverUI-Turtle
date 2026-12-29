@@ -14,7 +14,7 @@ local FONT = STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF"
 
 local module = ShaguTweaks:register({
   title = TITLE,
-  description = T["Shows up to 32 buffs and 16 debuffs on the target frame with countdowns, stacks and casters. Hold Ctrl+Shift+Alt to drag the buffs or debuffs; right-click with those keys held to reset them. Type /targetauras test to preview the layout."],
+  description = T["Shows up to 32 buffs and 16 debuffs on the target frame with countdowns, stacks and casters. Type /targetauras test to preview the layout."],
   expansions = { ["vanilla"] = true },
   category = TITLE,
   enabled = nil,
@@ -116,7 +116,7 @@ local slots, auraData = {}, {}
 local buttonsByID, changedIDs = {}, {}
 local activeTimers, activeTimerCount, timerElapsed = {}, 0, 0
 local allHaveIDs, fullRefresh, running
-local drag, sweeps = {}, nil
+local sweeps
 local hovered, tooltipActive, tooltipElapsed
 local removableColor = { r = 1, g = .82, b = 0 }
 
@@ -125,7 +125,7 @@ local testMode, testBuffs, testDebuffs, testStart, testElapsed = false, MAX_BUFF
 local OnUpdate
 
 local function RefreshDriver()
-  local needed = (drag.row or fullRefresh or next(changedIDs)
+  local needed = (fullRefresh or next(changedIDs)
     or TargetFrame:IsShown() and (testMode or activeTimerCount > 0
       or hovered and tooltipActive)) and true or false
   if running == needed then return end
@@ -198,22 +198,10 @@ local function NotifyLayout()
   if ShaguTweaks.OnTargetAurasChanged then ShaguTweaks.OnTargetAurasChanged() end
 end
 
-local function ClearDrag()
-  if not drag.row then return end
-  drag.row, drag.button = nil, nil
-  sweeps.SetDragging(false)
-end
-
-local function StopDrag()
-  ClearDrag()
-  NotifyLayout()
-  RefreshDriver()
-end
-
 local function ResetRow(row)
   positions[row.xKey], positions[row.yKey] = nil, nil
   PositionRow(row)
-  if drag.row == row then StopDrag() else NotifyLayout() end
+  NotifyLayout()
 end
 
 ShaguTweaks.LiftTargetBuffs = function(height)
@@ -221,40 +209,31 @@ ShaguTweaks.LiftTargetBuffs = function(height)
   if driver and PositionRow(buffRow) then NotifyLayout() end
 end
 
-local function MoveDrag()
-  local row = drag.row
-  local x, y = GetCursorPosition()
-  local scale = row.buttons[1]:GetEffectiveScale()
-  positions[row.xKey] = drag.offsetX + (x - drag.cursorX) / scale
-  positions[row.yKey] = drag.offsetY + (y - drag.cursorY) / scale
-  if PositionRow(row) then
-    for index = 1, row.count do row.buttons[index]:GetLeft() end
-  end
+-- The first icon of a row at a place of the screen: kept as an offset from the target frame
+local function MoveRow(row, left, top)
+  local anchor = row.buttons[1]
+  local x, y = GetOffsets(row)
+  positions[row.xKey] = x + left - anchor:GetLeft()
+  positions[row.yKey] = y + top - anchor:GetTop()
+  PositionRow(row)
 end
 
-local function AuraDragStart()
-  if drag.row or not API.AreMoveModifiersDown() then return end
-  local row = this.auraRow
-  drag.row, drag.button = row, this
-  drag.cursorX, drag.cursorY = GetCursorPosition()
-  drag.offsetX, drag.offsetY = GetOffsets(row)
-  if GameTooltip:IsOwned(this) then GameTooltip:Hide() end
-  sweeps.SetDragging(true)
-  RefreshDriver()
-end
-
-local function AuraDragStop()
-  if drag.button ~= this then return end
-  if TargetFrame:IsShown() and this:IsShown() then MoveDrag() end
-  StopDrag()
-end
-
-local function AuraMouseUp()
-  if arg1 == "RightButton" and API.AreMoveModifiersDown() then
-    ResetRow(this.auraRow)
-  elseif this.auraOriginalMouseUp then
-    this.auraOriginalMouseUp()
-  end
+local function DeclareRow(row, id, label)
+  ForeverUI_Movable(id, { label = label, frame = function() return row.buttons[1] end,
+    shown = function() return TargetFrame:IsVisible() and row.buttons[1] and row.buttons[1]:IsVisible() end,
+    parts = function()
+      local list = {}
+      for index = 1, row.count do list[index] = row.buttons[index] end
+      return list
+    end,
+    moved = function() return positions[row.xKey] ~= nil or positions[row.yKey] ~= nil end,
+    move = function(left, top) MoveRow(row, left, top) end,
+    start = function() sweeps.SetDragging(true) end,
+    done = function()
+      sweeps.SetDragging(false)
+      NotifyLayout()
+    end,
+    reset = function() ResetRow(row) end })
 end
 
 local function AnchorRegion(region, button, inset)
@@ -316,7 +295,7 @@ end
 sweeps = Auras.CreateSweeps(function(sweep, button)
   AnchorRegion(sweep, button, button.auraInset)
 end, function()
-  if drag.row and drag.button:IsShown() then MoveDrag() end
+  for _, row in ipairs(rows) do if row.appliedX then row.buttons[1]:GetLeft() end end
 end)
 
 local function ShowTooltip(button, aura)
@@ -500,15 +479,6 @@ end
 OnUpdate = function()
   local elapsed = arg1 or 0
   local shown = TargetFrame:IsShown()
-  if drag.row then
-    if shown and drag.button:IsShown() then
-      MoveDrag()
-      if not API.AreMoveModifiersDown() then StopDrag() end
-    else
-      StopDrag()
-    end
-  end
-
   if testMode and shown then
     testElapsed = testElapsed + elapsed
     if testElapsed >= TEST_INTERVAL then
@@ -551,7 +521,6 @@ local function OnEvent()
   else
     fullRefresh = true
     if event == "PLAYER_TARGET_CHANGED" or event == "PLAYER_ENTERING_WORLD" then
-      ClearDrag()
       if hovered and GameTooltip:IsOwned(hovered) then GameTooltip:Hide() end
       hovered = nil
     end
@@ -560,7 +529,6 @@ local function OnEvent()
 end
 
 local function AuraOnEnter()
-  if drag.row then return end
   local aura
   if fullRefresh or not testMode and not this.auraID then
     UpdateAuras()
@@ -624,10 +592,6 @@ local function SetupButton(row, index, name)
   if stockCount then stockCount:Hide() end
 
   button.auraOriginalMouseUp = button:GetScript("OnMouseUp")
-  button:RegisterForDrag("LeftButton")
-  button:SetScript("OnDragStart", AuraDragStart)
-  button:SetScript("OnDragStop", AuraDragStop)
-  button:SetScript("OnMouseUp", AuraMouseUp)
   button:SetScript("OnEnter", AuraOnEnter)
   button:SetScript("OnLeave", AuraOnLeave)
   button:SetScript("OnUpdate", nil)
@@ -680,6 +644,8 @@ module.enable = function()
   driver = CreateFrame("Frame")
   for index = 1, MAX_BUFFS do SetupButton(buffRow, index, "TargetFrameBuff") end
   for index = 1, MAX_DEBUFFS do SetupButton(debuffRow, index, "TargetFrameDebuff") end
+  DeclareRow(buffRow, "targetbuffs", T["Target Buffs"])
+  DeclareRow(debuffRow, "targetdebuffs", T["Target Debuffs"])
   ShaguTweaks.TargetAuraGroups = { buffRow.buttons, debuffRow.buttons }
 
   TargetDebuffButton_Update = function() end

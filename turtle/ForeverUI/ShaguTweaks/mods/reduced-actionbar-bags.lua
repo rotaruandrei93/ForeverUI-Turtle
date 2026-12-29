@@ -4,7 +4,7 @@ local API = ShaguTweaks.API
 
 local module = ShaguTweaks:register({
   title = T["Show Bags"],
-  description = T["Shows bag and keyring buttons when using the reduced actionbar layout. Hold Ctrl+Shift+Alt to move the bag bar."],
+  description = T["Shows bag and keyring buttons when using the reduced actionbar layout."],
   expansions = { ["vanilla"] = true, ["tbc"] = nil },
   category = T["Action Bar"],
   requires = { T["Reduced Action Bar Size"] },
@@ -52,45 +52,10 @@ module.enable = function(self)
   bagframe:SetClampedToScreen(true)
   bagframe:SetMovable(true)
   bagframe:EnableMouse(true)
-  bagframe:RegisterForDrag("LeftButton")
 
   bagframe:SetUserPlaced(true)
 
   bagframe:RegisterEvent("PLAYER_ENTERING_WORLD")
-
-  local function UpdateMoveMode()
-    local active = API.IsMouseOver(bagframe) and API.AreMoveModifiersDown()
-
-    if active then
-      if bagframe.mousedisabled then return end
-      bagframe.mousedisabled = true
-      for _, frame in ipairs(frames) do
-        frame:EnableMouse(0)
-      end
-    else
-      if not bagframe.mousedisabled then return end
-      bagframe.mousedisabled = false
-      for _, frame in ipairs(frames) do
-        frame:EnableMouse(1)
-      end
-    end
-  end
-
-  bagframe:SetScript("OnEnter", UpdateMoveMode)
-  bagframe:SetScript("OnLeave", UpdateMoveMode)
-
-  local modifier = CreateFrame("Frame", nil, bagframe)
-  modifier:RegisterEvent("MODIFIER_STATE_CHANGED")
-  modifier:SetScript("OnEvent", UpdateMoveMode)
-
-  bagframe:SetScript("OnDragStart", function()
-    if not API.AreMoveModifiersDown() then return end
-    this:StartMoving()
-  end)
-
-  bagframe:SetScript("OnDragStop", function()
-    this:StopMovingOrSizing()
-  end)
 
   bagframe:SetScript("OnEvent", function()
     if this.initialized then return end
@@ -106,14 +71,6 @@ module.enable = function(self)
       frame:SetScale(.8)
       frame.Show = nil
       frame:Show()
-
-      -- Child bag buttons normally own the mouse. Re-evaluate move mode when
-      -- entering or leaving one so Ctrl+Shift+Alt already held before mouseover is
-      -- handled without polling and without replacing their tooltip scripts.
-      ShaguTweaks.HookScript(frame, "OnEnter", UpdateMoveMode)
-      ShaguTweaks.HookScript(frame, "OnLeave", UpdateMoveMode)
     end
-
-    UpdateMoveMode()
   end)
 end

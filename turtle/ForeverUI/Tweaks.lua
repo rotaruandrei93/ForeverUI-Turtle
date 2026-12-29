@@ -1,7 +1,6 @@
 ForeverUI_File(function() setfenv(1, ForeverUI_Env)
--- The options of ShaguTweaks as lines of the settings window (Options.lua), in place of its own
--- window. As there, a choice is kept aside (S.staged) until Apply, which reloads the interface:
--- its modules start with the interface.
+-- The options of the modules (folder ShaguTweaks) as lines of the settings window (Options.lua).
+-- They start with the interface: a choice is kept aside (S.staged) until Apply, which reloads.
 
 local ForeverUI = ForeverUI or {}
 _G.ForeverUI = ForeverUI
@@ -12,12 +11,7 @@ local T = ForeverUI.OptionsTexts
 local S = {}
 ForeverUI.Tweaks = S
 
-local function there()
-	local st = _G["ShaguTweaks"]
-	if type(st) ~= "table" or type(st.mods) ~= "table" or type(_G["ShaguTweaks_config"]) ~= "table" then return nil end
-	if st.API and st.API.IsSupportedRuntime and not st.API.IsSupportedRuntime() then return nil end
-	return st
-end
+local there = I.Tweaks
 S.There = there
 
 local function preview(config)
@@ -26,30 +20,37 @@ local function preview(config)
 end
 
 -- ------------------------------------------------------------------- Kept aside until Apply
+-- Only what was changed; the rest is read from the saved settings, which others go on writing
+-- meanwhile (places of elements)
+local function over(saved)
+	return setmetatable({}, { __index = saved })
+end
+
 function S.Start()
 	local saved = _G["ShaguTweaks_config"] or {}
-	S.staged = {}
-	for k, v in pairs(saved) do S.staged[k] = v end
-	S.staged.overwrites = {}
-	for k, v in pairs(saved.overwrites or {}) do S.staged.overwrites[k] = v end
+	saved.overwrites = saved.overwrites or {}
+	S.staged = over(saved)
+	rawset(S.staged, "overwrites", over(saved.overwrites))
 end
 
 local function config()
 	if not S.staged then S.Start() end
 	return S.staged
 end
+S.Config = config
 
+-- how many options wait for the reload
 function S.Pending()
 	local saved = _G["ShaguTweaks_config"]
-	if not S.staged or not saved then return false end
+	if not S.staged or not saved then return 0 end
+	local count = 0
 	for k, v in pairs(S.staged) do
-		if k ~= "overwrites" and saved[k] ~= v then return true end
+		if k ~= "overwrites" and saved[k] ~= v then count = count + 1 end
 	end
-	local before = saved.overwrites or {}
 	for k, v in pairs(S.staged.overwrites) do
-		if before[k] ~= v then return true end
+		if saved.overwrites[k] ~= v then count = count + 1 end
 	end
-	return false
+	return count
 end
 
 function S.Discard()
@@ -58,8 +59,11 @@ function S.Discard()
 end
 
 function S.Apply()
-	local saved = _G["ShaguTweaks_config"]
-	for k, v in pairs(config()) do saved[k] = v end
+	local saved, staged = _G["ShaguTweaks_config"], config()
+	for k, v in pairs(staged) do
+		if k ~= "overwrites" then saved[k] = v end
+	end
+	for k, v in pairs(staged.overwrites) do saved.overwrites[k] = v end
 	S.staged = nil
 	-- the client keeps the mask of a square minimap through a reload
 	pcall(Minimap.SetMaskTexture, Minimap, "Textures\\MinimapMask")
@@ -75,7 +79,6 @@ end
 -- Why a module cannot be used now, or nil
 local function blocked(mod)
 	if mod.conflicts and IsAddOnLoaded(mod.conflicts) then return string.format(T.takenBy, mod.conflicts) end
-	if I.Quiet(mod.title) then return T.quiet end
 	local reason = mod.unavailable and mod.unavailable(config())
 	if reason then return reason end
 	for _, title in ipairs(mod.requires or {}) do
@@ -84,9 +87,15 @@ local function blocked(mod)
 	return nil
 end
 
+-- changed, but not in use before the reload
+local function waits(staged, saved, key)
+	local v = rawget(staged, key)
+	return v ~= nil and (saved or {})[key] ~= v
+end
+
 local function slider(mod, d, label)
 	return { kind = "slider", label = label, tip = mod.description, min = d.min, max = d.max, step = d.step or 1,
-		default = d.default or d.min,
+		default = d.default or d.min, late = function() return waits(config().overwrites, (_G["ShaguTweaks_config"] or {}).overwrites, d.key) end,
 		get = function() return tonumber(config().overwrites[d.key]) or d.default or d.min end,
 		set = function(v)
 			config().overwrites[d.key] = math.floor(v + 0.5)
@@ -96,6 +105,7 @@ end
 
 local function choice(mod)
 	return { kind = "choice", label = mod.title, tip = mod.description, labels = mod.labels, values = mod.values, default = mod.default,
+		late = function() return waits(config(), _G["ShaguTweaks_config"], mod.key) end,
 		get = function()
 			local now = config()[mod.key]
 			for _, v in ipairs(mod.values) do
@@ -126,6 +136,7 @@ local function lines(mod, list)
 			end }
 	else
 		first = { kind = "check", label = mod.title, tip = mod.description, default = mod.enabled and true or false,
+			late = function() return waits(config(), _G["ShaguTweaks_config"], mod.title) end,
 			get = function() return config()[mod.title] == 1 and not blocked(mod) end,
 			set = function(on)
 				config()[mod.title] = on and 1 or 0
@@ -139,21 +150,9 @@ local function lines(mod, list)
 end
 
 -- ------------------------------------------------------------------- Categories
--- Dark and Bronze: two modules, one choice
-local function palette(st)
-	local dark, bronze = st.T["Dark"], st.T["Bronze"]
-	if not st.mods[dark] and not st.mods[bronze] then return nil end
-	local o = { kind = "choice", label = st.T["UI Palette"], tip = st.T["Choose which palette recolors the interface: Default, Dark or Bronze."],
-		labels = { st.T["Default"], dark, bronze }, values = { "none", "dark", "bronze" },
-		get = function() return config()[dark] == 1 and "dark" or config()[bronze] == 1 and "bronze" or "none" end,
-		set = function(v)
-			config()[dark], config()[bronze] = v == "dark" and 1 or 0, v == "bronze" and 1 or 0
-			staged()
-		end }
-	o.default = st.mods[dark] and st.mods[dark].enabled and "dark" or st.mods[bronze] and st.mods[bronze].enabled and "bronze" or "none"
-	o.usable = function() return not I.Quiet("Dark") end
-	o.why = function() return I.Quiet("Dark") and T.quiet or nil end
-	return o
+-- Not options: the interface has one look (Migrate.lua)
+local function fixed(st, mod)
+	return mod.title == st.T["Dark"] or mod.title == st.T["Bronze"] or mod.key == "uiBorder"
 end
 
 local function before(a, b)
@@ -175,7 +174,7 @@ local function gather(st)
 		table.insert(by[c], mod)
 	end
 	for title, mod in pairs(st.mods) do
-		if mod.title ~= st.T["Dark"] and mod.title ~= st.T["Bronze"] and mod.expansions and mod.expansions.vanilla then put(mod) end
+		if not fixed(st, mod) and mod.expansions and mod.expansions.vanilla then put(mod) end
 	end
 	for _, option in ipairs(st.errorOptions or {}) do put(option) end
 	for _, mods in pairs(by) do table.sort(mods, before) end
@@ -185,7 +184,7 @@ end
 -- Which page of the settings window has which category; the rest are pages of their own
 local PAGE = { general = { "General", "Interface" }, bars = { "Action Bar" }, units = { "Unit Frames" }, minimap = { "Minimap & World Map" },
 	chat = { "Chat & Social" }, playerAuras = { "Player Auras" }, targetAuras = { "Target Auras" }, tooltip = { "Tooltip" },
-	loot = { "Loot & Items" }, merchant = { "Merchant" }, macro = { "Macro" }, look = { "ForeverUI" } }
+	loot = { "Loot & Items" }, merchant = { "Merchant" }, macro = { "Macro" } }
 
 -- Adds the lines of a page to its list
 function S.Fill(page, list)
@@ -208,7 +207,6 @@ function S.Fill(page, list)
 	for _, name in ipairs(names or {}) do
 		local mods = by[page == "mods" and name or st.T[name]]
 		local section
-		if name == "Interface" then list[_len(list) + 1] = palette(st) end
 		if page == "mods" then list[_len(list) + 1] = { kind = "section", text = name } end
 		for _, mod in ipairs(mods or {}) do
 			if mod.section and mod.section ~= section and not mod.clientMod then
@@ -233,7 +231,7 @@ function S.Adopt()
 	local O = ForeverUI.Options
 	_G["AdvancedSettingsGUI"] = {
 		Show = function() O.Open() end,
-		Hide = function() if O.window then O.window:Hide() end end,
+		Hide = O.Close,
 		IsShown = function() return O.window and O.window:IsShown() end,
 		IsVisible = function() return O.window and O.window:IsVisible() end,
 		UpdateOptionAvailability = function() if O.window and O.window:IsShown() then O.Refresh() end end,

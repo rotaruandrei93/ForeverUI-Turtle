@@ -168,8 +168,6 @@ module.enable = function(self)
   PositionLauncher()
   launcher:SetFrameLevel(Minimap:GetFrameLevel() + 8)
   launcher:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-  launcher:RegisterForDrag("LeftButton")
-  launcher:SetMovable(true)
   launcher:SetClampedToScreen(true)
   launcher:SetNormalFontObject(GameFontNormalSmall)
   launcher:SetHighlightFontObject(GameFontHighlightSmall)
@@ -493,40 +491,23 @@ module.enable = function(self)
     queued = true
     API.Defer(RunScan)
   end)
-  local moving
-  local function FinishDrag()
-    if not moving then return end
-    moving = nil
-    local x, y = launcher:GetCenter()
-    local anchor = launcher:GetParent()
-    local mapX, mapY = anchor:GetCenter()
-    local ratio = launcher:GetEffectiveScale() / anchor:GetEffectiveScale()
-    launcher:StopMovingOrSizing()
-    launcher:SetUserPlaced(false)
-    if x and mapX then
-      ShaguTweaks_config.AddonPanelPosition = { x = x * ratio - mapX, y = y * ratio - mapY }
-    end
-    PositionLauncher()
-  end
-  launcher:SetScript("OnDragStart", function()
-    if not API.AreMoveModifiersDown() then return end
-    moving = true
-    drawer:Hide()
-    settings:Hide()
-    options:Hide()
-    GameTooltip:Hide()
-    launcher:StartMoving()
-  end)
-  launcher:SetScript("OnDragStop", FinishDrag)
-  launcher:SetScript("OnHide", FinishDrag)
+  ForeverUI_Movable("addonpanel", { label = T["Addon Button Panel"], frame = launcher,
+    moved = function() return ShaguTweaks_config.AddonPanelPosition ~= nil end,
+    move = function(left, top, bottom)
+      local anchor = launcher:GetParent()
+      local mapX, mapY = anchor:GetCenter()
+      local ratio = launcher:GetEffectiveScale() / anchor:GetEffectiveScale()
+      ShaguTweaks_config.AddonPanelPosition = { x = (left + launcher:GetWidth() / 2) * ratio - mapX,
+        y = (top + bottom) / 2 * ratio - mapY }
+      PositionLauncher()
+    end,
+    start = function() drawer:Hide(); settings:Hide(); options:Hide() end,
+    reset = function()
+      ShaguTweaks_config.AddonPanelPosition = nil
+      PositionLauncher()
+    end })
   launcher:SetScript("OnClick", function()
-    if moving or (arg1 == "LeftButton" and API.AreMoveModifiersDown()) then return end
     if arg1 == "RightButton" then
-      if API.AreMoveModifiersDown() then
-        ShaguTweaks_config.AddonPanelPosition = nil
-        PositionLauncher()
-        return
-      end
       drawer:Hide()
       if API.IsShiftKeyDown() then
         settings:Hide()
@@ -552,7 +533,6 @@ module.enable = function(self)
     GameTooltip:AddLine(T["Right-click to release or recollect buttons."], 1, 1, 1)
     GameTooltip:AddLine(T["Shift+right-click for layout options."], 1, 1, 1)
     GameTooltip:AddLine(T["Ctrl+Shift+Alt + left-drag to move."], 1, 1, 1)
-    GameTooltip:AddLine(T["Ctrl+Shift+Alt + right-click to reset position."], 1, 1, 1)
     GameTooltip:Show()
   end)
   launcher:SetScript("OnLeave", function() GameTooltip:Hide() end)

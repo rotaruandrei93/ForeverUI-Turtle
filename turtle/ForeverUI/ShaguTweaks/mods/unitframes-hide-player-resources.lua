@@ -3,7 +3,7 @@ local T = ShaguTweaks.T
 local API = ShaguTweaks.API
 local module = ShaguTweaks:register({
   title = T["Hide Player Frame Resources"],
-  description = T["Hides the original player health and power bars, leaving the clean round portrait and name. Hold Ctrl+Shift+Alt to drag the name independently; right-click with those keys held to reset it. Personal Resource Display is independent."],
+  description = T["Hides the original player health and power bars, leaving the clean round portrait and name. The name can be moved on its own. Personal Resource Display is independent."],
   expansions = { ["vanilla"] = true }, category = T["Unit Frames"], enabled = nil,
 })
 local function MoveRegion(region, holder, x, y)
@@ -42,38 +42,10 @@ module.enable = function(self)
         name:SetPoint("TOPLEFT", PlayerFrame, "TOPLEFT", nameX, nameY)
       end
     end
-    local dragging, dropped
-    local function StopName()
-      if not dragging then return end
-      name:StopMovingOrSizing()
-      name:SetUserPlaced(false)
-      dragging, dropped = nil, true
-      local x, y = name:GetLeft(), name:GetTop()
-      if x and y then positions.Name = { x = x, y = y } end
-      PositionName()
-    end
-    name:SetMovable(true)
     name:SetClampedToScreen(true)
     name:EnableMouse(true)
-    name:RegisterForDrag("LeftButton")
-    name:SetScript("OnDragStart", function()
-      if not API.AreMoveModifiersDown() then return end
-      dragging, dropped = true, nil
-      name:StartMoving()
-    end)
-    name:SetScript("OnDragStop", StopName)
-    name:SetScript("OnHide", StopName)
     name:SetScript("OnMouseUp", function()
-      if API.AreMoveModifiersDown() and arg1 == "RightButton" then
-        StopName()
-        positions.Name, dropped = nil, nil
-        PositionName()
-      elseif dragging then
-        StopName()
-        dropped = nil
-      elseif dropped then
-        dropped = nil
-      elseif PlayerFrame_OnClick then
+      if PlayerFrame_OnClick then
         -- Retain native unit clicks even after the name is moved away.
         local previous = this
         this = PlayerFrame
@@ -81,6 +53,16 @@ module.enable = function(self)
         this = previous
       end
     end)
+    ForeverUI_Movable("playername", { label = T["Player Name"], frame = name,
+      moved = function() return positions.Name ~= nil end,
+      move = function(left, top)
+        positions.Name = { x = left, y = top }
+        PositionName()
+      end,
+      reset = function()
+        positions.Name = nil
+        PositionName()
+      end })
     PositionName()
     -- Split the native artwork before changing its source texture's anchors.
     -- Preserve its UV orientation (the player's stock artwork is mirrored).

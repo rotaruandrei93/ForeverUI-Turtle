@@ -17,7 +17,6 @@ locales\translations_enUS.lua
 main.lua
 helpers.lua
 api.lua
-config.lua
 
 # libraries
 libs\libtipscan.lua
@@ -61,8 +60,6 @@ mods\worldmap-level-range-data.lua
 mods\worldmap-level-range.lua
 mods\worldmap-crossings.lua
 mods\worldmap-tweaks.lua
-mods\move-target-of-target.lua
-mods\move-unitframes.lua
 mods\target-castbar.lua
 mods\aura-common.lua
 mods\unitframes-target-auras.lua
@@ -97,7 +94,6 @@ mods\cooldown-numbers.lua
 mods\turtle-wow.lua
 mods\superwow.lua
 mods\reduced-actionbar.lua
-mods\actionbar-move.lua
 mods\actionbar-extra.lua
 mods\actionbar-cast-progress.lua
 mods\actionbar-grid.lua
@@ -107,16 +103,13 @@ mods\loot-history.lua
 mods\loss-of-control.lua
 mods\totem-timers.lua
 mods\improved-roll-frames.lua
-mods\loot-frames-move.lua
 mods\castbar-style.lua
 mods\improved-castbar.lua
-mods\castbar-move.lua
 mods\swing-timer.lua
 mods\skip-gossip.lua
 
 # modules merged from ShaguTweaks Extras ClassicAPI (Dusk)
 # action bar
-mods\actionbar-df-gryphon.lua
 mods\actionbar-right-center.lua
 mods\actionbar-reagents.lua
 mods\actionbar-pet-mana.lua

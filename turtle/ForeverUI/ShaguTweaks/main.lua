@@ -96,13 +96,6 @@ ShaguTweaks:SetScript("OnEvent", function()
     RenameOption(oldName, newName)
   end
 
-  local movable, units, loot = ShaguTweaks.T["Movable Interface"], ShaguTweaks.T["Movable Unit Frames"], ShaguTweaks.T["Movable Loot Frames"]
-  if ShaguTweaks_config[movable] == nil and (ShaguTweaks_config[units] ~= nil or ShaguTweaks_config[loot] ~= nil) then
-    -- Unit frame movement used to be enabled by default.
-    ShaguTweaks_config[movable] = (ShaguTweaks_config[units] ~= 0 or ShaguTweaks_config[loot] == 1) and 1 or 0
-  end
-  ShaguTweaks_config[units], ShaguTweaks_config[loot] = nil, nil
-
   local zoneCrossings = ShaguTweaks.T["World Map Zone Crossings"]
   if ShaguTweaks_config[zoneCrossings] == nil then
     ShaguTweaks_config[zoneCrossings] = ShaguTweaks_config[ShaguTweaks.T["World Map Tweaks"]]
@@ -151,17 +144,6 @@ ShaguTweaks:SetScript("OnEvent", function()
   end
   ShaguTweaks_config[oldClassPortraits] = nil
 
-  local oldHiddenGryphons = ShaguTweaks.T["Hide Gryphons"]
-  local oldDragonflightGryphons = ShaguTweaks.T["Dragonflight Gryphons"]
-  if ShaguTweaks_config.gryphonStyle == nil then
-    if ShaguTweaks_config[oldHiddenGryphons] == 1 then
-      ShaguTweaks_config.gryphonStyle = "hidden"
-    elseif ShaguTweaks_config[oldDragonflightGryphons] == 1 then
-      ShaguTweaks_config.gryphonStyle = "dragonflight"
-    end
-  end
-  ShaguTweaks_config[oldHiddenGryphons] = nil
-  ShaguTweaks_config[oldDragonflightGryphons] = nil
   ShaguTweaks_config[ShaguTweaks.T["Super WoW Compatibility"]] = nil
   ShaguTweaks_config[ShaguTweaks.T["SuperWoW"]] = nil
 
@@ -277,10 +259,7 @@ ShaguTweaks:SetScript("OnEvent", function()
     end
   end
 
-  -- Cast-bar movement is always available, independent of saved option flags.
-  if expansion == "vanilla" and ShaguTweaks.EnableCastBarMover then
-    ShaguTweaks.EnableCastBarMover()
-  end
+  if ShaguTweaks.StylePlayerCastbar then ShaguTweaks.StylePlayerCastbar() end
 
   -- Libraries that can stay dormant until a module actually consumes them
   -- get one final activation pass after every enabled module has registered

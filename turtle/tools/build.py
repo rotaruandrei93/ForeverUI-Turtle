@@ -84,9 +84,6 @@ def main():
                 print("warning:", w)
             if not text.startswith("setfenv"):
                 text = "setfenv(1, ForeverUI_Env)\n" + text
-        for part, names in patches.ASIDE.items():
-            if name in names:
-                text = text.replace("setfenv(1, ForeverUI_Env)\n", f'setfenv(1, ForeverUI_Env)\nif ForeverUI.Aside("{part}") then return end\n', 1)
         if name not in patches.RAW:
             # run once the saved settings are there (src/Start.lua)
             text = "ForeverUI_File(function() " + text.rstrip() + "\nend)\n"

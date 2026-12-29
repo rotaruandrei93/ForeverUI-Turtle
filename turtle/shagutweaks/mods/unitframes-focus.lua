@@ -262,7 +262,7 @@ module.enable = function(self)
   end
 
   frame:SetScript("OnClick", function()
-    if not guid or API.AreMoveModifiersDown() then return end
+    if not guid then return end
     if arg1 == "RightButton" then API.ClearFocus()
     elseif visible then TargetUnit("focus") end
   end)

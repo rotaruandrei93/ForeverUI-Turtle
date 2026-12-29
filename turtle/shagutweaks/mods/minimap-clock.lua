@@ -102,7 +102,6 @@ MinimapTimer:SetMovable(true)
 MinimapTimer:SetClampedToScreen(true)
 MinimapTimer:SetUserPlaced(true)
 MinimapTimer:EnableMouse(true)
-MinimapTimer:RegisterForDrag("LeftButton")
 MinimapTimer:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 
 module.enable = function(self)
@@ -224,22 +223,6 @@ module.enable = function(self)
     end
   end
 
-  local function resetposition()
-    -- Once the timer has been moved through Movable Unit Frames it has an
-    -- absolute saved position. Clearing that position restores the natural
-    -- Clock -> Timer relationship, so future clock moves carry it again.
-    local movedb = ShaguTweaks_config and ShaguTweaks_config["MoveUnitframes"]
-    if movedb then movedb["MinimapTimer"] = nil end
-
-    local state = ShaguTweaks.MovableUnitFramesState
-    if state and state.manual then state.manual.timer = false end
-    if state and state.dragging then state.dragging.timer = false end
-
-    MinimapTimer:SetUserPlaced(false)
-    MinimapTimer:ClearAllPoints()
-    MinimapTimer:SetPoint("TOP", MinimapClock, "BOTTOM")
-  end
-
   MinimapClock:SetScript("OnMouseDown", function()
     if arg1 == "LeftButton" then toggletimer() end
   end)
@@ -272,20 +255,6 @@ module.enable = function(self)
     GameTooltip:Hide()
   end)
 
-  -- Keep the timer independently movable when Movable Unit Frames is disabled.
-  -- With the mover enabled, its Ctrl+Shift mode temporarily owns these scripts
-  -- and restores them afterwards.
-  MinimapTimer:SetScript("OnDragStart", function()
-    if API.IsShiftKeyDown() and API.IsControlKeyDown() then
-      this:StartMoving()
-    end
-  end)
-
-  MinimapTimer:SetScript("OnDragStop", function()
-    this:StopMovingOrSizing()
-    this:SetUserPlaced(true)
-  end)
-
   MinimapTimer:SetScript("OnClick", function()
     if arg1 == "LeftButton" then
       if timerpaused then
@@ -296,13 +265,7 @@ module.enable = function(self)
         pausetimer()
       end
     elseif arg1 == "RightButton" then
-      if API.IsShiftKeyDown() and API.IsControlKeyDown() then
-        resettimer()
-        MinimapTimer:Hide()
-        resetposition()
-      else
-        resettimer()
-      end
+      resettimer()
     end
   end)
 

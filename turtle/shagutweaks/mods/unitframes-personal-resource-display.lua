@@ -24,32 +24,23 @@ local function Position(state, saved)
   state.frame:SetWidth(point.width or state.default.width)
   state.frame:SetHeight(point.height or state.default.height)
 end
-local function Finish(state)
-  if not state.dragging then return end
-  state.frame:StopMovingOrSizing()
-  state.frame:SetUserPlaced(false)
-  state.dragging = nil
-  local x, y = state.frame:GetLeft(), state.frame:GetTop()
-  if x and y then
-    state.positions[state.key] = { x = x, y = y,
-      width = state.frame:GetWidth(), height = state.frame:GetHeight() }
+-- Moving and resizing (src/Mover.lua). Sizes and places are kept together.
+local function Declare(state, label)
+  local frame = state.frame
+  local function Keep(x, y, width, height)
+    state.positions[state.key] = { x = x, y = y, width = width, height = height }
     Position(state, state.positions[state.key])
   end
-end
-local function Begin()
-  if not API.AreMoveModifiersDown() then return end
-  local state = this.resourceState
-  state.dragging = true
-  if this == state.grip then state.frame:StartSizing("BOTTOMRIGHT")
-  else state.frame:StartMoving() end
-end
-local function Stop() Finish(this.resourceState) end
-local function MouseDown()
-  if arg1 ~= "RightButton" or not API.AreMoveModifiersDown() then return end
-  local state = this.resourceState
-  Finish(state)
-  state.positions[state.key] = nil
-  Position(state)
+  ForeverUI_Movable("resource" .. state.key, { label = label, frame = frame,
+    moved = function() return state.positions[state.key] ~= nil end,
+    move = function(left, top) Keep(left, top, frame:GetWidth(), frame:GetHeight()) end,
+    resize = function(width, height)
+      Keep(frame:GetLeft(), frame:GetTop(), math.max(64, math.min(600, width)), math.max(18, math.min(160, height)))
+    end,
+    reset = function()
+      state.positions[state.key] = nil
+      Position(state)
+    end })
 end
 module.enable = function(self)
   if self.scheduled then return end
@@ -73,15 +64,12 @@ module.enable = function(self)
       frame:SetScale(scale)
       frame:SetFrameStrata(PlayerFrame:GetFrameStrata())
       frame:SetFrameLevel(PlayerFrame:GetFrameLevel() + 3)
-      frame:SetMovable(true); frame:SetResizable(true); frame:SetClampedToScreen(true)
-      frame:SetMinResize(64, 18); frame:SetMaxResize(600, 160)
       frame:SetBackdrop(border)
       local color = ShaguTweaks.UIBorder
       frame:SetBackdropBorderColor(color and color.r or 1, color and color.g or 1, color and color.b or 1, 1)
       local state = { frame = frame, key = key, positions = positions,
         default = { x = x, y = top, width = width, height = height } }
       if not attachedTo then table.insert(self.states, state) end
-      frame.resourceState = state
       Position(state, positions[key])
       local bar = CreateFrame("StatusBar", nil, frame)
       frame.bar = bar
@@ -168,17 +156,7 @@ module.enable = function(self)
         ResizeAttached()
         return frame
       end
-      frame:RegisterForDrag("LeftButton")
-      frame:SetScript("OnDragStart", Begin); frame:SetScript("OnDragStop", Stop)
-      frame:SetScript("OnMouseDown", MouseDown)
-      frame:SetScript("OnHide", Stop)
-      local grip = CreateFrame("Button", nil, frame)
-      state.grip, grip.resourceState = grip, state
-      grip:SetWidth(12); grip:SetHeight(12); grip:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0)
-      grip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
-      grip:RegisterForDrag("LeftButton")
-      grip:SetScript("OnDragStart", Begin); grip:SetScript("OnDragStop", Stop)
-      grip:SetScript("OnHide", Stop)
+      Declare(state, key == "Health" and T["Personal Health"] or T["Personal Power"])
       return frame
     end
     local health = Add("Health", PlayerFrameHealthBar, DEFAULT_HEALTH_FRAME_HEIGHT, y)
@@ -202,19 +180,6 @@ module.enable = function(self)
     if ShaguTweaks.RegisterHealingPredictionBar then
       ShaguTweaks.RegisterHealingPredictionBar("player", health.bar)
     end
-    local function UpdateHandles()
-      local unlocked = API.AreMoveModifiersDown()
-      for _, state in ipairs(self.states) do
-        if not unlocked then Finish(state) end
-        state.frame:EnableMouse(unlocked)
-        if unlocked then state.grip:Show() else state.grip:Hide() end
-      end
-    end
-    local events = CreateFrame("Frame")
-    self.events = events
-    events:RegisterEvent("MODIFIER_STATE_CHANGED")
-    events:SetScript("OnEvent", UpdateHandles)
-    UpdateHandles()
   end
   API.AfterWorldReady(Setup)
 end

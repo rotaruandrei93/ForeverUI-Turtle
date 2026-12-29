@@ -43,7 +43,6 @@ local function ownEntries()
 		{ GameMenuButtonRatings },
 		{ _G["GameMenuButtonAddOns"] },
 		{ _G["ForeverUIGameMenuButtonSettings"] or false },
-		{ _G["ForeverUIGameMenuButtonCustomize"] },
 		{ _G["ForeverUIGameMenuButtonHelp"], section = true },
 		{ GameMenuButtonLogout, section = true },
 		{ GameMenuButtonQuit },

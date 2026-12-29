@@ -1,4 +1,5 @@
-if ForeverUI_NoTweaks then return end local T = ShaguTweaks.T
+if ForeverUI_NoTweaks then return end local _G = ShaguTweaks.GetGlobalEnv()
+local T = ShaguTweaks.T
 
 ShaguTweaks:register({
   title = T["Castbar/Swing Timer Style"],
@@ -76,4 +77,23 @@ ShaguTweaks.ThemeCastbar = function(bar, icon)
   local r, g, b, a = edge and edge.r or 1, edge and edge.g or 1, edge and edge.b or 1, edge and edge.a or 1
   if bar.rim then bar.rim:SetBackdropBorderColor(r, g, b, a) end
   if icon then icon:SetBackdropBorderColor(r, g, b, a) end
+end
+
+-- The player's own bar takes the chosen border
+ShaguTweaks.StylePlayerCastbar = function()
+  if not ShaguTweaks.UsesTooltipBorder() then return end
+  for _, region in ipairs({ CastingBarFrame:GetRegions() }) do
+    local path = region.GetTexture and region:GetTexture()
+    if type(path) == "string" and string.find(string.lower(path), "ui-castingbar-border", 1, true) then
+      region:Hide()
+    end
+  end
+  if _G.CastingBarSpark then
+    _G.CastingBarSpark:SetWidth(CastingBarFrame:GetHeight() * 2)
+    _G.CastingBarSpark:SetHeight(CastingBarFrame:GetHeight() * 2)
+  end
+  if _G.CastingBarFlash then _G.CastingBarFlash:SetTexture(nil) end
+  ShaguTweaks.StyleCastbar(CastingBarFrame)
+  ShaguTweaks.PlaceCastbarText(_G.CastingBarText, CastingBarFrame, 0)
+  ShaguTweaks.ThemeCastbar(CastingBarFrame)
 end
