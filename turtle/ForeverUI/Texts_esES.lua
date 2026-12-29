@@ -63,7 +63,7 @@ ForeverUI.AddTexts("esES", {
 
 	-- Layout.lua
 	LAYOUT_EDIT_MODE_COMBAT = "el modo de edición no está disponible en combate.",
-	LAYOUT_HELP = "comandos: /fui (modo edición), /fui reset [elemento], /fui list, /fui scale 64-100, /fui cooldowns",
+	LAYOUT_HELP = "comandos: /fui (modo edición), /fui reset [elemento], /fui list, /fui scale 64-100, /fui cooldowns, /fui settings",
 	TWEAKS_ABSENT = "ShaguTweaks no está cargado.",
 	TWEAKS_KEPT = "ShaguTweaks: todos sus módulos volverán a funcionar tras recargar (/rl); algunos cambian los mismos marcos que ForeverUI.",
 	TWEAKS_SKIPPED = "ShaguTweaks: los módulos que cambian lo que ForeverUI ya sustituye se omitirán tras recargar (/rl).",

@@ -37,9 +37,16 @@ gossip and quest dialogs, battleground score, macros, key bindings, game menu, m
   (the professions follow the client's language if SuperWoW is installed).
 - Raid frames have no ready check marks, and fade beyond about 28 yards, the distance 1.12 can measure.
 
+## Settings
+
+*Esc > ForeverUI Settings*, or `/fui settings`: interface size, action bars, size of each element, unit frames, minimap,
+names, chat, combat text, camera and mouse, addons. The game's own options are the ones of its Options window (same
+values); video and sound stay there. The search box finds an option by name. Everything applies at once.
+
 ## With other addons
 
-All optional; nothing of theirs is included here.
+All optional; nothing of theirs is included here. Each goes in its own folder in `Interface\AddOns`.
+*Settings > AddOns* shows which ones are on, turns them on or off and opens their settings.
 
 - **ClassicAPI** (a DLL): time left on the target's and party's buffs and debuffs, cast bars of other units.
 - **SuperWoW** (a DLL): the target's cast bar when ClassicAPI is absent.

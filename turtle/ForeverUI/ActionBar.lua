@@ -508,6 +508,10 @@ ForeverUI.Layout.Register(rightCap, "rightgryphon", L.ACTIONBAR_EDIT_LABEL_RIGHT
 -- (BottomBar.lua) and when an edit session opens or closes.
 local Layout = ForeverUI.Layout
 local function capFits(cap, id, left)
+	-- a setting (Options.lua)
+	if ForeverUIDB and ForeverUIDB.hideGryphons then
+		return false
+	end
 	if not Layout.IsDefault(id) then
 		return true
 	end

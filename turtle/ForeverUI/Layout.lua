@@ -449,6 +449,8 @@ SlashCmdList["FOREVERUI"] = function(message)
 			Layout.Reset()
 			say(L.LAYOUT_RESET_ALL)
 		end
+	elseif command == "settings" or command == "options" or command == "config" then
+		ForeverUI.Options.Toggle()
 	elseif command == "cooldowns" then
 		ForeverUI.Cooldowns.Toggle()
 	elseif command == "shagutweaks" then

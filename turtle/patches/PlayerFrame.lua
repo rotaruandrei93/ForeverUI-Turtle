@@ -20,3 +20,11 @@ screenWatcher:SetScript("OnUpdate", function(self)
 end)
 ForeverUI.Layout.Register(frame, "playerframe", L.PLAYERFRAME_EDIT_LABEL, "BOTTOMRIGHT", "BOTTOM", ForeverUI.UnitFrameX(-1), 250)
 >>>>
+<<<<
+	ForeverUI.SetAtlasFill(healthFill, HEALTH_FILL, fraction,
+		frame.inVehicle and VEHICLE_HEALTH_WIDTH or nil)
+====
+	ForeverUI.SetAtlasFill(healthFill, HEALTH_FILL, fraction,
+		frame.inVehicle and VEHICLE_HEALTH_WIDTH or nil)
+	if ForeverUI.Options then ForeverUI.Options.ClassHealth(healthFill, unit) end
+>>>>

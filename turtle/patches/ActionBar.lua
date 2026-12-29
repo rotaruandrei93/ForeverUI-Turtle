@@ -31,3 +31,12 @@ page:SetFrameLevel(holder:GetFrameLevel() + 25)
 			button:SetHeight(14)
 			-- 3.3.5 insets the 32 x 32 arrows by 6 and 7 px: kept on 17 x 14, they leave no
 >>>>
+<<<<
+local function capFits(cap, id, left)
+====
+local function capFits(cap, id, left)
+	-- a setting (Options.lua)
+	if ForeverUIDB and ForeverUIDB.hideGryphons then
+		return false
+	end
+>>>>

@@ -203,6 +203,7 @@ local function updateHealth()
 	end
 	ForeverUI.SetAtlasFill(healthFill, HEALTH_FILL, fraction,
 		frame.inVehicle and VEHICLE_HEALTH_WIDTH or nil)
+	if ForeverUI.Options then ForeverUI.Options.ClassHealth(healthFill, unit) end
 end
 
 local function updatePower()

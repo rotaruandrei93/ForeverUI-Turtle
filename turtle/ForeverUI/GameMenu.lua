@@ -42,6 +42,7 @@ local function ownEntries()
 		{ GameMenuButtonMacros },
 		{ GameMenuButtonRatings },
 		{ _G["GameMenuButtonAddOns"] },
+		{ _G["ForeverUIGameMenuButtonSettings"] or false },
 		{ _G["ForeverUIGameMenuButtonCustomize"] },
 		{ _G["ForeverUIGameMenuButtonHelp"], section = true },
 		{ GameMenuButtonLogout, section = true },
@@ -52,17 +53,17 @@ end
 
 -- The buttons other addons put in the menu (ClassicAPI's AddOn Options, ShaguTweaks' Advanced
 -- Options) would lie over ours where the client's own used to be: they join the column, above
--- Customize UI.
+-- our own.
 local function entries()
 	local list, known = {}, {}
 	local own = ownEntries()
-	for i = 1, 14 do
+	for i = 1, 15 do
 		if own[i] and own[i][1] then known[own[i][1]] = true end
 	end
-	for i = 1, 14 do
+	for i = 1, 15 do
 		local e = own[i]
 		if e then
-			if e[1] and e[1] == _G["ForeverUIGameMenuButtonCustomize"] then
+			if e[1] and e[1] == _G["ForeverUIGameMenuButtonSettings"] then
 				for _, b in ipairs({ GameMenuFrame:GetChildren() }) do
 					if b:GetObjectType() == "Button" and not known[b] and b:GetText()
 						and b:GetText() ~= "" and _M.GetWidth(b) > 60 then

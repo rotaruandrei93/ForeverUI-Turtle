@@ -63,7 +63,7 @@ ForeverUI.AddTexts("ruRU", {
 
 	-- Layout.lua
 	LAYOUT_EDIT_MODE_COMBAT = "режим редактирования недоступен в бою.",
-	LAYOUT_HELP = "команды: /fui (режим редактирования), /fui reset [элемент], /fui list, /fui scale 64-100, /fui cooldowns",
+	LAYOUT_HELP = "команды: /fui (режим редактирования), /fui reset [элемент], /fui list, /fui scale 64-100, /fui cooldowns, /fui settings",
 	TWEAKS_ABSENT = "ShaguTweaks не загружен.",
 	TWEAKS_KEPT = "ShaguTweaks: после перезагрузки (/rl) снова работают все модули; некоторые меняют те же окна, что и ForeverUI.",
 	TWEAKS_SKIPPED = "ShaguTweaks: модули, меняющие то, что уже заменяет ForeverUI, после перезагрузки (/rl) пропускаются.",

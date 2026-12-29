@@ -3,7 +3,7 @@
 TOC = """## Interface: 11200
 ## Title: ForeverUI
 ## Notes: The modern interface, for 1.12 (Turtle WoW). /fui moves and resizes everything.
-## Version: 1.2-turtle.9
+## Version: 1.2-turtle.10
 ## OptionalDeps: !!!ClassicAPI, BetterCharacterStats, EqMaps, Questline, ShaguDPS, ShaguTweaks
 ## SavedVariables: ForeverUIDB
 
@@ -25,7 +25,7 @@ CharacterFrame.lua ReputationTab.lua SkillsTab.lua PvPTab.lua PetTab.lua
 Social.lua SocialWho.lua SocialRaid.lua TabardFrame.lua Chat.lua Buffs.lua Tooltips.lua Templates.lua WorldMap.lua QuestLog.lua ObjectiveTracker.lua Talents.lua
 GuildFrame.lua GuildRoster.lua GuildInfo.lua GameMenu.lua CustomizeUI.lua Bindings.lua Macros.lua ColorPicker.lua 
 DressUp.lua Inspect.lua Merchant.lua Trade.lua Mail.lua Bank.lua AuctionHouse.lua NpcDialog.lua Trainer.lua Taxi.lua Stable.lua
-PvPScoreboard.lua Dialogs.lua TradeSkill.lua ProfessionsBook.lua Loot.lua""".split()
+PvPScoreboard.lua Dialogs.lua TradeSkill.lua ProfessionsBook.lua Loot.lua OptionsTexts.lua Options.lua""".split()
 
 # too many upvalues for Lua 5.0
 INLINE = {"Minimap.lua", "PvPTab.lua"}

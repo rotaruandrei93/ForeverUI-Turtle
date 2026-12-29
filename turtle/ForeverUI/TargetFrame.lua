@@ -263,6 +263,7 @@ local function updateHealth()
 	end
 	local layout = frame.layout or BAR_LAYOUT.normal
 	ForeverUI.SetAtlasFill(healthFill, HEALTH_FILL, fraction, layout.health[3])
+	if ForeverUI.Options then ForeverUI.Options.ClassHealth(healthFill, "target") end
 end
 
 local function updatePower()

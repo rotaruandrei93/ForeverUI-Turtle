@@ -1,7 +1,7 @@
 <<<<
 	LAYOUT_HELP = "Befehle: /fui (Bearbeitungsmodus), /fui reset [Element], /fui list",
 ====
-	LAYOUT_HELP = "Befehle: /fui (Bearbeitungsmodus), /fui reset [Element], /fui list, /fui scale 64-100, /fui cooldowns",
+	LAYOUT_HELP = "Befehle: /fui (Bearbeitungsmodus), /fui reset [Element], /fui list, /fui scale 64-100, /fui cooldowns, /fui settings",
 	TWEAKS_ABSENT = "ShaguTweaks ist nicht geladen.",
 	TWEAKS_KEPT = "ShaguTweaks: nach dem Neuladen (/rl) laufen wieder alle Module; manche ändern dieselben Fenster wie ForeverUI.",
 	TWEAKS_SKIPPED = "ShaguTweaks: Module, die ändern, was ForeverUI bereits ersetzt, werden nach dem Neuladen (/rl) übersprungen.",
