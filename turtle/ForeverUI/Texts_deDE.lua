@@ -63,7 +63,10 @@ ForeverUI.AddTexts("deDE", {
 
 	-- Layout.lua
 	LAYOUT_EDIT_MODE_COMBAT = "der Bearbeitungsmodus ist im Kampf nicht verfügbar.",
-	LAYOUT_HELP = "Befehle: /fui (Bearbeitungsmodus), /fui reset [Element], /fui list",
+	LAYOUT_HELP = "Befehle: /fui (Bearbeitungsmodus), /fui reset [Element], /fui list, /fui scale 64-100",
+	SCALE_LABEL = "Größe der Oberfläche",
+	SCALE_FIRST = "Größe der Oberfläche für diesen Bildschirm auf %d%% gesetzt. Ändern mit /fui scale 64-100 oder in /fui.",
+	SCALE_NOW = "Größe der Oberfläche: %d%% (/fui scale 64-100)",
 	LAYOUT_LIST_HEADER = "registrierte Elemente:",
 	LAYOUT_LIST_MOVED = " - verschoben",
 	LAYOUT_RESET_ALL = "alle Positionen auf Standard zurückgesetzt.",

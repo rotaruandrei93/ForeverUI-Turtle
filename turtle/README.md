@@ -14,6 +14,8 @@ Same licence as the original: GPL version 2.
 Turn off other addons that replace the same things (pfUI, Bartender, bag or unit frame addons).
 
 `/fui` opens the layout editor (also in the game menu, *Customize UI*): move and resize the elements.
+The first time, the size of the whole interface is lowered to suit a large screen (it sets the client's own *UI Scale* option).
+Change it with `/fui scale 64` to `/fui scale 100`, or in the layout editor.
 To uninstall, delete the folder. Settings are in `WTF\Account\<account>\SavedVariables\ForeverUI.lua`.
 
 ## Ported

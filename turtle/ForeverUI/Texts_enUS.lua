@@ -63,7 +63,10 @@ ForeverUI.AddTexts("enUS", {
 
 	-- Layout.lua
 	LAYOUT_EDIT_MODE_COMBAT = "edit mode is not available in combat.",
-	LAYOUT_HELP = "commands: /fui (edit mode), /fui reset [element], /fui list",
+	LAYOUT_HELP = "commands: /fui (edit mode), /fui reset [element], /fui list, /fui scale 64-100",
+	SCALE_LABEL = "Interface Size",
+	SCALE_FIRST = "interface size set to %d%% for this screen. Change it with /fui scale 64-100 or in /fui.",
+	SCALE_NOW = "interface size: %d%% (/fui scale 64-100)",
 	LAYOUT_LIST_HEADER = "registered elements:",
 	LAYOUT_LIST_MOVED = " - moved",
 	LAYOUT_RESET_ALL = "all positions reset to default.",

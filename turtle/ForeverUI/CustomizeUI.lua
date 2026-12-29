@@ -830,7 +830,7 @@ local function build()
 	end
 	local f = CreateFrame("Frame", "ForeverUICustomizeUI", UIParent)
 	f:SetWidth(N.width)
-	f:SetHeight(N.height)
+	f:SetHeight(N.height + 40)
 	f:SetPoint("TOP", UIParent, "TOP", 0, N.top)
 	f:SetFrameStrata(N.windowStrata)
 	f:SetToplevel(true)
@@ -859,6 +859,34 @@ local function build()
 	buildOrigin(f, column)
 	controls.snap = checkButton(f, N.labelX - 5, L.CUSTOMIZEUI_SNAP, "snap")
 	controls.sticky = checkButton(f, N.secondColumn, L.CUSTOMIZEUI_STICKY, "sticky")
+	-- the whole interface: two steppers rather than a slider, which would shrink under the cursor
+	local scaleY = N.checkTop - N.check - 20
+	local wide = rowLabel(f, L.SCALE_LABEL, scaleY)
+	local shown = _M.CreateFontString(f, nil, "ARTWORK", "GameFontNormal")
+	local function change(delta)
+		local Z = ForeverUI.Scale
+		shown:SetText(Z.Set(Z.Get() + delta) .. L.CUSTOMIZEUI_PERCENT)
+		C.DrawGrid()
+		if C.selected then C.PlaceSizeWindow() end
+	end
+	local function scaleStepper(atlas, delta)
+		local b = CreateFrame("Button", delta > 0 and "ForeverUICustomizeLarger" or "ForeverUICustomizeSmaller", f)
+		local t = _M.CreateTexture(b, nil, "ARTWORK")
+		ForeverUI.SetAtlas(t, atlas)
+		b:SetWidth(t:GetWidth())
+		b:SetHeight(t:GetHeight())
+		t:SetAllPoints(b)
+		_M.SetScript(b, "OnClick", function() change(delta) end)
+		return b
+	end
+	local smaller = scaleStepper("minimal_sliderbar_button_left", -ForeverUI.Scale.step)
+	smaller:SetPoint("LEFT", f, "TOPLEFT", math.max(column, N.labelX + wide + N.columnGap), scaleY)
+	shown:SetPoint("LEFT", smaller, "RIGHT", 10, 0)
+	shown:SetWidth(44)
+	shown:SetJustifyH("CENTER")
+	local larger = scaleStepper("minimal_sliderbar_button_right", ForeverUI.Scale.step)
+	larger:SetPoint("LEFT", shown, "RIGHT", 10, 0)
+	controls.scale = shown
 	buildButtons(f)
 
 	-- Esc and any other hide without Validate cancel the session.
@@ -887,6 +915,7 @@ local function refreshControls()
 	controls.originName:SetText(ORIGIN_BY_KEY[s.origin][4])
 	controls.snap:SetChecked(s.snap)
 	controls.sticky:SetChecked(s.sticky)
+	controls.scale:SetText(ForeverUI.Scale.Get() .. L.CUSTOMIZEUI_PERCENT)
 end
 
 -- ------------------------------------------------------------ Session
