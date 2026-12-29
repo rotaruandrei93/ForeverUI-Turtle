@@ -497,7 +497,12 @@ function B.updateBuffs()
 	for _, b in ipairs(f.buttons) do table.insert(toPlace, b) end
 	arrange(f.container, toPlace, f.c.perRow)
 	-- Collapse button only if something can be hidden
-	if collapseEnabled() and hideableCount > 0 then f.collapse:Show() else f.collapse:Hide() end
+	-- (an arrow beside a single buff has nothing to tell)
+	if collapseEnabled() and (hideableCount > 1 or hideableCount > 0 and not isOpen) then
+		f.collapse:Show()
+	else
+		f.collapse:Hide()
+	end
 	f.collapse:SetChecked(B.expanded)
 	B.orientCollapse()
 	if r.tooltipFrame:IsShown() then B.fillTooltip() end

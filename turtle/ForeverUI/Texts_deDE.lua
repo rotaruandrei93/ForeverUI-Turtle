@@ -64,6 +64,9 @@ ForeverUI.AddTexts("deDE", {
 	-- Layout.lua
 	LAYOUT_EDIT_MODE_COMBAT = "der Bearbeitungsmodus ist im Kampf nicht verfügbar.",
 	LAYOUT_HELP = "Befehle: /fui (Bearbeitungsmodus), /fui reset [Element], /fui list, /fui scale 64-100, /fui cooldowns",
+	TWEAKS_ABSENT = "ShaguTweaks ist nicht geladen.",
+	TWEAKS_KEPT = "ShaguTweaks: nach dem Neuladen (/rl) laufen wieder alle Module; manche ändern dieselben Fenster wie ForeverUI.",
+	TWEAKS_SKIPPED = "ShaguTweaks: Module, die ändern, was ForeverUI bereits ersetzt, werden nach dem Neuladen (/rl) übersprungen.",
 	COOLDOWNS_ON = "Abklingzeiten werden angezeigt (ab der nächsten).",
 	COOLDOWNS_OFF = "Abklingzeiten ausgeblendet.",
 	SCALE_LABEL = "Größe der Oberfläche",

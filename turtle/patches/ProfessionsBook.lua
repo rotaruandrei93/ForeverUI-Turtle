@@ -68,3 +68,12 @@ local SPELLS = {
 ====
 	c.absentTitle:SetText(PROFESSIONS[key].name)
 >>>>
+<<<<
+	PB.book = f
+	return f
+====
+	-- 1.12 reads a panel's place in this table only; without it the window stays at the very edge
+	UIPanelWindows["ForeverUIProfessionsBook"] = PANEL
+	PB.book = f
+	return f
+>>>>

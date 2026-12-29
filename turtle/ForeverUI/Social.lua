@@ -70,7 +70,8 @@ local SUB_TABS = {
 
 -- Client global string, or the key itself when missing.
 local function txt(key)
-	return _G[key] or key
+	-- the texts this port adds are in its own environment, not among the client's
+	return _G[key] or ForeverUI_Env[key] or key
 end
 
 -- r, g, b, a of the client color global name, or of default when missing
@@ -136,7 +137,8 @@ local function buildFrame(f)
 	banner:SetPoint("TOPLEFT", f, "TOPLEFT", G.titleX1, G.titleY)
 	banner:SetPoint("TOPRIGHT", f, "TOPRIGHT", G.titleX2, G.titleY)
 	f.title = _M.CreateFontString(banner, nil, "OVERLAY", "GameFontNormal")
-	f.title:SetPoint("TOP", banner, "TOP", 0, G.titleTextY)
+	-- the middle of the window, not of the room between the portrait and the close button
+	f.title:SetPoint("TOP", banner, "TOP", -(G.titleX1 + G.titleX2) / 2, G.titleTextY)
 	f.banner = banner
 
 	-- Close button: clicks the client's (SecureTemplates "click" action), whose HideParentPanel

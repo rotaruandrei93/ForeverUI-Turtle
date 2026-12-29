@@ -948,7 +948,8 @@ local function buildFrame(book)
 	banner:SetPoint("TOPLEFT", book, "TOPLEFT", G.titleX1, G.titleY)
 	banner:SetPoint("TOPRIGHT", book, "TOPRIGHT", G.titleX2, G.titleY)
 	local title = _M.CreateFontString(banner, nil, "OVERLAY", "GameFontNormal")
-	title:SetPoint("TOP", banner, "TOP", 0, -5)
+	-- the middle of the window, not of the room between the portrait and the close button
+	title:SetPoint("TOP", banner, "TOP", -(G.titleX1 + G.titleX2) / 2, -5)
 	title:SetText(TEXT.title)
 	book.title = title
 	book.banner = banner

@@ -106,3 +106,69 @@ function M.skinClock()
 		icon:SetPoint("CENTER", tracking, "CENTER", 0, 0)
 		icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 >>>>
+<<<<
+local function build()
+====
+local function build()
+	-- EqMaps has a minimap of its own
+	if ForeverUI.Integrations.OtherMinimap() then
+		return false
+	end
+>>>>
+<<<<
+local ZOOM_PLUS_W, ZOOM_PLUS_H = 17, 17
+local ZOOM_PLUS_X, ZOOM_PLUS_Y = 88, -68
+local ZOOM_MINUS_W, ZOOM_MINUS_H = 17, 9
+local ZOOM_MINUS_X, ZOOM_MINUS_Y = 72, -84
+====
+-- on the ring, as round buttons like the ones on its left side
+local ZOOM_SIDE = 26
+local ZOOM_PLUS_W, ZOOM_PLUS_H = 12, 12
+local ZOOM_PLUS_X, ZOOM_PLUS_Y = 88, -47
+local ZOOM_MINUS_W, ZOOM_MINUS_H = 12, 6
+local ZOOM_MINUS_X, ZOOM_MINUS_Y = 68, -73
+>>>>
+<<<<
+		button:Hide()
+	end
+
+	skinZoom(plus, ZOOM_PLUS_W, ZOOM_PLUS_H, ZOOM_PLUS_X, ZOOM_PLUS_Y,
+====
+		button:SetWidth(ZOOM_SIDE)
+		button:SetHeight(ZOOM_SIDE)
+		for _, state in ipairs({ "Normal", "Pushed", "Disabled", "Highlight" }) do
+			local texture = button["Get" .. state .. "Texture"](button)
+			if texture then
+				texture:ClearAllPoints()
+				texture:SetWidth(width)
+				texture:SetHeight(height)
+				texture:SetPoint("CENTER", button, "CENTER", 0, 0)
+			end
+		end
+		if not button.foreverDisc then
+			local disc = button:CreateTexture(nil, "BACKGROUND")
+			ForeverUI.SetAtlas(disc, ATLAS_NIGHT, true)
+			disc:SetVertexColor(0.1, 0.08, 0.06)
+			disc:SetWidth(ZOOM_SIDE - 6)
+			disc:SetHeight(ZOOM_SIDE - 6)
+			disc:SetPoint("CENTER", button, "CENTER", 0, 0)
+			local rim = button:CreateTexture(nil, "BORDER")
+			ForeverUI.SetAtlas(rim, ATLAS_CYCLE, true)
+			rim:SetAllPoints(button)
+			button.foreverDisc = disc
+		end
+		button:Hide()
+	end
+
+	skinZoom(plus, ZOOM_PLUS_W, ZOOM_PLUS_H, ZOOM_PLUS_X, ZOOM_PLUS_Y,
+>>>>
+<<<<
+local TEXT_X, TEXT_Y = 8, -1
+====
+local TEXT_X, TEXT_Y = 8, 0
+>>>>
+<<<<
+	L = 40, H = 16, X = -3, Y = -1,
+====
+	L = 40, H = 16, X = -7, Y = 0,
+>>>>

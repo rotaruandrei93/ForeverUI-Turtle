@@ -12,10 +12,12 @@ local Tpl = ForeverUI.Templates
 local M = {}
 ForeverUI.GameMenu = M
 
+-- smaller than the original (200 x 36 buttons, 48 / 34 / 28 margins): 1.12's menu is small, and
+-- other addons add their buttons to it
 local N = {
-	top = 48, down = 34, side = 28,
-	button = { 200, 36 },
-	section = 20,
+	top = 32, down = 22, side = 22,
+	button = { 150, 25 },
+	section = 10,
 }
 
 -- camelot GameFontNormalMed1: SystemFont_Med2 (FRIZQT 13), shadow (1, -1), yellow
@@ -29,7 +31,7 @@ local function headerFont()
 end
 
 -- buttons, top to bottom; section: a gap above the button
-local function entries()
+local function ownEntries()
 	return {
 		{ _G["GameMenuButtonShop"] },
 		{ GameMenuButtonOptions },
@@ -48,7 +50,33 @@ local function entries()
 	}
 end
 
-local FONTS = { GameFontHighlightLarge, GameFontHighlightLarge, GameFontDisableLarge }
+-- The buttons other addons put in the menu (ClassicAPI's AddOn Options, ShaguTweaks' Advanced
+-- Options) would lie over ours where the client's own used to be: they join the column, above
+-- Customize UI.
+local function entries()
+	local list, known = {}, {}
+	local own = ownEntries()
+	for i = 1, 14 do
+		if own[i] and own[i][1] then known[own[i][1]] = true end
+	end
+	for i = 1, 14 do
+		local e = own[i]
+		if e then
+			if e[1] and e[1] == _G["ForeverUIGameMenuButtonCustomize"] then
+				for _, b in ipairs({ GameMenuFrame:GetChildren() }) do
+					if b:GetObjectType() == "Button" and not known[b] and b:GetText()
+						and b:GetText() ~= "" and _M.GetWidth(b) > 60 then
+						list[_len(list) + 1] = { b }
+					end
+				end
+			end
+			list[_len(list) + 1] = e
+		end
+	end
+	return list
+end
+
+local FONTS = { GameFontHighlight, GameFontHighlight, GameFontDisable }
 
 local function skinButton(b)
 	if b.foreverThreeSlice then return end

@@ -27,3 +27,9 @@ end
 ====
 	LootFrame:HookScript("OnShow", P.Open)
 >>>>
+<<<<
+	title:SetPoint("LEFT", container, "LEFT")
+====
+	-- the middle of the window, not of the room between the portrait and the close button
+	title:SetPoint("LEFT", container, "LEFT", -(T[1] + T[3]), 0)
+>>>>

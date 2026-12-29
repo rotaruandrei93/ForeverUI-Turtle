@@ -742,4 +742,4 @@ tot.art = totArt
 tot.nameText = totName
 
 ForeverUI.TargetFrame = frame
-ForeverUI.Layout.Register(frame, "targetframe", L.TARGETFRAME_EDIT_LABEL, "TOPLEFT", "TOPLEFT", 250, -10)
+ForeverUI.Layout.Register(frame, "targetframe", L.TARGETFRAME_EDIT_LABEL, "BOTTOMLEFT", "BOTTOM", 135, 267)

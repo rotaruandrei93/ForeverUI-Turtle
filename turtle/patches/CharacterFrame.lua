@@ -52,6 +52,36 @@ local STAT_SECTIONS = {
 		"CharacterRangedDamageFrame" } },
 }
 
+-- BetterCharacterStats' categories: camelot's three groups, each under its menu
+local function placeCategories(parent, width, level, y)
+	ForeverUI.Integrations.AdoptStats(parent)
+	createThirdGroup()
+	for _, group in ipairs(STAT_GROUPS) do
+		local selector = _G[group.selector]
+		skinSelector(selector, width)
+		writeCategory(selector, group.third and thirdCategory() or ForeverUI.Integrations.StatCategory(group.side))
+		selector.foreverSize = { width, STAT_SELECTOR_HEIGHT }
+		selector:SetFrameLevel(level)
+		selector:SetWidth(width)
+		selector:SetHeight(STAT_SELECTOR_HEIGHT)
+		selector:ClearAllPoints()
+		selector:SetPoint("TOPLEFT", rightPane, "TOPLEFT", STAT_MARGIN, y - STAT_SELECTOR_TOP)
+		y = y - STAT_HEADER
+		for index = 1, STAT_PER_GROUP do
+			local row = _G[group.prefix .. index]
+			row:SetFrameLevel(level)
+			_G[group.prefix .. index .. "Stat"]:SetFrameLevel(level + 1)
+			row:SetWidth(width)
+			row:ClearAllPoints()
+			row:SetPoint("TOPLEFT", rightPane, "TOPLEFT", STAT_MARGIN, y)
+			applyRowBackground(row)
+			y = y - STAT_STEP
+		end
+		y = y - STAT_GROUP_GAP
+	end
+	stripeStatistics()
+end
+
 local function placeStatistics()
 	if not rightPane then
 		return
@@ -61,6 +91,11 @@ local function placeStatistics()
 	local level = rightPane:GetFrameLevel() + 3
 	local y = -(STONE_HEIGHT + STAT_TOP)
 	local parent = _G["CharacterAttributesFrame"]
+
+	if ForeverUI.Integrations.Stats() then
+		placeCategories(parent, width, level, y)
+		return
+	end
 
 	-- The rating rows are named after their section by the client
 	CharacterAttackFrameLabel:SetText(ATTACK .. ":")
@@ -185,5 +220,106 @@ end
 				frame:SetWidth(384)
 				frame:SetHeight(512)
 				frame:SetPoint("TOPLEFT", host, "TOPLEFT", 14, 30)
+				-- the bar of the way to the next rank: its trough was in the old page's art
+				local bar = HonorFrameProgressBar
+				if screen.group == "HonorFrame" and bar and not bar.foreverTrough then
+					bar:SetHeight(24)
+					bar:ClearAllPoints()
+					bar:SetPoint("TOPLEFT", frame, "TOPLEFT", 26, -78)
+					bar.foreverTrough = bar:CreateTexture(nil, "BACKGROUND")
+					bar.foreverTrough:SetAllPoints(bar)
+					bar.foreverTrough:SetTexture(0, 0, 0, 0.55)
+					local edge = CreateFrame("Frame", nil, frame)
+					edge:SetPoint("TOPLEFT", bar, "TOPLEFT", -4, 4)
+					edge:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", 4, -4)
+					edge:SetBackdrop({ edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 12 })
+					edge:SetBackdropBorderColor(0.55, 0.45, 0.32)
+				end
 				return nil, { frame }
+>>>>
+<<<<
+		prefix = "PlayerStatFrameLeft",
+====
+		prefix = "PlayerStatFrameLeft", side = "Left",
+>>>>
+<<<<
+		prefix = "PlayerStatFrameRight",
+====
+		prefix = "PlayerStatFrameRight", side = "Right",
+>>>>
+<<<<
+local STAT_CATEGORIES = PLAYERSTAT_DROPDOWN_OPTIONS or { "PLAYERSTAT_BASE_STATS",
+====
+local STAT_CATEGORIES = ForeverUI.Integrations.StatCategories() or { "PLAYERSTAT_BASE_STATS",
+>>>>
+<<<<
+	shown[GetCVar and GetCVar("playerStatLeftDropdown") or ""] = true
+	shown[GetCVar and GetCVar("playerStatRightDropdown") or ""] = true
+====
+	shown[ForeverUI.Integrations.StatCategory("Left") or ""] = true
+	shown[ForeverUI.Integrations.StatCategory("Right") or ""] = true
+>>>>
+<<<<
+local function createThirdGroup()
+====
+-- BetterCharacterStats' own update, only with that addon
+local UpdatePaperdollStats = ForeverUI.Integrations.Stats() and function(prefix, key)
+	ForeverUI.Integrations.Stats():UpdatePaperdollStats(prefix, key)
+end
+
+local function createThirdGroup()
+>>>>
+<<<<
+		CreateFrame("Frame", "ForeverUIStatFrameThird" .. i, parent, "StatFrameTemplate")
+====
+		_G.CreateFrame("Frame", "ForeverUIStatFrameThird" .. i, parent, "BetterStatFrameTemplate")
+>>>>
+<<<<
+if hooksecurefunc and type(_G["UpdatePaperdollStats"]) == "function" then
+	hooksecurefunc("UpdatePaperdollStats", trackCategory)
+end
+====
+if ForeverUI.Integrations.Stats() then
+	hooksecurefunc(ForeverUI.Integrations.Stats(), "UpdatePaperdollStats", function(_, prefix, key)
+		trackCategory(prefix, key)
+	end)
+end
+>>>>
+<<<<
+				UpdatePaperdollStats("ForeverUIStatFrameThird", button.value)
+====
+				ForeverUI.Integrations.Stats():UpdatePaperdollStats("ForeverUIStatFrameThird", button.value)
+>>>>
+<<<<
+		text:SetPoint("LEFT", strip, "LEFT")
+====
+		-- the middle of the window, not of the room between the portrait and the close button
+		text:SetPoint("LEFT", strip, "LEFT", -(TITLE_LEFT + TITLE_RIGHT), 0)
+>>>>
+<<<<
+	for _, screen in ipairs(SIMPLE_SCREENS) do
+		Panes.Register({
+			host = "right", group = screen.group, id = screen.id .. ".droit",
+====
+	-- (Honor and Arena have nothing for it: there the window is as wide as its left pane)
+	for _, screen in ipairs(SIMPLE_SCREENS) do
+		if screen.module ~= "" then Panes.Register({
+			host = "right", group = screen.group, id = screen.id .. ".droit",
+>>>>
+<<<<
+				if module and module.BuildRight then
+					return module.BuildRight(host)
+				end
+				return nil, {}
+			end,
+		})
+	end
+====
+				if module and module.BuildRight then
+					return module.BuildRight(host)
+				end
+				return nil, {}
+			end,
+		}) end
+	end
 >>>>

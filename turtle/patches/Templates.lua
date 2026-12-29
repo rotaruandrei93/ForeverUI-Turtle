@@ -21,3 +21,9 @@
 				t:SetPoint("TOPLEFT", r, y1[1] .. x1[1], x1[2], y1[2])
 				t:SetPoint("BOTTOMRIGHT", r, y2[1] .. x2[1], x2[2], y2[2])
 >>>>
+<<<<
+	title:SetPoint("TOP", banner, "TOP", 0, T.textY)
+====
+	-- the middle of the window, not of the room between the portrait and the close button
+	title:SetPoint("TOP", banner, "TOP", -(T.x1 + T.x2) / 2, T.textY)
+>>>>

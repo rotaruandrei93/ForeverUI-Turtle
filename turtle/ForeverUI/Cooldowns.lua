@@ -25,7 +25,8 @@ local function otherAddon()
 			if IsAddOnLoaded(name) then other = true end
 		end
 	end
-	return other
+	-- a setting of ShaguTweaks: may change
+	return other or ForeverUI.Integrations.OtherCooldowns()
 end
 
 -- text, r, g, b
@@ -70,6 +71,10 @@ local function build(cooldown, button)
 	timer.text = _M.CreateFontString(timer, nil, "OVERLAY")
 	timer.text:SetPoint("CENTER", timer, "CENTER", 0, 0)
 	timer.elapsed = 0
+	-- ClassicAPI's cooldown frames draw numbers of their own
+	if cooldown.SetHideCountdownNumbers then
+		cooldown:SetHideCountdownNumbers(true)
+	end
 	_M.SetScript(timer, "OnUpdate", function(self, elapsed)
 		self.elapsed = self.elapsed + elapsed
 		if self.elapsed >= STEP then

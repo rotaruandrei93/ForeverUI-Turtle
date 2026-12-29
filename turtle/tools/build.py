@@ -40,12 +40,12 @@ def inline(text):
             values.update(zip((n.strip() for n in names), (n.strip() for n in numbers)))
             text = text.replace(m.group(), " " * 0 + "-- " + m.group(), 1)
     for n in list(values):
-        if re.search(r"(?m)(?<![\w.])%s *=[^=]" % n, re.sub(r"--[^\n]*", "", text)):
+        if re.search(r"(?m)^\s*(?:[\w.]+ *, *)*%s *(?:, *[\w.]+ *)*= *[^=\n]*[^=\n,}]$" % n, re.sub(r"--[^\n]*", "", text)):
             del values[n]
     lines = []
     for line in text.split("\n"):
         if not line.startswith("--"):
-            line = re.sub(r"(?<![\w.])([A-Z][A-Z0-9_]*)\b", lambda m: (f"({values[m.group(1)]})" if values[m.group(1)][0] == "-" else values[m.group(1)]) if m.group(1) in values else m.group(1), line)
+            line = re.sub(r"(?<![\w.])([A-Z][A-Z0-9_]*)\b(?! *=[^=])", lambda m: (f"({values[m.group(1)]})" if values[m.group(1)][0] == "-" else values[m.group(1)]) if m.group(1) in values else m.group(1), line)
         lines.append(line)
     return "\n".join(lines)
 

@@ -646,10 +646,12 @@ function M.UpdateCard()
 	-- Result
 	local link = GetTradeSkillItemLink(id)
 	local q, itemName = quality(link)
-	SetPortraitToTexture(F.icon, GetTradeSkillIcon(id))
-	local outline = RESULT_OUTLINE[q]
+	-- a square icon in the reagents' square frame: 1.12 does not round every icon, and the
+	-- round border of the original then lies across it
+	_M.SetTexture(F.icon, GetTradeSkillIcon(id))
+	local outline = REAGENT_OUTLINE[q] or REAGENT_OUTLINE[1]
 	if outline then
-		atlas(F.outline, "auctionhouse-itemicon-border-" .. outline)
+		atlas(F.outline, outline, true)
 		F.outline:Show()
 	else
 		F.outline:Hide()
@@ -1305,11 +1307,11 @@ function M.Skin()
 	F.icon:SetWidth(Rs.icon) F.icon:SetHeight(Rs.icon)
 	F.icon:SetPoint("CENTER", result, "CENTER", 0, 0)
 	F.outline = _M.CreateTexture(result, nil, "OVERLAY")
-	F.outline:SetWidth(Rs.outline) F.outline:SetHeight(Rs.outline)
-	F.outline:SetPoint("CENTER", result, "CENTER", 0, 0)
+	F.outline:SetPoint("TOPLEFT", F.icon, "TOPLEFT", -7, 6)
+	F.outline:SetPoint("BOTTOMRIGHT", F.icon, "BOTTOMRIGHT", 6, -7)
 	local glow = _M.CreateTexture(result, nil, "HIGHLIGHT")
-	atlas(glow, "auctionhouse-itemicon-border-white", true)
-	glow:SetWidth(Rs.glow) glow:SetHeight(Rs.glow)
+	_M.SetTexture(glow, "Interface\\Buttons\\ButtonHilight-Square")
+	glow:SetWidth(Rs.icon) glow:SetHeight(Rs.icon)
 	glow:SetPoint("CENTER", result, "CENTER", 0, 0)
 	glow:SetBlendMode("ADD")
 	glow:SetAlpha(0.2)

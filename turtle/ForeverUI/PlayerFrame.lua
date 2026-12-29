@@ -596,7 +596,8 @@ _M.RegisterEvent(frame, "PLAYER_TARGET_CHANGED")
 _M.RegisterEvent(frame, "UNIT_TARGET")
 
 ForeverUI.PlayerFrame = frame
-ForeverUI.Layout.Register(frame, "playerframe", L.PLAYERFRAME_EDIT_LABEL, "TOPLEFT", "TOPLEFT", 10, -10)
+-- under the character, left of the middle; the target's faces it (TargetFrame.lua)
+ForeverUI.Layout.Register(frame, "playerframe", L.PLAYERFRAME_EDIT_LABEL, "BOTTOMRIGHT", "BOTTOM", -135, 267)
 -- moved or resized by the player: the hidden client frame follows (scale; the anchor follows
 -- by itself)
 hooksecurefunc(ForeverUI.Layout, "Apply", function(id)

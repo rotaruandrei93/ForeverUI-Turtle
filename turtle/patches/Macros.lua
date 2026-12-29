@@ -37,3 +37,13 @@ end
 ====
 		_G[scroll:GetName() .. "ScrollBar"]:SetValue(rowLine * MACRO_ICON_ROW_HEIGHT)
 >>>>
+<<<<
+	ForeverUI.Tooltips.Skin(MacroFrameTextBackground)
+====
+	-- Turtle's text box is taller (118) and ran over the buttons: 3.3.5's height, which leaves
+	-- the letter count its line below
+	MacroFrameTextBackground:SetHeight(95)
+	MacroFrameScrollFrame:SetHeight(85)
+	MacroFrameText:SetHeight(80)
+	ForeverUI.Tooltips.Skin(MacroFrameTextBackground)
+>>>>

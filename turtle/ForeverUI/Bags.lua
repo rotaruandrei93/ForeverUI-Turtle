@@ -212,7 +212,8 @@ local function skinFrame(frame)
 	titleStrip:SetPoint("TOPRIGHT", frame, "TOPRIGHT", R.titleRight, R.titleContainer)
 	local title = _M.CreateFontString(titleStrip, nil, "OVERLAY", "GameFontNormal")
 	title:SetPoint("TOP", titleStrip, "TOP", 0, R.titleText)
-	title:SetPoint("LEFT", titleStrip, "LEFT")
+	-- the middle of the window, not of the room between the portrait and the close button
+	title:SetPoint("LEFT", titleStrip, "LEFT", -(R.titleLeft + R.titleRight), 0)
 	title:SetPoint("RIGHT", titleStrip, "RIGHT")
 	title:SetJustifyH("CENTER")
 	frame.foreverTitleStrip = titleStrip
@@ -1056,6 +1057,11 @@ end
 local function rightBarsWidth()
 	-- EditModeUtil:GetRightActionBarWidth() does not exist in 3.3.5; its right bars are
 	-- MultiBarRight and MultiBarLeft.
+	-- the bars as they stand on the screen, with their strip
+	local edge = ForeverUI.MultiBars and ForeverUI.MultiBars.RightEdge()
+	if ForeverUI.MultiBars then
+		return edge and GetScreenWidth() - edge or 0
+	end
 	local width = 0
 	for _, barName in ipairs({ "MultiBarRight", "MultiBarLeft" }) do
 		local bar = _G[barName]

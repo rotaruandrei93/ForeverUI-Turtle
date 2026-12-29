@@ -191,7 +191,7 @@ end
 -- shapeshift forms, and rises one row when action bar 2 or 3 is shown under it
 -- (MultiBars.lua). SetDefaults only moves the frame when the user has not moved it.
 local function placeDefault()
-	local x = LEFT_EDGE
+	local x = ForeverUI.BottomRow and ForeverUI.BottomRow.left or LEFT_EDGE
 	local stances = ForeverUI.StanceBar and ForeverUI.StanceBar.Holder
 	if stances and stances:IsShown() then
 		x = x + _M.GetWidth(stances) + BARS_GAP

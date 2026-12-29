@@ -19,6 +19,9 @@ G.Roster = Gu
 local SEP = string.char(92)
 local txt = S.txt
 
+-- wide enough for the word in the header, which the 40 px of the original cut
+local LEVEL_W = ({ enUS = 54, enGB = 54, ruRU = 68 })[GetLocale()] or 60
+
 local P = {
 	-- the inset around headers and list: from the guild column's right (camelot MemberList
 	-- expanded: CommunitiesList TOPRIGHT + 26, -60) to the frame's right, above the buttons
@@ -26,8 +29,9 @@ local P = {
 	headerX = 4, headerY = -4, gap = -2,
 	rowH = 20, textH = 12,
 	-- GUILD_COLUMN_INFO: Level 40, Class 45, Name 100, Zone 100, Rank 85, Note to the edge
-	columns = { { "LEVEL", 40, "level" }, { "CLASS", 45, "class" }, { "NAME", 100, "name" },
-		{ "ZONE", 100, "zone" }, { "RANK", 85, "rank" }, { "LABEL_NOTE", 0, "note" } },
+	-- (Level and Class: room for their words; Zone 124: 1.12's longest names)
+	columns = { { "LEVEL", LEVEL_W, "level" }, { "CLASS", 48, "class" }, { "NAME", 100, "name" },
+		{ "ZONE", 124, "zone" }, { "RANK", 85, "rank" }, { "LABEL_NOTE", 0, "note" } },
 	-- The last column reaches the list edge; fillW: its width before anchoring.
 	-- Without a scroll bar, list and headers keep their left margin on the right:
 	-- list at -5, last column at +1 from the list edge.
@@ -39,7 +43,7 @@ local P = {
 	leader = "Interface" .. SEP .. "GroupFrame" .. SEP .. "UI-Group-LeaderIcon",
 	absent = "Interface\\AddOns\\ForeverUI\\art\\status\\Away",
 	busy = "Interface\\AddOns\\ForeverUI\\art\\status\\DnD",
-	nameW = 95, zoneW = 90, rankW = 80,
+	nameW = 95, zoneW = 114, rankW = 80,
 	-- the member detail's rank menu
 	rankMenuW = 136, rankMenuH = 20,
 	-- Show offline (ShowOfflineButton) and the totals, above the inset
@@ -138,12 +142,12 @@ local function createRow(l)
 	_M.SetTexture(l.className, P.classes)
 	l.className:SetWidth(16)
 	l.className:SetHeight(16)
-	l.className:SetPoint("LEFT", l, "LEFT", 52, 0)
+	l.className:SetPoint("LEFT", l, "LEFT", LEVEL_W + 13, 0)
 	-- NameFrame: presence, name, rank icon.
 	local nf = CreateFrame("Frame", nil, l)
 	nf:SetHeight(20)
 	nf:SetWidth(P.nameW)
-	nf:SetPoint("LEFT", l.className, "RIGHT", 18, 0)
+	nf:SetPoint("LEFT", l.className, "RIGHT", 20, 0)
 	l.nameFrame = nf
 	l.presence = _M.CreateTexture(nf, nil, "OVERLAY")
 	l.presence:SetWidth(16)

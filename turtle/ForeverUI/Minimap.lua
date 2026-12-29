@@ -45,7 +45,7 @@ local BAR_ATLAS = "ui-hud-minimap-header-button"
 -- local BAR_W, BAR_H = 152, 23
 -- local BAR_X, BAR_Y = 10, 0
 -- local TEXT_W, TEXT_H = 110, 12
--- local TEXT_X, TEXT_Y = 8, -1
+-- local TEXT_X, TEXT_Y = 8, 0
 -- local HOVER_ALPHA, PRESS_ALPHA = 0.1, 0.2
 
 
@@ -59,10 +59,12 @@ local BAR_ATLAS = "ui-hud-minimap-header-button"
 
 -- local ZOOM_ZONE = 40
 -- local ZOOM_ZONE_X, ZOOM_ZONE_Y = 77, -77
--- local ZOOM_PLUS_W, ZOOM_PLUS_H = 17, 17
--- local ZOOM_PLUS_X, ZOOM_PLUS_Y = 88, -68
--- local ZOOM_MINUS_W, ZOOM_MINUS_H = 17, 9
--- local ZOOM_MINUS_X, ZOOM_MINUS_Y = 72, -84
+
+-- local ZOOM_SIDE = 26
+-- local ZOOM_PLUS_W, ZOOM_PLUS_H = 12, 12
+-- local ZOOM_PLUS_X, ZOOM_PLUS_Y = 88, -47
+-- local ZOOM_MINUS_W, ZOOM_MINUS_H = 12, 6
+-- local ZOOM_MINUS_X, ZOOM_MINUS_Y = 68, -73
 
 
 
@@ -91,7 +93,7 @@ local CALENDAR = { L = 23, H = 23, X = -4, ATLAS = "ui-hud-minimap-calendar-butt
 
 
 local CLOCK = {
-	L = 40, H = 16, X = -3, Y = -1,
+	L = 40, H = 16, X = -7, Y = 0,
 	MARGINS = { 8, 5, 3, 3 },
 	TEXT_X = 3, TEXT_Y = 0,
 
@@ -595,6 +597,10 @@ M.applyScale = applyScale
 
 
 local function build()
+	
+	if ForeverUI.Integrations.OtherMinimap() then
+		return false
+	end
 	local cluster = _G["MinimapCluster"]
 	local map = _G["Minimap"]
 	local background = _G["MinimapBackdrop"]
@@ -709,7 +715,7 @@ local function build()
 		zoneText:SetWidth(110)
 		zoneText:SetHeight(12)
 		zoneText:ClearAllPoints()
-		zoneText:SetPoint("LEFT", zoneButton or bar, "LEFT", TEXT_X, TEXT_Y)
+		zoneText:SetPoint("LEFT", zoneButton or bar, "LEFT", 8, 0)
 		zoneText:SetDrawLayer("OVERLAY")
 		zoneText:SetJustifyH("LEFT")
 		zoneText:SetJustifyV("MIDDLE")
@@ -827,12 +833,35 @@ local function build()
 		if hover then
 			hover:SetBlendMode("BLEND")
 		end
+		button:SetWidth(26)
+		button:SetHeight(26)
+		for _, state in ipairs({ "Normal", "Pushed", "Disabled", "Highlight" }) do
+			local texture = button["Get" .. state .. "Texture"](button)
+			if texture then
+				texture:ClearAllPoints()
+				texture:SetWidth(width)
+				texture:SetHeight(height)
+				texture:SetPoint("CENTER", button, "CENTER", 0, 0)
+			end
+		end
+		if not button.foreverDisc then
+			local disc = _M.CreateTexture(button, nil, "BACKGROUND")
+			ForeverUI.SetAtlas(disc, ATLAS_NIGHT, true)
+			disc:SetVertexColor(0.1, 0.08, 0.06)
+			disc:SetWidth(26 - 6)
+			disc:SetHeight(26 - 6)
+			disc:SetPoint("CENTER", button, "CENTER", 0, 0)
+			local rim = _M.CreateTexture(button, nil, "BORDER")
+			ForeverUI.SetAtlas(rim, ATLAS_CYCLE, true)
+			rim:SetAllPoints(button)
+			button.foreverDisc = disc
+		end
 		button:Hide()
 	end
 
-	skinZoom(plus, 17, 17, 88, (-68),
+	skinZoom(plus, 12, 12, 88, (-47),
 		"ui-hud-minimap-zoom-in")
-	skinZoom(minus, 17, 9, 72, (-84),
+	skinZoom(minus, 12, 6, 68, (-73),
 		"ui-hud-minimap-zoom-out")
 
 	

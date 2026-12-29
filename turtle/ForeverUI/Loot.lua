@@ -145,7 +145,8 @@ do
 	container:SetFrameLevel(panel:GetFrameLevel() + 12)
 	local title = _M.CreateFontString(container, nil, "OVERLAY", "GameFontNormal")
 	title:SetPoint("TOP", container, "TOP", 0, T[5])
-	title:SetPoint("LEFT", container, "LEFT")
+	-- the middle of the window, not of the room between the portrait and the close button
+	title:SetPoint("LEFT", container, "LEFT", -(T[1] + T[3]), 0)
 	title:SetPoint("RIGHT", container, "RIGHT")
 	title:SetText(ITEMS)
 	P.title = title

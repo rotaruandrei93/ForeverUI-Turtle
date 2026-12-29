@@ -925,7 +925,8 @@ function Tpl.PortraitWindow(f, o)
 	banner:SetPoint("TOPLEFT", f, "TOPLEFT", T.x1, T.y)
 	banner:SetPoint("TOPRIGHT", f, "TOPRIGHT", T.x2, T.y)
 	local title = _M.CreateFontString(banner, nil, "OVERLAY", "GameFontNormal")
-	title:SetPoint("TOP", banner, "TOP", 0, T.textY)
+	-- the middle of the window, not of the room between the portrait and the close button
+	title:SetPoint("TOP", banner, "TOP", -(T.x1 + T.x2) / 2, T.textY)
 	title:SetText(o.title or "")
 	return { rock = rock, stripes = stripes, metal = metal, portrait = portrait, title = title,
 		banner = banner, portraitFrame = portraitFrame }

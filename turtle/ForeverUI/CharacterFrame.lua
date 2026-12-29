@@ -253,12 +253,12 @@ local ATLAS_STAT_LIGHT = "ui-character-info-line-bounce"
 local STAT_GROUPS = {
 	{
 		selector = "PlayerStatFrameLeftDropDown",
-		prefix = "PlayerStatFrameLeft",
+		prefix = "PlayerStatFrameLeft", side = "Left",
 		cvar = "playerStatLeftDropdown",
 	},
 	{
 		selector = "PlayerStatFrameRightDropDown",
-		prefix = "PlayerStatFrameRight",
+		prefix = "PlayerStatFrameRight", side = "Right",
 		cvar = "playerStatRightDropdown",
 	},
 	-- A third group, ForeverUI's own (not in camelot nor in 3.3.5), in the 25 px the stone gave
@@ -271,7 +271,7 @@ local STAT_GROUPS = {
 	},
 }
 -- The client's category list (PaperDollFrame.lua PLAYERSTAT_DROPDOWN_OPTIONS), in its order
-local STAT_CATEGORIES = PLAYERSTAT_DROPDOWN_OPTIONS or { "PLAYERSTAT_BASE_STATS",
+local STAT_CATEGORIES = ForeverUI.Integrations.StatCategories() or { "PLAYERSTAT_BASE_STATS",
 	"PLAYERSTAT_MELEE_COMBAT", "PLAYERSTAT_RANGED_COMBAT", "PLAYERSTAT_SPELL_COMBAT",
 	"PLAYERSTAT_DEFENSES" }
 
@@ -558,7 +558,8 @@ local function placeTitle(frame)
 
 		local text = _M.CreateFontString(strip, nil, "OVERLAY", "GameFontNormal")
 		text:SetPoint("TOP", strip, "TOP", 0, TITLE_TEXT)
-		text:SetPoint("LEFT", strip, "LEFT")
+		-- the middle of the window, not of the room between the portrait and the close button
+		text:SetPoint("LEFT", strip, "LEFT", -(TITLE_LEFT + TITLE_RIGHT), 0)
 		text:SetPoint("RIGHT", strip, "RIGHT")
 		text:SetJustifyH("CENTER")
 		frame.foreverTitleStrip = strip
@@ -987,8 +988,8 @@ local function thirdCategory()
 		return saved
 	end
 	local shown = {}
-	shown[GetCVar and GetCVar("playerStatLeftDropdown") or ""] = true
-	shown[GetCVar and GetCVar("playerStatRightDropdown") or ""] = true
+	shown[ForeverUI.Integrations.StatCategory("Left") or ""] = true
+	shown[ForeverUI.Integrations.StatCategory("Right") or ""] = true
 	local _, classToken = UnitClass("player")
 	local preferred = classToken and THIRD_PREFERRED[classToken]
 	if preferred and _G[preferred] and not shown[preferred] then
@@ -1015,7 +1016,7 @@ local function initializeThird(self)
 				ForeverUIDB = ForeverUIDB or {}
 				ForeverUIDB.statThirdCategory = button.value
 				UIDropDownMenu_SetSelectedValue(_G["ForeverUIStatFrameThirdDropDown"], button.value)
-				UpdatePaperdollStats("ForeverUIStatFrameThird", button.value)
+				ForeverUI.Integrations.Stats():UpdatePaperdollStats("ForeverUIStatFrameThird", button.value)
 			end
 			UIDropDownMenu_AddButton(info)
 		end
@@ -1024,13 +1025,18 @@ end
 
 -- Creates the third group once, in CharacterAttributesFrame like the client's two (the stats page
 -- shows and hides that frame)
+-- BetterCharacterStats' own update, only with that addon
+local UpdatePaperdollStats = ForeverUI.Integrations.Stats() and function(prefix, key)
+	ForeverUI.Integrations.Stats():UpdatePaperdollStats(prefix, key)
+end
+
 local function createThirdGroup()
 	local parent = _G["CharacterAttributesFrame"]
 	if not parent or _G["ForeverUIStatFrameThirdDropDown"] then
 		return
 	end
 	for i = 1, STAT_PER_GROUP do
-		CreateFrame("Frame", "ForeverUIStatFrameThird" .. i, parent, "StatFrameTemplate")
+		_G.CreateFrame("Frame", "ForeverUIStatFrameThird" .. i, parent, "BetterStatFrameTemplate")
 	end
 	local dropdown = CreateFrame("Frame", "ForeverUIStatFrameThirdDropDown", parent, "UIDropDownMenuTemplate")
 	UIDropDownMenu_Initialize(dropdown, initializeThird)
@@ -1146,6 +1152,36 @@ local STAT_SECTIONS = {
 		"CharacterRangedDamageFrame" } },
 }
 
+-- BetterCharacterStats' categories: camelot's three groups, each under its menu
+local function placeCategories(parent, width, level, y)
+	ForeverUI.Integrations.AdoptStats(parent)
+	createThirdGroup()
+	for _, group in ipairs(STAT_GROUPS) do
+		local selector = _G[group.selector]
+		skinSelector(selector, width)
+		writeCategory(selector, group.third and thirdCategory() or ForeverUI.Integrations.StatCategory(group.side))
+		selector.foreverSize = { width, STAT_SELECTOR_HEIGHT }
+		selector:SetFrameLevel(level)
+		selector:SetWidth(width)
+		selector:SetHeight(STAT_SELECTOR_HEIGHT)
+		selector:ClearAllPoints()
+		selector:SetPoint("TOPLEFT", rightPane, "TOPLEFT", STAT_MARGIN, y - STAT_SELECTOR_TOP)
+		y = y - STAT_HEADER
+		for index = 1, STAT_PER_GROUP do
+			local row = _G[group.prefix .. index]
+			row:SetFrameLevel(level)
+			_G[group.prefix .. index .. "Stat"]:SetFrameLevel(level + 1)
+			row:SetWidth(width)
+			row:ClearAllPoints()
+			row:SetPoint("TOPLEFT", rightPane, "TOPLEFT", STAT_MARGIN, y)
+			applyRowBackground(row)
+			y = y - STAT_STEP
+		end
+		y = y - STAT_GROUP_GAP
+	end
+	stripeStatistics()
+end
+
 local function placeStatistics()
 	if not rightPane then
 		return
@@ -1155,6 +1191,11 @@ local function placeStatistics()
 	local level = rightPane:GetFrameLevel() + 3
 	local y = -(STONE_HEIGHT + STAT_TOP)
 	local parent = _G["CharacterAttributesFrame"]
+
+	if ForeverUI.Integrations.Stats() then
+		placeCategories(parent, width, level, y)
+		return
+	end
 
 	-- The rating rows are named after their section by the client
 	CharacterAttackFrameLabel:SetText(ATTACK .. ":")
@@ -1421,6 +1462,21 @@ local function declareContents()
 				frame:SetWidth(384)
 				frame:SetHeight(512)
 				frame:SetPoint("TOPLEFT", host, "TOPLEFT", 14, 30)
+				-- the bar of the way to the next rank: its trough was in the old page's art
+				local bar = HonorFrameProgressBar
+				if screen.group == "HonorFrame" and bar and not bar.foreverTrough then
+					bar:SetHeight(24)
+					bar:ClearAllPoints()
+					bar:SetPoint("TOPLEFT", frame, "TOPLEFT", 26, -78)
+					bar.foreverTrough = _M.CreateTexture(bar, nil, "BACKGROUND")
+					bar.foreverTrough:SetAllPoints(bar)
+					_M.SetTexture(bar.foreverTrough, 0, 0, 0, 0.55)
+					local edge = CreateFrame("Frame", nil, frame)
+					edge:SetPoint("TOPLEFT", bar, "TOPLEFT", -4, 4)
+					edge:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", 4, -4)
+					edge:SetBackdrop({ edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 12 })
+					edge:SetBackdropBorderColor(0.55, 0.45, 0.32)
+				end
 				return nil, { frame }
 			end,
 		})
@@ -1439,8 +1495,9 @@ local function declareContents()
 
 	-- The four other client screens keep the right pane: a module may fill it (reputation shows the
 	-- selected faction); an empty page still keeps the host open and the window wide.
+	-- (Honor and Arena have nothing for it: there the window is as wide as its left pane)
 	for _, screen in ipairs(SIMPLE_SCREENS) do local screen = screen;
-		Panes.Register({
+		if screen.module ~= "" then Panes.Register({
 			host = "right", group = screen.group, id = screen.id .. ".droit",
 			build = function(host)
 				local module = ForeverUI[screen.module or ""]
@@ -1449,7 +1506,7 @@ local function declareContents()
 				end
 				return nil, {}
 			end,
-		})
+		}) end
 	end
 
 	-- Right pane pages of the character group; the first registered opens by default
@@ -2196,8 +2253,10 @@ end
 
 ForeverUI.CharacterSheet = { Apply = applySkin, Tabs = tabs }
 
-if hooksecurefunc and type(_G["UpdatePaperdollStats"]) == "function" then
-	hooksecurefunc("UpdatePaperdollStats", trackCategory)
+if ForeverUI.Integrations.Stats() then
+	hooksecurefunc(ForeverUI.Integrations.Stats(), "UpdatePaperdollStats", function(_, prefix, key)
+		trackCategory(prefix, key)
+	end)
 end
 
 if hooksecurefunc then

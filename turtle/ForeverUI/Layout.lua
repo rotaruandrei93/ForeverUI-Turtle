@@ -451,6 +451,8 @@ SlashCmdList["FOREVERUI"] = function(message)
 		end
 	elseif command == "cooldowns" then
 		ForeverUI.Cooldowns.Toggle()
+	elseif command == "shagutweaks" then
+		ForeverUI.Integrations.ToggleTweaks()
 	elseif command == "scale" then
 		local percent = tonumber((string.gsub(argument, "%%", "")))
 		-- 0.7 as well as 70

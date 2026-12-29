@@ -124,3 +124,15 @@ for panelName, panelTab in pairs({ ShowFriendsPanel = 1, ShowIgnorePanel = 2 }) 
 ====
 	l.line:SetTexture(1, 1, 1, 0.08)
 >>>>
+<<<<
+	f.title:SetPoint("TOP", banner, "TOP", 0, G.titleTextY)
+====
+	-- the middle of the window, not of the room between the portrait and the close button
+	f.title:SetPoint("TOP", banner, "TOP", -(G.titleX1 + G.titleX2) / 2, G.titleTextY)
+>>>>
+<<<<
+	return _G[key] or key
+====
+	-- the texts this port adds are in its own environment, not among the client's
+	return _G[key] or ForeverUI_Env[key] or key
+>>>>

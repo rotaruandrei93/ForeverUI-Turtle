@@ -136,6 +136,12 @@ end
 
 function T.Update()
 	QuestWatchFrame:Hide()
+	-- Questline's list is in use
+	if ForeverUI.Integrations.OtherTracker() then
+		header:Hide()
+		body:Hide()
+		return
+	end
 	local shown = 0
 	local y = G.firstY
 	local collapsed = settings().collapsed

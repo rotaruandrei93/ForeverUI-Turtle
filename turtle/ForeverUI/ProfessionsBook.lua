@@ -925,6 +925,8 @@ function PB.Build()
 			PB.Update()
 		end
 	end)
+	-- 1.12 reads a panel's place in this table only; without it the window stays at the very edge
+	UIPanelWindows["ForeverUIProfessionsBook"] = PANEL
 	PB.book = f
 	return f
 end

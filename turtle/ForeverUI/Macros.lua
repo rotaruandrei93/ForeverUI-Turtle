@@ -236,6 +236,11 @@ function M.Skin()
 		MacroFrameTextButton:SetWidth(l)
 	end)
 	place(MacroFrameTextBackground, "TOPLEFT", f, "TOPLEFT", N.textBackground[1], N.textBackground[2])
+	-- Turtle's text box is taller (118) and ran over the buttons: 3.3.5's height, which leaves
+	-- the letter count its line below
+	MacroFrameTextBackground:SetHeight(95)
+	MacroFrameScrollFrame:SetHeight(85)
+	MacroFrameText:SetHeight(80)
 	ForeverUI.Tooltips.Skin(MacroFrameTextBackground)
 	place(MacroFrameCharLimitText, "BOTTOM", f, "BOTTOM", N.limit[1], N.limit[2])
 

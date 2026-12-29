@@ -24,10 +24,11 @@ local txt = S.txt
 -- (-12, 30); Info 270 wide on the left, News 316 wide at TOPRIGHT (-4, 0)
 local P = {
 	x1 = 4, y1 = -40, x2 = -12, y2 = 30,
-	infoW = 270, newsW = 316, newsX = -4,
+	-- 1.12 keeps no guild event log: the information takes the whole width
+	infoW = 612, newsW = 316, newsX = -4,
 	-- headers: GuildFrame sheet, 280 x 22 (300 for the news), text at 10
 	headerH = 22, headerTextX = 10, editX = -8,
-	textX = 14, textW = 246, motdH = 46, gap = 12,
+	textX = 14, textW = 580, motdH = 46, gap = 12,
 	lineH = 14, newsTextX = 10,
 	editColor = { 0.973, 0.937, 0.580 },
 	grayText = 0.65,
@@ -258,6 +259,7 @@ local function build(frame)
 	I.noNews = _M.CreateFontString(news, nil, "ARTWORK", "GameFontDisable")
 	I.noNews:SetPoint("CENTER", news, "CENTER", 0, -11)
 	I.noNews:SetText(L.GUILD_NO_EVENTS)
+	news:Hide()
 
 	G.controlButton(frame)
 end

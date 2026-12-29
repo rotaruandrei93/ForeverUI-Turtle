@@ -72,3 +72,30 @@
 			c:SetPoint("TOPRIGHT", UIParent, "TOPLEFT", -3000, 3000)
 		end
 >>>>
+<<<<
+	SetPortraitToTexture(F.icon, GetTradeSkillIcon(id))
+	local outline = RESULT_OUTLINE[q]
+	if outline then
+		atlas(F.outline, "auctionhouse-itemicon-border-" .. outline)
+====
+	-- a square icon in the reagents' square frame: 1.12 does not round every icon, and the
+	-- round border of the original then lies across it
+	F.icon:SetTexture(GetTradeSkillIcon(id))
+	local outline = REAGENT_OUTLINE[q] or REAGENT_OUTLINE[1]
+	if outline then
+		atlas(F.outline, outline, true)
+>>>>
+<<<<
+	F.outline:SetWidth(Rs.outline) F.outline:SetHeight(Rs.outline)
+	F.outline:SetPoint("CENTER", result, "CENTER", 0, 0)
+====
+	F.outline:SetPoint("TOPLEFT", F.icon, "TOPLEFT", -7, 6)
+	F.outline:SetPoint("BOTTOMRIGHT", F.icon, "BOTTOMRIGHT", 6, -7)
+>>>>
+<<<<
+	atlas(glow, "auctionhouse-itemicon-border-white", true)
+	glow:SetWidth(Rs.glow) glow:SetHeight(Rs.glow)
+====
+	glow:SetTexture("Interface\\Buttons\\ButtonHilight-Square")
+	glow:SetWidth(Rs.icon) glow:SetHeight(Rs.icon)
+>>>>

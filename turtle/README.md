@@ -3,7 +3,7 @@
 A port of the [mod-forever-ui](https://github.com/Adrestie/mod-forever-ui) addon, written for 3.3.5a, to the 1.12 client.
 Same licence as the original: GPL version 2.
 
-**Tested in a simulator only** (Turtle's own interface files running in Lua 5.0 against an imitation of the game), not yet in the real client.
+Each version is tested in a simulator (Turtle's own interface files running in Lua 5.0 against an imitation of the game); the real client is covered by players' reports only.
 
 ## Install
 
@@ -37,7 +37,18 @@ gossip and quest dialogs, battleground score, macros, key bindings, game menu, m
   (the professions follow the client's language if SuperWoW is installed).
 - Raid frames have no ready check marks, and fade beyond about 28 yards, the distance 1.12 can measure.
 
-SuperWoW is optional: 1.12 does not tell addons what other units cast, so the target's cast bar shows only with it.
+## With other addons
+
+All optional; nothing of theirs is included here.
+
+- **ClassicAPI** (a DLL): time left on the target's and party's buffs and debuffs, cast bars of other units.
+- **SuperWoW** (a DLL): the target's cast bar when ClassicAPI is absent.
+- **BetterCharacterStats**: its statistics and menus fill the character sheet, three groups at once.
+- **Questline**: its quest tracker takes the place of this one.
+- **EqMaps**: keeps its own minimap if its minimap option is on.
+- **ShaguTweaks**: its modules that change the same things are left off while ForeverUI is loaded; your settings are untouched.
+  `/fui shagutweaks` turns them back on or off (then `/reload`).
+- **ShaguDPS**: its window takes these colors.
 
 If Turtle's *Compact Group Frame* option is on, turn it off, or two sets of raid frames show.
 

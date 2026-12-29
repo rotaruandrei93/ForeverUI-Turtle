@@ -253,6 +253,7 @@ updateExperience()
 updateReputation()
 
 ForeverUI.ReputationBar = reputation
+ForeverUI.ExperienceBar = experience
 ForeverUI.StatusBarsUpdate = function()
 	updateExperience()
 	updateReputation()

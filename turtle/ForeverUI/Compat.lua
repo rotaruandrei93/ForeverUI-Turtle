@@ -593,6 +593,22 @@ local function secureClick(self, mouse)
 end
 ForeverUI.SecureClick = secureClick
 
+-- 1.12 has no "AnyUp" / "AnyDown", and a button registered for them alone gets no click at all
+local ANY = { "LeftButton", "RightButton", "MiddleButton", "Button4", "Button5" }
+function M.RegisterForClicks(o, ...)
+	local names = {}
+	for _, name in ipairs(arg) do
+		if name == "AnyUp" or name == "AnyDown" then
+			for _, button in ipairs(ANY) do
+				table.insert(names, button .. strsub(name, 4))
+			end
+		else
+			table.insert(names, name)
+		end
+	end
+	o:RegisterForClicks(unpack(names))
+end
+
 local SECURE = { SecureActionButtonTemplate = true, SecureUnitButtonTemplate = true }
 -- no script of its own: ForeverUI.StartRaidHeader does its work
 local HEADER = "SecureRaidGroupHeaderTemplate"
@@ -716,13 +732,25 @@ for _, e in ipairs({ "PARTY_MEMBERS_CHANGED", "RAID_ROSTER_UPDATE", "PLAYER_ENTE
 	groupWatcher:RegisterEvent(e)
 end
 groupWatcher:SetScript("OnEvent", followRaid)
-for _, name in ipairs({ "InCombatLockdown", "UnitHasVehicleUI", "UnitTargetsVehicleInRaidUI", "GetReadyCheckStatus",
+-- nothing is locked in combat on 1.12, even where another addon answers this with the real state
+set("InCombatLockdown", function() return nil end)
+for _, name in ipairs({ "UnitHasVehicleUI", "UnitTargetsVehicleInRaidUI", "GetReadyCheckStatus",
 	"HasLFGRestrictions", "IsThreatWarningEnabled", "UnitGroupRolesAssigned", "GetSpellLink", "GetTradeSkillRecipeLink",
 	"IsTradeSkillLinked", "GetTradeSkillListLink", "GetTradeSkillDescription", "GetTrainerServiceItemLink", "GetActionInfo",
 	"GetTalentLink", "GetQuestLink", "GetGuildEventInfo", "QueryGuildEventLog", "IsAutoRepeatSpell", "IsAttackSpell", "GetInspectArenaTeamData", "UnitIsSameServer", "UnitThreatSituation" }) do
 	if not G[name] then
 		set(name, function() return nil end)
 	end
+end
+-- ClassicAPI gives a spell's number where 3.3.5 gave its place in the book, the number coming 4th
+if G.GetActionInfo then
+	set("GetActionInfo", function(slot)
+		local kind, id, sub = GetActionInfo(slot)
+		if kind == "spell" then
+			return kind, nil, nil, id
+		end
+		return kind, id, sub
+	end)
 end
 set("GetNumCompanions", function() return 0 end)
 
@@ -839,6 +867,28 @@ local function unitAura(unit, i, harmful)
 	end
 end
 
+-- ClassicAPI (a client extension) knows names, times and casters for every unit. Its order is not
+-- UnitBuff's: only its own tooltip method takes the same index. The player stays with 1.12's
+-- list, whose index the buffs are cancelled by.
+local function classicAuras(unit)
+	return unit ~= "player" and type(C_UnitAuras) == "table" and C_UnitAuras.GetAuraDataByIndex and true or false
+end
+local auraData = {}
+local function classicAura(unit, i, filter)
+	local d = C_UnitAuras.GetAuraDataByIndex(unit, i, filter, auraData)
+	if d and d.icon then
+		return d.name or d.icon, "", d.icon, d.applications or 0, d.dispelName, d.duration or 0, d.expirationTime or 0,
+			d.sourceUnit, d.isStealable, nil, d.spellId
+	end
+end
+-- "PLAYER" -> "HELPFUL|PLAYER"
+local function ranged(kind, filter)
+	if not filter or filter == "" or filter == kind then
+		return kind
+	end
+	return strfind(filter, kind, 1, true) and filter or kind .. "|" .. filter
+end
+
 local function aura(unit, i, filter)
 	if type(i) ~= "number" then
 		return nil
@@ -847,32 +897,38 @@ local function aura(unit, i, filter)
 	if unit == "player" then
 		return playerAura(i, harmful)
 	end
+	if classicAuras(unit) then
+		return classicAura(unit, i, harmful and filter or ranged("HELPFUL", filter))
+	end
 	return unitAura(unit, i, harmful)
 end
 set("UnitAura", aura)
-set("UnitBuff", function(unit, i) return aura(unit, i, "HELPFUL") end)
-set("UnitDebuff", function(unit, i) return aura(unit, i, "HARMFUL") end)
+set("UnitBuff", function(unit, i, filter) return aura(unit, i, ranged("HELPFUL", filter)) end)
+set("UnitDebuff", function(unit, i, filter) return aura(unit, i, ranged("HARMFUL", filter)) end)
 
 function M.SetUnitAura(tip, unit, i, filter)
 	local harmful = filter and strfind(filter, "HARMFUL")
 	if unit == "player" then
 		tip:SetPlayerBuff((GetPlayerBuff(i - 1, harmful and "HARMFUL" or "HELPFUL")))
+	elseif classicAuras(unit) and tip.SetUnitAura then
+		tip:SetUnitAura(unit, i, harmful and filter or ranged("HELPFUL", filter))
 	elseif harmful then
 		tip:SetUnitDebuff(unit, i)
 	else
 		tip:SetUnitBuff(unit, i)
 	end
 end
-function M.SetUnitBuff(tip, unit, i) M.SetUnitAura(tip, unit, i, "HELPFUL") end
-function M.SetUnitDebuff(tip, unit, i) M.SetUnitAura(tip, unit, i, "HARMFUL") end
+function M.SetUnitBuff(tip, unit, i, filter) M.SetUnitAura(tip, unit, i, ranged("HELPFUL", filter)) end
+function M.SetUnitDebuff(tip, unit, i, filter) M.SetUnitAura(tip, unit, i, ranged("HARMFUL", filter)) end
 set("CancelUnitBuff", function(unit, i)
 	CancelPlayerBuff((GetPlayerBuff(i - 1, "HELPFUL")))
 end)
 
 -- ------------------------------------------------------------------ casting
 -- UnitCastingInfo and UnitChannelInfo, built from the player's SPELLCAST_ events and, for the
--- other units, from SuperWoW's UNIT_CASTEVENT when the player runs it.
+-- other units, from ClassicAPI or SuperWoW's UNIT_CASTEVENT when the player runs one of them.
 local casts = {}
+local classicCasts = type(C_Spell) == "table" and C_Spell.UnitCastingInfo and C_Spell.UnitChannelInfo and true or false
 local function casting(unit)
 	if unit == "player" then
 		return casts.player
@@ -887,12 +943,27 @@ local function casting(unit)
 end
 -- name, rank, text, icon, start ms, end ms, trade skill, id, not interruptible
 set("UnitCastingInfo", function(unit)
+	if classicCasts and unit ~= "player" then
+		-- no id: Fire sends none either, and the two are compared
+		local name, text, icon, from, to, trade, _, shielded = C_Spell.UnitCastingInfo(unit)
+		if name and from and to then
+			return name, "", text or name, icon, from, to, trade, nil, shielded
+		end
+		return nil
+	end
 	local c = casting(unit)
 	if c and not c.channel then
 		return c.name, "", c.name, c.icon, c.start * 1000, c.finish * 1000, nil, c.id, nil
 	end
 end)
 set("UnitChannelInfo", function(unit)
+	if classicCasts and unit ~= "player" then
+		local name, text, icon, from, to, trade, shielded = C_Spell.UnitChannelInfo(unit)
+		if name and from and to then
+			return name, "", text or name, icon, from, to, trade, shielded
+		end
+		return nil
+	end
 	local c = casting(unit)
 	if c and c.channel then
 		return c.name, "", c.name, c.icon, c.start * 1000, c.finish * 1000, nil, nil
@@ -924,10 +995,24 @@ for _, e in ipairs({ "SPELLCAST_START", "SPELLCAST_STOP", "SPELLCAST_FAILED", "S
 	"SPELLCAST_CHANNEL_START", "SPELLCAST_CHANNEL_UPDATE", "SPELLCAST_CHANNEL_STOP", "SPELLS_CHANGED" }) do
 	castWatcher:RegisterEvent(e)
 end
-if SUPERWOW_VERSION or SUPERWOW_STRING then
+-- the player's own come from the events above
+local CLASSIC_CASTS = { UNIT_SPELLCAST_START = true, UNIT_SPELLCAST_STOP = true, UNIT_SPELLCAST_INTERRUPTED = true,
+	UNIT_SPELLCAST_CHANNEL_START = true, UNIT_SPELLCAST_CHANNEL_STOP = true }
+if classicCasts then
+	for e in pairs(CLASSIC_CASTS) do
+		castWatcher:RegisterEvent(e)
+	end
+elseif SUPERWOW_VERSION or SUPERWOW_STRING then
 	castWatcher:RegisterEvent("UNIT_CASTEVENT")
 end
 castWatcher:SetScript("OnEvent", function()
+	if CLASSIC_CASTS[event] then
+		-- unit, cast guid, spell id, spell name, rank
+		if arg1 ~= "player" then
+			send(event, arg1, arg4, arg5)
+		end
+		return
+	end
 	local now, c = GetTime(), casts.player
 	if event == "SPELLCAST_START" then
 		casts.player = { name = arg1, icon = ForeverUI.SpellIcon(arg1), start = now, finish = now + arg2 / 1000 }
@@ -1041,6 +1126,8 @@ end)
 set("ChatEdit_GetActiveWindow", function()
 	return ChatFrameEditBox:IsVisible() and ChatFrameEditBox or nil
 end)
+-- opened by the caller, which then puts a link in it
+set("ChatEdit_GetLastActiveWindow", function() return ChatFrameEditBox end)
 set("HandleModifiedItemClick", function(link)
 	if not link then
 		return nil
@@ -1062,7 +1149,9 @@ set("GetSpellInfo", function(spell, book)
 		local name, rank = GetSpellName(spell, book)
 		return name, rank, GetSpellTexture(spell, book)
 	elseif type(spell) == "number" then
-		if SpellInfo then
+		if G.GetSpellInfo then
+			return GetSpellInfo(spell)
+		elseif SpellInfo then
 			return SpellInfo(spell)
 		end
 		return nil
@@ -1149,8 +1238,9 @@ set("SetPortraitToTexture", function(texture, file)
 	if type(texture) == "string" then
 		texture = getglobal(texture)
 	end
-	if texture:GetName() and G.SetPortraitToTexture then
-		return SetPortraitToTexture(texture:GetName(), file)
+	-- the client rounds a texture given by its name, Turtle's also one given itself
+	if G.SetPortraitToTexture and pcall(SetPortraitToTexture, texture:GetName() or texture, file) then
+		return
 	end
 	texture:SetTexture(file)
 end)
@@ -1271,20 +1361,37 @@ for name, value in pairs(VALUES) do
 		set(name, value)
 	end
 end
-if not G.LOCALIZED_CLASS_NAMES_MALE then
-	local names = { WARRIOR = "Warrior", PALADIN = "Paladin", PRIEST = "Priest", SHAMAN = "Shaman", DRUID = "Druid", ROGUE = "Rogue",
-		MAGE = "Mage", WARLOCK = "Warlock", HUNTER = "Hunter" }
-	local own, token = UnitClass("player")
-	if token then names[token] = own end
-	set("LOCALIZED_CLASS_NAMES_MALE", names)
-	-- 1.12 gives a guild member's class by its name only
+-- 1.12 names a player's class but gives no token for it. Another addon (ClassicAPI) may have the
+-- names table already: the tokens are needed all the same.
+do
+	local tokens = {}
+	for _, token in ipairs(VALUES.CLASS_SORT_ORDER) do
+		tokens[strsub(token, 1, 1) .. strlower(strsub(token, 2))] = token
+	end
+	for _, list in ipairs({ G.LOCALIZED_CLASS_NAMES_MALE or {}, G.LOCALIZED_CLASS_NAMES_FEMALE or {} }) do
+		for token, name in pairs(list) do
+			tokens[name] = token
+		end
+	end
+	local own, ownToken = UnitClass("player")
+	if own and ownToken then
+		tokens[own] = ownToken
+	end
+	if not G.LOCALIZED_CLASS_NAMES_MALE then
+		local names = {}
+		for name, token in pairs(tokens) do
+			names[token] = names[token] or name
+		end
+		if ownToken then names[ownToken] = own end
+		set("LOCALIZED_CLASS_NAMES_MALE", names)
+	end
 	set("GetGuildRosterInfo", function(i)
 		local name, rank, index, level, class, zone, note, officer, online, status = GetGuildRosterInfo(i)
-		local file
-		for k, v in pairs(names) do
-			if v == class then file = k end
-		end
-		return name, rank, index, level, class, zone, note, officer, online, status, file
+		return name, rank, index, level, class, zone, note, officer, online, status, class and tokens[class]
+	end)
+	set("GetWhoInfo", function(i)
+		local name, guild, level, race, class, zone = GetWhoInfo(i)
+		return name, guild, level, race, class, zone, class and tokens[class]
 	end)
 end
 
