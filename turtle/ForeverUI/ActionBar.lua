@@ -199,7 +199,7 @@ local page = CreateFrame("Frame", "ForeverUIActionBarPage", holder)
 page:SetWidth(17)
 page:SetHeight(34)
 page:SetPoint("BOTTOMRIGHT", holder, "BOTTOMLEFT", -4, 9)
-page:SetFrameLevel(holder:GetFrameLevel() + 11)
+page:SetFrameLevel(holder:GetFrameLevel() + 25)
 
 -- Dividers between buttons: RIGHT on the button's LEFT, offset 5.
 local dividers = {}
@@ -211,10 +211,9 @@ local function createEndCap(name, atlas)
 	local cap = CreateFrame("Frame", name, UIParent)
 	cap:SetWidth(END_CAP_WIDTH)
 	cap:SetHeight(END_CAP_HEIGHT)
-	-- Behind every element of the playing screen (levels 1 and up of the same strata): a cap
-	-- never covers anything.
+	-- In front of the ends of the row, as on camelot: the beak passes over the experience bar
 	cap:SetFrameStrata(holder:GetFrameStrata())
-	cap:SetFrameLevel(0)
+	cap:SetFrameLevel(holder:GetFrameLevel() + 24)
 
 	local texture = _M.CreateTexture(cap, nil, "OVERLAY")
 	texture:SetAllPoints(cap)
@@ -394,6 +393,8 @@ local function hideOldBarArt()
 	end
 
 	if MainMenuBarPageNumber then
+		-- with its arrows on the page block, which stands in front of the gryphon
+		MainMenuBarPageNumber:SetParent(page)
 		MainMenuBarPageNumber:SetAlpha(1)
 		MainMenuBarPageNumber:SetWidth(17)
 		MainMenuBarPageNumber:SetHeight(10)
@@ -416,6 +417,8 @@ local function hideOldBarArt()
 			if button.GetDisabledTexture and button:GetDisabledTexture() then
 				ForeverUI.SetAtlas(button:GetDisabledTexture(), entry.prefix .. "-disabled")
 			end
+			button:SetParent(page)
+			button:SetFrameLevel(page:GetFrameLevel() + 1)
 			button:SetWidth(17)
 			button:SetHeight(14)
 			-- 3.3.5 insets the 32 x 32 arrows by 6 and 7 px: kept on 17 x 14, they leave no

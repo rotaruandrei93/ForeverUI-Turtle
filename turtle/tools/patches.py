@@ -3,7 +3,7 @@
 TOC = """## Interface: 11200
 ## Title: ForeverUI
 ## Notes: The modern interface, for 1.12 (Turtle WoW). /fui moves and resizes everything.
-## Version: 1.2-turtle.7
+## Version: 1.2-turtle.8
 ## OptionalDeps: !!!ClassicAPI, BetterCharacterStats, EqMaps, Questline, ShaguDPS, ShaguTweaks
 ## SavedVariables: ForeverUIDB
 

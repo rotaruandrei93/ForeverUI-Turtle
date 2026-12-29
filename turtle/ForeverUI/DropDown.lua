@@ -408,6 +408,34 @@ if hooksecurefunc and type(ToggleDropDownMenu) == "function" then
 	end)
 end
 
+-- 1.12 only checks the bottom and the right of the screen, so a long list (the zones of a
+-- continent) opened upward runs off the top. Every list is moved back inside, and one taller
+-- than the screen is made smaller.
+hooksecurefunc("ToggleDropDownMenu", function(level)
+	local list = _G["DropDownList" .. (level or 1)]
+	if not list or not list:IsShown() then
+		return
+	end
+	local screen = _M.GetEffectiveScale(UIParent)
+	local screenW, screenH = _M.GetWidth(UIParent) * screen, _M.GetHeight(UIParent) * screen
+	local height = _M.GetHeight(list) * _M.GetEffectiveScale(list)
+	if height > screenH then
+		list:SetScale(list:GetScale() * screenH / height)
+	end
+	local scale = _M.GetEffectiveScale(list)
+	local left, top = list:GetLeft(), list:GetTop()
+	if not left or not top then
+		return
+	end
+	local w, h = screenW / scale, screenH / scale
+	local x = math.max(0, math.min(left, w - _M.GetWidth(list)))
+	local y = math.min(h, math.max(top, _M.GetHeight(list)))
+	if math.abs(x - left) > 0.5 or math.abs(y - top) > 0.5 then
+		list:ClearAllPoints()
+		list:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x, y)
+	end
+end)
+
 -- The button arrow goes back to rest when the list closes
 for level = 1, (UIDROPDOWNMENU_MAXLEVELS or 2) do
 	local list = _G["DropDownList" .. level]

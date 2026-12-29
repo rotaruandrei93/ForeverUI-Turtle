@@ -135,6 +135,14 @@ function W.Skin()
 			if r:GetObjectType() == "FontString" and r ~= text then r:SetAlpha(0) end
 		end
 	end
+	-- the client names the zone under the mouse even when the mouse is outside the map, which
+	-- in a window happens all the time
+	hooksecurefunc("WorldMapButton_OnUpdate", function()
+		if MouseIsOver(WorldMapButton) then return end
+		WorldMapFrame.areaName = nil
+		if not WorldMapFrame.poiHighlight then WorldMapFrameAreaLabel:SetText("") end
+		WorldMapHighlight:Hide()
+	end)
 	hooksecurefunc("WorldMapFrame_Minimize", W.Minimized)
 	hooksecurefunc("WorldMapFrame_Maximize", W.Maximized)
 	if windowed() then W.Minimized() else W.Maximized() end
