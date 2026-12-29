@@ -7,5 +7,5 @@ ForeverUI.Layout.Register(frame, "targetframe", L.TARGETFRAME_EDIT_LABEL, "BOTTO
 	ForeverUI.SetAtlasFill(healthFill, HEALTH_FILL, fraction, layout.health[3])
 ====
 	ForeverUI.SetAtlasFill(healthFill, HEALTH_FILL, fraction, layout.health[3])
-	if ForeverUI.Options then ForeverUI.Options.ClassHealth(healthFill, "target") end
+	if ForeverUI.Options then ForeverUI.Options.ClassHealth(healthFill, "target", "target", layout.health[3] or 126) end
 >>>>

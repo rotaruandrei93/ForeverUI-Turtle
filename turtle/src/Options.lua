@@ -215,17 +215,18 @@ function O.ApplyRange()
 end
 
 -- Health of a player in the color of the class (PlayerFrame.lua and TargetFrame.lua call it with
--- each health change). The green art is grayed first.
-function O.ClassHealth(texture, unit)
+-- each health change, once the green bar is in place). side: which light gray bar takes the color;
+-- full: width of the bar at 100 %.
+function O.ClassHealth(texture, unit, side, full)
 	local _, class = UnitClass(unit)
 	local color = db().classHealth and UnitIsPlayer(unit) and class and RAID_CLASS_COLORS[class]
 	if color then
-		texture:SetDesaturated(1)
+		texture:SetTexture("Interface\\AddOns\\ForeverUI\\art\\hud\\classhealth-" .. side)
+		texture:SetTexCoord(0, math.min(1, texture:GetWidth() / full), 0, 1)
 		texture:SetVertexColor(color.r, color.g, color.b)
 		texture.foreverClass = true
 	elseif texture.foreverClass then
 		texture.foreverClass = nil
-		texture:SetDesaturated(nil)
 		texture:SetVertexColor(1, 1, 1)
 	end
 end
@@ -407,17 +408,13 @@ local PAGES = {
 	end },
 }
 
--- Sends an event to the frames of ForeverUI alone, as the client would
+-- Sends an event to the frames of ForeverUI alone, as the client would. Their handlers are the
+-- original's (self, event, unit).
 function O.Tell(name, unit)
-	for _, f in ipairs({ _G["ForeverUIPlayerFrame"], _G["ForeverUITargetFrame"], _G["ForeverUIPetFrame"],
-			_G["ForeverUIPartyFrame1"], _G["ForeverUIPartyFrame2"], _G["ForeverUIPartyFrame3"], _G["ForeverUIPartyFrame4"] }) do
-		local handler = f:GetScript("OnEvent")
-		if handler then
-			local oldThis, oldEvent, oldArg = _G["this"], _G["event"], _G["arg1"]
-			_G["this"], _G["event"], _G["arg1"] = f, name, unit
-			pcall(handler)
-			_G["this"], _G["event"], _G["arg1"] = oldThis, oldEvent, oldArg
-		end
+	for _, id in ipairs({ "ForeverUIPlayerFrame", "ForeverUITargetFrame", "ForeverUIPetFrame", "ForeverUIPartyFrame" }) do
+		local f = _G[id]
+		local handler = f and f:GetScript("OnEvent")
+		if handler then handler(f, name, unit) end
 	end
 end
 

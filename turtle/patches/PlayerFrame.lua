@@ -26,5 +26,5 @@ ForeverUI.Layout.Register(frame, "playerframe", L.PLAYERFRAME_EDIT_LABEL, "BOTTO
 ====
 	ForeverUI.SetAtlasFill(healthFill, HEALTH_FILL, fraction,
 		frame.inVehicle and VEHICLE_HEALTH_WIDTH or nil)
-	if ForeverUI.Options then ForeverUI.Options.ClassHealth(healthFill, unit) end
+	if ForeverUI.Options then ForeverUI.Options.ClassHealth(healthFill, unit, "player", 124) end
 >>>>

@@ -102,6 +102,24 @@ def status_icons(dst):
     return made
 
 
+def health_fills(src, dst):
+    """The health bars in light gray, to be tinted with a class color: the green ones are dark, and a
+    color on them comes out as mud"""
+    sheet = load(os.path.join(src, "hud", "uiunitframec60.blp"))
+    made = set()
+    for name, u1, u2, v1, v2 in (("player", 0.406250, 0.527344, 0.312500, 0.351562), ("target", 0.281250, 0.404297, 0.312500, 0.351562)):
+        w, h = sheet.size
+        im = sheet.crop((round(u1 * w), round(v1 * h), round(u2 * w), round(v2 * h)))
+        px = [(max(p[:3]), p[3]) for p in im.getdata()]
+        top = sorted(v for v, a in px if a > 200)
+        top = top[len(top) * 9 // 10]
+        im.putdata([(g, g, g, a) for g, a in ((int(min(255, 100 + 155 * v / top)), a) for v, a in px)])
+        path = os.path.join(dst, "hud", "classhealth-%s.tga" % name)
+        tga(im.resize((128, 32), Image.LANCZOS), path)
+        made.add(os.path.normpath(path))
+    return made
+
+
 def main(root, out):
     src = os.path.join(root, "data", "art", "interface", "foreverui")
     dst = os.path.join(out, "art")
@@ -125,6 +143,7 @@ def main(root, out):
             total += size
             kinds[kind] = kinds.get(kind, 0) + 1
     have |= status_icons(dst)
+    have |= health_fills(src, dst)
     for d, _, files in os.walk(dst):
         for f in files:
             if os.path.normpath(os.path.join(d, f)) not in have:
