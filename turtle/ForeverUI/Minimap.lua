@@ -1,4 +1,5 @@
 setfenv(1, ForeverUI_Env)
+if ForeverUI.Aside("hud") then return end
 
 
 

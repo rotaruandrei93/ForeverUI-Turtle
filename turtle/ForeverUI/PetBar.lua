@@ -1,4 +1,5 @@
 setfenv(1, ForeverUI_Env)
+if ForeverUI.Aside("hud") then return end
 -- Pet action bar: the client's secure PetActionButtons, reskinned as camelot's
 -- SmallActionButtonTemplate (shared/PetActionBar.lua UpdateButtonState); never recreated,
 -- never resized or moved in combat. 3.3.5 has no HasPetActionHighlightMark: no highlight mark.

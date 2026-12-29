@@ -1,4 +1,5 @@
 setfenv(1, ForeverUI_Env)
+if ForeverUI.Aside("hud") then return end
 -- Main action bar: the client's secure action buttons, kept and reskinned (camelot
 -- ActionButtonTemplate, MainActionBar), with the bar border, page arrows and end caps (gryphons,
 -- wyverns for the Horde).

@@ -1,4 +1,5 @@
 setfenv(1, ForeverUI_Env)
+if ForeverUI.Aside("hud") then return end
 -- ForeverUI: the four extra action bars of 3.3.5 placed as camelot's Action Bars 2 to 5
 -- (mainline EditModePresetLayouts, shared EditModeManager): twelve buttons of 45, 2 apart, no
 -- slot background. Bars 2 and 3 (bottom left / right) stand side by side above the experience

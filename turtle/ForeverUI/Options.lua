@@ -14,6 +14,9 @@ local T = ForeverUI.OptionsTexts
 local O = {}
 ForeverUI.Options = O
 
+-- ShaguTweaks has the bars, frames and minimap: its window has the options for them
+local BASE = ForeverUI.Integrations.base
+
 local N = {
 	width = 820, height = 560,
 	list = { x = 20, y = -44, width = 175, row = 24 },
@@ -162,6 +165,7 @@ end
 function O.ApplyBars()
 	placeText("Name", db().hideMacroNames, "BOTTOM", 0, 2)
 	placeText("HotKey", db().hideHotkeys, "TOPRIGHT", -5, -5)
+	if BASE then return end
 	ForeverUI.ActionBarEndCaps.update()
 	if ForeverUI.MultiBars.Restack then ForeverUI.MultiBars.Restack() end
 end
@@ -169,7 +173,7 @@ end
 -- Transparency of the bars. Left alone until the slider is used: other addons fade bars too.
 function O.ApplyOpacity()
 	local alpha = db().barOpacity
-	if not alpha then return end
+	if BASE or not alpha then return end
 	for _, id in ipairs({ "actionbar", "stances", "pet" }) do
 		if Layout.systems[id] then Layout.systems[id].frame:SetAlpha(alpha) end
 	end
@@ -240,6 +244,7 @@ end
 
 function O.ApplyTargetOfTarget()
 	local f = _G["ForeverUITargetOfTarget"]
+	if not f then return end
 	f:SetAlpha(db().hideTargetOfTarget and 0 or 1)
 	f:EnableMouse(not db().hideTargetOfTarget)
 end
@@ -305,6 +310,14 @@ local function check(list, name, get, set, default)
 	add(list, { kind = "check", label = T[name], tip = T[name .. "Tip"], get = get, set = set, default = default })
 end
 
+local function tweaksButton(list)
+	if not BASE then return end
+	add(list, { kind = "button", label = "ShaguTweaks", tip = T.overlapTip, text = T.settings, click = function()
+		O.window:Hide()
+		if _G["AdvancedSettingsGUI"] then _G["AdvancedSettingsGUI"]:Show() end
+	end })
+end
+
 local PAGES = {
 	{ id = "general", build = function(list)
 		add(list, { kind = "slider", label = T.scale, tip = T.scaleTip, min = ForeverUI.Scale.min, max = ForeverUI.Scale.max,
@@ -327,6 +340,8 @@ local PAGES = {
 	{ id = "bars", build = function(list)
 		clients(list, { "SHOW_MULTIBAR1_TEXT", "SHOW_MULTIBAR2_TEXT", "SHOW_MULTIBAR3_TEXT", "SHOW_MULTIBAR4_TEXT",
 			"ALWAYS_SHOW_MULTIBARS_TEXT", "LOCK_ACTIONBAR_TEXT" })
+		tweaksButton(list)
+		if BASE then return end
 		check(list, "cooldowns", hiddenGet("hideCooldowns"), hiddenSet("hideCooldowns"), true)
 		check(list, "keys", hiddenGet("hideHotkeys"), hiddenSet("hideHotkeys", O.ApplyBars), true)
 		check(list, "macros", hiddenGet("hideMacroNames"), hiddenSet("hideMacroNames", O.ApplyBars), true)
@@ -354,18 +369,21 @@ local PAGES = {
 	end },
 	{ id = "units", build = function(list)
 		clients(list, { "STATUS_BAR_TEXT" })
+		tweaksButton(list)
 		check(list, "percent", function() return truthy(GetCVar("statusTextPercentage")) end, function(on)
 			SetCVar("statusTextPercentage", on and "1" or "0")
 			refreshUnits()
 		end, false)
+		if BASE then return end
 		local get, set = chosen("classHealth", refreshUnits)
 		check(list, "class", get, set, false)
 		check(list, "tot", hiddenGet("hideTargetOfTarget"), hiddenSet("hideTargetOfTarget", O.ApplyTargetOfTarget), true)
 		clients(list, { "SHOW_BUFF_DURATION_TEXT" })
 	end },
 	{ id = "minimap", build = function(list)
-		check(list, "coords", hiddenGet("hideCoords"), hiddenSet("hideCoords", O.ApplyMinimap), true)
-		check(list, "clock", hiddenGet("hideClock"), hiddenSet("hideClock", O.ApplyMinimap), true)
+		tweaksButton(list)
+		if not BASE then check(list, "coords", hiddenGet("hideCoords"), hiddenSet("hideCoords", O.ApplyMinimap), true)
+		check(list, "clock", hiddenGet("hideClock"), hiddenSet("hideClock", O.ApplyMinimap), true) end
 		if _G["WorldMapFrame_Minimize"] and _G["WorldMapFrame_Maximize"] then
 			check(list, "mapWindow", function() return truthy(_G["WORLDMAP_WINDOWED"]) end, function(on)
 				if on ~= truthy(_G["WORLDMAP_WINDOWED"]) then
@@ -401,8 +419,8 @@ local PAGES = {
 			add(list, { kind = "addon", addon = a, height = N.addon })
 			if a.name == "ShaguTweaks" and _G["ShaguTweaks"] then
 				add(list, { kind = "check", label = T.overlap, tip = T.overlapTip, default = false,
-					get = function() return truthy(db().keepShaguTweaks) end,
-					set = function(on) db().keepShaguTweaks = on or nil end })
+					get = function() return (ShaguTweaks_config or {}).foreverLayout == "forever" end,
+					set = function(on) if ShaguTweaks_config then ShaguTweaks_config.foreverLayout = on and "forever" or "shagu" end end })
 			end
 		end
 		add(list, { kind = "button", label = T.reloadNote, text = T.reload, click = function() ReloadUI() end })

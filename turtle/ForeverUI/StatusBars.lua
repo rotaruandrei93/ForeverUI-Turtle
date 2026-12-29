@@ -1,4 +1,5 @@
 setfenv(1, ForeverUI_Env)
+if ForeverUI.Aside("hud") then return end
 -- Bottom status bars: experience and reputation.
 -- mainline/StatusTrackingBarTemplate.xml: both bars are the same object (background, fill,
 -- frame over it, centered text), so both are built the same way.

@@ -1,4 +1,5 @@
 setfenv(1, ForeverUI_Env)
+if ForeverUI.Aside("hud") then return end
 -- Target frame and target-of-target frame, rebuilt from camelot.
 -- Sizes and anchors: mainline/TargetFrame.xml, as camelot/TargetFrame.lua overrides them since
 -- 1.60.1.70450 (TargetFrameMixin:OnLoad, UpdateHealthBarVisuals, TargetOfTargetMixin:OnLoad);

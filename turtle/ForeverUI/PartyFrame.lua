@@ -1,4 +1,5 @@
 setfenv(1, ForeverUI_Env)
+if ForeverUI.Aside("hud") then return end
 -- Party frames, reproduced from Camelot's blizzard_unitframe (shared/partyframe.*,
 -- mainline/partyframetemplates.xml, partymemberframe.lua). Members and pets are secure
 -- buttons shown by RegisterUnitWatch and the container hides in raids through a state driver,

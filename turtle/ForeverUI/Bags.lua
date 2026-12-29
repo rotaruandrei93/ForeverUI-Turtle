@@ -1,4 +1,5 @@
 setfenv(1, ForeverUI_Env)
+if ForeverUI.Aside("bags") then return end
 -- ForeverUI: bag windows in the Camelot style (mainline ContainerFrameMixin geometry).
 -- 3.3.5 has no C_Container.SetItemSearch: search matches name, type and subtype in Lua and
 -- veils the rest (searchOverlay, black at 80 %). Nor C_Container.SortBags: items move one by

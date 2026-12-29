@@ -1,4 +1,5 @@
 setfenv(1, ForeverUI_Env)
+if ForeverUI.Aside("hud") then return end
 -- ForeverUI: the target's cast bar, under the target frame. The client's TargetFrameSpellBar is
 -- a child of TargetFrame, which ForeverUI hides, so the target's casts showed nowhere.
 -- Same art and rules as the player bar (CastBar.lua: ui-castingbar-*, UnitCastingInfo and

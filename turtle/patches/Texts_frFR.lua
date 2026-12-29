@@ -3,8 +3,8 @@
 ====
 	LAYOUT_HELP = "commandes : /fui (mode édition), /fui reset [élément], /fui list, /fui scale 64-100, /fui cooldowns, /fui settings",
 	TWEAKS_ABSENT = "ShaguTweaks n'est pas chargé.",
-	TWEAKS_KEPT = "ShaguTweaks : tous ses modules seront actifs après un rechargement (/rl) ; certains agissent sur les mêmes cadres que ForeverUI.",
-	TWEAKS_SKIPPED = "ShaguTweaks : les modules qui modifient ce que ForeverUI remplace déjà seront ignorés après un rechargement (/rl).",
+	TWEAKS_KEPT = "barres, cadres et minicarte seront ceux de ShaguTweaks, avec l'habillage Forever, après un rechargement (/rl).",
+	TWEAKS_SKIPPED = "barres, cadres et minicarte seront ceux de ForeverUI après un rechargement (/rl).",
 	COOLDOWNS_ON = "temps de recharge affichés (dès la prochaine recharge).",
 	COOLDOWNS_OFF = "temps de recharge masqués.",
 	SCALE_LABEL = "Taille de l'interface",

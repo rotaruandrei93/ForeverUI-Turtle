@@ -1,4 +1,5 @@
 setfenv(1, ForeverUI_Env)
+if ForeverUI.Aside("hud") then return end
 -- ForeverUI: the stance bar (forms, auras, aspects) with camelot's StanceBar look
 -- (SmallActionButtonTemplate, BaseActionButtonMixin:UpdateButtonArt).
 -- The client ShapeshiftButtons are secure: we keep and re-skin them, never in combat, when

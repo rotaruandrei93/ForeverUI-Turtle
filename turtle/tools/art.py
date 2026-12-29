@@ -144,6 +144,8 @@ def main(root, out):
             kinds[kind] = kinds.get(kind, 0) + 1
     have |= status_icons(dst)
     have |= health_fills(src, dst)
+    import skin
+    have |= skin.make(src, out, dst)
     for d, _, files in os.walk(dst):
         for f in files:
             if os.path.normpath(os.path.join(d, f)) not in have:

@@ -1,4 +1,5 @@
 setfenv(1, ForeverUI_Env)
+if ForeverUI.Aside("hud") then return end
 -- Player unit frame. Geometry from Blizzard_UnitFrame/mainline/PlayerFrame.xml, as camelot
 -- PlayerFrame.lua overrides it since 1.60.1.70450 (PlayerFrame_Update*Visuals).
 -- The art sits above the square portrait and its ring covers the corners: 3.3.5 has no

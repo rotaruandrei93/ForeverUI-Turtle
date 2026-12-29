@@ -10,6 +10,71 @@ local L = ForeverUI.L
 local I = {}
 ForeverUI.Integrations = I
 
+-- ------------------------------------------------------------- ShaguTweaks as the base
+-- With ShaguTweaks (and the ClassicAPI it needs) the bars, unit frames, minimap, cast bars and
+-- buffs stay the client's own: ShaguTweaks works on them with all its options, and Skin.lua gives
+-- them the Forever art. The files of ForeverUI that would replace them stop at their first line.
+-- The switches are in ShaguTweaks' own window (/st), under "ForeverUI", and saved with its options.
+-- Its saved options are there already: it loads before this addon.
+local LOOK = "foreverLayout"
+local ELEMENTS = {
+	{ id = "bars", title = "Forever Action Bars", text = "Forever art on the action bars, gryphons, menu buttons, bag slots and experience bar. The Gryphons option still applies." },
+	{ id = "units", title = "Forever Unit Frames", text = "Forever art on the player, target, focus, pet and party frames. Health and power colors stay those of your options." },
+	{ id = "minimap", title = "Forever Minimap", text = "Forever art around the minimap and its buttons." },
+	{ id = "castbar", title = "Forever Cast Bars", text = "Forever art on the cast bars." },
+	{ id = "bags", title = "Forever Bags", text = "ForeverUI's bag windows, with search and sorting, in place of the client's." },
+}
+
+local function tweaks()
+	local st = _G["ShaguTweaks"]
+	if type(st) ~= "table" or type(st.mods) ~= "table" or type(st.register) ~= "function" then return nil end
+	if st.API and st.API.IsSupportedRuntime and not st.API.IsSupportedRuntime() then return nil end
+	return st
+end
+
+local function tweakConfig()
+	local saved = _G["ShaguTweaks_config"]
+	return type(saved) == "table" and saved or nil
+end
+
+I.base = tweaks() ~= nil and (tweakConfig() or {})[LOOK] ~= "forever"
+
+-- one of ELEMENTS, wanted or not; on until switched off
+function I.Element(id)
+	if not I.base then return false end
+	for _, e in ipairs(ELEMENTS) do
+		if e.id == id then return (tweakConfig() or {})[e.title] ~= 0 end
+	end
+	return false
+end
+
+-- first line of the files listed in tools/patches.py (ASIDE)
+function ForeverUI.Aside(part)
+	if part == "bags" then return I.base and not I.Element("bags") end
+	return I.base
+end
+
+local function registerElements()
+	local st = tweaks()
+	if not st then return end
+	local none = function() end
+	-- the category is set after: register adds the name of a provider to it, or not
+	local function register(mod) st:register(mod).category = "ForeverUI" end
+	register({ title = "Bars, Frames and Minimap", section = "Layout",
+		description = "ShaguTweaks: its options work on the bars, unit frames, minimap, cast bars and buffs, with the art chosen below. "
+			.. "ForeverUI: the layout of WoW Forever replaces them and the ShaguTweaks options for them are skipped, not forgotten.",
+		expansions = { vanilla = true }, enabled = true, key = LOOK, default = "shagu",
+		values = { "shagu", "forever" }, labels = { "ShaguTweaks", "ForeverUI" }, enable = none })
+	for _, e in ipairs(ELEMENTS) do
+		register({ title = e.title, description = e.text, section = "Look",
+			expansions = { vanilla = true }, enabled = true, enable = none,
+			unavailable = function(config)
+				return config and config[LOOK] == "forever" and "ForeverUI's own layout is chosen above." or nil
+			end })
+	end
+end
+registerElements()
+
 -- ----------------------------------------------------------- BetterCharacterStats
 -- Its categories in the statistics page: camelot's three groups with a menu each.
 function I.Stats()
@@ -119,8 +184,8 @@ local function hookQuestline()
 end
 
 -- -------------------------------------------------------------------- ShaguTweaks
--- Its modules that move, resize or repaint what ForeverUI has replaced. They are skipped, the
--- player's settings in ShaguTweaks are not touched; /fui shagutweaks runs them again.
+-- With ForeverUI's own layout, its modules that move, resize or repaint what ForeverUI has replaced
+-- are skipped. The player's settings in ShaguTweaks are not touched.
 local TWEAKS = {
 	"Floating Actionbar", "Center Vertical Actionbar", "Reduced Action Bar Size", "Show Bags", "Show Micro Buttons",
 	"Gryphons", "XP Bar Text",
@@ -142,7 +207,7 @@ end
 local function quietTweaks()
 	local st = _G["ShaguTweaks"]
 	if type(st) ~= "table" or type(st.mods) ~= "table" or st.foreverQuiet
-			or (ForeverUIDB and ForeverUIDB.keepShaguTweaks) then
+			or I.base then
 		return
 	end
 	st.foreverQuiet = true
@@ -173,9 +238,11 @@ function I.ToggleTweaks()
 		ForeverUI.Layout.Say(L.TWEAKS_ABSENT)
 		return
 	end
-	ForeverUIDB = ForeverUIDB or {}
-	ForeverUIDB.keepShaguTweaks = not ForeverUIDB.keepShaguTweaks or nil
-	ForeverUI.Layout.Say(ForeverUIDB.keepShaguTweaks and L.TWEAKS_KEPT or L.TWEAKS_SKIPPED)
+	local saved = tweakConfig()
+	if not saved then return end
+	local forever = saved[LOOK] ~= "forever"
+	saved[LOOK] = forever and "forever" or "shagu"
+	ForeverUI.Layout.Say(forever and L.TWEAKS_SKIPPED or L.TWEAKS_KEPT)
 end
 
 -- ----------------------------------------------------------------------- ShaguDPS

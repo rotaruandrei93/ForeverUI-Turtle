@@ -1,4 +1,5 @@
 setfenv(1, ForeverUI_Env)
+if ForeverUI.Aside("hud") then return end
 -- ForeverUI: the pet frame, from Camelot's mainline PetFrame template as camelot/PetFrame.lua
 -- (1.60.1.70450, PetFrameMixin:OnLoad) re-anchors it. The 3.3.5 PetFrame is a
 -- child of PlayerFrame, so it goes away with the client's player frame (see PlayerFrame.lua).

@@ -1,7 +1,7 @@
 ## Interface: 11200
 ## Title: ForeverUI
 ## Notes: The modern interface, for 1.12 (Turtle WoW). /fui moves and resizes everything.
-## Version: 1.2-turtle.12
+## Version: 1.3-turtle.1
 ## OptionalDeps: !!!ClassicAPI, BetterCharacterStats, EqMaps, Questline, ShaguDPS, ShaguTweaks
 ## SavedVariables: ForeverUIDB
 
@@ -26,6 +26,7 @@ ScrollBar.lua
 Layout.lua
 Scale.lua
 Integrations.lua
+Skin.lua
 Cooldowns.lua
 WindowStack.lua
 DropDown.lua

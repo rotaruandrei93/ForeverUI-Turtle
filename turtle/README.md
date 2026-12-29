@@ -53,7 +53,10 @@ All optional; nothing of theirs is included here. Each goes in its own folder in
 - **BetterCharacterStats**: its statistics and menus fill the character sheet, three groups at once.
 - **Questline**: its quest tracker takes the place of this one.
 - **EqMaps**: keeps its own minimap if its minimap option is on.
-- **ShaguTweaks**: its modules that change the same things are left off while ForeverUI is loaded; your settings are untouched.
+- **ShaguTweaks** (needs ClassicAPI) becomes the base: the bars, unit frames, minimap, cast bars and buffs are its own, with all its options, and ForeverUI gives them the Forever art and adds its windows. The switches are in the ShaguTweaks window (Esc > ForeverUI Settings > Action Bars > ShaguTweaks), category **ForeverUI**:
+  - *Bars, Frames and Minimap*: `ShaguTweaks`, or `ForeverUI` for the layout of WoW Forever; then the ShaguTweaks options for those frames are skipped, not forgotten. `/fui shagutweaks` changes it too.
+  - *Forever Action Bars, Unit Frames, Minimap, Cast Bars, Bags*: the art of each, on or off.
+  - Every change needs a reload; Apply does it.
   `/fui shagutweaks` turns them back on or off (then `/reload`).
 - **ShaguDPS**: its window takes these colors.
 

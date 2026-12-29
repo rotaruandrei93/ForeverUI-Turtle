@@ -1,4 +1,5 @@
 setfenv(1, ForeverUI_Env)
+if ForeverUI.Aside("hud") then return end
 -- Auras under the target frame, as camelot's TargetFrameAuraContainer lays them out
 -- (shared/targetframeauracontainer.lua, targetframeaurashared.lua, targetframeaurabutton.xml)
 -- and TargetFrameMixin anchors them (mainline/targetframe.lua, loaded by camelot's family):

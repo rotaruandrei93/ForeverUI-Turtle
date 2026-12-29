@@ -82,6 +82,9 @@ def main():
                 print("warning:", w)
             if not text.startswith("setfenv"):
                 text = "setfenv(1, ForeverUI_Env)\n" + text
+        for part, names in patches.ASIDE.items():
+            if name in names:
+                text = text.replace("setfenv(1, ForeverUI_Env)\n", f'setfenv(1, ForeverUI_Env)\nif ForeverUI.Aside("{part}") then return end\n', 1)
         open(os.path.join(OUT, name), "w", encoding="utf-8", newline="\n").write(text)
         files.append(name)
     open(os.path.join(OUT, "ForeverUI.toc"), "w", newline="\r\n").write(patches.TOC + "\n".join(files) + "\n")
