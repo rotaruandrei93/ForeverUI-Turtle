@@ -194,7 +194,7 @@ local function placeDefault()
 	local x = LEFT_EDGE
 	local stances = ForeverUI.StanceBar and ForeverUI.StanceBar.Holder
 	if stances and stances:IsShown() then
-		x = x + stances:GetWidth() + BARS_GAP
+		x = x + _M.GetWidth(stances) + BARS_GAP
 	end
 	local totems = ForeverUI.TotemBar
 	if totems and totems.Frame:IsShown() and ForeverUI.Layout.IsDefault("totembar") then

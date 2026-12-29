@@ -98,13 +98,13 @@ local function pixel()
 	if not height or height <= 0 then
 		return 1
 	end
-	return UIParent:GetHeight() / height
+	return _M.GetHeight(UIParent) / height
 end
 
 -- Draws a line through the origin at every spacing step, the origin lines in violet.
 function C.DrawGrid()
 	local s = C.settings
-	local width, height = grid:GetWidth(), grid:GetHeight()
+	local width, height = _M.GetWidth(grid), _M.GetHeight(grid)
 	local o = ORIGIN_BY_KEY[s.origin] or ORIGIN_BY_KEY.CENTER
 	local ox, oy = width * o[2], height * o[3]
 	local px = pixel()
@@ -166,7 +166,7 @@ local fractions = Layout.Fractions
 -- Screen point of the third a position falls in (x from the left, y from the bottom, UIParent
 -- units): TOPLEFT to BOTTOMRIGHT, CENTER in the middle one.
 local function screenPoint(x, y)
-	local width, height = UIParent:GetWidth(), UIParent:GetHeight()
+	local width, height = _M.GetWidth(UIParent), _M.GetHeight(UIParent)
 	local h = (x < width / 3 and "LEFT") or (x > width * 2 / 3 and "RIGHT") or ""
 	local v = (y < height / 3 and "BOTTOM") or (y > height * 2 / 3 and "TOP") or ""
 	return (v .. h ~= "") and (v .. h) or "CENTER"
@@ -179,7 +179,7 @@ local function box(frame)
 		return nil
 	end
 	local k = _M.GetEffectiveScale(frame) / _M.GetEffectiveScale(UIParent)
-	return { l * k, b * k, frame:GetWidth() * k, frame:GetHeight() * k }
+	return { l * k, b * k, _M.GetWidth(frame) * k, _M.GetHeight(frame) * k }
 end
 
 -- ------------------------------------------------------------ Veils
@@ -246,7 +246,7 @@ local veils = {}
 local function fitLabel(veil)
 	for _, font in ipairs({ GameFontHighlightLarge, GameFontHighlight, GameFontHighlightSmall }) do
 		_M.SetFontObject(veil.label, font)
-		if veil.label:GetStringWidth() <= veil:GetWidth() then
+		if veil.label:GetStringWidth() <= _M.GetWidth(veil) then
 			return
 		end
 	end
@@ -337,7 +337,7 @@ local function attract(d, left, bottom)
 	local sx, sy
 	if s.snap then
 		local o = ORIGIN_BY_KEY[s.origin]
-		local ox, oy = grid:GetWidth() * o[2], grid:GetHeight() * o[3]
+		local ox, oy = _M.GetWidth(grid) * o[2], _M.GetHeight(grid) * o[3]
 		local x, y = left + d.fx * w, bottom + d.fy * h
 		sx = closer(sx, ox + math.floor((x - ox) / s.spacing + 0.5) * s.spacing - x)
 		sy = closer(sy, oy + math.floor((y - oy) / s.spacing + 0.5) * s.spacing - y)
@@ -368,8 +368,8 @@ end
 local function place(d, left, bottom)
 	local w, h = d.box[3], d.box[4]
 	left, bottom = attract(d, left, bottom)
-	left = math.max(0, math.min(left, UIParent:GetWidth() - w))
-	bottom = math.max(0, math.min(bottom, UIParent:GetHeight() - h))
+	left = math.max(0, math.min(left, _M.GetWidth(UIParent) - w))
+	bottom = math.max(0, math.min(bottom, _M.GetHeight(UIParent) - h))
 	d.left, d.bottom = left, bottom
 	local frame = Layout.systems[d.id].frame
 	local k = _M.GetEffectiveScale(frame) / _M.GetEffectiveScale(UIParent)
@@ -421,8 +421,8 @@ function C.EndDrag()
 	local w, h = d.box[3], d.box[4]
 	local point = screenPoint(d.left + w / 2, d.bottom + h / 2)
 	local fx, fy = fractions(point)
-	Layout.SetPosition(d.id, d.left + fx * w - fx * UIParent:GetWidth(),
-		d.bottom + fy * h - fy * UIParent:GetHeight(), point)
+	Layout.SetPosition(d.id, d.left + fx * w - fx * _M.GetWidth(UIParent),
+		d.bottom + fy * h - fy * _M.GetHeight(UIParent), point)
 	C.PlaceSizeWindow()
 end
 
@@ -534,8 +534,8 @@ function C.PlaceSizeWindow(b)
 		sizeWindow:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
 		return
 	end
-	local width, height = UIParent:GetWidth(), UIParent:GetHeight()
-	local w, h, gap = sizeWindow:GetWidth(), sizeWindow:GetHeight(), N.size.gap
+	local width, height = _M.GetWidth(UIParent), _M.GetHeight(UIParent)
+	local w, h, gap = _M.GetWidth(sizeWindow), _M.GetHeight(sizeWindow), N.size.gap
 	local left, bottom, right, top = b[1], b[2], b[1] + b[3], b[2] + b[4]
 	-- each side: the window's top left corner, kept on screen along that side, and the room
 	-- left there for it (it fits when the room is not negative)
@@ -627,8 +627,8 @@ local function buildSpacing(f, column)
 		local b = CreateFrame("Button", nil, f)
 		local t = _M.CreateTexture(b, nil, "ARTWORK")
 		ForeverUI.SetAtlas(t, atlas)
-		b:SetWidth(t:GetWidth())
-		b:SetHeight(t:GetHeight())
+		b:SetWidth(_M.GetWidth(t))
+		b:SetHeight(_M.GetHeight(t))
 		t:SetAllPoints(b)
 		b:SetPoint(point, slider, relativePoint, x, 0)
 		_M.SetScript(b, "OnClick", function()
@@ -873,8 +873,8 @@ local function build()
 		local b = CreateFrame("Button", delta > 0 and "ForeverUICustomizeLarger" or "ForeverUICustomizeSmaller", f)
 		local t = _M.CreateTexture(b, nil, "ARTWORK")
 		ForeverUI.SetAtlas(t, atlas)
-		b:SetWidth(t:GetWidth())
-		b:SetHeight(t:GetHeight())
+		b:SetWidth(_M.GetWidth(t))
+		b:SetHeight(_M.GetHeight(t))
 		t:SetAllPoints(b)
 		_M.SetScript(b, "OnClick", function() change(delta) end)
 		return b

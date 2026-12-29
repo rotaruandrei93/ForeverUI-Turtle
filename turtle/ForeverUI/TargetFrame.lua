@@ -185,8 +185,8 @@ local function updatePvP()
 
 	if key and PVP_ICONS[key] and ForeverUI.SetAtlas(pvpIcon, PVP_ICONS[key]) then
 		if key == "FFA" then
-			pvpIcon:SetWidth(pvpIcon:GetWidth() * PVP_SCALE)
-			pvpIcon:SetHeight(pvpIcon:GetHeight() * PVP_SCALE)
+			pvpIcon:SetWidth(_M.GetWidth(pvpIcon) * PVP_SCALE)
+			pvpIcon:SetHeight(_M.GetHeight(pvpIcon) * PVP_SCALE)
 		end
 		pvpIcon:Show()
 	else
@@ -420,8 +420,8 @@ combo:Hide()
 local function comboLayer(point, layer, atlas, x, y)
 	local t = _M.CreateTexture(point, nil, layer)
 	ForeverUI.SetAtlas(t, atlas)
-	t:SetWidth(t:GetWidth() * COMBO_SCALE)
-	t:SetHeight(t:GetHeight() * COMBO_SCALE)
+	t:SetWidth(_M.GetWidth(t) * COMBO_SCALE)
+	t:SetHeight(_M.GetHeight(t) * COMBO_SCALE)
 	t:SetPoint("CENTER", point, "CENTER", (x or 0) * COMBO_SCALE, (y or 0) * COMBO_SCALE)
 	return t
 end

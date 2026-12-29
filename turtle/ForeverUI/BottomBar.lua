@@ -5,13 +5,14 @@ setfenv(1, ForeverUI_Env)
 -- The client's PvP and Help micro buttons are removed; the strip is as wide as its buttons.
 
 -- camelot/MainMenuBarMicroMenu.xml: 32 x 40 buttons, childXPadding = -5 (5 px overlap)
-local MICRO_W, MICRO_H = 32, 40
+-- (1.12: 36 wide, so that the art keeps its proportions at MICRO_ART_H)
+local MICRO_W, MICRO_H = 36, 40
 local MICRO_PADDING = -5
 local MICRO_PITCH = MICRO_W + MICRO_PADDING
 
 -- Displayed button height: the 40 px strip plus its 8 px frame on each side (56),
 -- minus the 5 px bronze edge on each side, leaves a 46 px opening.
--- Camelot's 41 px art is stretched to fill it.
+-- Camelot's art is 32 x 41: at this height it is 36 wide.
 local MICRO_ART_H = 46
 
 -- camelot/MainMenuBarBagButtons.xml: bags 45 x 45, bagPadding = 2, bag frame 46 x 46,
@@ -24,6 +25,7 @@ local KEYRING_W = 33
 
 -- camelot/EditModePresetLayoutConstants.lua: micro menu at BOTTOM (116.5, 6); action bar
 -- BOTTOMRIGHT on its BOTTOMLEFT (-4.5, -4); bags BOTTOMLEFT on its BOTTOMRIGHT (7, -4)
+-- (MICRO_X is only a start: centerRow puts the middle of the row in the middle of the screen)
 local MICRO_X, MICRO_Y = 116.5, 6
 local BAR_OFFSET_X, BAR_OFFSET_Y = -4.5, -4
 local BAGS_OFFSET_X, BAGS_OFFSET_Y = 7, -4
@@ -54,10 +56,8 @@ local MICRO = {
 	{ name = "ForeverUIProfessionMicroButton", atlasSet = "professions", create = "professions" },
 	{ name = "SpellbookMicroButton", atlasSet = "spellbookabilities" },
 	{ name = "TalentMicroButton", atlasSet = "spectalents" },
-	{ name = "AchievementMicroButton", atlasSet = "achievements" },
 	{ name = "QuestLogMicroButton", atlasSet = "questlog" },
 	{ name = "SocialsMicroButton", atlasSet = "guildcommunities" },
-	{ name = "LFDMicroButton", atlasSet = "groupfinder" },
 	{ name = "MainMenuMicroButton", atlasSet = "gamemenu" },
 }
 
@@ -288,7 +288,7 @@ local function skinMicro(definition, index)
 			MicroButtonPortrait:SetDrawLayer("ARTWORK")
 			MicroButtonPortrait:ClearAllPoints()
 			MicroButtonPortrait:SetWidth(MICRO_W - 14)
-			MicroButtonPortrait:SetHeight(MICRO_H - 14)
+			MicroButtonPortrait:SetHeight(MICRO_ART_H - 14)
 			MicroButtonPortrait:SetPoint("CENTER", button, "CENTER", 0, 0)
 			MicroButtonPortrait:SetTexCoord(0.2, 0.8, 0.0666, 0.9)
 		end
@@ -502,7 +502,7 @@ if GameMenuFrame and GameMenuButtonMacros and GameMenuButtonLogout then
 		if hooked then _M.UnregisterEvent(self, "ADDON_LOADED") end
 	end)
 	-- The client places Log Out 1 below its neighbour; add Help and two gaps
-	GameMenuFrame:SetHeight(GameMenuFrame:GetHeight() + help:GetHeight() + 2 * MENU_GAP - 1)
+	GameMenuFrame:SetHeight(_M.GetHeight(GameMenuFrame) + _M.GetHeight(help) + 2 * MENU_GAP - 1)
 end
 
 -- Skin of the vehicle bar holding the buttons, nil outside a vehicle
@@ -728,8 +728,8 @@ _M.SetScript(flight, "OnUpdate", function(self, elapsed)
 	local b = KeyRingButton
 	icon:ClearAllPoints()
 	icon:SetPoint("CENTER", b, "CENTER", x, y)
-	icon:SetWidth(b:GetWidth() * k)
-	icon:SetHeight(b:GetHeight() * k)
+	icon:SetWidth(_M.GetWidth(b) * k)
+	icon:SetHeight(_M.GetHeight(b) * k)
 	icon:SetAlpha(q)
 	icon:Show()
 end)
@@ -813,8 +813,17 @@ end
 -- ------------------------------------------------------------ Assembly
 -- The row is a chain: the action bar and the bags sit on each side of the micro menu.
 -- The chain is turned into screen positions so each element stays movable on its own.
+local function centerRow()
+	local bar = ForeverUI.ActionBarHolder
+	if bar then
+		MICRO_X = (_M.GetWidth(bar) - BAR_OFFSET_X - _M.GetWidth(bags) - BAGS_OFFSET_X) / 2
+	end
+end
+
 local function applyDefaultPositions()
-	local half = micro:GetWidth() / 2
+	centerRow()
+	ForeverUI.Layout.SetDefaults("micromenu", "BOTTOM", "BOTTOM", MICRO_X, MICRO_Y)
+	local half = _M.GetWidth(micro) / 2
 	ForeverUI.Layout.SetDefaults("actionbar", "BOTTOMRIGHT", "BOTTOM",
 		MICRO_X - half + BAR_OFFSET_X, MICRO_Y + BAR_OFFSET_Y)
 	ForeverUI.Layout.SetDefaults("bags", "BOTTOMLEFT", "BOTTOM",
@@ -824,10 +833,10 @@ end
 -- Measures the row for what sits on top of it (status bars).
 -- Like the default positions, x counts from the screen centre and y from the bottom.
 local function measureRow()
-	local half = micro:GetWidth() / 2
+	local half = _M.GetWidth(micro) / 2
 	local bar = ForeverUI.ActionBarHolder
 	local barRight = MICRO_X - half + BAR_OFFSET_X
-	local barLeft = barRight - (bar and bar:GetWidth() or 0)
+	local barLeft = barRight - (bar and _M.GetWidth(bar) or 0)
 	local bagsLeft = MICRO_X + half + BAGS_OFFSET_X
 
 	-- Row top is the highest of the three frames: the action bar and bags frames overflow
@@ -841,8 +850,9 @@ local function measureRow()
 		-- overflow 30 px on each side, but what sits above aligns on the blocks, not the
 		-- griffins.
 		left = barLeft,
-		right = bagsLeft + bags:GetWidth(),
-		top = math.max(barTop, microTop, bagsTop),
+		right = bagsLeft + _M.GetWidth(bags),
+		-- 3 lower: the images leave some air above and below the bars
+		top = math.max(barTop, microTop, bagsTop) - 3,
 	}
 end
 
@@ -855,9 +865,9 @@ local function placeEndCaps()
 	if not endCaps or not bar then
 		return
 	end
-	local half = micro:GetWidth() / 2
-	local barLeft = MICRO_X - half + BAR_OFFSET_X - bar:GetWidth()
-	local bagsRight = MICRO_X + half + BAGS_OFFSET_X + bags:GetWidth()
+	local half = _M.GetWidth(micro) / 2
+	local barLeft = MICRO_X - half + BAR_OFFSET_X - _M.GetWidth(bar)
+	local bagsRight = MICRO_X + half + BAGS_OFFSET_X + _M.GetWidth(bags)
 	ForeverUI.Layout.SetDefaults("leftgryphon", "BOTTOMRIGHT", "BOTTOM",
 		barLeft + endCaps.inset, MICRO_Y + BAR_OFFSET_Y + endCaps.drop)
 	ForeverUI.Layout.SetDefaults("rightgryphon", "BOTTOMLEFT", "BOTTOM",
@@ -875,7 +885,7 @@ end
 
 ForeverUI.Layout.Register(micro, "micromenu", L.BOTTOMBAR_EDIT_LABEL_MICROMENU, "BOTTOM", "BOTTOM", MICRO_X, MICRO_Y)
 ForeverUI.Layout.Register(bags, "bags", L.BOTTOMBAR_EDIT_LABEL_BAGS, "BOTTOMLEFT", "BOTTOM",
-	MICRO_X + micro:GetWidth() / 2 + BAGS_OFFSET_X, MICRO_Y + BAGS_OFFSET_Y)
+	MICRO_X + _M.GetWidth(micro) / 2 + BAGS_OFFSET_X, MICRO_Y + BAGS_OFFSET_Y)
 applyDefaultPositions()
 measureRow()
 placeEndCaps()

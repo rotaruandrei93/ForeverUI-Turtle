@@ -67,7 +67,7 @@ local LIST_MARGIN = 25
 -- measured again per row (measureButton) in the displayed font: the client measures in
 -- the smaller GameFontHighlightSmallLeft.
 local function applyWidth(list, wantedValue)
-	if math.abs(list:GetWidth() - wantedValue) < 0.5 then
+	if math.abs(_M.GetWidth(list) - wantedValue) < 0.5 then
 		return
 	end
 	list:SetWidth(wantedValue)
@@ -84,7 +84,7 @@ local function style2Width(list, opener, level)
 	local m = STYLE2.margins
 	local wantedValue = (list.foreverContent2 or 0) + m[1] + m[3]
 	if level == 1 and opener.foreverButton and opener.displayMode ~= "MENU" then
-		wantedValue = math.max(wantedValue, opener.foreverButton:GetWidth() or 0)
+		wantedValue = math.max(wantedValue, _M.GetWidth(opener.foreverButton) or 0)
 	end
 	if not wantedValue or wantedValue <= 0 then
 		return
@@ -116,7 +116,7 @@ local function fitWidth(list)
 		return
 	end
 
-	local wantedValue = opener:GetWidth()
+	local wantedValue = _M.GetWidth(opener)
 	if not wantedValue or wantedValue <= 0 then
 		return
 	end

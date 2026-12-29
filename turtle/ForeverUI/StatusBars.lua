@@ -123,7 +123,7 @@ end
 
 -- Places the dividers on the bar's current width (camelot: on each layout change)
 local function placeDividers(bar)
-	local width = bar:GetWidth() or 0
+	local width = _M.GetWidth(bar) or 0
 	for i, divider in ipairs(bar.dividers) do
 		divider:ClearAllPoints()
 		divider:SetPoint("LEFT", bar, "LEFT", math.floor(width / SEGMENTS * i + 0.5), 0)
@@ -160,7 +160,7 @@ local function updateExperience()
 	experience:Show()
 	placeReputation()
 
-	local width = experience:GetWidth()
+	local width = _M.GetWidth(experience)
 	local earned = UnitXP("player")
 	local rested = (GetXPExhaustion and GetXPExhaustion()) or 0
 	local fraction = earned / maximum
@@ -200,7 +200,7 @@ local function updateReputation()
 	local fraction = earned / span
 
 	populate(reputation.fill, ATLAS_REPUTATION[standingId] or ATLAS_REPUTATION[4],
-		fraction, reputation:GetWidth())
+		fraction, _M.GetWidth(reputation))
 
 	reputation.text:SetText(string.format("%s  %d / %d", name, earned, span))
 end

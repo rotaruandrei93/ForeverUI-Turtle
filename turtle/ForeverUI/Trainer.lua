@@ -305,7 +305,7 @@ function T.Update()
 		h.hasBar = hasBar
 		layoutList(hasBar)
 	end
-	local width = h.list:GetWidth() - N.list.right
+	local width = _M.GetWidth(h.list) - N.list.right
 	local money = GetMoney()
 	local y, nc, ns = N.list.top, 0, 0
 	local subCategory = false

@@ -393,7 +393,7 @@ function M.UpdateList()
 	for i, e in ipairs(elements) do
 		height = height + (e.category and N.category.h or e.space or N.recipe.h) + (i > 1 and A.space or 0)
 	end
-	local view = h.zone:GetHeight()
+	local view = _M.GetHeight(h.zone)
 	if not view or view <= 0 then view = N.window[2] + N.list[2] - N.list.down + N.zone[2] - N.zone[4] end
 	local hasBar = height > view
 	if hasBar ~= h.hasBar then
@@ -657,7 +657,7 @@ function M.UpdateCard()
 	local minValue, maxValue = GetTradeSkillNumMade(id)
 	if maxValue and maxValue > 1 then
 		if minValue == maxValue then F.count:SetText(minValue) else _M.SetFormattedText(F.count, "%d-%d", minValue, maxValue) end
-		if F.count:GetWidth() > 39 then _M.SetFormattedText(F.count, "~%d", math.floor((minValue + maxValue) / 2)) end
+		if _M.GetWidth(F.count) > 39 then _M.SetFormattedText(F.count, "~%d", math.floor((minValue + maxValue) / 2)) end
 		F.shadow:Show()
 	else
 		F.count:SetText("")
@@ -686,8 +686,8 @@ function M.UpdateCard()
 	-- Wrapped, the name and tools may reach below the place of what follows (12 under the
 	-- result): it then starts 4 under the text. Heights from the result's centre, the name 17
 	-- above it.
-	local textBottom = N.name[2] - F.name:GetHeight() / 2
-	if tools then textBottom = textBottom + N.tools[2] - F.tools:GetHeight() end
+	local textBottom = N.name[2] - _M.GetHeight(F.name) / 2
+	if tools then textBottom = textBottom + N.tools[2] - _M.GetHeight(F.tools) end
 	local shift = math.min(0, textBottom - O[3] - (O[2] - N.result[3] / 2))
 	local cooldown = GetTradeSkillCooldown(id)
 	local previous
@@ -754,7 +754,7 @@ local function fitButtonText(b, text)
 	b:SetText(text)
 	local fs = b:GetFontString()
 	local width = (fs and fs:GetStringWidth() or 0) + N.create.margin
-	b:SetWidth(math.max(b:GetWidth(), width))
+	b:SetWidth(math.max(_M.GetWidth(b), width))
 end
 
 -- possible: every reagent is there (UpdateCard's reagent loop)

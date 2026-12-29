@@ -3,7 +3,7 @@
 TOC = """## Interface: 11200
 ## Title: ForeverUI
 ## Notes: The modern interface, for 1.12 (Turtle WoW). /fui moves and resizes everything.
-## Version: 1.2-turtle.4
+## Version: 1.2-turtle.5
 ## SavedVariables: ForeverUIDB
 
 """
@@ -15,7 +15,7 @@ ORDER = """Compat.lua
 UIAtlas.lua UIAtlas_01_character_select.lua UIAtlas_02_character_create.lua UIAtlas_03_action_bar.lua UIAtlas_04_unit_frames.lua
 UIAtlas_05_character_sheet.lua UIAtlas_06_extras.lua UIAtlas_07_cutouts.lua
 Texts.lua Texts_enUS.lua Texts_frFR.lua Texts_deDE.lua Texts_esES.lua Texts_ruRU.lua
-AtlasUtil.lua Panes.lua ScrollBar.lua Layout.lua Scale.lua WindowStack.lua DropDown.lua
+AtlasUtil.lua Panes.lua ScrollBar.lua Layout.lua Scale.lua Cooldowns.lua WindowStack.lua DropDown.lua
 PlayerFrame.lua PetFrame.lua TargetFrame.lua TargetFrameAuras.lua TargetCastBar.lua PartyFrame.lua RaidFrame.lua CastBar.lua
 ActionBar.lua MultiBars.lua TabMacros.lua StanceBar.lua PetBar.lua TabardColors.lua BottomBar.lua StatusBars.lua
 Minimap.lua

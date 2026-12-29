@@ -1,7 +1,7 @@
 ## Interface: 11200
 ## Title: ForeverUI
 ## Notes: The modern interface, for 1.12 (Turtle WoW). /fui moves and resizes everything.
-## Version: 1.2-turtle.4
+## Version: 1.2-turtle.5
 ## SavedVariables: ForeverUIDB
 
 Compat.lua
@@ -24,6 +24,7 @@ Panes.lua
 ScrollBar.lua
 Layout.lua
 Scale.lua
+Cooldowns.lua
 WindowStack.lua
 DropDown.lua
 PlayerFrame.lua

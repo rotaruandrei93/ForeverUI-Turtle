@@ -230,7 +230,7 @@ local function layout()
         return
     end
 
-    local width = detail:GetWidth() or 0
+    local width = _M.GetWidth(detail) or 0
     if width < 50 then
         width = PANE_W
     end
@@ -397,7 +397,7 @@ local function updatePreview()
     local left = _G["PetModelFrameRotateLeftButton"]
     local right = _G["PetModelFrameRotateRightButton"]
     if left and right then
-        local half = (left:GetWidth() or 0) / 2 + ROTATION_GAP / 2
+        local half = (_M.GetWidth(left) or 0) / 2 + ROTATION_GAP / 2
         local level = (model:GetFrameLevel() or 0) + 2
 
         left:ClearAllPoints()
@@ -451,12 +451,12 @@ local function build(host)
     panel = CreateFrame("Frame", "ForeverUIPetPane", frame)
     panel:SetPoint("TOPLEFT", host, "TOPLEFT", 0, 0)
     panel:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", 0, 0)
-    local width = host:GetWidth() or 0
+    local width = _M.GetWidth(host) or 0
     if width < 100 then
         width = LEFT_PANE_W
     end
     panel:SetWidth(width)
-    local height = host:GetHeight() or 0
+    local height = _M.GetHeight(host) or 0
     if height < 100 then
         height = LEFT_PANE_H
     end
@@ -480,7 +480,7 @@ local function buildDetail(host)
     detail = CreateFrame("Frame", "ForeverUIPetStats", host)
     detail:SetPoint("TOPLEFT", host, "TOPLEFT", 0, 0)
     detail:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", 0, 0)
-    local width = host:GetWidth() or 0
+    local width = _M.GetWidth(host) or 0
     if width < 50 then
         width = PANE_W
     end

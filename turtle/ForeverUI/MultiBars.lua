@@ -14,8 +14,8 @@ ForeverUI = ForeverUI or {}
 local BUTTON_COUNT = 12
 local BUTTON_PITCH = 45 + 2       -- ActionButtonTemplate 45, IconPadding 2
 local LENGTH = BUTTON_COUNT * BUTTON_PITCH - 2
-local LEFT_EDGE = -587.5          -- left edge of the main bar, from the screen center
-local ROW_Y = 84                  -- above the reputation bar
+local LEFT_EDGE = -590            -- so that bars 2 and 3 are centered, like the row under them
+local ROW_Y = 81                  -- above the reputation bar
 local ROW_SPACING = 4             -- BOTTOM_ACTION_BARS_SPACER_Y
 local RIGHT_X, RIGHT_Y = -5, -77  -- RIGHT_ACTION_BAR_DEFAULT_OFFSET_X / _Y
 local RIGHT_GAP = 5               -- between the two right bars
@@ -31,7 +31,7 @@ M.bars = {
 	{ frame = MultiBarBottomLeft, prefix = "MultiBarBottomLeftButton", id = "multibarbottomleft",
 		label = SHOW_MULTIBAR1_TEXT, point = "BOTTOMLEFT", relativePoint = "BOTTOM", x = LEFT_EDGE + 22, y = ROW_Y },
 	{ frame = MultiBarBottomRight, prefix = "MultiBarBottomRightButton", id = "multibarbottomright",
-		label = SHOW_MULTIBAR2_TEXT, point = "BOTTOMLEFT", relativePoint = "BOTTOM", x = LEFT_EDGE + 606, y = ROW_Y },
+		label = SHOW_MULTIBAR2_TEXT, point = "BOTTOMLEFT", relativePoint = "BOTTOM", x = LEFT_EDGE + 596, y = ROW_Y },
 	{ frame = MultiBarRight, prefix = "MultiBarRightButton", id = "multibarright", vertical = true,
 		label = SHOW_MULTIBAR3_TEXT, point = "RIGHT", relativePoint = "RIGHT", x = RIGHT_X, y = RIGHT_Y },
 	{ frame = MultiBarLeft, prefix = "MultiBarLeftButton", id = "multibarleft", vertical = true,
@@ -56,8 +56,22 @@ local function layout(bar)
 			else
 				button:SetPoint("LEFT", f, "LEFT", (i - 1) * BUTTON_PITCH, 0)
 			end
-			if button.foreverBackground then button.foreverBackground:Hide() end
-			if button.foreverSlot then button.foreverSlot:Hide() end
+			-- These bars have no strip behind them to hide the square corners of the icons: the
+			-- icon stays inside the button's frame, and an empty slot is dark like the main bar's
+			local icon = _G[bar.prefix .. i .. "Icon"]
+			for _, t in ipairs({ button.foreverBackground or false, button.foreverSlot or false, icon or false }) do
+				if t then
+					t:ClearAllPoints()
+					t:SetPoint("TOPLEFT", button, "TOPLEFT", 3, -3)
+					t:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -3, 3)
+				end
+			end
+			if icon then icon:SetTexCoord(0.06, 0.94, 0.06, 0.94) end
+			local cooldown = _G[bar.prefix .. i .. "Cooldown"]
+			if cooldown and icon then
+				cooldown:ClearAllPoints()
+				cooldown:SetAllPoints(icon)
+			end
 		end
 	end
 end
@@ -102,7 +116,7 @@ local function fitRight()
 	if ForeverUI.VehicleArt then
 		return
 	end
-	local high = UIParent:GetHeight()
+	local high = _M.GetHeight(UIParent)
 	if minimap and minimap:IsShown() and ForeverUI.Layout.IsDefault("minimap") and minimap:GetBottom() then
 		high = minimap:GetBottom() * _M.GetEffectiveScale(minimap) / _M.GetEffectiveScale(UIParent) - FIT_MARGIN
 	end
@@ -112,7 +126,7 @@ local function fitRight()
 	end
 	local scale = math.max(0.1, math.min(1, (high - low) / LENGTH))
 	local half = LENGTH * scale / 2
-	local center = UIParent:GetHeight() / 2 + RIGHT_Y
+	local center = _M.GetHeight(UIParent) / 2 + RIGHT_Y
 	if center + half > high then center = high - half end
 	if center - half < low then center = low + half end
 	for k = 3, 4 do
@@ -120,7 +134,7 @@ local function fitRight()
 		if bar.frame then
 			local fixed = ForeverUI.Layout.IsDefault(bar.id)
 			ForeverUI.Layout.SetDefaults(bar.id, bar.point, bar.relativePoint, bar.x,
-				(center - UIParent:GetHeight() / 2) / scale)
+				(center - _M.GetHeight(UIParent) / 2) / scale)
 			ForeverUI.Layout.SetBaseScale(bar.id, fixed and scale or 1)
 		end
 	end
@@ -174,6 +188,13 @@ local function reanchorRight()
 	rightPending = false
 	ForeverUI.Layout.Apply("multibarright")
 end
+-- 1.12's own layout pass moves these two whenever a bar, the pet or the reputation changes
+hooksecurefunc("UIParent_ManageFramePositions", function()
+	if laidOut then
+		ForeverUI.Layout.Apply("multibarbottomleft")
+		ForeverUI.Layout.Apply("multibarright")
+	end
+end)
 if type(_G["MainMenuBar_UnlockAB"]) == "function" then
 	hooksecurefunc("MainMenuBar_UnlockAB", reanchorRight)
 end

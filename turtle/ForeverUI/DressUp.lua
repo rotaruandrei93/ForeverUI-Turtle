@@ -94,7 +94,7 @@ function D.Skin()
 	place(DressUpModel, "TOPLEFT", scene, "TOPLEFT", 0, 0)
 	DressUpModel:SetPoint("BOTTOMRIGHT", scene, "BOTTOMRIGHT", 0, 0)
 	local left, right = DressUpModelRotateLeftButton, DressUpModelRotateRightButton
-	local half = left:GetWidth() / 2 + N.arrows.gap / 2
+	local half = _M.GetWidth(left) / 2 + N.arrows.gap / 2
 	place(left, "TOP", scene, "TOP", -half, N.arrows.y)
 	place(right, "TOP", scene, "TOP", half, N.arrows.y)
 	ForeverUI.RotateWithMouse(DressUpModel)

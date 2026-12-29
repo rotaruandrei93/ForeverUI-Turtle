@@ -454,7 +454,7 @@ local function paintThreeSlices(b, state)
 	local ed = Tpl.Place(r.right, r.atlas .. "-right" .. suffix)
 
 	-- UpdateScale
-	local height, width = b:GetHeight(), b:GetWidth()
+	local height, width = _M.GetHeight(b), _M.GetWidth(b)
 	local scale = height / eg[7]
 	local lg, ld = eg[6] * scale, ed[6] * scale
 	if lg + ld > width then
@@ -1334,7 +1334,7 @@ function Tpl.FilterMenu(dd, height)
 	-- width follows the text (resizeToText)
 	local function width()
 		dd:SetWidth((text:GetStringWidth() or 0) + F.margin)
-		text:SetWidth(dd:GetWidth())
+		text:SetWidth(_M.GetWidth(dd))
 	end
 	width()
 	hooksecurefunc(text, "SetText", width)

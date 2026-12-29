@@ -48,8 +48,8 @@ function W.UpdateCoordinates()
 	local cx, cy = GetCursorPosition()
 	local left, top = WorldMapDetailFrame:GetLeft(), WorldMapDetailFrame:GetTop()
 	if not left or not top then return end
-	cx = (cx / scale - left) / WorldMapDetailFrame:GetWidth()
-	cy = (top - cy / scale) / WorldMapDetailFrame:GetHeight()
+	cx = (cx / scale - left) / _M.GetWidth(WorldMapDetailFrame)
+	cy = (top - cy / scale) / _M.GetHeight(WorldMapDetailFrame)
 	if cx >= 0 and cx <= 1 and cy >= 0 and cy <= 1 then
 		W.cursor:SetText(MOUSE_LABEL .. ": |cffffffff" .. coordinates(cx, cy) .. "|r")
 	else

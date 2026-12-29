@@ -454,8 +454,8 @@ local function updatePvP(m)
 	end
 	if atlas and ForeverUI.SetAtlas(m.pvp, atlas) then
 		-- At scale 0.6: atlas size and offset (24, -68)
-		m.pvp:SetWidth(m.pvp:GetWidth() * P.pvpScale)
-		m.pvp:SetHeight(m.pvp:GetHeight() * P.pvpScale)
+		m.pvp:SetWidth(_M.GetWidth(m.pvp) * P.pvpScale)
+		m.pvp:SetHeight(_M.GetHeight(m.pvp) * P.pvpScale)
 		m.pvp:ClearAllPoints()
 		m.pvp:SetPoint("CENTER", m, "TOPLEFT", 24 * P.pvpScale, -68 * P.pvpScale)
 		m.pvp:Show()

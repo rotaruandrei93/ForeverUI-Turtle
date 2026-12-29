@@ -562,7 +562,7 @@ local function build(host)
 		return nil, { frame }
 	end
 
-	local width = host:GetWidth() or 0
+	local width = _M.GetWidth(host) or 0
 	if width < 100 then
 		width = 398
 	end

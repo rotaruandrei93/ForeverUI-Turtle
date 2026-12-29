@@ -455,7 +455,7 @@ end
 -- Fills the rows that fit, from S.offset (friend rows are taller).
 function S.layoutList()
 	local list = S.content or {}
-	local position = S.list:GetHeight() or 0
+	local position = _M.GetHeight(S.list) or 0
 	if position <= 0 then
 		position = G.height + G.listY - (G.frameBoxY2 + G.listY2)
 	end
@@ -813,7 +813,7 @@ function S.createList(parent, name, lineHeight, create, populate)
 	zone.lineHeight = lineHeight
 	zone.bar = ForeverUI.CreateScrollBar(name .. "ScrollBar", parent, zone)
 	function zone:VisibleCount()
-		local h = self:GetHeight() or 0
+		local h = _M.GetHeight(self) or 0
 		if h <= 0 then h = self.defaultHeight or (lineHeight * 10) end
 		return math.max(1, math.floor(h / lineHeight))
 	end

@@ -46,7 +46,7 @@ end
 
 -- IsTruncated, missing in 3.3.5: the text is wider than its fixed-width field
 local function isTruncated(fs)
-	local l = fs:GetWidth()
+	local l = _M.GetWidth(fs)
 	return l and l > 0 and fs:GetStringWidth() > l + 0.5
 end
 

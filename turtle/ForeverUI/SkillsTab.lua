@@ -305,11 +305,11 @@ end
 local function layout()
 	local total = (GetNumSkillLines and GetNumSkillLines()) or 0
 
-	local usableHeight = (panel:GetHeight() or 0)
+	local usableHeight = (_M.GetHeight(panel) or 0)
 	if usableHeight < 50 then
 		usableHeight = PANE_H + LIST_Y - LIST_Y2
 	end
-	local usableWidth = (panel:GetWidth() or 0)
+	local usableWidth = (_M.GetWidth(panel) or 0)
 	if usableWidth < 50 then
 		usableWidth = PANE_W + LIST_X2 - LIST_X
 	end
@@ -526,11 +526,11 @@ local function build(host)
 		frame:SetBackdrop(nil)
 	end
 
-	local height = host:GetHeight() or 0
+	local height = _M.GetHeight(host) or 0
 	if height < 100 then
 		height = PANE_H
 	end
-	local width = host:GetWidth() or 0
+	local width = _M.GetWidth(host) or 0
 	if width < 100 then
 		width = PANE_W
 	end

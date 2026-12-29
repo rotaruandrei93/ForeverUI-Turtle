@@ -194,7 +194,7 @@ local function skinCharacter(inset)
 	model:SetWidth(M.l)
 	model:SetHeight(M.h)
 	local left, right = InspectModelFrameRotateLeftButton, InspectModelFrameRotateRightButton
-	local half = left:GetWidth() / 2 + M.arrowsGap / 2
+	local half = _M.GetWidth(left) / 2 + M.arrowsGap / 2
 	place(left, "TOP", model, "TOP", -half, M.arrowsY)
 	place(right, "TOP", model, "TOP", half, M.arrowsY)
 	ForeverUI.RotateWithMouse(model)

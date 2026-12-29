@@ -431,7 +431,7 @@ function ForeverUI.UpdatePanelCorners(frame)
 		return
 	end
 
-	local overhang = topEntry[7] + bottomEntry[7] - frame:GetHeight() - topLeft.y - (-bottomLeft.y)
+	local overhang = topEntry[7] + bottomEntry[7] - _M.GetHeight(frame) - topLeft.y - (-bottomLeft.y)
 
 	for _, corner in ipairs(PANEL_CORNERS) do
 		if corner.point == "BOTTOMLEFT" or corner.point == "BOTTOMRIGHT" then

@@ -938,7 +938,7 @@ local function placeModel()
 	local left = _G["CharacterModelFrameRotateLeftButton"]
 	local right = _G["CharacterModelFrameRotateRightButton"]
 	if left and right then
-		local half = left:GetWidth() / 2 + ROTATION_GAP / 2
+		local half = _M.GetWidth(left) / 2 + ROTATION_GAP / 2
 
 		left:ClearAllPoints()
 		left:SetPoint("TOP", leftPane, "TOP", -half, ROTATION_Y)
@@ -1616,7 +1616,7 @@ local function applyCollapse(frame)
 	-- CharacterFrame is protected (secure companion buttons in its pet screen): resized out of
 	-- combat only, and only when the width changes. PLAYER_REGEN_ENABLED runs applySkin again.
 	local width = isOpen and WIDTH or LEFT_PANE
-	if not (InCombatLockdown() and _M.IsProtected(frame)) and math.abs((frame:GetWidth() or 0) - width) > 0.5 then
+	if not (InCombatLockdown() and _M.IsProtected(frame)) and math.abs((_M.GetWidth(frame) or 0) - width) > 0.5 then
 		frame:SetWidth(width)
 	end
 

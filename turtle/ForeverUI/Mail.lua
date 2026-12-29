@@ -323,8 +323,8 @@ function C.AfterSend()
 	local P = N.pieces.sending
 	local ranks = 1
 	local first = SendMailPackageButton
-	local width = SendMailFrame:GetWidth() - P.left - P.right
-	local iconX, iconY = first:GetWidth() + 2, first:GetHeight() + 2
+	local width = _M.GetWidth(SendMailFrame) - P.left - P.right
+	local iconX, iconY = _M.GetWidth(first) + 2, _M.GetHeight(first) + 2
 	local gapX1 = math.floor((width - iconX * ATTACHMENTS_PER_ROW_SEND) / (ATTACHMENTS_PER_ROW_SEND - 1))
 	local gapX2 = math.floor((width - iconX * ATTACHMENTS_PER_ROW_SEND - gapX1 * (ATTACHMENTS_PER_ROW_SEND - 1)) / 2)
 	local gapY1, gapY2 = 5, 6
@@ -415,13 +415,13 @@ function C.AfterRead()
 	end
 	local ranks = _len(shown) > 0 and 1 or 0
 	local first = OpenMailPackageButton
-	local width = o:GetWidth() - P.left - P.right
-	local iconX, iconY = first:GetWidth() + 2, first:GetHeight() + 2
+	local width = _M.GetWidth(o) - P.left - P.right
+	local iconX, iconY = _M.GetWidth(first) + 2, _M.GetHeight(first) + 2
 	local gapX1 = math.floor((width - iconX * ATTACHMENTS_PER_ROW_RECEIVE) / (ATTACHMENTS_PER_ROW_RECEIVE - 1))
 	local gapX2 = math.floor((width - iconX * ATTACHMENTS_PER_ROW_RECEIVE - gapX1 * (ATTACHMENTS_PER_ROW_RECEIVE - 1)) / 2)
 	local gapY1, gapY2 = 3, 3
 	local text = OpenMailAttachmentText
-	local height = gapY2 + text:GetHeight() + gapY2 + iconY * ranks + gapY1 * (ranks - 1) + gapY2
+	local height = gapY2 + _M.GetHeight(text) + gapY2 + iconY * ranks + gapY1 * (ranks - 1) + gapY2
 	local indentX = P.left + gapX2
 	local indentY = P.top + gapY2
 	local stepX = iconX + gapX1 + P.stepX
@@ -436,10 +436,10 @@ function C.AfterRead()
 	place(OpenMailHorizontalBarLeft, "TOPLEFT", o, "BOTTOMLEFT", P.barX, P.barY + height)
 	if ranks > 0 then
 		place(text, "TOPLEFT", o, "BOTTOMLEFT", indentX,
-			indentY + iconY * ranks + gapY1 * (ranks - 1) + gapY2 + text:GetHeight())
+			indentY + iconY * ranks + gapY1 * (ranks - 1) + gapY2 + _M.GetHeight(text))
 	else
-		place(text, "TOPLEFT", o, "BOTTOMLEFT", P.left + (width - text:GetWidth()) / 2,
-			indentY + (height - text:GetHeight()) / 2 + text:GetHeight())
+		place(text, "TOPLEFT", o, "BOTTOMLEFT", P.left + (width - _M.GetWidth(text)) / 2,
+			indentY + (height - _M.GetHeight(text)) / 2 + _M.GetHeight(text))
 	end
 	for k, b in ipairs(shown) do
 		place(b, "TOPLEFT", o, "BOTTOMLEFT", indentX + stepX * (k - 1), indentY + iconY)

@@ -136,7 +136,7 @@ end
 -- 3.3.5 counts the scroll in messages from the bottom (GetCurrentScroll).
 local function scrollState(window)
 	local total = window:GetNumMessages() or 0
-	local visibleCount = math.max(1, math.floor((window:GetHeight() or 0) / (fontSize(window) + G.lineSpacing)))
+	local visibleCount = math.max(1, math.floor((_M.GetHeight(window) or 0) / (fontSize(window) + G.lineSpacing)))
 	local maxValue = math.max(0, total - visibleCount)
 	local fromBottom = window.GetCurrentScroll and window:GetCurrentScroll() or 0
 	return total, visibleCount, math.max(0, math.min(maxValue, maxValue - fromBottom)), maxValue
@@ -322,7 +322,7 @@ function C.resize(tab, margin, size, fixedTextWidth)
 	text:SetWidth(fixedTextWidth or 0)
 	local textWidth = text:GetStringWidth()
 	local width = textWidth + G.tabMargins + margin
-	local sides = _G[name .. "Left"]:GetWidth() + _G[name .. "Right"]:GetWidth()
+	local sides = _M.GetWidth(_G[name .. "Left"]) + _M.GetWidth(_G[name .. "Right"])
 	if size then
 		width = math.max(size, sides)
 		textWidth = width - G.tabMargins - margin
@@ -512,7 +512,7 @@ local function measureMessage(r, c)
 		if m.SetSpacing then m:SetSpacing(call(r, "GetSpacing") or 0) end
 	end
 	measureStrings.row:SetWidth(0)
-	measureStrings.block:SetWidth(c and (c.wrapWidth or c.width) or r:GetWidth())
+	measureStrings.block:SetWidth(c and (c.wrapWidth or c.width) or _M.GetWidth(r))
 	if measureStrings.block.SetIndentedWordWrap then _M.SetIndentedWordWrap(measureStrings.block, call(r, "GetIndentedWordWrap") and true or false) end
 	if measureStrings.block.SetNonSpaceWrap then _M.SetNonSpaceWrap(measureStrings.block, call(r, "CanNonSpaceWrap") and true or false) end
 	return measureStrings
@@ -521,7 +521,7 @@ end
 -- Line layout of a chat font string: its units, the first unit of each line, the line height;
 -- cached while its text and width do not change
 function C.layout(r)
-	local text, width = r:GetText() or "", r:GetWidth()
+	local text, width = r:GetText() or "", _M.GetWidth(r)
 	local c = S.hidden[r]
 	if c and c.text == text and c.width == width then return c end
 	c = { text = text, width = width, widths = {} }
@@ -594,7 +594,7 @@ function C.layout(r)
 	-- it found fewer, the wrap width is narrowed a little at a time until they agree
 	c.wrapWidth = width
 	local starts = wrap()
-	local drawn = math.floor((r:GetHeight() or 0) / c.lineHeight + 0.5)
+	local drawn = math.floor((_M.GetHeight(r) or 0) / c.lineHeight + 0.5)
 	local tries = 0
 	while _len(starts) < drawn and tries < 20 do
 		tries = tries + 1
@@ -934,7 +934,7 @@ function C.applySkin(window)
 	if input then
 		input:ClearAllPoints()
 		input:SetPoint("TOPLEFT", window, "BOTTOMLEFT", G.inputX, G.inputY)
-		input:SetPoint("TOPRIGHT", window, "BOTTOMRIGHT", bar:GetWidth() + G.inputRight, G.inputY)
+		input:SetPoint("TOPRIGHT", window, "BOTTOMRIGHT", _M.GetWidth(bar) + G.inputRight, G.inputY)
 	end
 	skinTabOf(window)
 	-- Target alphas: the bar and the return button light up with the chat
@@ -979,7 +979,7 @@ local function isHovered(window, d)
 	if not window:IsShown() then return false end
 	local top = 28
 	if IsCombatLog and CombatLogQuickButtonFrame_Custom and IsCombatLog(window) then
-		top = top + CombatLogQuickButtonFrame_Custom:GetHeight()
+		top = top + _M.GetHeight(CombatLogQuickButtonFrame_Custom)
 	end
 	return (_M.IsMouseOver(window, top, -2, -2, 2)
 		or (window.isDocked and FriendsMicroButton and _M.IsMouseOver(FriendsMicroButton))
@@ -1085,7 +1085,7 @@ function C.PlaceDefault()
 	if not chat or chat:IsUserPlaced() then return end
 	local left, scale = chat:GetLeft(), _M.GetEffectiveScale(chat)
 	if not left then return end
-	local right = left + chat:GetWidth()
+	local right = left + _M.GetWidth(chat)
 	local top = 85
 	for _, name in ipairs({ "ActionButton1", "MultiBarBottomLeftButton1", "ShapeshiftButton1", "PetActionButton1", "BonusActionButton1" }) do
 		local b = _G[name]

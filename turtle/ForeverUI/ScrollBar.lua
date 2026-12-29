@@ -155,7 +155,7 @@ function ForeverUI.CreateScrollBar(name, parent, list)
 
 	-- Places the thumb: its height shows the visible share, its position the offset.
 	function bar:Reposition()
-		local height = self.track:GetHeight() or 0
+		local height = _M.GetHeight(self.track) or 0
 		local maximum = math.max(0, self.total - self.visibleCount)
 
 		if height <= 0 or maximum <= 0 then
@@ -203,8 +203,8 @@ function ForeverUI.CreateScrollBar(name, parent, list)
 		self.grab = mouse(self)
 		self.grabOffset = bar.offset
 		_M.SetScript(self, "OnUpdate", function(me)
-			local height = bar.track:GetHeight() or 0
-			local travel = height - (me:GetHeight() or 0)
+			local height = _M.GetHeight(bar.track) or 0
+			local travel = height - (_M.GetHeight(me) or 0)
 			local maximum = math.max(0, bar.total - bar.visibleCount)
 			if travel <= 0 or maximum <= 0 then
 				return

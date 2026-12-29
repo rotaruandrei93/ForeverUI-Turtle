@@ -204,8 +204,8 @@ local function fit(f)
 		return
 	end
 	f.pending = nil
-	local k = math.min(1, UIParent:GetWidth() / (f.frame:GetWidth() + f.extraW),
-		UIParent:GetHeight() / (f.frame:GetHeight() + f.extraH))
+	local k = math.min(1, _M.GetWidth(UIParent) / (_M.GetWidth(f.frame) + f.extraW),
+		_M.GetHeight(UIParent) / (_M.GetHeight(f.frame) + f.extraH))
 	if math.abs(f.panel:GetScale() - k) > 0.001 then f.panel:SetScale(k) end
 	local p = positions()[f.key]
 	if p then
@@ -214,7 +214,7 @@ local function fit(f)
 	end
 	-- UIParent starts at the screen's bottom: its top is its height
 	local y = f.y
-	local bottom = UIParent:GetHeight() + y - f.frame:GetHeight() * relativeScale(f.frame)
+	local bottom = _M.GetHeight(UIParent) + y - _M.GetHeight(f.frame) * relativeScale(f.frame)
 	if bottom < CLAMP_BOTTOM then y = y + CLAMP_BOTTOM - bottom end
 	anchorTop(f.frame, f.x, math.min(y, CLAMP_TOP))
 end
@@ -245,8 +245,8 @@ local function clampPanel(frame)
 	local left, top = frame:GetLeft(), frame:GetTop()
 	if not left or not top then return end
 	local k = relativeScale(frame)
-	local y = top * k - UIParent:GetHeight()
-	local bottom = UIParent:GetHeight() + y - frame:GetHeight() * k
+	local y = top * k - _M.GetHeight(UIParent)
+	local bottom = _M.GetHeight(UIParent) + y - _M.GetHeight(frame) * k
 	if bottom >= CLAMP_BOTTOM then return end
 	local wanted = math.min(y + CLAMP_BOTTOM - bottom, CLAMP_TOP)
 	if wanted <= y then return end

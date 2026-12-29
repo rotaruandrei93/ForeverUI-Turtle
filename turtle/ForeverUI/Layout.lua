@@ -180,6 +180,14 @@ function Layout.SetPosition(id, x, y, point)
 		return false
 	end
 	local anchor = Layout.Anchor(id)
+	-- An element fitted to its room (the right bars) loses that fit once moved: it keeps the
+	-- size it had, now as the player's own
+	if system.baseScale ~= 1 and Layout.IsDefault(id) then
+		local fitted = current()[id] or {}
+		fitted.scale = (fitted.scale or 1) * system.baseScale
+		current()[id] = fitted
+		system.baseScale = 1
+	end
 	local k = unit(system, Layout.Scale(id))
 	local p = current()[id] or {}
 	p.point, p.relativePoint = point or anchor.point, point or anchor.relativePoint
@@ -318,10 +326,10 @@ local function onScreen(id, point, relativeTo, relativePoint, x, y)
 	local k = unit(system, scale)              -- element's units at 100 %, in UIParent's
 	local ko = _M.GetEffectiveScale(other) / _M.GetEffectiveScale(UIParent)
 	local fx, fy = fractions(relativePoint or point)
-	local px = (left + other:GetWidth() * fx) * ko + (x or 0) * k * scale
-	local py = (bottom + other:GetHeight() * fy) * ko + (y or 0) * k * scale
+	local px = (left + _M.GetWidth(other) * fx) * ko + (x or 0) * k * scale
+	local py = (bottom + _M.GetHeight(other) * fy) * ko + (y or 0) * k * scale
 	local gx, gy = fractions(point)
-	return (px - gx * UIParent:GetWidth()) / k, (py - gy * UIParent:GetHeight()) / k
+	return (px - gx * _M.GetWidth(UIParent)) / k, (py - gy * _M.GetHeight(UIParent)) / k
 end
 
 -- A client frame that the client itself keeps anchoring elsewhere (UIParent_ManageFramePositions),
@@ -441,6 +449,8 @@ SlashCmdList["FOREVERUI"] = function(message)
 			Layout.Reset()
 			say(L.LAYOUT_RESET_ALL)
 		end
+	elseif command == "cooldowns" then
+		ForeverUI.Cooldowns.Toggle()
 	elseif command == "scale" then
 		local percent = tonumber((string.gsub(argument, "%%", "")))
 		-- 0.7 as well as 70

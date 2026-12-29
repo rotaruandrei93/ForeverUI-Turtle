@@ -65,7 +65,7 @@ G.fromIndex = fromIndex
 
 -- IsTruncated, missing in 3.3.5: true if a fixed-width font string is too narrow.
 local function isTruncated(fs)
-	local l = fs:GetWidth()
+	local l = _M.GetWidth(fs)
 	return l and l > 0 and fs:GetStringWidth() > l + 0.5
 end
 
@@ -179,7 +179,7 @@ local function updateNameFrame(l)
 	if presence then
 		icons = icons + 20
 		l.name:SetPoint("LEFT", l.presence, "RIGHT", 0, 0)
-		offset = l.presence:GetWidth()
+		offset = _M.GetWidth(l.presence)
 	else
 		l.name:SetPoint("LEFT", l.nameFrame, "LEFT", 0, 0)
 	end
@@ -473,8 +473,8 @@ function G.skinControl(gc)
 	-- (GUILDCONTROL_SELECTRANK) and the metal bar would cover it. The skin draws under the
 	-- content, its metal in front. Size set by hand: UpdatePanelCorners reads it.
 	local skin = CreateFrame("Frame", nil, gc)
-	skin:SetWidth(gc:GetWidth() > 0 and gc:GetWidth() or 320)
-	skin:SetHeight((gc:GetHeight() > 0 and gc:GetHeight() or 457) + G.CONTROL_TOP)
+	skin:SetWidth(_M.GetWidth(gc) > 0 and _M.GetWidth(gc) or 320)
+	skin:SetHeight((_M.GetHeight(gc) > 0 and _M.GetHeight(gc) or 457) + G.CONTROL_TOP)
 	skin:SetPoint("TOPLEFT", gc, "TOPLEFT", 0, G.CONTROL_TOP)
 	skin:SetFrameLevel(math.max(0, gc:GetFrameLevel() - 1))
 	ForeverUI.SetPanelArt(skin, { topLeftCorner = "ui-frame-metal-cornertopleft", level = 25 })

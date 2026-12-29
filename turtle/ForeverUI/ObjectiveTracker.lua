@@ -132,7 +132,7 @@ end
 
 -- wrapped height of a text: 1.12's GetHeight already counts the lines once a width is set
 local function height(fs)
-	return math.max(12, fs:GetHeight() or 12)
+	return math.max(12, _M.GetHeight(fs) or 12)
 end
 
 function T.Update()

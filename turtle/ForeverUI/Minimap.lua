@@ -459,11 +459,11 @@ local function askedAngle(button, point, relative, relativePoint, x, y)
 	if relative ~= M.map and relative ~= "Minimap" then
 		return nil
 	end
-	local side = M.map:GetWidth()
+	local side = _M.GetWidth(M.map)
 	local px, py = pointFraction(point)
 	local rx, ry = pointFraction(relativePoint or point)
-	local cx = (rx - 0.5) * side + (x or 0) - (px - 0.5) * (button:GetWidth() or 0)
-	local cy = (ry - 0.5) * side + (y or 0) - (py - 0.5) * (button:GetHeight() or 0)
+	local cx = (rx - 0.5) * side + (x or 0) - (px - 0.5) * (_M.GetWidth(button) or 0)
+	local cy = (ry - 0.5) * side + (y or 0) - (py - 0.5) * (_M.GetHeight(button) or 0)
 	if cx == 0 and cy == 0 then
 		return nil
 	end

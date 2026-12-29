@@ -196,6 +196,35 @@ setmetatable(M, { __index = function(t, name)
 	return f
 end })
 
+-- 1.12 gives the size of a frame sized by its anchors (UIParent too) in screen units, without the
+-- frame's scale: wrong as soon as the interface has a UI scale. The edges are right.
+local function unscaled(o, size, from, to)
+	if not (size and from and to) then return size end
+	local owner = o
+	if not owner.GetEffectiveScale then owner = o:GetParent() end
+	local real, scale = to - from, owner and owner.GetEffectiveScale and owner:GetEffectiveScale() or 1
+	if math.abs(scale - 1) > 0.001 and real > 0 and math.abs(size - real * scale) < 0.01 + real * 0.001 then
+		return real
+	end
+	return size
+end
+
+function M.GetWidth(o)
+	return unscaled(o, o:GetWidth(), o:GetLeft(), o:GetRight())
+end
+
+function M.GetHeight(o)
+	return unscaled(o, o:GetHeight(), o:GetBottom(), o:GetTop())
+end
+
+-- in UIParent's units
+set("GetScreenWidth", function()
+	return UIParent:GetRight() or G.GetScreenWidth()
+end)
+set("GetScreenHeight", function()
+	return UIParent:GetTop() or G.GetScreenHeight()
+end)
+
 function M.SetSize(o, w, h)
 	o:SetWidth(w)
 	o:SetHeight(h or w)
@@ -247,9 +276,9 @@ function M.GetStringHeight(o)
 		return o:GetStringHeight()
 	end
 	-- without a height of its own, a text is as high as its lines
-	local height = o:GetHeight()
+	local height = M.GetHeight(o)
 	o:SetHeight(0)
-	local lines = o:GetHeight()
+	local lines = M.GetHeight(o)
 	if math.abs(height - lines) > 0.5 then
 		o:SetHeight(height)
 	end

@@ -1060,7 +1060,7 @@ local function rightBarsWidth()
 	for _, barName in ipairs({ "MultiBarRight", "MultiBarLeft" }) do
 		local bar = _G[barName]
 		if bar and bar:IsShown() then
-			width = width + bar:GetWidth()
+			width = width + _M.GetWidth(bar)
 		end
 	end
 	return width
@@ -1102,7 +1102,7 @@ local function containerScale(bags)
 		local available = (GetScreenHeight() - R.bottomEdge - R.topMargin) / k
 		local free, columns, fits = available, 1, true
 		for index, frame in ipairs(bags) do
-			local height = frame:GetHeight()
+			local height = _M.GetHeight(frame)
 			if height > available then
 				fits = false
 				break
@@ -1143,7 +1143,7 @@ local function layoutBags()
 	for index, frame in ipairs(bags) do
 		frame:SetScale(scale)
 		frame:ClearAllPoints()
-		local height = frame:GetHeight()
+		local height = _M.GetHeight(frame)
 		if index == 1 then
 			frame:SetPoint("BOTTOMRIGHT", frame:GetParent(), "BOTTOMRIGHT",
 				-offsetX, offsetY)
@@ -1174,8 +1174,8 @@ _M.SetScript(recheck, "OnUpdate", function(self)
 	for _, frame in ipairs(frames) do
 		if frame:IsShown() and (frame.size or 0) > 1 then
 			local m = measure(frame)
-			if math.abs(frame:GetHeight() - m.height) > 0.5
-				or math.abs(frame:GetWidth() - m.width) > 0.5 then
+			if math.abs(_M.GetHeight(frame) - m.height) > 0.5
+				or math.abs(_M.GetWidth(frame) - m.width) > 0.5 then
 				frame.foreverUndoCount = (frame.foreverUndoCount or 0) + 1
 				layoutGrid(frame)
 				needsRedo = true

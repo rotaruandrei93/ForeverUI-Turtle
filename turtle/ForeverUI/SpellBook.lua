@@ -623,8 +623,8 @@ local function fillCell(c, spell)
 	if subtitle == "" and spell.passive then subtitle = TEXT.passive end
 	c.sub:SetText(subtitle)
 	-- text block centered on the cell at (50, -1)
-	local nameH = c.name:GetHeight() or 0
-	local subH = (subtitle ~= "" and (c.sub:GetHeight() or 0)) or 0
+	local nameH = _M.GetHeight(c.name) or 0
+	local subH = (subtitle ~= "" and (_M.GetHeight(c.sub) or 0)) or 0
 	local total = nameH + (subH > 0 and (2 + subH) or 0)
 	c.name:ClearAllPoints()
 	c.name:SetPoint("TOPLEFT", c, "LEFT", G.textX, total / 2 - 1)

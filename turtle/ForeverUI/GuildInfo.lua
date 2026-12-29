@@ -103,7 +103,7 @@ local function textArea(parent, name, width, height)
 	if fs.SetNonSpaceWrap then _M.SetNonSpaceWrap(fs, true) end
 	sf:EnableMouseWheel(true)
 	_M.SetScript(sf, "OnMouseWheel", function(self, delta)
-		local range = math.max(0, (fs:GetHeight() or 0) + 8 - (self:GetHeight() or 0))
+		local range = math.max(0, (_M.GetHeight(fs) or 0) + 8 - (_M.GetHeight(self) or 0))
 		local v = math.max(0, math.min(range, self:GetVerticalScroll() - delta * P.lineH))
 		self:SetVerticalScroll(v)
 		if self.onScrolled then self.onScrolled() end
@@ -115,8 +115,8 @@ end
 -- Sets a text area's text and fits its child to it.
 local function setText(sf, text)
 	sf.text:SetText(text or "")
-	sf.child:SetHeight(math.max(1, (sf.text:GetHeight() or 0) + 8))
-	local range = math.max(0, sf.child:GetHeight() - (sf:GetHeight() or 0))
+	sf.child:SetHeight(math.max(1, (_M.GetHeight(sf.text) or 0) + 8))
+	local range = math.max(0, _M.GetHeight(sf.child) - (_M.GetHeight(sf) or 0))
 	if sf:GetVerticalScroll() > range then sf:SetVerticalScroll(range) end
 end
 
@@ -202,8 +202,8 @@ end
 -- The news area's scroll bar, in steps of a line.
 local function updateNewsBar()
 	local sf = I.news
-	local view = sf:GetHeight() or 0
-	local steps = math.max(0, math.ceil((sf.child:GetHeight() - view) / P.lineH))
+	local view = _M.GetHeight(sf) or 0
+	local steps = math.max(0, math.ceil((_M.GetHeight(sf.child) - view) / P.lineH))
 	local visible = math.max(1, math.floor(view / P.lineH))
 	I.newsBar:Configure(steps + visible, visible, math.floor(sf:GetVerticalScroll() / P.lineH + 0.5))
 end

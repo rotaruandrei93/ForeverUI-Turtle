@@ -195,7 +195,7 @@ function H.PaintCategory(b, kind)
 	local c = b.foreverCategory
 	local C = N.category[kind]
 	if not c or not C then return end
-	local plus = (b:GetWidth() or C.width) - N.category.width
+	local plus = (_M.GetWidth(b) or C.width) - N.category.width
 	local background = b:GetNormalTexture()
 	if background then
 		background:ClearAllPoints()

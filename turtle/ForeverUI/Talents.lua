@@ -146,7 +146,7 @@ end
 
 -- Stretches the client's painting over the tree
 local function paint(tree, file)
-	local w, h = tree:GetWidth(), T.treeHeight
+	local w, h = _M.GetWidth(tree), T.treeHeight
 	local kx, ky = w / 300, h / 331
 	local base = "Interface" .. SEP .. "TalentFrame" .. SEP .. file .. "-"
 	local d = {

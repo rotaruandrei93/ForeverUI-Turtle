@@ -493,7 +493,7 @@ ForeverUI.ActionBarEndCaps = { left = leftCap, right = rightCap, inset = END_CAP
 -- micro-menu width.
 ForeverUI.Layout.Register(holder, "actionbar", L.ACTIONBAR_EDIT_LABEL, "BOTTOMRIGHT", "BOTTOM", -25.5, 2)
 ForeverUI.Layout.Register(leftCap, "leftgryphon", L.ACTIONBAR_EDIT_LABEL_LEFT_GRYPHON, "BOTTOMRIGHT", "BOTTOM",
-	-25.5 - holder:GetWidth() + END_CAP_INSET, 2 + END_CAP_DROP)
+	-25.5 - _M.GetWidth(holder) + END_CAP_INSET, 2 + END_CAP_DROP)
 ForeverUI.Layout.Register(rightCap, "rightgryphon", L.ACTIONBAR_EDIT_LABEL_RIGHT_GRYPHON, "BOTTOMLEFT", "BOTTOM",
 	0, 2 + END_CAP_DROP)
 
@@ -516,7 +516,7 @@ local function capFits(cap, id, left)
 	local screen = GetScreenWidth()        -- UIParent units
 	local half = screen / 2
 	local offset = p.x / Layout.Scale(id) * k
-	local width = cap:GetWidth() * k
+	local width = _M.GetWidth(cap) * k
 	if left then
 		return half + offset - width >= 0
 	end

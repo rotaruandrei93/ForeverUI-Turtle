@@ -206,7 +206,7 @@ bar:Hide()
 P.bar = bar
 
 local function scrollTo(offset)
-	local range = math.max(0, child:GetHeight() - zone:GetHeight())
+	local range = math.max(0, _M.GetHeight(child) - _M.GetHeight(zone))
 	local y = math.min(offset * step, range)
 	zone:SetVerticalScroll(y)
 	Tpl.SetShown(upperShadow, y > 0)

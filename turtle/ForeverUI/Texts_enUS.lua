@@ -63,7 +63,9 @@ ForeverUI.AddTexts("enUS", {
 
 	-- Layout.lua
 	LAYOUT_EDIT_MODE_COMBAT = "edit mode is not available in combat.",
-	LAYOUT_HELP = "commands: /fui (edit mode), /fui reset [element], /fui list, /fui scale 64-100",
+	LAYOUT_HELP = "commands: /fui (edit mode), /fui reset [element], /fui list, /fui scale 64-100, /fui cooldowns",
+	COOLDOWNS_ON = "cooldown numbers on (shown from the next cooldown).",
+	COOLDOWNS_OFF = "cooldown numbers off.",
 	SCALE_LABEL = "Interface Size",
 	SCALE_FIRST = "interface size set to %d%% for this screen. Change it with /fui scale 64-100 or in /fui.",
 	SCALE_NOW = "interface size: %d%% (/fui scale 64-100)",

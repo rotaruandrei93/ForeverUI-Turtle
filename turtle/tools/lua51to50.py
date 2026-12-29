@@ -34,7 +34,7 @@ SetFont SetValue SetMinMaxValues SetStatusBarTexture GetStatusBarTexture SetMova
 SetDrawLayer GetChildren GetEffectiveScale IsVisible IsShown SetClampedToScreen SetResizable
 SetMinResize SetMaxResize SetTextHeight GetCursorPosition HighlightText SetHorizTile SetVertTile
 AppendText GetOwner SetOwner GetName SetLootItem SetTrainerService SetShapeshift SetPetAction
-SetScrollChild GetVerticalScrollRange UpdateScrollChildRect SetVerticalScroll GetVerticalScroll
+SetScrollChild GetVerticalScrollRange UpdateScrollChildRect SetVerticalScroll GetVerticalScroll GetWidth GetHeight
 """.split())
 # Listed for documentation, but 1.12 has them with the same behaviour: called directly.
 DIRECT = set("""SetAllPoints SetParent SetBackdrop SetFont SetValue SetMinMaxValues IsVisible IsShown GetName SetScrollChild

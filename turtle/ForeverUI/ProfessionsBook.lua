@@ -501,7 +501,7 @@ local function placeBackground(c, name)
 	if not e then return false end
 	c.backgroundAtlas = name
 	local W, H, B = e[6], e[7], N.trim
-	local l, h = c:GetWidth(), c:GetHeight()
+	local l, h = _M.GetWidth(c), _M.GetHeight(c)
 	local du, dv = (e[3] - e[2]) / W, (e[5] - e[4]) / H
 	local background, edge = c.background, c.backgroundEdge
 	_M.SetTexture(background, e[1])
@@ -1066,7 +1066,7 @@ function PB.PlaceTabs()
 		c:Hide()
 		return
 	end
-	local e = resize(c, f:GetHeight() or 0)
+	local e = resize(c, _M.GetHeight(f) or 0)
 	c:ClearAllPoints()
 	c:SetPoint("TOPLEFT", f, "TOPRIGHT", 0, 0)
 	c:SetHeight(-TAB.y + (c.count + 1) * (TAB.side - TAB.gap) * e)
