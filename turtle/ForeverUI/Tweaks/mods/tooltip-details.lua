@@ -6,7 +6,7 @@ local Abbreviate = ShaguTweaks.Abbreviate
 local API = ShaguTweaks.API
 
 local DEFAULT_HEALTH_TEXTURE = "Interface\\TargetingFrame\\UI-StatusBar"
-local MODERN_HEALTH_TEXTURE = "Interface\\AddOns\\ForeverUI\\ShaguTweaks\\img\\SmoothBar"
+local MODERN_HEALTH_TEXTURE = "Interface\\AddOns\\ForeverUI\\Tweaks\\img\\SmoothBar"
 
 local function SetTooltipHealthTexture(texture)
   GameTooltipStatusBar:SetStatusBarTexture(texture)

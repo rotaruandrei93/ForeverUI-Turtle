@@ -25,7 +25,7 @@ local N = {
 	portrait = { side = 48, x = 1, y = 1.5 },
 	inset = { 4, -60, -6, 4 },
 	tabs = { x = 1, y = -30, l = 64, h = 384, side = 55, gap = -2, icon = 50, iconX = -3, crop = 0.03125 },
-	level = { y = -27, l = 220 },
+	level = { y = -35, l = 220 },
 	talents = { l = 102, h = 20, y = -39, minLevel = 10 },
 	model = { x = 52, y = -66, l = 231, h = 320, arrowsY = -2, arrowsGap = 4 },
 	background = { l = 212, h = 245, right = 19, down = 128, veil = 52,
@@ -106,9 +106,7 @@ end
 -- Turtle's pages, in the order of its four bottom tabs
 I.PAGES = { "InspectPaperDollFrame", "InspectHonorFrame", "InspectArenaFrame", "InspectTalentsFrame" }
 I.LABELS = { CHARACTER, HONOR, ARENA or "Arena", TALENTS }
-I.ICONS = { nil, "Interface" .. SEP .. "Icons" .. SEP .. "INV_BannerPVP_02",
-	"Interface" .. SEP .. "Icons" .. SEP .. "Ability_DualWield",
-	"Interface" .. SEP .. "Icons" .. SEP .. "Ability_Marksmanship" }
+I.ICONS = { nil, nil, TABS .. "achievement_general_stayclassy", TABS .. "ability_marksmanship" }
 
 -- A Turtle page is drawn for the client's 384 x 512 window: its parchment goes, and the whole
 -- page moves so that its content lands inside camelot's smaller frame
@@ -170,23 +168,7 @@ local function skinCharacter(inset)
 	end
 	place(InspectLevelText, "TOP", p, "TOP", 0, N.level.y)
 	InspectLevelText:SetWidth(N.level.l)
-	-- talents button, enabled from level 10 (InspectFrame_UpdateTalentTab)
-	local TB = N.talents
-	local b = ForeverUI.CreatePanelButton(p, TALENTS, TB.l, TB.h, "ForeverUIInspectTalentsButton", "GameFontNormal")
-	b:SetPoint("TOP", p, "TOP", 0, TB.y)
-	_M.SetScript(b, "OnClick", function()
-		PlaySound("igCharacterInfoTab")
-		ToggleInspect("InspectTalentsFrame")
-		I.UpdateTabs()
-	end)
-	_M.SetScript(b, "OnEnter", function(self)
-		if Tpl.Truthy(_M.IsEnabled(self)) then return end
-		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-		GameTooltip:SetText(UNAVAILABLE, 1.0, 0.125, 0.125)
-		GameTooltip:Show()
-	end)
-	_M.SetScript(b, "OnLeave", function() GameTooltip:Hide() end)
-	I.talents = b
+	-- (no talents button: the side tab opens the same page)
 	-- model: 3.3.5 has no model controls, so the two rotate arrows sit at TOP (0, -2), 4 apart
 	local M = N.model
 	local model = InspectModelFrame
@@ -571,9 +553,21 @@ end
 function I.Reposition()
 	local f = InspectFrame
 	local p = positions()[KEY]
-	if not f or not p then return end
+	if not f then return end
+	local k = f:GetScale()
+	if p then
+		f:ClearAllPoints()
+		f:SetPoint("TOP", UIParent, "TOP", p.x / k, p.y / k)
+		return
+	end
+	-- the client puts it there in units of the screen, the window counts in its own
+	local point, to, other, x, y = _M.GetPoint(f, 1)
+	if not point or f.foreverX == x and f.foreverY == y then return end
+	f.foreverX, f.foreverY = x / k, y / k
 	f:ClearAllPoints()
-	f:SetPoint("TOP", UIParent, "TOP", p.x, p.y)
+	f:SetPoint(point, to or UIParent, other, f.foreverX, f.foreverY)
+	local _
+	_, _, _, f.foreverX, f.foreverY = _M.GetPoint(f, 1)
 end
 
 -- Top-center of a frame relative to UIParent's (nil while the frame is not placed)
@@ -581,7 +575,8 @@ local function topCenter(frame)
 	local cx, ux = frame:GetCenter(), UIParent:GetCenter()
 	local top, uiTop = frame:GetTop(), UIParent:GetTop()
 	if not cx or not ux or not top or not uiTop then return end
-	return cx - ux, top - uiTop
+	local k = frame:GetScale()
+	return cx * k - ux, top * k - uiTop
 end
 
 local function makeMovable(f, handle)
@@ -597,7 +592,7 @@ local function makeMovable(f, handle)
 		local x, y = topCenter(f)
 		if not x then return end
 		f:ClearAllPoints()
-		f:SetPoint("TOP", UIParent, "TOP", x, y)
+		f:SetPoint("TOP", UIParent, "TOP", x / f:GetScale(), y / f:GetScale())
 		-- we keep the position: stop the client from saving it too
 		if f.SetUserPlaced then f:SetUserPlaced(false) end
 		positions()[KEY] = { x = x, y = y }
@@ -626,8 +621,6 @@ function I.Update()
 	for i = 3, 4 do _M.SetTexture(o[i].icon, I.ICONS[i]) end
 	local file = backgroundPath(unit)
 	for i, t in ipairs(I.background) do _M.SetTexture(t, file .. i) end
-	local level = UnitLevel(unit) or 0
-	I.talents:Activate(not (level > 0 and level < N.talents.minLevel))
 	I.UpdateTabs()
 end
 
@@ -636,6 +629,11 @@ function I.Skin()
 	if not f or f.foreverSkin then return end
 	f:SetWidth(N.window[1])
 	f:SetHeight(N.window[2])
+	-- as high as the character sheet beside it
+	f:SetScale(484 / N.window[2])
+	-- and what opens beside it stays clear of its tabs
+	local panel = UIPanelWindows["InspectFrame"]
+	if panel then panel.width = N.window[1] * f:GetScale() + 62 end
 	f:SetHitRectInsets(0, 0, 0, 0)
 	InspectFramePortrait:SetAlpha(0)
 	InspectNameFrame:SetAlpha(0)

@@ -6,6 +6,8 @@
 
 data/addon/ForeverUI/*.lua  -> patches.py (text edits) -> lua51to50.py -> turtle/ForeverUI/
 turtle/src/*.lua            -> copied; a file of the same name replaces the 3.3.5 one
+turtle/shagutweaks          -> tweaks.py -> turtle/ForeverUI/Tweaks/
+The folder of each file is in patches.py (FOLDERS).
 """
 import os, re, shutil, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -56,9 +58,13 @@ def main():
     for f in os.listdir(OUT):
         if f.endswith((".lua", ".toc")):
             os.remove(os.path.join(OUT, f))
+    for d in patches.FOLDERS:
+        shutil.rmtree(os.path.join(OUT, d), ignore_errors=True)
+        os.makedirs(os.path.join(OUT, d))
+    place = lambda name: patches.FOLDER[name] + "\\" + name
     own = {f for f in os.listdir(SRC) if f.endswith(".lua")}
     files, bad = tweaks.make(os.path.join(ROOT, "turtle", "shagutweaks"), OUT)
-    files.insert(0, "Start.lua")
+    files.insert(0, place("Start.lua"))
     for name in patches.ORDER:
         if name in own:
             text = open(os.path.join(SRC, name), encoding="utf-8").read()
@@ -87,9 +93,9 @@ def main():
         if name not in patches.RAW:
             # run once the saved settings are there (src/Start.lua)
             text = "ForeverUI_File(function() " + text.rstrip() + "\nend)\n"
-        open(os.path.join(OUT, name), "w", encoding="utf-8", newline="\n").write(text)
-        if name not in files:
-            files.append(name)
+        open(os.path.join(OUT, patches.FOLDER[name], name), "w", encoding="utf-8", newline="\n").write(text)
+        if place(name) not in files:
+            files.append(place(name))
     open(os.path.join(OUT, "ForeverUI.toc"), "w", newline="\r\n").write(patches.TOC + "\n".join(files) + "\n")
     print(f"{len(files)} files, {bad} patches failed")
     if "--art" in sys.argv:

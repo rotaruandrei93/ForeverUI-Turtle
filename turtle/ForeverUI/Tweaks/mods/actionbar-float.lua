@@ -52,15 +52,15 @@ module.enable = function(self)
   ShaguTweaks.AddBorder(MainMenuBarPerformanceBarFrameButton, { -12, -0.5, -8, 4.5 }, { r=.7, g=.7, b=.7, a=1 })
 
   -- replace reputation bar texture
-  ReputationWatchStatusBar:SetStatusBarTexture("Interface\\AddOns\\ForeverUI\\ShaguTweaks\\img\\xpbar")
-  ReputationWatchStatusBarBackground:SetTexture("Interface\\AddOns\\ForeverUI\\ShaguTweaks\\img\\xpbar")
+  ReputationWatchStatusBar:SetStatusBarTexture("Interface\\AddOns\\ForeverUI\\Tweaks\\img\\xpbar")
+  ReputationWatchStatusBarBackground:SetTexture("Interface\\AddOns\\ForeverUI\\Tweaks\\img\\xpbar")
   ReputationWatchStatusBarBackground:SetVertexColor(0, 0, 0, .5)
 
   -- replace experience bar texture
-  MainMenuExpBar:SetStatusBarTexture("Interface\\AddOns\\ForeverUI\\ShaguTweaks\\img\\xpbar")
+  MainMenuExpBar:SetStatusBarTexture("Interface\\AddOns\\ForeverUI\\Tweaks\\img\\xpbar")
   local _, _, _, _, _, background = MainMenuExpBar:GetRegions()
   if background then
-    background:SetTexture("Interface\\AddOns\\ForeverUI\\ShaguTweaks\\img\\xpbar")
+    background:SetTexture("Interface\\AddOns\\ForeverUI\\Tweaks\\img\\xpbar")
     background:SetVertexColor(0, 0, 0, .5)
   end
 

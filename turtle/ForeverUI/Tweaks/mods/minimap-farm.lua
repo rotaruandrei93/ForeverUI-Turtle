@@ -30,7 +30,7 @@ local minimapControls = {
 
 local roundMask = "Textures\\MinimapMask"
 local squareMask = "Interface\\BUTTONS\\WHITE8X8"
-local opacityMaskPath = "Interface\\AddOns\\ForeverUI\\ShaguTweaks\\img\\farm-minimap\\%s-%02d.tga"
+local opacityMaskPath = "Interface\\AddOns\\ForeverUI\\Tweaks\\img\\farm-minimap\\%s-%02d.tga"
 
 local function SavePoints(frame)
   local points = {}

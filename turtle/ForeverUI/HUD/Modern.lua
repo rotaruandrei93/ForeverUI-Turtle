@@ -28,6 +28,19 @@ local function size(region, on, w, h)
 	region:SetHeight(on and h or sizes[region][2])
 end
 
+-- The target of the target: the client cuts its name short. With more room now, in line with its bars
+local function targetsName()
+	local name, bar = _G["TargetofTargetName"], _G["TargetofTargetManaBar"]
+	if not name or not bar then return end
+	name:SetFont(ForeverUI.Kit.FONT, 10)
+	name:SetTextColor(1, 0.82, 0)
+	name:SetWidth(130)
+	name:SetHeight(11)
+	name:SetJustifyH("LEFT")
+	name:ClearAllPoints()
+	name:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", 1, -4)
+end
+
 local was = false
 local strips = {}
 function O.Apply()
@@ -71,6 +84,7 @@ function O.Apply()
 	for _, bar in ipairs({ "Health", "Mana" }) do
 		P.Move(_G["PlayerFrame" .. bar .. "BarText"], on, "CENTER", _G["PlayerFrame" .. bar .. "Bar"], "CENTER", 0, 0)
 	end
+	targetsName()
 	local light = ForeverUI.Effects.light
 	if light and not P.On() then _M.SetTexture(light, X.SKIN .. (on and "modern-status" or "status")) end
 end

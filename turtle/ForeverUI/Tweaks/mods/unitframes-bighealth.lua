@@ -23,7 +23,7 @@ for i = 1, table.getn(tocs) do
     break
   end
 end
-addonpath = addonpath or "Interface\\AddOns\\ForeverUI\\ShaguTweaks"
+addonpath = addonpath or "Interface\\AddOns\\ForeverUI\\Tweaks"
 
 local function Enable(player, target)
   local normalTexture = addonpath .. "\\img\\UI-TargetingFrame"

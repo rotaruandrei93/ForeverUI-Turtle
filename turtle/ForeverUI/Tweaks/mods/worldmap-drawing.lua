@@ -8,7 +8,7 @@ local colors = {
 local sizes = { 3, 6, 10 }
 local tools = { "Brush", "Square", "Circle", "Triangle" }
 local maxMarks = 3500
-local brushTexture = "Interface\\AddOns\\ForeverUI\\ShaguTweaks\\img\\WorldMapBrush.tga"
+local brushTexture = "Interface\\AddOns\\ForeverUI\\Tweaks\\img\\WorldMapBrush.tga"
 
 ShaguTweaks.EnableWorldMapDrawing = function(map, button)
   local layer = CreateFrame("Frame", "ShaguTweaksWorldMapDrawingLayer", button)

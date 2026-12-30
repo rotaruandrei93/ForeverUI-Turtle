@@ -8,7 +8,7 @@ local icons = {
 }
 local iconTextures = {}
 for _, icon in ipairs(icons) do
-  iconTextures[icon.id] = "Interface\\AddOns\\ForeverUI\\ShaguTweaks\\img\\" .. icon.file
+  iconTextures[icon.id] = "Interface\\AddOns\\ForeverUI\\Tweaks\\img\\" .. icon.file
 end
 local defaultIcon = icons[1].id
 

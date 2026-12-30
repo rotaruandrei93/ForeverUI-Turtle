@@ -463,7 +463,7 @@ local function IsUnitFrameArtwork(path)
   local lower = string.lower(path)
   local _, _, file = string.find(lower, "^interface\\targetingframe\\(ui%-[^\\.]+)%.?%a*$")
   if not file then
-    _, _, file = string.find(lower, "^interface\\addons\\foreverui\\shagutweaks\\img\\(ui%-targetingframe[^\\.]*)%.?%a*$")
+    _, _, file = string.find(lower, "^interface\\addons\\foreverui\\tweaks\\img\\(ui%-targetingframe[^\\.]*)%.?%a*$")
   end
   return unitFrameArtwork[file]
 end

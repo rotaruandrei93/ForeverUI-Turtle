@@ -239,7 +239,7 @@ crossings.enable = function(self)
     pin:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     pin.arrow = pin:CreateTexture(nil, "ARTWORK")
     pin.arrow:SetAllPoints(pin)
-    pin.arrow:SetTexture("Interface\\AddOns\\ForeverUI\\ShaguTweaks\\img\\WorldMapZoneArrow.tga")
+    pin.arrow:SetTexture("Interface\\AddOns\\ForeverUI\\Tweaks\\img\\WorldMapZoneArrow.tga")
     pin.arrow:SetVertexColor(.36, 1, .75, 1)
     pin:SetScript("OnEnter", function()
       local tip = WorldMapTooltip or GameTooltip

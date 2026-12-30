@@ -68,6 +68,7 @@ Sound and video stay in the game's own options.
 - Off until chosen: frames without portrait, party buffs, global cooldown bar, low health warning, rounded square minimap, speed,
   cast on key press, bars that fade, cheapest items in full bags, automatic repair, joining friends or guild mates.
 - *Nameplates*: size, texts, names only for friends, own debuffs, power bars, totem and quest icons (most of it needs ClassicAPI).
+- *Enhancements > Windows*: every window is dragged by its title and returns to its place once closed; turned off, it stays where it was dragged.
 - *Bags > One Window*: all bags in one window, with tabs. Bags are moved by dragging their frame. *Panels > World Map > Map Pins*: flight points, inns, dungeons, raids and
   graveyards of the old zones (Turtle's own zones have none). *Profiles*: all settings under a name, for all characters.
 - *Swing Timer*, *Wand Timer*, *Personal Resource Display* and *Minimap Square* are off until you turn them on.
@@ -110,5 +111,5 @@ If Turtle's *Compact Group Frame* option is on, turn it off, or two sets of raid
 ## Rebuild
 
 `python3 tools/build.py` writes `ForeverUI/` from `../data/addon/ForeverUI`, the changes in `patches/`, the files in `src/` and
-ShaguTweaks in `shagutweaks/`;
+ShaguTweaks in `shagutweaks/` (in the addon: the folder `Tweaks`). `FOLDERS` in `tools/patches.py` says which folder each file goes to;
 add `--art` to convert the images too.

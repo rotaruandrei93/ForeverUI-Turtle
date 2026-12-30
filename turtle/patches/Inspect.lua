@@ -12,9 +12,7 @@
 -- Turtle's pages, in the order of its four bottom tabs
 I.PAGES = { "InspectPaperDollFrame", "InspectHonorFrame", "InspectArenaFrame", "InspectTalentsFrame" }
 I.LABELS = { CHARACTER, HONOR, ARENA or "Arena", TALENTS }
-I.ICONS = { nil, "Interface" .. SEP .. "Icons" .. SEP .. "INV_BannerPVP_02",
-	"Interface" .. SEP .. "Icons" .. SEP .. "Ability_DualWield",
-	"Interface" .. SEP .. "Icons" .. SEP .. "Ability_Marksmanship" }
+I.ICONS = { nil, nil, TABS .. "achievement_general_stayclassy", TABS .. "ability_marksmanship" }
 
 -- A Turtle page is drawn for the client's 384 x 512 window: its parchment goes, and the whole
 -- page moves so that its content lands inside camelot's smaller frame
@@ -36,21 +34,67 @@ end
 -- ------------------------------------------------------------ Character page
 >>>>
 <<<<
-	local b = ForeverUI.CreatePanelButton(p, TALENTS, TB.l, TB.h, "ForeverUIInspectTalentsButton", "GameFontNormal")
-	b:SetPoint("TOP", p, "TOP", 0, TB.y)
-	b:SetMotionScriptsWhileDisabled(true)
-	b:SetScript("OnClick", function()
-		PlaySound("igCharacterInfoTab")
-		if ForeverUI.Talents and InspectFrame.unit then ForeverUI.Talents.inspect(InspectFrame.unit) end
-	end)
+	-- talents button, enabled from level 10 (InspectFrame_UpdateTalentTab)
+....
+	I.talents = b
 ====
-	local b = ForeverUI.CreatePanelButton(p, TALENTS, TB.l, TB.h, "ForeverUIInspectTalentsButton", "GameFontNormal")
-	b:SetPoint("TOP", p, "TOP", 0, TB.y)
-	b:SetScript("OnClick", function()
-		PlaySound("igCharacterInfoTab")
-		ToggleInspect("InspectTalentsFrame")
-		I.UpdateTabs()
-	end)
+	-- (no talents button: the side tab opens the same page)
+>>>>
+<<<<
+	local level = UnitLevel(unit) or 0
+	I.talents:Activate(not (level > 0 and level < N.talents.minLevel))
+====
+>>>>
+<<<<
+	level = { y = -27, l = 220 },
+====
+	level = { y = -35, l = 220 },
+>>>>
+<<<<
+	f:SetHeight(N.window[2])
+====
+	f:SetHeight(N.window[2])
+	-- as high as the character sheet beside it
+	f:SetScale(484 / N.window[2])
+	-- and what opens beside it stays clear of its tabs
+	local panel = UIPanelWindows["InspectFrame"]
+	if panel then panel.width = N.window[1] * f:GetScale() + 62 end
+>>>>
+<<<<
+	local p = positions()[KEY]
+	if not f or not p then return end
+	f:ClearAllPoints()
+	f:SetPoint("TOP", UIParent, "TOP", p.x, p.y)
+====
+	local p = positions()[KEY]
+	if not f then return end
+	local k = f:GetScale()
+	if p then
+		f:ClearAllPoints()
+		f:SetPoint("TOP", UIParent, "TOP", p.x / k, p.y / k)
+		return
+	end
+	-- the client puts it there in units of the screen, the window counts in its own
+	local point, to, other, x, y = f:GetPoint(1)
+	if not point or f.foreverX == x and f.foreverY == y then return end
+	f.foreverX, f.foreverY = x / k, y / k
+	f:ClearAllPoints()
+	f:SetPoint(point, to or UIParent, other, f.foreverX, f.foreverY)
+	local _
+	_, _, _, f.foreverX, f.foreverY = f:GetPoint(1)
+>>>>
+<<<<
+	return cx - ux, top - uiTop
+====
+	local k = frame:GetScale()
+	return cx * k - ux, top * k - uiTop
+>>>>
+<<<<
+		f:SetPoint("TOP", UIParent, "TOP", x, y)
+		-- we keep the position: stop the client from saving it too
+====
+		f:SetPoint("TOP", UIParent, "TOP", x / f:GetScale(), y / f:GetScale())
+		-- we keep the position: stop the client from saving it too
 >>>>
 <<<<
 	local left, right = InspectModelRotateLeftButton, InspectModelRotateRightButton

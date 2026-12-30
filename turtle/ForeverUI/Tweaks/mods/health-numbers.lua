@@ -137,7 +137,7 @@ module.enable = function(self)
 
   local function PositionTexts()
     -- Keep the stock/modern texture choice with the numeric frame overlays.
-    local texture = (ShaguTweaks.ModernClassColors and "Interface\\AddOns\\ForeverUI\\ShaguTweaks\\img\\SmoothBar" or "Interface\\TargetingFrame\\UI-StatusBar")
+    local texture = (ShaguTweaks.ModernClassColors and "Interface\\AddOns\\ForeverUI\\Tweaks\\img\\SmoothBar" or "Interface\\TargetingFrame\\UI-StatusBar")
     for _, name in ipairs({"PlayerFrameHealthBar", "TargetFrameHealthBar", "PetFrameHealthBar"}) do
       local bar = _G[name]
       if bar then bar:SetStatusBarTexture(texture) end

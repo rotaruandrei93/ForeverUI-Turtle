@@ -55,7 +55,7 @@ local function CreateTransportsButtons()
   icon:SetWidth(14)
   icon:SetHeight(14)
   icon:SetPoint("CENTER", smallButton, "CENTER", -1, 0)
-  icon:SetTexture("Interface\\AddOns\\ForeverUI\\ShaguTweaks\\img\\WorldMapZeppelin.tga")
+  icon:SetTexture("Interface\\AddOns\\ForeverUI\\Tweaks\\img\\WorldMapZeppelin.tga")
 
   -- OctoBus' window lives on the MEDIUM strata, behind the full-screen map.
   -- Lift it above the map while both are open (also when OctoBus opens it

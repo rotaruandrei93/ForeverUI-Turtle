@@ -1,5 +1,5 @@
 """Puts ShaguTweaks (turtle/shagutweaks: the ClassicAPI edition, MIT) into the addon, in its folder
-ShaguTweaks. Edited there: its own ways of moving frames, its gryphons and its settings window are
+Tweaks. Edited there: its own ways of moving frames, its gryphons and its settings window are
 gone, for src/Mover.lua, src/Eagles.lua and src/Options.lua do that for the whole interface.
 
 Changed on the way: the paths of its images, and a first statement in each file that leaves it out
@@ -10,8 +10,8 @@ GUARD = "if ForeverUI_NoTweaks then return end "
 EDITS = {
     # finds its own folder by the name of the addon
     "mods/unitframes-classportrait.lua": [('string.format("ShaguTweaks%s", name)', 'string.format("ForeverUI%s", name)'),
-                                          ('"Interface\\\\AddOns\\\\" .. current', '"Interface\\\\AddOns\\\\" .. current .. "\\\\ShaguTweaks"')],
-    "mods/dark-ui-elements.lua": [('"^interface\\\\addons\\\\shagutweaks[%w%-]*\\\\img\\\\', '"^interface\\\\addons\\\\foreverui\\\\shagutweaks\\\\img\\\\')],
+                                          ('"Interface\\\\AddOns\\\\" .. current', '"Interface\\\\AddOns\\\\" .. current .. "\\\\Tweaks"')],
+    "mods/dark-ui-elements.lua": [('"^interface\\\\addons\\\\shagutweaks[%w%-]*\\\\img\\\\', '"^interface\\\\addons\\\\foreverui\\\\tweaks\\\\img\\\\')],
 }
 
 
@@ -28,7 +28,7 @@ def bar(path):
 
 def make(src, out):
     """copies and adapts the files; gives their names for the .toc"""
-    dst = os.path.join(out, "ShaguTweaks")
+    dst = os.path.join(out, "Tweaks")
     shutil.rmtree(dst, ignore_errors=True)
     names, bad = [], 0
     for line in open(os.path.join(src, "ShaguTweaks.toc"), encoding="utf-8"):
@@ -41,11 +41,11 @@ def make(src, out):
                 print(f"ShaguTweaks/{line}: edit found {text.count(old)} times: {old!r}")
                 bad += 1
             text = text.replace(old, new)
-        text = text.replace("AddOns\\\\ShaguTweaks", "AddOns\\\\ForeverUI\\\\ShaguTweaks").replace("img\\\\BlizzardRetailBar", "img\\\\SmoothBar")
+        text = text.replace("AddOns\\\\ShaguTweaks", "AddOns\\\\ForeverUI\\\\Tweaks").replace("img\\\\BlizzardRetailBar", "img\\\\SmoothBar")
         path = os.path.join(dst, line)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         open(path, "w", encoding="utf-8", newline="\n").write(GUARD + text)
-        names.append("ShaguTweaks\\" + line.replace("/", "\\"))
+        names.append("Tweaks\\" + line.replace("/", "\\"))
     shutil.copytree(os.path.join(src, "img"), os.path.join(dst, "img"))
     bar(os.path.join(dst, "img", "SmoothBar.tga"))
     shutil.copytree(os.path.join(src, "LICENSES"), os.path.join(dst, "LICENSES"))

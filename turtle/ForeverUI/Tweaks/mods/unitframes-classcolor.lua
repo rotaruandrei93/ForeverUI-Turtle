@@ -3,7 +3,7 @@ local T = ShaguTweaks.T
 local hooksecurefunc = hooksecurefunc or ShaguTweaks.hooksecurefunc
 
 local FALLBACK_CLASS_COLOR = { r = .5, g = .5, b = .5, a = 1 }
-local MODERN_HEALTH_TEXTURE = "Interface\\AddOns\\ForeverUI\\ShaguTweaks\\img\\SmoothBar"
+local MODERN_HEALTH_TEXTURE = "Interface\\AddOns\\ForeverUI\\Tweaks\\img\\SmoothBar"
 
 local module = ShaguTweaks:register({
   title = T["Unit Frame Class Colors"],
@@ -238,10 +238,10 @@ end
 -- Retail resource artwork contains its own colors, including light-blue mana.
 -- A white tint preserves those native colors and gradients.
 local MODERN_POWER_TEXTURES = {
-  [0] = "Interface\\AddOns\\ForeverUI\\ShaguTweaks\\img\\ModernPowerMana",
-  [1] = "Interface\\AddOns\\ForeverUI\\ShaguTweaks\\img\\ModernPowerRage",
-  [2] = "Interface\\AddOns\\ForeverUI\\ShaguTweaks\\img\\ModernPowerFocus",
-  [3] = "Interface\\AddOns\\ForeverUI\\ShaguTweaks\\img\\ModernPowerEnergy",
+  [0] = "Interface\\AddOns\\ForeverUI\\Tweaks\\img\\ModernPowerMana",
+  [1] = "Interface\\AddOns\\ForeverUI\\Tweaks\\img\\ModernPowerRage",
+  [2] = "Interface\\AddOns\\ForeverUI\\Tweaks\\img\\ModernPowerFocus",
+  [3] = "Interface\\AddOns\\ForeverUI\\Tweaks\\img\\ModernPowerEnergy",
 }
 local DEFAULT_BAR_TEXTURE = "Interface\\TargetingFrame\\UI-StatusBar"
 

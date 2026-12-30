@@ -346,6 +346,9 @@ TEXTS.frFR = {
 	["OK / Reload"] = "OK / Recharger",
 	["Reset Bag Positions"] = "Réinitialiser la position des sacs",
 	["Drag a bag by its frame to move it. This puts all of them back to the right edge."] = "Faites glisser un sac par son cadre pour le déplacer. Ceci les remet tous au bord droit.",
+	["Windows"] = "Fenêtres",
+	["Closed Windows Return to Their Place"] = "Les fenêtres fermées reprennent leur place",
+	["Windows can be dragged by their title. Once closed, they open at their usual place again. Turned off, they stay where they were dragged. The bags always do."] = "Les fenêtres se déplacent par leur titre. Une fois fermées, elles se rouvrent à leur place habituelle. Désactivé, elles restent là où elles ont été déplacées. Les sacs, toujours.",
 }
 TEXTS.deDE = {
 	["Core"] = "Grundlagen",
@@ -692,6 +695,9 @@ TEXTS.deDE = {
 	["OK / Reload"] = "OK / Neu laden",
 	["Reset Bag Positions"] = "Taschenpositionen zurücksetzen",
 	["Drag a bag by its frame to move it. This puts all of them back to the right edge."] = "Eine Tasche am Rahmen ziehen, um sie zu verschieben. Dies setzt alle an den rechten Rand zurück.",
+	["Windows"] = "Fenster",
+	["Closed Windows Return to Their Place"] = "Geschlossene Fenster kehren an ihren Platz zurück",
+	["Windows can be dragged by their title. Once closed, they open at their usual place again. Turned off, they stay where they were dragged. The bags always do."] = "Fenster lassen sich am Titel verschieben. Nach dem Schließen öffnen sie sich wieder am üblichen Platz. Ausgeschaltet bleiben sie, wohin sie gezogen wurden. Die Taschen immer.",
 }
 TEXTS.esES = {
 	["Core"] = "Principal",
@@ -1040,6 +1046,9 @@ TEXTS.esES = {
 	["OK / Reload"] = "OK / Recargar",
 	["Reset Bag Positions"] = "Restablecer posición de las bolsas",
 	["Drag a bag by its frame to move it. This puts all of them back to the right edge."] = "Arrastra una bolsa por su marco para moverla. Esto las devuelve todas al borde derecho.",
+	["Windows"] = "Ventanas",
+	["Closed Windows Return to Their Place"] = "Las ventanas cerradas vuelven a su sitio",
+	["Windows can be dragged by their title. Once closed, they open at their usual place again. Turned off, they stay where they were dragged. The bags always do."] = "Las ventanas se arrastran por su título. Al cerrarlas, vuelven a abrirse en su sitio habitual. Desactivado, se quedan donde se arrastraron. Las bolsas, siempre.",
 }
 TEXTS.ruRU = {
 	["Core"] = "Основное",
@@ -1391,6 +1400,9 @@ TEXTS.ruRU = {
 	["OK / Reload"] = "ОК / Перезагрузка",
 	["Reset Bag Positions"] = "Сбросить положение сумок",
 	["Drag a bag by its frame to move it. This puts all of them back to the right edge."] = "Перетащите сумку за рамку, чтобы переместить её. Эта кнопка возвращает все к правому краю.",
+	["Windows"] = "Окна",
+	["Closed Windows Return to Their Place"] = "Закрытые окна возвращаются на своё место",
+	["Windows can be dragged by their title. Once closed, they open at their usual place again. Turned off, they stay where they were dragged. The bags always do."] = "Окна перетаскиваются за заголовок. После закрытия они снова открываются на обычном месте. Если выключено, остаются там, куда их перетащили. Сумки остаются всегда.",
 }
 
 local own = TEXTS[GetLocale()] or {}

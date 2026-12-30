@@ -208,7 +208,8 @@ local ROTATION_GAP = 4
 
 -- The model is raised in its pane: camelot's scene fills the pane, but the 3.3.5 camera frames
 -- the character lower. Tuned by eye.
-local MODEL_Y = 24
+-- lower than there: the head was behind the arrows, and the feet stood high above the weapons
+local MODEL_Y = -6
 
 -- Camelot frames the character with a model scene; 3.3.5 has none. This client's Model has
 -- SetModelScale, SetPosition, SetCamera and SetFacing, but no SetCameraDistance,
@@ -578,6 +579,8 @@ local function placeTitle(frame)
 		end)
 		_M.SetScript(strip, "OnDragStop", function()
 			frame:StopMovingOrSizing()
+			-- the place is ours: the client must not save it too
+			if frame.SetUserPlaced then frame:SetUserPlaced(false) end
 			local point, _, relativePoint, x, y = _M.GetPoint(frame, 1)
 			if point then
 				savedPositions()["sheet"] = {

@@ -334,3 +334,18 @@ local TITLE_CONTAINER, TITLE_TEXT = -1, -5
 ====
 local TITLE_CONTAINER, TITLE_TEXT = -1, -4.5
 >>>>
+<<<<
+local MODEL_Y = 24
+====
+-- lower than there: the head was behind the arrows, and the feet stood high above the weapons
+local MODEL_Y = -6
+>>>>
+<<<<
+			frame:StopMovingOrSizing()
+			local point, _, relativePoint, x, y = frame:GetPoint(1)
+====
+			frame:StopMovingOrSizing()
+			-- the place is ours: the client must not save it too
+			if frame.SetUserPlaced then frame:SetUserPlaced(false) end
+			local point, _, relativePoint, x, y = frame:GetPoint(1)
+>>>>

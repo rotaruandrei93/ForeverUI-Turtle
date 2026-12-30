@@ -8,12 +8,12 @@ for _, name in pairs(tocs) do
   local current = string.format("ForeverUI%s", name)
   local _, title = GetAddOnInfo(current)
   if title then
-    addonpath = "Interface\\AddOns\\" .. current .. "\\ShaguTweaks"
+    addonpath = "Interface\\AddOns\\" .. current .. "\\Tweaks"
     break
   end
 end
 
-local artPath = (addonpath or "Interface\\AddOns\\ForeverUI\\ShaguTweaks") .. "\\img\\"
+local artPath = (addonpath or "Interface\\AddOns\\ForeverUI\\Tweaks") .. "\\img\\"
 local CLASS_PORTRAIT_TEXTURE = artPath .. "UI-Classes-Circles"
 
 local CLASS_ICON_TCOORDS = {
