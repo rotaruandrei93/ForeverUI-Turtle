@@ -143,7 +143,8 @@ local function fit(button, i, row)
 	button:SetHeight(B.size)
 	local count, columns, gap = 12, nil, nil
 	if B.frames[row[1]] then count, columns, gap = B.Look(row) end
-	gap = gap or above and NARROW or B.gap
+	-- (on its own, the main bar is exactly as wide as the rows above it)
+	gap = gap or above and not B.Apart() and NARROW or B.gap
 	if i > 1 then
 		button:ClearAllPoints()
 		if row[2] then

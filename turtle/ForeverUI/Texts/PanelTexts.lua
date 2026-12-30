@@ -402,6 +402,7 @@ TEXTS.frFR = {
 	["Other AddOns"] = "Autres addons",
 	["Forever Look for Other AddOns"] = "Apparence Forever pour les autres addons",
 	["Windows of AtlasLoot, Outfitter, TurtleMail, Postal, TrinketMenu, LazyPig and others. Takes effect after /reload."] = "Fenêtres d'AtlasLoot, Outfitter, TurtleMail, Postal, TrinketMenu, LazyPig et d'autres. Prend effet après /reload.",
+	["All Bars as Large as the Main Bar"] = "Toutes les barres à la taille de la principale",
 }
 TEXTS.deDE = {
 	["Core"] = "Grundlagen",
@@ -803,6 +804,7 @@ TEXTS.deDE = {
 	["Other AddOns"] = "Andere Addons",
 	["Forever Look for Other AddOns"] = "Forever-Aussehen für andere Addons",
 	["Windows of AtlasLoot, Outfitter, TurtleMail, Postal, TrinketMenu, LazyPig and others. Takes effect after /reload."] = "Fenster von AtlasLoot, Outfitter, TurtleMail, Postal, TrinketMenu, LazyPig und anderen. Gilt nach /reload.",
+	["All Bars as Large as the Main Bar"] = "Alle Leisten so groß wie die Hauptleiste",
 }
 TEXTS.esES = {
 	["Core"] = "Principal",
@@ -1206,6 +1208,7 @@ TEXTS.esES = {
 	["Other AddOns"] = "Otros addons",
 	["Forever Look for Other AddOns"] = "Aspecto Forever para otros addons",
 	["Windows of AtlasLoot, Outfitter, TurtleMail, Postal, TrinketMenu, LazyPig and others. Takes effect after /reload."] = "Ventanas de AtlasLoot, Outfitter, TurtleMail, Postal, TrinketMenu, LazyPig y otros. Surte efecto tras /reload.",
+	["All Bars as Large as the Main Bar"] = "Todas las barras como la principal",
 }
 TEXTS.ruRU = {
 	["Core"] = "Основное",
@@ -1612,6 +1615,7 @@ TEXTS.ruRU = {
 	["Other AddOns"] = "Другие аддоны",
 	["Forever Look for Other AddOns"] = "Вид Forever для других аддонов",
 	["Windows of AtlasLoot, Outfitter, TurtleMail, Postal, TrinketMenu, LazyPig and others. Takes effect after /reload."] = "Окна AtlasLoot, Outfitter, TurtleMail, Postal, TrinketMenu, LazyPig и других. Вступит в силу после /reload.",
+	["All Bars as Large as the Main Bar"] = "Все панели размером с основную",
 }
 
 local own = TEXTS[GetLocale()] or {}

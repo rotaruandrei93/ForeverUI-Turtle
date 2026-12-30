@@ -171,10 +171,10 @@ local function rest()
 	end
 	local shown = function(f) return f:IsShown() end
 	MultiBarBottomLeft:ClearAllPoints()
-	MultiBarBottomLeft:SetPoint("BOTTOM", top, "TOP", 2, over)
+	MultiBarBottomLeft:SetPoint("BOTTOM", top, "TOP", -4.5, over)
 	MultiBarBottomRight:ClearAllPoints()
 	local first = shown(MultiBarBottomLeft) and not ForeverUI_IsMoved("MultiBarBottomLeft") and MultiBarBottomLeft
-	if first then MultiBarBottomRight:SetPoint("BOTTOM", first, "TOP", 0, 5) else MultiBarBottomRight:SetPoint("BOTTOM", top, "TOP", 2, over) end
+	if first then MultiBarBottomRight:SetPoint("BOTTOM", first, "TOP", 0, 5) else MultiBarBottomRight:SetPoint("BOTTOM", top, "TOP", -4.5, over) end
 	local second = shown(MultiBarBottomRight) and not ForeverUI_IsMoved("MultiBarBottomRight") and MultiBarBottomRight or first
 	ShapeshiftBarFrame:ClearAllPoints()
 	ShapeshiftBarFrame:SetPoint("BOTTOMLEFT", second or top, "TOPLEFT", 8, second and 4 or over + 3)
@@ -238,6 +238,21 @@ function P.Corner()
 	return high
 end
 
+-- Every bar with buttons as large as the main bar's. Those that hang on it grow with it already.
+local function same()
+	local size = sizes.MainMenuBar or 1
+	for _, id in ipairs({ "MultiBarBottomLeft", "MultiBarBottomRight", "MultiBarLeft", "MultiBarRight", "ShapeshiftBarFrame", "PetActionBarFrame",
+		"ShaguTweaksExtraActionBar6", "ShaguTweaksExtraActionBar7" }) do
+		local element = ForeverUI_Movables.byID[id]
+		if element and element.scale then
+			local parent = element.frame:GetParent()
+			element.scale.set((parent == MainMenuBar or parent == ART) and 1 or size)
+		end
+	end
+	ForeverUI_Settle()
+end
+P.SameSize = same
+
 -- ------------------------------------------------------------------- Two ready ones
 
 local RESTS = { "MainMenuBar", "MultiBarBottomLeft", "MultiBarBottomRight", "ShapeshiftBarFrame", "PetActionBarFrame", "MainMenuExpBar",
@@ -265,6 +280,7 @@ end
 
 R.Add("actionbars/layout", D["Main Bar"], P.Apply, {
 	{ "button", preset(true), D["Centered, as in WoW Forever"] }, { "button", preset(false), D["One Long Bar"] },
+	{ "button", same, D["All Bars as Large as the Main Bar"] },
 	{ "check", "apart", D["Menu and Bags on Their Own"], D["The main bar is only its twelve buttons, in the middle. The menu and the bags are panels of their own: hold Ctrl+Shift+Alt to move and resize each of them."], false },
 	{ "check", "below", D["Experience Under the Buttons"], D["The experience and reputation bars lie under the buttons of the main bar, not over them."], false },
 	{ "check", "menuPanel", D["Show the Menu Panel"], D["Only while the menu and the bags are on their own."], true },
