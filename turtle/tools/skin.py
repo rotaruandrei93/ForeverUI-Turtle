@@ -238,7 +238,7 @@ def bar(A):
     put(im, dark, 0, 0, 1024, 8)
     put(im, dark, 3, 0, 1018, 43)
     # under the menu: stone, and a little of the world through it, as in Forever
-    x1, x2 = 512, 808
+    x1, x2 = 512, 806
     rock = A.file("framegeneral/ui-background-rock").convert("L").crop((0, 0, int((x2 - x1) * 1.8), 77))
     low, high = rock.getextrema()
     grain = rock.point(lambda v: int(255 * (v - low) / max(1, high - low)))
@@ -247,7 +247,8 @@ def bar(A):
     clear(im, x1 + 2, 2, x2 - 2, 43)
     put(im, stone, x1 + 2, 2, x2 - x1 - 4, 40)
     # the menu has one ground from the last action button to the bags; the key ring is its last button
-    parts = [(0, 512), (512, 808), (806, 1024)]
+    # (side by side as on the left: where they overlapped, the two borders ran into one)
+    parts = [(0, 512), (512, 806), (806, 1024)]
     for a, b in parts:
         nine(im, frame, a, 0, b - a, 43, 24, 9)
     for i in range(12):

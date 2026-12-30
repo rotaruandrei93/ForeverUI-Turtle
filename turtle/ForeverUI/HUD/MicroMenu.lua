@@ -26,7 +26,7 @@ end
 
 local SKIN, L = "Interface\\AddOns\\ForeverUI\\art\\skin\\micro-", ForeverUI.L
 -- the art is in the lower half; from the end of the action buttons to the bags
-local WIDTH, HEIGHT, LEFT, ROOM, BOTTOM = 27, 52, 519, 284, 3.2
+local WIDTH, HEIGHT, LEFT, ROOM, BOTTOM = 27, 52, 518, 284, 3.2
 
 local function create(name, art, text, binding, click, open)
 	local b = CreateFrame("Button", "ForeverUI" .. name .. "MicroButton", MainMenuBarArtFrame)
