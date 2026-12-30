@@ -872,6 +872,9 @@ local function extend(list, id)
 			if option.kind == "section" then
 				if at then break end
 				if option.text == group.section then at = i end
+			elseif at and option.kind == "rest" then
+				-- what the modules bring can have headings of its own
+				break
 			end
 			if at then at = i end
 		end

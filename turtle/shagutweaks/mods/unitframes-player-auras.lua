@@ -152,6 +152,8 @@ local weapons = { key = "weapons", title = WEAPONS, prefix = "ShaguTweaksPlayerW
   sizeField = "weaponSize" }
 local book = { key = "consolidated", title = T["Consolidated Buffs"], max = 1, sizeField = "buffSize", buttons = {}, count = 0 }
 local movable = { buffs, debuffs, weapons, book }
+-- ForeverUI: what its arrow puts away (src/BuffArrow.lua)
+PlayerAuras.helpful = { buffs, weapons, book }
 
 local OnUpdate
 

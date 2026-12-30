@@ -508,6 +508,9 @@ TEXTS.frFR = {
 	["Full: [World] [Guild]"] = "Entier : [World] [Guilde]",
 	["Full with Number: [4. World]"] = "Entier avec numéro : [4. World]",
 	["Whisper to"] = "Chuchoté à",
+	["Hide Buffs"] = "Masquer les améliorations",
+	["Arrow to Hide Buffs"] = "Flèche pour masquer les améliorations",
+	["At the beginning of your buffs: a click puts them away, another brings them back. Debuffs always stay."] = "Au début de vos améliorations : un clic les range, un autre les ramène. Les affaiblissements restent toujours.",
 }
 TEXTS.deDE = {
 	["Core"] = "Grundlagen",
@@ -1015,6 +1018,9 @@ TEXTS.deDE = {
 	["Full: [World] [Guild]"] = "Ganz: [World] [Gilde]",
 	["Full with Number: [4. World]"] = "Ganz mit Nummer: [4. World]",
 	["Whisper to"] = "Flüstern an",
+	["Hide Buffs"] = "Stärkungszauber verbergen",
+	["Arrow to Hide Buffs"] = "Pfeil zum Verbergen der Stärkungszauber",
+	["At the beginning of your buffs: a click puts them away, another brings them back. Debuffs always stay."] = "Am Anfang Eurer Stärkungszauber: Ein Klick räumt sie weg, ein weiterer holt sie zurück. Schwächungszauber bleiben immer.",
 }
 TEXTS.esES = {
 	["Core"] = "Principal",
@@ -1524,6 +1530,9 @@ TEXTS.esES = {
 	["Full: [World] [Guild]"] = "Completo: [World] [Hermandad]",
 	["Full with Number: [4. World]"] = "Completo con número: [4. World]",
 	["Whisper to"] = "Susurro a",
+	["Hide Buffs"] = "Ocultar beneficios",
+	["Arrow to Hide Buffs"] = "Flecha para ocultar los beneficios",
+	["At the beginning of your buffs: a click puts them away, another brings them back. Debuffs always stay."] = "Al principio de tus beneficios: un clic los guarda y otro los devuelve. Los perjuicios siempre se quedan.",
 }
 TEXTS.ruRU = {
 	["Core"] = "Основное",
@@ -2036,6 +2045,9 @@ TEXTS.ruRU = {
 	["Full: [World] [Guild]"] = "Полностью: [World] [Гильдия]",
 	["Full with Number: [4. World]"] = "Полностью с номером: [4. World]",
 	["Whisper to"] = "Шёпот для",
+	["Hide Buffs"] = "Скрыть положительные эффекты",
+	["Arrow to Hide Buffs"] = "Стрелка, скрывающая положительные эффекты",
+	["At the beginning of your buffs: a click puts them away, another brings them back. Debuffs always stay."] = "В начале ваших положительных эффектов: щелчок убирает их, ещё один возвращает. Отрицательные остаются всегда.",
 }
 
 local own = TEXTS[GetLocale()] or {}

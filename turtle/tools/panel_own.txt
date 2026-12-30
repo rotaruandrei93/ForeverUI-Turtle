@@ -278,3 +278,6 @@ Short: [4] [G]|Court : [4] [G]|Kurz: [4] [G]|Corto: [4] [G]|Кратко: [4] [G
 Full: [World] [Guild]|Entier : [World] [Guilde]|Ganz: [World] [Gilde]|Completo: [World] [Hermandad]|Полностью: [World] [Гильдия]
 Full with Number: [4. World]|Entier avec numéro : [4. World]|Ganz mit Nummer: [4. World]|Completo con número: [4. World]|Полностью с номером: [4. World]
 Whisper to|Chuchoté à|Flüstern an|Susurro a|Шёпот для
+Hide Buffs|Masquer les améliorations|Stärkungszauber verbergen|Ocultar beneficios|Скрыть положительные эффекты
+Arrow to Hide Buffs|Flèche pour masquer les améliorations|Pfeil zum Verbergen der Stärkungszauber|Flecha para ocultar los beneficios|Стрелка, скрывающая положительные эффекты
+At the beginning of your buffs: a click puts them away, another brings them back. Debuffs always stay.|Au début de vos améliorations : un clic les range, un autre les ramène. Les affaiblissements restent toujours.|Am Anfang Eurer Stärkungszauber: Ein Klick räumt sie weg, ein weiterer holt sie zurück. Schwächungszauber bleiben immer.|Al principio de tus beneficios: un clic los guarda y otro los devuelve. Los perjuicios siempre se quedan.|В начале ваших положительных эффектов: щелчок убирает их, ещё один возвращает. Отрицательные остаются всегда.
