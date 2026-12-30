@@ -235,6 +235,7 @@ SlashCmdList["FOREVERUI"] = function(message)
 		if percent and percent <= 2 then percent = percent * 100 end
 		if percent then ForeverUI.Scale.Set(percent) end
 		say(string.format(L.SCALE_NOW, ForeverUI.Scale.Get()))
+		say(ForeverUI.Scale.Report())
 	elseif command == "cooldowns" then
 		ForeverUI.Cooldowns.Toggle()
 	elseif command == "list" then

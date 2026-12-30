@@ -501,6 +501,12 @@ TEXTS.frFR = {
 	["Everything can be moved and resized, and each part can be set up or switched off here. Other addons are dressed in the same look."] = "Tout peut être déplacé et redimensionné, et chaque partie se règle ou se désactive ici. Les autres addons reçoivent la même apparence.",
 	["Of all action bars, the menu and the bag bar, on top of Interface Size."] = "De toutes les barres d'action, du menu et de la barre des sacs, en plus de la taille de l'interface.",
 	["Size of the whole interface, 100 suits your screen. The same setting as Interface Size in ForeverUI."] = "Taille de toute l'interface, 100 convient à votre écran. Le même réglage que Taille de l'interface dans ForeverUI.",
+	["Channel Names"] = "Noms des canaux",
+	["What stands before a line of chat. With names it is also [Guild] and [Whisper] instead of [G] and [From]."] = "Ce qui précède une ligne de discussion. Avec les noms, c'est aussi [Guilde] et [Chuchoter] au lieu de [G] et [From].",
+	["Short: [4] [G]"] = "Court : [4] [G]",
+	["Full: [World] [Guild]"] = "Entier : [World] [Guilde]",
+	["Full with Number: [4. World]"] = "Entier avec numéro : [4. World]",
+	["Whisper to"] = "Chuchoté à",
 }
 TEXTS.deDE = {
 	["Core"] = "Grundlagen",
@@ -1002,6 +1008,12 @@ TEXTS.deDE = {
 	["Everything can be moved and resized, and each part can be set up or switched off here. Other addons are dressed in the same look."] = "Alles lässt sich verschieben und in der Größe ändern, und jeder Teil lässt sich hier einstellen oder abschalten. Andere Addons erhalten dasselbe Aussehen.",
 	["Of all action bars, the menu and the bag bar, on top of Interface Size."] = "Aller Aktionsleisten, des Menüs und der Taschenleiste, zusätzlich zur Größe der Oberfläche.",
 	["Size of the whole interface, 100 suits your screen. The same setting as Interface Size in ForeverUI."] = "Größe der ganzen Oberfläche, 100 passt zu Ihrem Bildschirm. Dieselbe Einstellung wie Interfacegröße in ForeverUI.",
+	["Channel Names"] = "Kanalnamen",
+	["What stands before a line of chat. With names it is also [Guild] and [Whisper] instead of [G] and [From]."] = "Was vor einer Chatzeile steht. Mit Namen auch [Gilde] und [Flüstern] statt [G] und [From].",
+	["Short: [4] [G]"] = "Kurz: [4] [G]",
+	["Full: [World] [Guild]"] = "Ganz: [World] [Gilde]",
+	["Full with Number: [4. World]"] = "Ganz mit Nummer: [4. World]",
+	["Whisper to"] = "Flüstern an",
 }
 TEXTS.esES = {
 	["Core"] = "Principal",
@@ -1505,6 +1517,12 @@ TEXTS.esES = {
 	["Everything can be moved and resized, and each part can be set up or switched off here. Other addons are dressed in the same look."] = "Todo se puede mover y cambiar de tamaño, y cada parte se ajusta o se desactiva aquí. Otros addons reciben el mismo aspecto.",
 	["Of all action bars, the menu and the bag bar, on top of Interface Size."] = "De todas las barras de acción, el menú y la barra de bolsas, además del tamaño de la interfaz.",
 	["Size of the whole interface, 100 suits your screen. The same setting as Interface Size in ForeverUI."] = "Tamaño de toda la interfaz; 100 se ajusta a tu pantalla. El mismo ajuste que Tamaño de la interfaz en ForeverUI.",
+	["Channel Names"] = "Nombres de los canales",
+	["What stands before a line of chat. With names it is also [Guild] and [Whisper] instead of [G] and [From]."] = "Lo que precede a una línea de chat. Con nombres, también [Hermandad] y [Susurrar] en lugar de [G] y [From].",
+	["Short: [4] [G]"] = "Corto: [4] [G]",
+	["Full: [World] [Guild]"] = "Completo: [World] [Hermandad]",
+	["Full with Number: [4. World]"] = "Completo con número: [4. World]",
+	["Whisper to"] = "Susurro a",
 }
 TEXTS.ruRU = {
 	["Core"] = "Основное",
@@ -2011,6 +2029,12 @@ TEXTS.ruRU = {
 	["Everything can be moved and resized, and each part can be set up or switched off here. Other addons are dressed in the same look."] = "Всё можно перемещать и менять в размере, а каждую часть — настроить или отключить здесь. Другие аддоны получают такой же вид.",
 	["Of all action bars, the menu and the bag bar, on top of Interface Size."] = "Всех панелей команд, меню и панели сумок, поверх размера интерфейса.",
 	["Size of the whole interface, 100 suits your screen. The same setting as Interface Size in ForeverUI."] = "Размер всего интерфейса, 100 подходит вашему экрану. Та же настройка, что «Размер интерфейса» в ForeverUI.",
+	["Channel Names"] = "Названия каналов",
+	["What stands before a line of chat. With names it is also [Guild] and [Whisper] instead of [G] and [From]."] = "Что стоит перед строкой чата. С названиями это также [Гильдия] и [Шёпот] вместо [G] и [From].",
+	["Short: [4] [G]"] = "Кратко: [4] [G]",
+	["Full: [World] [Guild]"] = "Полностью: [World] [Гильдия]",
+	["Full with Number: [4. World]"] = "Полностью с номером: [4. World]",
+	["Whisper to"] = "Шёпот для",
 }
 
 local own = TEXTS[GetLocale()] or {}

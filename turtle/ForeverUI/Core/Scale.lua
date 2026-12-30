@@ -153,6 +153,15 @@ function Z.Set(percent)
 	return ForeverUIDB.size
 end
 
+-- everything that has a part in it, for /fui scale: what to look at when a size is not as expected
+function Z.Report()
+	local function n(v) return string.format("%.3f", tonumber(v) or 0) end
+	local W, H = Z.Size()
+	return "lines " .. lines() .. " (" .. tostring(raw("gxResolution")) .. "), screen " .. math.floor(W + 0.5) .. "x" .. math.floor(H + 0.5)
+		.. ", interface " .. n(UIParent:GetScale()) .. " of " .. n(Z.Base() * Z.Get() / 100) .. ", setting " .. tostring(raw("useUiScale")) .. "/"
+		.. tostring(raw("uiscale")) .. ", bars " .. Z.GetBars() .. "% " .. n(Z.Bars()) .. ", windows " .. tostring(ForeverUI.More and ForeverUI.More.Get("windowSize")) .. "%"
+end
+
 function Z.GetBars() return ForeverUIDB and ForeverUIDB.bars or Z.standard end
 function Z.SetBars(percent)
 	ForeverUIDB = ForeverUIDB or {}

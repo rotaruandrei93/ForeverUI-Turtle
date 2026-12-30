@@ -371,7 +371,10 @@ module.enable = function(self)
 
         -- Reduce channel number (e.g. [1. General] -> [1]). This transform
         -- can only match lines that already contain a player hyperlink.
-        if string.find(text, "|Hplayer", 1, true) then
+        -- ForeverUI: or its name, whichever was chosen (src/ChatNames.lua)
+        if _G.ForeverUI_ChatHeader then
+          text = _G.ForeverUI_ChatHeader(text)
+        elseif string.find(text, "|Hplayer", 1, true) then
           local channel = string.gsub(text, ".*%[(.-)%]%s+(.*|Hplayer).+", "%1")
           if string.find(channel, "%d+%. ") then
             channel = string.gsub(channel, "(%d+)%..*", "%1")

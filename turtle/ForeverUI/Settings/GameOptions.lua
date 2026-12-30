@@ -19,25 +19,29 @@ local function take()
 	wanted = nil
 	if v and v ~= Z.Get() then Z.Set(v) end
 end
--- (the window that holds the slider changes size too: not under the mouse, only once it is let go)
-_M.SetScript(later, "OnUpdate", function(self, elapsed)
-	self.wait = self.wait - elapsed
-	if self.wait <= 0 then take() end
-end)
+-- (a frame later: the client calls this from its slider, when that is let go, and goes on with it)
+_M.SetScript(later, "OnUpdate", take)
 _G["ForeverUI_GetInterfaceSize"] = function() return wanted or Z.Get() end
 _G["ForeverUI_SetInterfaceSize"] = function(value)
 	wanted = tonumber(value)
-	local slider = _G["this"]
-	if slider and slider.GetObjectType and slider:GetObjectType() == "Slider" then
-		if not slider.foreverRelease then
-			slider.foreverRelease = true
-			_M.HookScript(slider, "OnMouseUp", function() if wanted then take() end end)
-		end
-		later.wait = 1
-	else
-		later.wait = 0.05
-	end
 	later:Show()
+end
+-- the client shows no number at its sliders: this one tells its percent
+if _G["OptionsFrame"] then
+	local teller = CreateFrame("Frame", nil, _G["OptionsFrame"])
+	_M.SetScript(teller, "OnUpdate", function()
+		for i = 1, 6 do
+			local o = _G["OptionsFrameSlider" .. i]
+			if not o then return end
+			if o.option and o.option.getter == "ForeverUI_GetInterfaceSize" and o:IsVisible() then
+				local value = math.floor(o.control:GetValue() + 0.5)
+				if o.foreverTold ~= value or not string.find(o.label:GetText() or "", "%", 1, true) then
+					o.foreverTold = value
+					o.label:SetText((_G[o.option.name] or "UI Scale") .. ": " .. value .. "%")
+				end
+			end
+		end
+	end)
 end
 for _, category in ipairs(_G["GameOptions"] or {}) do
 	for i = _len((category.options or {})), 1, -1 do
