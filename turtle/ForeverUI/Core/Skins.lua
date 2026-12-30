@@ -501,6 +501,18 @@ function outfitterPlace()
 			_M.HookScript(sheet, "OnShow", function() pcall(outfitterPlace) end)
 		end
 	end
+	-- "Enable none" and "Enable all", between the weapons and our edge: centred below the weapons and
+	-- the ammunition (178 wide), with room above and below
+	local weapon = _G["CharacterMainHandSlot"]
+	for i, name in ipairs({ "OutfitterEnableAll", "OutfitterEnableNone" }) do
+		local b = _G[name]
+		if b and weapon then
+			b:SetWidth(82)
+			b:SetHeight(17)
+			b:ClearAllPoints()
+			b:SetPoint("TOP", weapon, "BOTTOM", 69 + (i == 1 and -44 or 44), -8)
+		end
+	end
 	-- beside our character window and its tabs (our sheet is a fifth smaller than the windows of other addons)
 	f:ClearAllPoints()
 	f:SetScale(1.25)
