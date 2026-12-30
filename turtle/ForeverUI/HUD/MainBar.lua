@@ -30,13 +30,45 @@ C.ActionBarPositions = C.ActionBarPositions or {}
 C.ElementScale = C.ElementScale or {}
 local places, sizes = C.ActionBarPositions, C.ElementScale
 
+-- Everything in a panel goes to the panel's layer, each part as far above it as before. The client
+-- does not take the parts along reliably when their panel changes hands: back in the long bar they
+-- lay behind its ground.
+local function offsets(frame, base, list)
+	for _, child in ipairs({ frame:GetChildren() }) do
+		if child.SetFrameLevel then
+			if child.foreverAbove == nil then child.foreverAbove = child:GetFrameLevel() - base end
+			list[_len(list) + 1] = child
+			offsets(child, base, list)
+		end
+	end
+	return list
+end
+local function layer(f, strata, level)
+	local list = offsets(f, f:GetFrameLevel(), {})
+	f:SetFrameStrata(strata)
+	f:SetFrameLevel(level)
+	-- parents come before their children: what one takes along is put right after it
+	for _, child in ipairs(list) do
+		if child ~= MainMenuBarPerformanceBarFrame then
+			child:SetFrameStrata(strata)
+			child:SetFrameLevel(math.max(0, level + child.foreverAbove))
+		end
+	end
+end
+-- behind the ground of the bar, whoever put them there
+local function buried(p)
+	if Apart() then return false end
+	local b = p.frame == M.bags and MainMenuBarBackpackButton or CharacterMicroButton
+	return b:GetFrameStrata() ~= ART:GetFrameStrata() or b:GetFrameLevel() <= ART:GetFrameLevel()
+end
+
 local function place(p)
 	local f, id = p.frame, p.id
 	f:ClearAllPoints()
 	if not Apart() then
 		f:SetParent(ART)
 		f:SetScale(1)
-		f:SetFrameLevel(ART:GetFrameLevel() + 1)
+		layer(f, ART:GetFrameStrata(), ART:GetFrameLevel() + 1)
 		f:SetPoint("BOTTOMLEFT", ART, "BOTTOMLEFT", p.from, 0)
 		f.art:Hide()
 		f:EnableMouse(false)
@@ -44,8 +76,7 @@ local function place(p)
 		return
 	end
 	f:SetParent(UIParent)
-	f:SetFrameStrata("LOW")
-	f:SetFrameLevel(2)
+	layer(f, "LOW", 2)
 	f:SetScale((sizes[id] or 1) * ForeverUI.Scale.Bars())
 	if places[id] then
 		f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", places[id][1], places[id][2])
@@ -99,6 +130,8 @@ for _, name in ipairs({ "MainMenuBarBackpackButton", "CharacterBag0Slot", "Chara
 end
 MainMenuBarBackpackButton:ClearAllPoints()
 MainMenuBarBackpackButton:SetPoint("BOTTOMRIGHT", M.bags, "BOTTOMRIGHT", -6, 2)
+-- how they lie before either panel has been anywhere else
+for _, p in ipairs(panels) do offsets(p.frame, p.frame:GetFrameLevel(), {}) end
 
 -- ------------------------------------------------------------------- The bar
 
@@ -327,6 +360,12 @@ R.Add("actionbars/layout", D["Main Bar"], P.Apply, {
 
 -- moved, shown or given to another frame, a bar comes to lie over the statues
 ForeverUI.Extras.Every(0.4, function()
+	for _, p in ipairs(panels) do
+		if buried(p) then
+			layer(p.frame, ART:GetFrameStrata(), ART:GetFrameLevel() + 1)
+			M.Place()
+		end
+	end
 	ForeverUI.Eagles.Level()
 	-- the client slides the pet bar to a place it counts for the long bar
 	if Apart() and _M.GetNumPoints(PetActionBarFrame) > 1 and not ForeverUI_IsMoved("PetActionBarFrame") then rest() end
