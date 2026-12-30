@@ -598,6 +598,27 @@ def bare_stone(im):
     return Image.merge("RGBA", (g, g, g, a))
 
 
+def pill(border):
+    """the free buttons' border around something long and low, with round ends: 64 x 32, the ends 16 wide"""
+    # its metal, from the middle of the left side: outer shade, light, inner shade
+    row = [border.getpixel((x, border.height // 2)) for x in range(border.width // 2)]
+    solid = [c for c in row if c[3] > 200]
+    metal = max(solid, key=lambda c: sum(c[:3]))[:3]
+    k = 8
+    im = Image.new("RGBA", (64 * k, 32 * k), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+
+    def ring(inset, color):
+        i = inset * k
+        d.rounded_rectangle((i, i, 64 * k - 1 - i, 32 * k - 1 - i), 16 * k - i, fill=color)
+    ring(0, (16, 13, 10, 255))
+    ring(2.2, metal + (255,))
+    ring(5.2, (16, 13, 10, 255))
+    ring(6.6, (0, 0, 0, 110))
+    ring(8.2, (0, 0, 0, 0))
+    return im.convert("RGBa").resize((64, 32), Image.LANCZOS).convert("RGBA")
+
+
 def make(src, out, dst):
     A = Atlas(src, out)
     files = {
@@ -614,6 +635,7 @@ def make(src, out, dst):
         "button": button_border(A),
         "button-free": free_border(A),
         "slot": slot_ground(A),
+        "pill": pill(free_border(A)),
         "gryphon": end_cap(A, "ui-hud-actionbar-gryphon-left-c60-2x"),
         "wyvern": end_cap(A, "ui-hud-actionbar-wyvern-left-c60-2x"),
         "keyring-up": keyring(A, False),

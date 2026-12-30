@@ -4,6 +4,54 @@
 local ForeverUI = ForeverUI or {}
 _G.ForeverUI = ForeverUI
 
+-- ------------------------------------------------------------------- UI Scale
+-- The client's slider goes from 0.64 to 1, which on one screen is all too small and on another all too
+-- large, and it knows nothing of our sizes. It becomes Interface Size: one number, in both windows.
+-- "Use UI Scale" beside it has nothing left to do: 100 is the size that suits the screen.
+local Z = ForeverUI.Scale
+local wanted
+local later = CreateFrame("Frame")
+later:Hide()
+local function take()
+	later:Hide()
+	local v = wanted
+	wanted = nil
+	if v and v ~= Z.Get() then Z.Set(v) end
+end
+-- (the window that holds the slider changes size too: not under the mouse, only once it is let go)
+later:SetScript("OnUpdate", function(self, elapsed)
+	self.wait = self.wait - elapsed
+	if self.wait <= 0 then take() end
+end)
+_G["ForeverUI_GetInterfaceSize"] = function() return wanted or Z.Get() end
+_G["ForeverUI_SetInterfaceSize"] = function(value)
+	wanted = tonumber(value)
+	local slider = _G["this"]
+	if slider and slider.GetObjectType and slider:GetObjectType() == "Slider" then
+		if not slider.foreverRelease then
+			slider.foreverRelease = true
+			slider:HookScript("OnMouseUp", function() if wanted then take() end end)
+		end
+		later.wait = 1
+	else
+		later.wait = 0.05
+	end
+	later:Show()
+end
+for _, category in ipairs(_G["GameOptions"] or {}) do
+	for i = #(category.options or {}), 1, -1 do
+		local o = category.options[i]
+		local cvar = type(o.cvar) == "string" and string.lower(o.cvar)
+		if cvar == "useuiscale" then
+			table.remove(category.options, i)
+		elseif cvar == "uiscale" then
+			category.options[i] = { name = o.name, desc = ForeverUI.PanelTexts["Size of the whole interface, 100 suits your screen. The same setting as Interface Size in ForeverUI."],
+				type = "slider", getter = "ForeverUI_GetInterfaceSize", setter = "ForeverUI_SetInterfaceSize",
+				numberLabels = true, minval = Z.min, maxval = Z.max, step = Z.step, defaultValue = Z.standard }
+		end
+	end
+end
+
 local Sk, P = ForeverUI.Skins, ForeverUI.Panel
 local f = _G["OptionsFrame"]
 local function part(name) return _G["OptionsFrame" .. name] end

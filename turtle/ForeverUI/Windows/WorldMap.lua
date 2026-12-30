@@ -89,11 +89,16 @@ function W.UpdateCoordinates()
 	end
 end
 
+-- as small as the other large windows (Homes.lua), and never larger than the screen
+function W.Scale()
+	local width, height = ForeverUI.Scale.Size()
+	return math.min(0.8 * (ForeverUI.More.Get("windowSize") or 100) / 100, (width - 20) / N.width, (height - 20) / N.height)
+end
+
 -- Lays the window out after the client has switched to its small mode
 function W.Minimized()
 	local f = WorldMapFrame
-	-- as small as the other large windows (Homes.lua)
-	f:SetScale(0.8 * (ForeverUI.More.Get("windowSize") or 100) / 100)
+	f:SetScale(W.Scale())
 	f:SetWidth(N.width)
 	f:SetHeight(N.height)
 	for i = 1, 8 do

@@ -286,33 +286,40 @@ local function plain(bar, on)
 		f:SetAllPoints(bar)
 		bar.foreverFrame = f
 		f.lines = {}
-		for i = 1, 13 do
-			local t = f:CreateTexture(nil, "OVERLAY")
+		-- the ten parts, and over them the border of the buttons, with round ends
+		for i = 1, 9 do
+			local t = f:CreateTexture(nil, "ARTWORK")
 			t:SetTexture("Interface\\Buttons\\WHITE8X8")
-			if i > 4 then t:SetVertexColor(0, 0, 0, 0.55) else t:SetVertexColor(0.42, 0.33, 0.2, 1) end
+			t:SetVertexColor(0, 0, 0, 0.45)
 			f.lines[i] = t
+		end
+		f.rim = {}
+		for i = 1, 3 do
+			local t = f:CreateTexture(nil, "OVERLAY")
+			t:SetTexture(ART .. "pill")
+			t:SetTexCoord(i == 1 and 0 or i == 2 and 0.25 or 0.75, i == 1 and 0.25 or i == 2 and 0.75 or 1, 0, 1)
+			f.rim[i] = t
 		end
 	end
 	f:SetFrameLevel(bar:GetFrameLevel() + 2)
 	local thick = 1.3 / math.max(0.3, bar:GetEffectiveScale())
 	local l, w, h = f.lines, bar:GetWidth(), bar:GetHeight()
-	for i = 1, 4 do l[i]:ClearAllPoints() end
-	l[1]:SetPoint("BOTTOMLEFT", f, "TOPLEFT", -thick, 0)
-	l[2]:SetPoint("TOPLEFT", f, "BOTTOMLEFT", -thick, 0)
-	l[3]:SetPoint("TOPRIGHT", f, "TOPLEFT", 0, 0)
-	l[4]:SetPoint("TOPLEFT", f, "TOPRIGHT", 0, 0)
-	for i = 1, 2 do
-		l[i]:SetWidth(w + 2 * thick)
-		l[i]:SetHeight(thick)
-		l[i + 2]:SetWidth(thick)
-		l[i + 2]:SetHeight(h)
+	-- so much higher than the bar that the bar's square corners lie under its round ones
+	local high = h / 0.7
+	local out = (high - h) / 2
+	for i, t in ipairs(f.rim) do
+		t:ClearAllPoints()
+		t:SetHeight(high)
+		t:SetWidth(i == 2 and w + 2 * out - high or high / 2)
 	end
-	-- the ten parts
+	f.rim[1]:SetPoint("LEFT", f, "LEFT", -out, 0)
+	f.rim[2]:SetPoint("LEFT", f, "LEFT", high / 2 - out, 0)
+	f.rim[3]:SetPoint("RIGHT", f, "RIGHT", out, 0)
 	for i = 1, 9 do
-		l[i + 4]:ClearAllPoints()
-		l[i + 4]:SetWidth(thick)
-		l[i + 4]:SetHeight(h)
-		l[i + 4]:SetPoint("CENTER", f, "LEFT", w * i / 10, 0)
+		l[i]:ClearAllPoints()
+		l[i]:SetWidth(thick)
+		l[i]:SetHeight(h)
+		l[i]:SetPoint("CENTER", f, "LEFT", w * i / 10, 0)
 	end
 	f:Show()
 end
@@ -345,21 +352,24 @@ local function progress()
 			end
 		end
 	end
-	local h = chosen("expHeight", 10)
+	-- on their own they are slimmer
+	local apart = more and Bars.Apart() or false
+	local slim = apart and 8 or 10
+	local h = more and more.Any("expHeight") and more.Get("expHeight") or slim
 	exp:SetHeight(h)
 	size("expWidth", { exp }, h, { { "MainMenuXPBarTexture", h, 0 } })
 	if _G["ExhaustionLevelFillBar"] then _G["ExhaustionLevelFillBar"]:SetHeight(h) end
 	if more and (more.Any("repWidth", "repHeight") or rep.foreverSized) then
 		-- the client's is 8 high over the experience bar and 13 in its place
 		rep.foreverSized = true
-		h = more.Any("repHeight") and more.Get("repHeight") or math.min(10, rep:GetHeight())
+		h = more.Any("repHeight") and more.Get("repHeight") or math.min(slim, rep:GetHeight())
 		rep:SetHeight(h)
 		_G["ReputationWatchBar"]:SetHeight(h + 1)
 		size("repWidth", { rep, _G["ReputationWatchBar"] }, h, { { "ReputationXPBarTexture", h, 0 }, { "ReputationWatchBarTexture", h * 11 / 8, h / 4 } })
-	elseif rep:GetHeight() > 10 then
-		rep:SetHeight(10)
+	elseif rep:GetHeight() > slim then
+		rep:SetHeight(slim)
+		if apart then _G["ReputationWatchBar"]:SetHeight(slim + 1) end
 	end
-	local apart = more and Bars.Apart() or false
 	plain(exp, apart)
 	plain(rep, apart)
 	if more then
@@ -367,6 +377,9 @@ local function progress()
 			for _, piece in ipairs({ "MainMenuXPBarTexture", "ReputationXPBarTexture", "ReputationWatchBarTexture" }) do more.Hide(_G[piece .. i], apart) end
 		end
 	end
+	-- its words over the border
+	local words = _G["ReputationWatchBarOverlayFrame"]
+	if words and words:GetFrameLevel() < rep:GetFrameLevel() + 4 then words:SetFrameLevel(rep:GetFrameLevel() + 4) end
 	local text = _G["ReputationWatchStatusBarText"]
 	text:SetFont(ForeverUI.Kit.FONT or "Fonts\\FRIZQT__.TTF", 11, "OUTLINE")
 	text:ClearAllPoints()

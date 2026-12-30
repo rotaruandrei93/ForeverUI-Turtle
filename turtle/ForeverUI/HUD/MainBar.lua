@@ -209,7 +209,7 @@ local function rest()
 			if f then
 				f:ClearAllPoints()
 				-- (the buttons are one pixel right of the middle of their bar)
-				f:SetPoint("TOP", under, "BOTTOM", under == MainMenuBar and 1 or 0, under == MainMenuBar and -1 or -5)
+				f:SetPoint("TOP", under, "BOTTOM", under == MainMenuBar and 1 or 0, under == MainMenuBar and -2 or -6)
 				under = f
 			end
 		end
@@ -246,7 +246,7 @@ local function stand()
 	if Apart() and R.Get("below") then
 		y = 3
 		for _, name in ipairs({ "MainMenuExpBar", "ReputationWatchBar" }) do
-			if free(name) and not (name == "MainMenuExpBar" and R.Get("hideXP")) then y = y + _M.GetHeight(_G[name]) + 4 end
+			if free(name) and not (name == "MainMenuExpBar" and R.Get("hideXP")) then y = y + _M.GetHeight(_G[name]) + 5.5 end
 		end
 	end
 	if P.y ~= y then

@@ -35,9 +35,9 @@ if not FX.Plates or not (API and API.GetNamePlateForUnit) then return end
 -- The game draws every plate, and takes its clicks, in one size. It keeps it until it is closed, so what
 -- it was before has to be remembered.
 
--- The plates belong to the world, not to the interface, whose size does nothing for them: all of
--- their parts grow together here.
-local function S(v) return v * 1.2 * Get("plateScale") / 100 end
+-- The plates belong to the world, not to the interface: they are told its size. All of their parts
+-- grow together here.
+local function S(v) return v * 1.2 * ForeverUI.Scale.Plates() * Get("plateScale") / 100 end
 G.S = S
 
 local function near(a, b) return a and b and math.abs(a - b) < 0.6 end
@@ -55,11 +55,14 @@ local function sizes()
 	db.plateSet = { W, H }
 end
 local everything
-R.Add("nameplates", D["Layout"], function()
+local function whole()
 	sizes()
 	if everything then everything() end
 	if ForeverUIDB and not ForeverUIDB.noPlates then FX.Plates(true) end
-end, {
+end
+-- called when the size of the interface changes (Scale.lua)
+ForeverUI.PlateSize = whole
+R.Add("nameplates", D["Layout"], whole, {
 	{ "slider", "plateScale", D["Nameplate Size"], D["Of the bar, its texts and icons together."], 100, 50, 200, 5, "%" },
 	{ "slider", "plateWidth", D["Bar Width"], nil, 100, 60, 200, 5, "%" },
 	{ "slider", "plateHeight", D["Bar Height"], nil, 100, 60, 200, 5, "%" },

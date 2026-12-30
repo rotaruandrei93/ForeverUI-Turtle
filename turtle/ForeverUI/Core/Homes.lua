@@ -90,6 +90,9 @@ local LARGE = 0.8
 local BASE = { CharacterFrame = LARGE, InspectFrame = LARGE, TradeSkillFrame = LARGE, AuctionFrame = LARGE, BankFrame = LARGE }
 local SIZED = { "FriendsFrame", "CharacterFrame", "InspectFrame", "TradeSkillFrame", "GuildBankFrame", "LFTFrame" }
 for _, name in ipairs(waiting) do SIZED[_len(SIZED) + 1] = name end
+-- these are not windows of the game world: only kept inside the screen
+local FITTED = { OptionsFrame = true, GameMenuFrame = true }
+for name in pairs(FITTED) do SIZED[_len(SIZED) + 1] = name end
 local sized = {}
 local function resize(name)
 	local f = _G[name]
@@ -97,13 +100,19 @@ local function resize(name)
 	if not sized[name] then
 		local info = UIPanelWindows and UIPanelWindows[name]
 		sized[name] = { f:GetScale() * (BASE[name] or 1), type(info) == "table" and (info.width or _M.GetWidth(f)) or nil }
-		-- the client keeps this much room for it beside another window
-		if sized[name][2] and BASE[name] then info.width = sized[name][2] * BASE[name] + (BASE[name] > 1 and 16 or 0) end
 	end
-	local k = sized[name][1] * R.Get("windowSize") / 100
-	-- never higher than the screen
-	k = math.min(k, math.max(sized[name][1], (_M.GetHeight(UIParent) - 20) / math.max(1, _M.GetHeight(f))))
+	-- never larger than the screen
+	local W, H = ForeverUI.Scale.Size()
+	-- (the client hangs those at the left 104 of their own units below its top)
+	local info = UIPanelWindows and UIPanelWindows[name]
+	local above = type(info) == "table" and info.area ~= "center" and 104 or 20
+	local k = math.min(sized[name][1] * (FITTED[name] and 1 or R.Get("windowSize") / 100), H / math.max(1, _M.GetHeight(f) + above),
+		(W - 20) / math.max(1, _M.GetWidth(f)))
 	if math.abs(f:GetScale() - k) > 0.001 then f:SetScale(k) end
+	-- the client keeps this much room for it beside another window
+	if sized[name][2] and (BASE[name] or k ~= sized[name][1]) then
+		UIPanelWindows[name].width = sized[name][2] * (BASE[name] or 1) * k / sized[name][1]
+	end
 end
 local function resizeAll()
 	for _, name in ipairs(SIZED) do resize(name) end
@@ -111,7 +120,7 @@ local function resizeAll()
 	ForeverUI.WindowStack.refit()
 	ForeverUI.BagsScale(LARGE * R.Get("windowSize") / 100)
 	local map = ForeverUI.WorldMap
-	if map and map.window and map.window:IsShown() then WorldMapFrame:SetScale(LARGE * R.Get("windowSize") / 100) end
+	if map and map.window and map.window:IsShown() then WorldMapFrame:SetScale(map.Scale()) end
 end
 ForeverUI.WindowSize = resizeAll
 

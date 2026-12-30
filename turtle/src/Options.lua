@@ -351,7 +351,7 @@ local function general(list)
 		step = ForeverUI.Scale.step, format = percentText, release = true,
 		get = ForeverUI.Scale.Get, set = ForeverUI.Scale.Set, default = ForeverUI.Scale.standard })
 	if not _G["ForeverUI_OtherTweaks"] then
-		add(list, { kind = "slider", label = D["Action Bar Size"], tip = D["Of all action bars, the menu and the bags. They do not follow the size of the interface."],
+		add(list, { kind = "slider", label = D["Action Bar Size"], tip = D["Of all action bars, the menu and the bag bar, on top of Interface Size."],
 			min = ForeverUI.Scale.min, max = ForeverUI.Scale.max, step = ForeverUI.Scale.step, format = percentText, release = true,
 			get = ForeverUI.Scale.GetBars, set = ForeverUI.Scale.SetBars, default = ForeverUI.Scale.standard })
 	end

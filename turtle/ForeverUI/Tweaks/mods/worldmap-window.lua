@@ -29,10 +29,17 @@ end
 
 -- Keep the existing setting for the large layout and save the small layout separately.
 local function GetSavedScale()
-  local scale = ShaguTweaks_config and tonumber(ShaguTweaks_config[ScaleSetting()])
-  if not scale then return DEFAULT_SCALE end
-  if scale < MIN_SCALE then return MIN_SCALE end
-  if scale > MAX_SCALE then return MAX_SCALE end
+  local scale = ShaguTweaks_config and tonumber(ShaguTweaks_config[ScaleSetting()]) or DEFAULT_SCALE
+  if scale < MIN_SCALE then scale = MIN_SCALE end
+  if scale > MAX_SCALE then scale = MAX_SCALE end
+  -- ForeverUI: never larger than the screen, whatever the size of the interface
+  local width, height = WorldMapFrame:GetWidth(), WorldMapFrame:GetHeight()
+  if width and height and width > 0 and height > 0 then
+    -- (from the scale itself: right after a change the client still gives the height of before)
+    local high = 768 / UIParent:GetEffectiveScale()
+    local wide = high * UIParent:GetWidth() / UIParent:GetHeight()
+    scale = math.min(scale, (wide - 20) / width, (high - 20) / height)
+  end
   return scale
 end
 

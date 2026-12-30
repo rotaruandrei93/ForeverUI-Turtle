@@ -429,10 +429,25 @@ local function shift(element, dx, dy, old)
 	local k = unit(frame)
 	-- the bars in units of their own: those of the interface may change without them
 	if BARS[element.id] or element.bar then k = k / ForeverUI.Scale.Bars() end
-	local left, right, bottom, top = frame:GetLeft() * k, frame:GetRight() * k, frame:GetBottom() * k, frame:GetTop() * k
-	local bar = MIDDLE[element.id] and math.abs((left + right) / 2 - old[1] / 2) < 620
-	local x, y = share(left, right, old[1], bar) * dx, share(bottom, top, old[2]) * dy
-	if x ~= 0 or y ~= 0 then element.move((left + x) / k, (top + y) / k, (bottom + y) / k) end
+	local left, bottom = frame:GetLeft() * k, frame:GetBottom() * k
+	local wide, high = frame:GetWidth() * k, frame:GetHeight() * k
+	-- Still where the last change put it: on from the same edge and the same reckoned place, so that
+	-- it comes back to where it was when the size does
+	local fit = element.foreverFit
+	if fit and math.abs(fit.atX - left) < 1.5 and math.abs(fit.atY - bottom) < 1.5 then
+		left, bottom = fit.x, fit.y
+	else
+		local bar = MIDDLE[element.id] and math.abs(left + wide / 2 - old[1] / 2) < 620
+		fit = { shareX = share(left, left + wide, old[1], bar), shareY = share(bottom, bottom + high, old[2]),
+			-- what somebody put over an edge stays there, nothing else gets there
+			outX = left < -1 or left + wide > old[1] + 1, outY = bottom < -1 or bottom + high > old[2] + 1 }
+		element.foreverFit = fit
+	end
+	fit.x, fit.y = left + fit.shareX * dx, bottom + fit.shareY * dy
+	fit.atX, fit.atY = fit.x, fit.y
+	if not fit.outX and wide <= old[1] + dx then fit.atX = math.max(0, math.min(fit.x, old[1] + dx - wide)) end
+	if not fit.outY and high <= old[2] + dy then fit.atY = math.max(0, math.min(fit.y, old[2] + dy - high)) end
+	element.move(fit.atX / k, (fit.atY + high) / k, fit.atY / k)
 end
 
 -- Up to 3.2 the size could change without the places: rows over the main bar that are only out of
