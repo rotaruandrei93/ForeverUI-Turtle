@@ -36,7 +36,8 @@ local SCREEN_INSETS = { 0, 0, 25, 0 }
 local HEADER = { width = 100, height = 22, y = -1, margin = 30, atlas = "tooltip-compare-label" }
 
 -- UIPanelCloseButtonNoScripts, at ItemRefTooltip's TOPRIGHT (2, 2)
-local CLOSE_BUTTON = { side = 24, x = 2, y = 2 }
+-- (here inside the edge, in the room the client keeps free at the right: over the corner it cut the metal)
+local CLOSE_BUTTON = { side = 20, x = -4, y = -4 }
 
 -- client tooltip frames that are not GameTooltips
 local TOOLTIP_FRAMES = { "FriendsTooltip", "PartyMemberBuffTooltip", "SmallTextTooltip" }
@@ -201,6 +202,18 @@ end
 T.Scan()
 skinCloseButton(ItemRefCloseButton)
 hooksecurefunc("GameTooltip_ShowCompareItem", T.Compare)
+-- the client sets a price in from the lines above it
+if type(SetTooltipMoney) == "function" then
+	hooksecurefunc("SetTooltipMoney", function(tip)
+		local money = tip and tip.GetName and tip:GetName() and _G[tip:GetName() .. "MoneyFrame"]
+		if not money or not money:IsShown() then return end
+		local point, line, at, x, y = _M.GetPoint(money, 1)
+		if point == "LEFT" and at == "LEFT" and x and x > 0 then
+			money:ClearAllPoints()
+			money:SetPoint("LEFT", line, "LEFT", 0, y or 0)
+		end
+	end)
+end
 
 -- addons loaded later (Blizzard_DebugTools...) and those creating tooltips at login
 local watcher = CreateFrame("Frame")
