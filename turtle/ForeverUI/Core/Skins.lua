@@ -548,14 +548,20 @@ LIST["Outfitter"] = function()
 			thing:SetJustifyV("MIDDLE")
 		end
 	end
-	-- its tabs are as wide as the client makes them for their words, too wide for this window: here a
-	-- third of it each, held at both ends so that nothing makes them wider again
+	-- its tabs in the size of those of our windows: the window itself is a quarter larger than they are.
+	-- Held at both ends, so that the client does not make them wider again.
+	local size, left = 1 / 1.25, 8
 	for i = 1, 3 do
 		local tab = _G["OutfitterFrameTab" .. i]
-		if tab then
+		local own = tab and tab.foreverTab
+		if own then
+			own:SetScale(size)
+			local wide = S.tabWidth(own) * size
+			tab:SetHeight(32 * size)
 			tab:ClearAllPoints()
-			tab:SetPoint("TOPLEFT", f, "BOTTOMLEFT", 77 * (i - 1) + 3, 2)
-			tab:SetPoint("TOPRIGHT", f, "BOTTOMLEFT", 77 * i + 16, 2)
+			tab:SetPoint("TOPLEFT", f, "BOTTOMLEFT", left - 8 * size, 2)
+			tab:SetPoint("TOPRIGHT", f, "BOTTOMLEFT", left + wide + 8 * size, 2)
+			left = left + wide + 3 * size
 		end
 	end
 	local new = _G["OutfitterNewButton"]
