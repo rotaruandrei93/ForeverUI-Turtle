@@ -475,7 +475,7 @@ end
 
 -- Bank bag events, while the window is open
 local watcher = CreateFrame("Frame")
-_M.SetScript(watcher, "OnEvent", function(_, event, bag, slot)
+_M.SetScript(watcher, "OnEvent", function(self, event, bag)
 	if not BankFrame or not BankFrame:IsShown() then return end
 	if event == "BAG_UPDATE" and bag and bag > NUM_BAG_SLOTS then
 		local p = B.carriers[bag]
@@ -488,10 +488,18 @@ _M.SetScript(watcher, "OnEvent", function(_, event, bag, slot)
 				if b:IsShown() then updateCell(b, bag, i) end
 			end
 		end
-	elseif event == "ITEM_LOCK_CHANGED" and bag and bag > NUM_BAG_SLOTS then
-		local p = B.carriers[bag]
-		local b = p and p.cells[slot]
-		if b and b:IsShown() then updateCell(b, bag, slot) end
+	elseif event == "ITEM_LOCK_CHANGED" then
+		-- 1.12 does not say which item (what is in arg1 is left from another event): all of them,
+		-- once for the many that come together
+		_M.SetScript(self, "OnUpdate", function(self)
+			_M.SetScript(self, "OnUpdate", nil)
+			if not BankFrame:IsShown() then return end
+			for bag, p in pairs(B.carriers) do
+				for i, b in pairs(p.cells) do
+					if b:IsShown() then updateCell(b, bag, i) end
+				end
+			end
+		end)
 	elseif event == "PLAYERBANKBAGSLOTS_CHANGED" or event == "BAG_UPDATE_COOLDOWN" then
 		B.Layout()
 	end

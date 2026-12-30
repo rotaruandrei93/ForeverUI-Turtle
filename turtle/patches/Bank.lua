@@ -75,3 +75,27 @@ end
 	tabs(f)
 ====
 >>>>
+<<<<
+	elseif event == "ITEM_LOCK_CHANGED" and bag and bag > NUM_BAG_SLOTS then
+		local p = B.carriers[bag]
+		local b = p and p.cells[slot]
+		if b and b:IsShown() then updateCell(b, bag, slot) end
+====
+	elseif event == "ITEM_LOCK_CHANGED" then
+		-- 1.12 does not say which item (what is in arg1 is left from another event): all of them,
+		-- once for the many that come together
+		self:SetScript("OnUpdate", function(self)
+			self:SetScript("OnUpdate", nil)
+			if not BankFrame:IsShown() then return end
+			for bag, p in pairs(B.carriers) do
+				for i, b in pairs(p.cells) do
+					if b:IsShown() then updateCell(b, bag, i) end
+				end
+			end
+		end)
+>>>>
+<<<<
+watcher:SetScript("OnEvent", function(_, event, bag, slot)
+====
+watcher:SetScript("OnEvent", function(self, event, bag)
+>>>>
