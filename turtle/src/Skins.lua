@@ -479,14 +479,26 @@ LIST["TrinketMenu"] = function()
 end
 
 -- where it stands: in either look, as our character sheet is another than the client's
-local function outfitterPlace()
+local outfitterPlace
+function outfitterPlace()
 	local f, open, sheet = _G["OutfitterFrame"], _G["OutfitterButton"], _G["CharacterFrame"]
 	if not f then return end
-	-- its button in the strip above the statistics
+	-- its button beside the arrow that folds the statistics away. Its picture is 38 wide in a
+	-- button of 64, with 17 empty at the right: nothing of that may lie over the arrow.
 	if open then
+		local fold = sheet.foreverCollapse
 		open:ClearAllPoints()
-		open:SetPoint("TOPRIGHT", sheet, "TOPRIGHT", -4, -30)
+		if fold then
+			open:SetPoint("RIGHT", fold, "LEFT", 14, 0)
+		else
+			open:SetPoint("TOPRIGHT", sheet, "TOPRIGHT", -40, -24)
+		end
+		open:SetHitRectInsets(8, 18, 5, 5)
 		open:SetFrameLevel(sheet:GetFrameLevel() + 25)
+		if not sheet.foreverOutfitter then
+			sheet.foreverOutfitter = true
+			sheet:HookScript("OnShow", function() pcall(outfitterPlace) end)
+		end
 	end
 	-- beside our character window and its tabs (our sheet is a fifth smaller than the windows of other addons)
 	f:ClearAllPoints()
@@ -504,7 +516,11 @@ LIST["Outfitter"] = function()
 	-- its rows stood against our edge
 	local first = _G["OutfitterItem0"]
 	local point, other, otherPoint, x, y = first:GetPoint(1)
-	first:SetPoint(point, other, otherPoint, (x or 0) + 6, y or 0)
+	-- and the last of them against the button below
+	first:SetPoint(point, other, otherPoint, (x or 0) + 6, (y or 0) + 6)
+	-- their arrows stood away from the scroll bar, and that against our edge
+	local scroll = _G["OutfitterMainFrameScrollFrame"]
+	if scroll then scroll:SetWidth(219) end
 	for i = 0, 13 do
 		local row = _G["OutfitterItem" .. i]
 		local box, expand, name = _G["OutfitterItem" .. i .. "OutfitSelected"], _G["OutfitterItem" .. i .. "CategoryExpand"], _G["OutfitterItem" .. i .. "OutfitName"]
@@ -521,7 +537,7 @@ LIST["Outfitter"] = function()
 		if name and row then
 			name:ClearAllPoints()
 			name:SetPoint("LEFT", row, "LEFT", 27, 0)
-			name:SetWidth(168)
+			name:SetWidth(180)
 			name:SetJustifyV("MIDDLE")
 		end
 		local thing = _G["OutfitterItem" .. i .. "CategoryName"]
@@ -537,15 +553,15 @@ LIST["Outfitter"] = function()
 		local tab = _G["OutfitterFrameTab" .. i]
 		if tab then
 			tab:ClearAllPoints()
-			tab:SetPoint("TOPLEFT", f, "BOTTOMLEFT", 84 * (i - 1) - 6, 1)
-			tab:SetPoint("TOPRIGHT", f, "BOTTOMLEFT", 84 * i + 8, 1)
+			tab:SetPoint("TOPLEFT", f, "BOTTOMLEFT", 77 * (i - 1) + 3, 2)
+			tab:SetPoint("TOPRIGHT", f, "BOTTOMLEFT", 77 * i + 16, 2)
 		end
 	end
 	local new = _G["OutfitterNewButton"]
 	if new then
 		new:SetHeight(19)
 		new:ClearAllPoints()
-		new:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -13, 10)
+		new:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -11, 9)
 	end
 	-- the name of the outfit on the screen lay over every window
 	local plate = _G["OutfitterCurrentOutfit"]
