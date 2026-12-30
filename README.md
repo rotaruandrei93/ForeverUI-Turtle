@@ -1,3 +1,11 @@
+# ForeverUI-Turtle
+
+ForeverUI for World of Warcraft 1.12 (Turtle WoW 1.18.1). The addon is the folder [`turtle/ForeverUI`](turtle/ForeverUI); how to install and use it is in [`turtle/README.md`](turtle/README.md).
+
+It is a port of [mod-forever-ui](https://github.com/Adrestie/mod-forever-ui), which is made for 3.3.5a, under the same licence (GPL version 2). Everything outside of `turtle/` is that project; its own description follows.
+
+---
+
 # mod-forever-ui
 
 The modern World of Warcraft interface (the "camelot" client), rebuilt for a 3.3.5a client: an addon, its art, the login screens, and a small server part for the statistics.
