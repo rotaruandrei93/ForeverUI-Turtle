@@ -25,7 +25,7 @@ end
 
 local SKIN, L = "Interface\\AddOns\\ForeverUI\\art\\skin\\micro-", ForeverUI.L
 -- the art is in the lower half; from the end of the action buttons to the key ring
-local WIDTH, HEIGHT, LEFT, ROOM, BOTTOM = 27, 52, 515.5, 270, 3.2
+local WIDTH, HEIGHT, LEFT, ROOM, BOTTOM = 27, 52, 515.5, 262, 3.2
 
 local function create(name, art, text, binding, click, open)
 	local b = CreateFrame("Button", "ForeverUI" .. name .. "MicroButton", MainMenuBarArtFrame)
@@ -81,6 +81,11 @@ for _, b in ipairs(ORDER) do
 		light:SetTexture(SKIN .. "hover")
 		light:SetBlendMode("ADD")
 	end
+end
+
+if KeyRingButton and KeyRingButton:GetHighlightTexture() then
+	KeyRingButton:GetHighlightTexture():SetTexture("Interface\\AddOns\\ForeverUI\\art\\skin\\keyring-hover")
+	KeyRingButton:GetHighlightTexture():SetBlendMode("ADD")
 end
 
 -- key of the option, name
@@ -146,6 +151,11 @@ function M.Place()
 		for i = 1, math.floor(#there / 2) do there[i], there[#there + 1 - i] = there[#there + 1 - i], there[i] end
 	end
 	M.last = there[#there] or HelpMicroButton
+	-- in the middle between the menu and the bags; the client has it close to them
+	if KeyRingButton then
+		KeyRingButton:ClearAllPoints()
+		KeyRingButton:SetPoint("RIGHT", CharacterBag3Slot, "LEFT", -10.5, 1)
+	end
 	-- a button the client hides (talents before level 10) leaves no hole
 	local step = math.min(more and more.Get("menuStep") or 28, (ROOM - WIDTH) / math.max(1, #there - 1))
 	local x = LEFT + (ROOM - WIDTH - step * (#there - 1)) / 2

@@ -38,7 +38,22 @@ local function targetsName()
 	name:SetHeight(11)
 	name:SetJustifyH("LEFT")
 	name:ClearAllPoints()
-	name:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", 1, -4)
+	name:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", _G["ForeverUI"].UnitLook.On() and 4.3 or 1, -4)
+end
+
+-- The small frames: the client's bars begin beside its wider ring, which left a black gap at this one, and
+-- end past the cut corner. left, lower: where the two begin, under the ring; right: where they end.
+local places = {}
+local function small(name, frame, on, left, lower, right)
+	for i, bar in ipairs({ _G[name .. "HealthBar"], _G[name .. "ManaBar"] }) do
+		if not places[bar] then
+			local _, _, _, _, y = _M.GetPoint(bar, 1)
+			places[bar] = frame:GetTop() and bar:GetTop() and bar:GetTop() - frame:GetTop() or y
+		end
+		local x = i == 1 and left or lower
+		size(bar, on, right - x, sizes[bar] and sizes[bar][2] or _M.GetHeight(bar))
+		P.Move(bar, on, "TOPLEFT", frame, "TOPLEFT", x, places[bar])
+	end
 end
 
 local was = false
@@ -85,6 +100,9 @@ function O.Apply()
 		P.Move(_G["PlayerFrame" .. bar .. "BarText"], on, "CENTER", _G["PlayerFrame" .. bar .. "Bar"], "CENTER", 0, 0)
 	end
 	targetsName()
+	if TargetofTargetFrame then small("TargetofTarget", TargetofTargetFrame, on, 41.7, 41.7, 89.5) end
+	small("PetFrame", PetFrame, on, 40.2, 38.4, 113.5)
+	for i = 1, 4 do small("PartyMemberFrame" .. i, _G["PartyMemberFrame" .. i], on, 39, 41.2, 115.5) end
 	local light = ForeverUI.Effects.light
 	if light and not P.On() then _M.SetTexture(light, X.SKIN .. (on and "modern-status" or "status")) end
 end

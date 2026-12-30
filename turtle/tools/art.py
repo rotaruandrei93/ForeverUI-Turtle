@@ -57,7 +57,8 @@ def pot(n):
 
 def referenced(out):
     """(paths, prefixes) named by the Lua files, lower case, below art\\"""
-    text = "\n".join(open(os.path.join(out, f), encoding="utf-8").read() for f in sorted(os.listdir(out)) if f.endswith(".lua"))
+    text = "\n".join(open(os.path.join(d, f), encoding="utf-8").read() for d, _, names in sorted(os.walk(out)) for f in sorted(names)
+                     if f.endswith(".lua") and "Tweaks" not in d)
     text = re.sub(r'"[ \t]*\.\.[ \t]*(?:SEP|string\.char\(92\))[ \t]*(?:\.\.[ \t]*")?', "\\\\\\\\", text)
     names = set(re.findall(r'(?i)Interface\\\\AddOns\\\\ForeverUI\\\\art\\\\([^"\n]*)', text))
     return {n.replace("\\\\", "/").lower() for n in names}

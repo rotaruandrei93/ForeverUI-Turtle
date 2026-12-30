@@ -14,7 +14,7 @@ Z = 2
 class Atlas:
     def __init__(self, src, out):
         self.src, self.entries, self.sheets = src, {}, {}
-        for f in sorted(glob.glob(os.path.join(out, "UIAtlas_0*.lua"))):
+        for f in sorted(glob.glob(os.path.join(out, "Atlas", "UIAtlas_0*.lua"))):
             t = open(f, encoding="utf-8").read()
             s = {int(a): b.replace("\\\\", "/") for a, b in
                  re.findall(r'\[(\d+)\] = "Interface\\\\AddOns\\\\ForeverUI\\\\art\\\\([^"]+)"', t)}
@@ -206,11 +206,7 @@ def modern_small(A, ring, right, rows, r):
     left = ring[0] + r + 3
     warp(im, piece, [(46, left - 3), (50, left + 1), (111, right - 3), (120, right + 6)],
          [(15, a - 3.5), (19, a), (27, b), (30, c), (35, d), (41, d + 6)])
-    # the client's bars begin a little beside the ring
-    ground = canvas(128, 64)
-    for top, bottom in rows:
-        ImageDraw.Draw(ground).rectangle([ring[0] * Z, top * Z, (ring[0] + r + 6) * Z, bottom * Z - 1], fill=(12, 10, 9, 255))
-    im = Image.alpha_composite(ground, im)
+    # (the client's bars begin a little beside the ring: src/Modern.lua lets them go on under it)
     k = r / 17.5
     round_ring = canvas(128, 64)
     put(round_ring, piece.crop((0, 0, 50, 50)), ring[0] - 25 * k, ring[1] - 24 * k, 50 * k, 50 * k)
@@ -242,7 +238,7 @@ def bar(A, keyring):
     put(im, dark, 0, 0, 1024, 8)
     put(im, dark, 3, 0, 1018, 43)
     # under the menu: stone, and a little of the world through it, as in Forever
-    x1, x2 = (512, 789) if keyring else (512, 808)
+    x1, x2 = (512, 781) if keyring else (512, 808)
     rock = A.file("framegeneral/ui-background-rock").convert("L").crop((0, 0, int((x2 - x1) * 1.8), 77))
     low, high = rock.getextrema()
     grain = rock.point(lambda v: int(255 * (v - low) / max(1, high - low)))
@@ -252,7 +248,7 @@ def bar(A, keyring):
     put(im, stone, x1 + 2, 2, x2 - x1 - 4, 40)
     # the menu has one ground from the last action button to the key ring, or to the bags
     # (the key ring's button brings its own frame: one of the bar around it made two)
-    parts = [(0, 512), (512, 791), (808, 1024)] if keyring else [(0, 512), (512, 808), (806, 1024)]
+    parts = [(0, 512), (512, 783), (808, 1024)] if keyring else [(0, 512), (512, 808), (806, 1024)]
     for a, b in parts:
         nine(im, frame, a, 0, b - a, 43, 24, 9)
     for i in range(12):
@@ -390,9 +386,22 @@ def keyring(A, down):
     key = A("ui-hud-actionbar-keyring-small-c60-2x")
     if down:
         key = Image.blend(key, Image.new("RGBA", key.size, (0, 0, 0, 255)), 0.35)
-    put(im, key, 1.5, 1.5, 15, 36)
-    put(im, A("ui-hud-actionbar-iconframe-small-c60-2x"), 0, 0, 18, 39)
+    # in the frame of the menu's buttons: its own was a thin dark line, hardly seen on the bar
+    bg = A("ui-hud-micromenu-buttonbg-%s-c60-2x" % ("down" if down else "up"))
+    box = bg.getchannel("A").point(lambda v: 255 if v > 60 else 0).getbbox()
+    bg = bg.crop(box)
+    k = 27 / bg.width
+    warp(im, bg, [(0, 0), (8 / k, 6.5), (bg.width - 8 / k, 11.5), (bg.width, 18)],
+         [(0, 0), (8 / k, 6.5), (bg.height - 8 / k, 32.5), (bg.height, 39)])
+    put(im, key, 3, 4.5, 12, 30)
     return im
+
+
+def keyring_light(A):
+    """under the mouse: the light of the menu's buttons in the size of the key ring"""
+    im = keyring(A, False)
+    a = im.getchannel("A")
+    return Image.merge("RGBA", (*im.convert("RGB").point(lambda v: v * 6 // 10).split(), a))
 
 
 def end_cap(A, name):
@@ -538,6 +547,7 @@ def make(src, out, dst):
         "wyvern": end_cap(A, "ui-hud-actionbar-wyvern-left-c60-2x"),
         "keyring-up": keyring(A, False),
         "keyring-down": keyring(A, True),
+        "keyring-hover": keyring_light(A),
         "minimap": minimap(A),
         "tracking": tracking(A),
         "cast": cast_border(A),
