@@ -95,18 +95,61 @@ local function place(frame, scale)
 	local w, h = frame:GetWidth() * scale, frame:GetHeight() * scale
 	local right = math.max(math.min(w, W), math.min(W, p[1]))
 	local bottom = math.max(0, math.min(math.max(0, H - h), p[2]))
+	frame.foreverBox = { right / scale - frame:GetWidth(), bottom / scale, right / scale, bottom / scale + frame:GetHeight() }
 	frame:ClearAllPoints()
 	frame:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMLEFT", right / scale, bottom / scale)
 	return true
 end
 -- of the open bags those that are still to be stacked
+local placed = {}
 function B.Placed(list, scale)
 	local rest = {}
 	for _, f in ipairs(list) do
 		B.Bare(f)
-		if not f.foreverMoving and not place(f, scale) then rest[#rest + 1] = f end
+		f.foreverBox = nil
+		if not f.foreverMoving and not place(f, scale) then
+			-- the backpack first, whatever was opened before it: it is the widest
+			if f:GetID() == 0 then table.insert(rest, 1, f) else rest[#rest + 1] = f end
+		end
 	end
+	placed = list
 	return rest
+end
+-- From the lower right corner upwards, then in columns to the left; around those that were dragged.
+-- All in units of the bags: x from the right end of the screen, y from its bottom.
+function B.Pile(list, scale, x, y, top, gap)
+	local W, boxes = UIParent:GetWidth() / scale, {}
+	for _, f in ipairs(placed) do
+		if f.foreverBox then boxes[#boxes + 1] = f.foreverBox end
+	end
+	local bottom, wide = y, 0
+	for _, f in ipairs(list) do
+		local w, h = f:GetWidth(), f:GetHeight()
+		for try = 1, 30 do
+			local hit
+			for _, b in ipairs(boxes) do
+				if W - x > b[1] and W - x - w < b[3] and y < b[4] and y + h > b[2] then hit = b break end
+			end
+			if hit then
+				y = hit[4] + gap
+				wide = math.max(wide, W - x - hit[1])
+			end
+			if y + h > top and (y > bottom or hit) then
+				-- a new column, unless the screen ends there
+				if W - x - math.max(wide, 1) - gap - w < 0 then
+					y = bottom
+					break
+				end
+				x, y, wide = x + math.max(wide, 1) + gap, bottom, 0
+			elseif not hit then
+				break
+			end
+		end
+		f:SetScale(scale)
+		f:ClearAllPoints()
+		f:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -x, y)
+		y, wide = y + h + gap, math.max(wide, w)
+	end
 end
 for i = 1, NUM_CONTAINER_FRAMES do
 	local f = _G["ContainerFrame" .. i]

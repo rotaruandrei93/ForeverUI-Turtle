@@ -268,6 +268,7 @@ local function updateHealth(f)
 		local c = className and RAID_CLASS_COLORS[className]
 		if c then f.health:SetVertexColor(c.r, c.g, c.b) else f.health:SetVertexColor(0, 1, 0) end
 	end
+	if R.Healing then R.Healing(f, connected) end
 	-- CompactUnitFrame_UpdateStatusText
 	if not connected then
 		f.status:SetText(PLAYER_OFFLINE)
@@ -368,7 +369,8 @@ local function updateRank(f)
 end
 
 local function updateThreat(f)
-	local status = UnitThreatSituation(f.display)
+	-- 1.12 tells no threat: who is the target of what the group fights (RaidExtras.lua)
+	local status = R.Aggro and R.Aggro(f.display) and 3 or nil
 	if status and status > 0 then
 		applyTint(f.threat, GetThreatStatusColor(status))
 		showRegion(f.threat, true)
@@ -399,7 +401,7 @@ local function updateAuras(f)
 	for i = 1, 40 do
 		local name, _, _, _, type = UnitDebuff(u, i)
 		if not name then break end
-		if type and P.borders[type] and not types[type] then
+		if type and P.borders[type] and not types[type] and not R.noDispels then
 			types[type] = true
 			types[_len(types) + 1] = type
 			first = first or type
@@ -416,6 +418,8 @@ local function updateAuras(f)
 		local c = DebuffTypeColor[first] or DebuffTypeColor["none"]
 		applyTint({ f.overlay.background, f.overlay.gradient }, c.r, c.g, c.b)
 		applyTint(f.overlay.edge, c.r, c.g, c.b)
+		-- 1.12 keeps one alpha per texture, and a color makes it whole again
+		f.overlay.background:SetAlpha(0.2)
 		f.overlay:Show()
 	else
 		f.overlay:Hide()
@@ -432,12 +436,12 @@ local function updateAuras(f)
 	-- player-castable buffs
 	for k, a in ipairs(f.buffs) do
 		local name, _, icon, stack, _, duration, finish = UnitBuff(u, k, "PLAYER")
-		if name then applyAura(a, icon, stack, duration, finish) else a:Hide() end
+		if name and not R.noBuffs then applyAura(a, icon, stack, duration, finish) else a:Hide() end
 	end
 	-- debuffs, from BOTTOMLEFT rightwards
 	for k, a in ipairs(f.debuffs) do
 		local name, _, icon, stack, type, duration, finish = UnitDebuff(u, k)
-		if name then
+		if name and not R.noDebuffs then
 			ForeverUI.SetAtlas(a.border, "ui-debuff-border-" .. (P.borders[type or ""] or "default") .. "-noicon", true)
 			applyAura(a, icon, stack, duration, finish)
 		else
@@ -576,6 +580,7 @@ local function usedGroups()
 		local _, _, group = GetRaidRosterInfo(i)
 		if group then inUse[group] = true end
 	end
+	if ForeverUI.PartyAsRaid and (GetNumRaidMembers() or 0) == 0 then inUse[1] = true end
 	return inUse
 end
 
@@ -608,7 +613,7 @@ end
 function R.updateTitles()
 	local inUse = usedGroups()
 	for g = 1, P.groups do
-		if inUse[g] then R.titles[g]:Show() else R.titles[g]:Hide() end
+		if inUse[g] and not R.noTitles then R.titles[g]:Show() else R.titles[g]:Hide() end
 	end
 end
 
@@ -710,6 +715,8 @@ _M.SetScript(timer, "OnUpdate", function(self, elapsed)
 	end
 end)
 R.timer = timer
+-- for RaidExtras.lua
+R.P, R.updateThreat, R.updateHealth = P, updateThreat, updateHealth
 
 ForeverUI.OutOfCombat(function()
 	createButtons()

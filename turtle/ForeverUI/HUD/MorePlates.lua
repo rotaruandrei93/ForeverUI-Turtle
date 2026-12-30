@@ -36,6 +36,11 @@ if not FX.Plates or not (API and API.GetNamePlateForUnit) then return end
 -- The game draws every plate, and takes its clicks, in one size. It keeps it until it is closed, so what
 -- it was before has to be remembered.
 
+-- The plates belong to the world, not to the interface, whose size does nothing for them: all of
+-- their parts grow together here.
+local function S(v) return v * 1.2 * Get("plateScale") / 100 end
+G.S = S
+
 local function near(a, b) return a and b and math.abs(a - b) < 0.6 end
 local function sizes()
 	if not API.SetNamePlateSize or not API.GetNamePlateSize then return end
@@ -44,16 +49,22 @@ local function sizes()
 	if not w or w <= 0 then return end
 	local mine = db.plateSet
 	if not (mine and near(w, mine[1]) and near(h, mine[2]) and db.plateBase) then db.plateBase = { w, h } end
-	local W, H = db.plateBase[1] * Get("plateWidth") / 100, db.plateBase[2] * Get("plateHeight") / 100
+	local W, H = S(db.plateBase[1]) * Get("plateWidth") / 100, S(db.plateBase[2]) * Get("plateHeight") / 100
 	if near(W, w) and near(H, h) then return end
 	API.SetNamePlateSize(W, H)
 	W, H = API.GetNamePlateSize()
 	db.plateSet = { W, H }
 end
-R.Add("nameplates", D["Layout"], sizes, {
+local everything
+R.Add("nameplates", D["Layout"], function()
+	sizes()
+	if everything then everything() end
+	if ForeverUIDB and not ForeverUIDB.noPlates then FX.Plates(true) end
+end, {
+	{ "slider", "plateScale", D["Nameplate Size"], D["Of the bar, its texts and icons together."], 100, 50, 200, 5, "%" },
 	{ "slider", "plateWidth", D["Bar Width"], nil, 100, 60, 200, 5, "%" },
 	{ "slider", "plateHeight", D["Bar Height"], nil, 100, 60, 200, 5, "%" },
-}, function() return API.SetNamePlateSize ~= nil end)
+})
 
 -- ------------------------------------------------------------------- What is known about a unit
 
@@ -198,7 +209,7 @@ end
 local function auras(d, plate, unit, enemy, target)
 	local shown = 0
 	if Get("plateAuras") and enemy and (target or not Get("plateAurasTarget")) then
-		local size, most, now = Get("plateAuraSize"), Get("plateAuraCount"), GetTime()
+		local size, most, now = S(Get("plateAuraSize")), Get("plateAuraCount"), GetTime()
 		local filter = Get("plateAurasMine") and "HARMFUL|PLAYER" or "HARMFUL"
 		for i = 1, 16 do
 			if shown >= most then break end
@@ -306,10 +317,14 @@ local function refresh(plate, unit)
 		d.tinted = nil
 		plate.name:SetTextColor(1, 1, 1)
 	end
-	local size = Get("plateNameSize")
-	if (R.Any("plateNameSize") or d.sized) and d.sized ~= size then
+	local size = S(Get("plateNameSize"))
+	if d.sized ~= size then
 		d.sized = size
 		plate.name:SetFont(K.FONT, size)
+	end
+	if d.grown ~= S(1) then
+		d.grown = S(1)
+		for _, fs in ipairs({ d.health, d.second }) do fs:SetFont(K.FONT, S(9), "OUTLINE") end
 	end
 
 	-- elite and rare, by the level
@@ -349,19 +364,19 @@ local function refresh(plate, unit)
 	local power = Get("platePower") and not bare and (player or not Get("platePowerPlayers")) and (UnitManaMax(unit) or 0) > 0
 	if power then
 		local c = _G["ManaBarColor"][UnitPowerType(unit) or 0] or _G["ManaBarColor"][0]
-		d.power:SetHeight(Get("platePowerHeight"))
+		d.power:SetHeight(S(Get("platePowerHeight")))
 		d.power:SetMinMaxValues(0, UnitManaMax(unit))
 		d.power:SetValue(UnitMana(unit) or 0)
 		d.power:SetStatusBarColor(c.r, c.g, c.b)
 	end
 	X.Shown(d.power, power)
-	d.below = power and Get("platePowerHeight") + 6 or 0
+	d.below = power and S(Get("platePowerHeight")) + 6 or 0
 
 	-- the target
 	local arrows = target and Get("plateArrows") and not bare
 	for _, t in ipairs({ d.left, d.right }) do
-		t:SetWidth(18)
-		t:SetHeight(18)
+		t:SetWidth(S(18))
+		t:SetHeight(S(18))
 		X.Shown(t, arrows)
 	end
 	-- outside of the level where there is one
@@ -382,25 +397,24 @@ local function refresh(plate, unit)
 	-- icons
 	if totemIcon then
 		_M.SetTexture(d.icon, totemIcon)
-		d.icon:SetWidth(Get("plateTotemSize"))
-		d.icon:SetHeight(Get("plateTotemSize"))
+		d.icon:SetWidth(S(Get("plateTotemSize")))
+		d.icon:SetHeight(S(Get("plateTotemSize")))
 	end
 	X.Shown(d.icon, totemIcon)
 	local quest = Get("plateQuest") and not player and not bare and sought(name)
 	if quest then
-		d.quest:SetWidth(Get("plateQuestSize"))
-		d.quest:SetHeight(Get("plateQuestSize"))
+		d.quest:SetWidth(S(Get("plateQuestSize")))
+		d.quest:SetHeight(S(Get("plateQuestSize")))
 	end
 	X.Shown(d.quest, quest)
-	if plate.raidicon and (R.Any("plateRaidSize") or d.raidSized) then
-		d.raidSized = true
-		plate.raidicon:SetWidth(Get("plateRaidSize"))
-		plate.raidicon:SetHeight(Get("plateRaidSize"))
+	if plate.raidicon then
+		plate.raidicon:SetWidth(S(Get("plateRaidSize")))
+		plate.raidicon:SetHeight(S(Get("plateRaidSize")))
 	end
 	auras(d, plate, unit, enemy and not bare, target)
 end
 
-local function everything()
+everything = function()
 	local seen = {}
 	for i = 1, 60 do
 		local unit = tokens[i]

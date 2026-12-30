@@ -24,18 +24,40 @@ local function unit(frame) return _M.GetEffectiveScale(frame) / _M.GetEffectiveS
 C.ElementScale = C.ElementScale or {}
 -- The size of a frame, as a share of the one it has. saved(): its corner in its own units, or nil;
 -- that corner stays where it is on the screen. Offsets of its default place stay the same too.
-local function sizing(frame, key, saved, apply)
+-- own: a bar that hangs on the screen itself, with the size of the bars instead of the interface's
+local rescale, factor = {}, ForeverUI.Scale.Bars()
+local function sizing(frame, key, saved, apply, own)
 	local base = frame:GetScale()
 	local sizes = C.ElementScale
-	frame:SetScale(base * (sizes[key] or 1))
+	local function size() frame:SetScale(base * (own and factor or 1) * (sizes[key] or 1)) end
+	size()
+	if own then
+		rescale[_len(rescale) + 1] = function()
+			size()
+			apply()
+		end
+	end
 	return { get = function() return sizes[key] or 1 end, set = function(v)
 		local p, k = saved(), (sizes[key] or 1) / v
 		if p then p[1], p[2] = p[1] * k, p[2] * k end
 		sizes[key] = v ~= 1 and v or nil
-		frame:SetScale(base * v)
+		size()
 		apply()
 		ForeverUI_Settle()
 	end }
+end
+
+-- Called whenever one of the two sizes may have changed
+function ForeverUI.BarScale()
+	local now = ForeverUI.Scale.Bars()
+	if math.abs(now - factor) < 0.001 then return end
+	factor = now
+	for _, fn in ipairs(rescale) do fn() end
+	if ForeverUI.MainBar then
+		ForeverUI.MainBar.y = nil
+		ForeverUI.MainBar.Apply()
+	end
+	ForeverUI_Settle()
 end
 
 -- ------------------------------------------------------------------- One frame, one saved corner
@@ -80,7 +102,7 @@ local function hold(frame, store, key, label, o)
 			if o.after then o.after() end
 		end,
 		done = o.after }
-	if o.sizes then element.scale = sizing(frame, key, function() return saved[key] end, apply) end
+	if o.sizes then element.scale = sizing(frame, key, function() return saved[key] end, apply, o.bar and frame:GetParent() == UIParent) end
 	for _, field in ipairs({ "shown", "parts", "usable", "start" }) do element[field] = o[field] end
 	ForeverUI_Movable(key, element)
 	return element
@@ -124,6 +146,7 @@ local function bar(name, label, prefix, count, o)
 	local frame = _G[name]
 	if not frame then return end
 	o = o or {}
+	o.bar = true
 	o.start = function() pinOthers(frame) end
 	o.after = relayout
 	if prefix then
@@ -143,7 +166,7 @@ local function bar(name, label, prefix, count, o)
 		return frame:IsVisible() or (hover and hover.enabled)
 	end
 	bars[_len(bars) + 1] = hold(frame, "ActionBarPositions", name, label, o)
-	bars[_len(bars)].progress = o.progress
+	bars[_len(bars)].progress, bars[_len(bars)].bar = o.progress, true
 end
 
 local T = _G["ShaguTweaks"] and ShaguTweaks.T
@@ -397,6 +420,7 @@ local MIDDLE = {}
 for _, id in ipairs({ "MainMenuBar", "MultiBarBottomLeft", "MultiBarBottomRight", "ShapeshiftBarFrame", "PetActionBarFrame",
 	"MainMenuExpBar", "ReputationWatchBar", "eagleleft", "eagleright", "castbar", "ForeverUIGCD" }) do MIDDLE[id] = true end
 
+local BARS = { eagleleft = true, eagleright = true, ForeverUIMenuPanel = true, ForeverUIBagPanel = true }
 local function shift(element, dx, dy, old)
 	local frame = ForeverUI_FrameOf(element)
 	if not frame or not frame:GetLeft() or not frame:GetTop() then return end
@@ -404,6 +428,8 @@ local function shift(element, dx, dy, old)
 	local _, relative, corner = _M.GetPoint(frame, 1)
 	if corner ~= "BOTTOMLEFT" or not (relative == UIParent or relative == "UIParent" or relative == nil) then return end
 	local k = unit(frame)
+	-- the bars in units of their own: those of the interface may change without them
+	if BARS[element.id] or element.bar then k = k / ForeverUI.Scale.Bars() end
 	local left, right, bottom, top = frame:GetLeft() * k, frame:GetRight() * k, frame:GetBottom() * k, frame:GetTop() * k
 	local bar = MIDDLE[element.id] and math.abs((left + right) / 2 - old[1] / 2) < 620
 	local x, y = share(left, right, old[1], bar) * dx, share(bottom, top, old[2]) * dy
@@ -436,12 +462,24 @@ _M.SetScript(fitter, "OnUpdate", function(self, elapsed)
 	local first = not C.PositionScreen
 	local old = C.PositionScreen or ForeverUI.Scale.before or { W, H }
 	C.PositionScreen = { W, H }
-	if math.abs(W - old[1]) > 1 or math.abs(H - old[2]) > 1 then
-		for _, id in ipairs(ForeverUI_Movables.order) do
+	-- the same for the bars, whose units are others
+	local f = ForeverUI.Scale.Bars()
+	local BW, BH = W / f, H / f
+	local before = C.PositionBars or old
+	C.PositionBars = { BW, BH }
+	local moved = math.abs(W - old[1]) > 1 or math.abs(H - old[2]) > 1
+	local bars = math.abs(BW - before[1]) > 1 or math.abs(BH - before[2]) > 1
+	if moved or bars then
+		for _, id in ipairs(ForeverUI_Movables.order) do local id = id;
 			local element = ForeverUI_Movables.byID[id]
 			-- one that fails must not keep the others from their place
 			local ok, message = pcall(function()
-				if element.moved() then shift(element, W - old[1], H - old[2], old) end
+				if not element.moved() then return end
+				if BARS[id] or element.bar then
+					if bars then shift(element, BW - before[1], BH - before[2], before) end
+				elseif moved then
+					shift(element, W - old[1], H - old[2], old)
+				end
 			end)
 			if not ok and not element.foreverOdd then
 				element.foreverOdd = true

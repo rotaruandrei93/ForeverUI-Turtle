@@ -46,7 +46,7 @@ local function place(p)
 	f:SetParent(UIParent)
 	f:SetFrameStrata("MEDIUM")
 	f:SetFrameLevel(2)
-	f:SetScale(sizes[id] or 1)
+	f:SetScale((sizes[id] or 1) * ForeverUI.Scale.Bars())
 	if places[id] then
 		f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", places[id][1], places[id][2])
 	else
@@ -234,7 +234,7 @@ function P.Corner()
 	local high = 0
 	if not Apart() then return high end
 	for _, p in ipairs(panels) do
-		if not places[p.id] and p.frame:IsShown() then high = math.max(high, (p.home[2] + 43) * (sizes[p.id] or 1)) end
+		if not places[p.id] and p.frame:IsShown() then high = math.max(high, (p.home[2] + 43) * (sizes[p.id] or 1) * ForeverUI.Scale.Bars()) end
 	end
 	return high
 end

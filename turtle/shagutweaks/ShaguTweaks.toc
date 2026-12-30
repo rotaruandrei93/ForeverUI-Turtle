@@ -72,6 +72,8 @@ mods\unitframes-player-auras-list-window.lua
 mods\social-colors.lua
 mods\item-colors.lua
 mods\auto-stance.lua
+mods\auto-dismount.lua
+mods\bag-item-click.lua
 mods\tooltip-details.lua
 mods\tooltip-icons.lua
 mods\error-messages.lua

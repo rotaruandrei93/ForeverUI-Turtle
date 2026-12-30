@@ -320,6 +320,11 @@ local function general(list)
 	add(list, { kind = "slider", label = T.scale, tip = T.scaleTip, min = ForeverUI.Scale.min, max = ForeverUI.Scale.max,
 		step = ForeverUI.Scale.step, format = percentText, release = true,
 		get = ForeverUI.Scale.Get, set = ForeverUI.Scale.Set, default = ForeverUI.Scale.standard })
+	if not _G["ForeverUI_OtherTweaks"] then
+		add(list, { kind = "slider", label = D["Action Bar Size"], tip = D["Of all action bars, the menu and the bags. They do not follow the size of the interface."],
+			min = ForeverUI.Scale.min, max = ForeverUI.Scale.max, step = ForeverUI.Scale.step, format = percentText, release = true,
+			get = ForeverUI.Scale.GetBars, set = ForeverUI.Scale.SetBars, default = ForeverUI.Scale.standard })
+	end
 	add(list, { kind = "slider", label = D["Settings Window"], min = 60, max = 150, step = 5, format = percentText, release = true,
 		get = function() return db().optionsScale or 100 end, set = function(v)
 			db().optionsScale = v ~= 100 and v or nil
@@ -492,6 +497,8 @@ local FRAMES = {
 		section(list, D["Party"])
 		wish(list, "partyBuffs", "partyBuffs", ForeverUI.UnitExtras.PartyBuffs)
 		for i = 1, 4 do size(list, "PartyMemberFrame" .. i) end
+	end },
+	{ id = "raid", name = D["Raid"], build = function(list)
 		section(list, D["Raid Frames"])
 		size(list, "raidframe", D["Scale"])
 	end },

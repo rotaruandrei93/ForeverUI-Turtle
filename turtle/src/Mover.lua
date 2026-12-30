@@ -17,7 +17,6 @@ ForeverUI.Mover = V
 local GAP = ForeverUI_GAP      -- between two bars side by side
 local REACH = 7                -- how near an edge takes hold
 local GRID = 32
-local GOLD, IDLE = { 1, 0.82, 0 }, { 0.62, 0.52, 0.32 }
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 
 local veils, stage, guides, banner = {}, nil, {}, nil
@@ -120,26 +119,78 @@ end
 
 -- ------------------------------------------------------------------- Outlines
 
+-- WoW Forever's: light blue, brighter under the mouse, yellow what is being moved
+local LINE = 8                 -- its line runs in the middle of the 16 pixels of each piece
+local function dressed(veil, look)
+	local set = CreateFrame("Frame", nil, veil)
+	set:SetAllPoints(veil)
+	set:SetFrameLevel(veil:GetFrameLevel())
+	local name = "editmode-actionbar-" .. look .. "-nineslice-"
+	local function piece(atlas, layer)
+		local t = set:CreateTexture(nil, layer)
+		ForeverUI.SetAtlas(t, atlas)
+		return t
+	end
+	set.corners, set.edges = {}, {}
+	set.ground = piece(name .. "center", "BACKGROUND")
+	set.ground:SetPoint("TOPLEFT", set, "TOPLEFT", 1, -1)
+	set.ground:SetPoint("BOTTOMRIGHT", set, "BOTTOMRIGHT", -1, 1)
+	for i, point in ipairs({ "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }) do
+		local t = piece(name .. "corner", "BORDER")
+		local a, b, c, d = 0.03125, 0.53125, look == "selected" and 0.355469 or 0.285156, look == "selected" and 0.417969 or 0.347656
+		if i == 2 or i == 4 then a, b = b, a end
+		if i > 2 then c, d = d, c end
+		t:SetTexCoord(a, b, c, d)
+		t:SetPoint(point, set, point, (i == 2 or i == 4) and LINE or -LINE, i > 2 and -LINE or LINE)
+		set.corners[i] = t
+	end
+	local tl, tr, bl, br = set.corners[1], set.corners[2], set.corners[3], set.corners[4]
+	for i, e in ipairs({ { "_", "edgetop", tl, tr }, { "_", "edgebottom", bl, br }, { "!", "edgeleft", tl, bl }, { "!", "edgeright", tr, br } }) do
+		local t = piece(e[1] .. name .. e[2], "BORDER")
+		if i < 3 then
+			t:SetPoint("TOPLEFT", e[3], "TOPRIGHT", 0, 0)
+			t:SetPoint("BOTTOMRIGHT", e[4], "BOTTOMLEFT", 0, 0)
+		else
+			t:SetPoint("TOPLEFT", e[3], "BOTTOMLEFT", 0, 0)
+			t:SetPoint("BOTTOMRIGHT", e[4], "TOPRIGHT", 0, 0)
+		end
+		set.edges[i] = t
+	end
+	return set
+end
+-- the corners of something low meet in its middle
+local function fitted(set, w, h)
+	local size = math.min(16, w, h)
+	if set.size == size then return end
+	set.size = size
+	for _, t in ipairs(set.corners) do
+		t:SetWidth(size)
+		t:SetHeight(size)
+	end
+end
+
 local function paint(veil)
 	local active = drag and drag.veil == veil
 	local on = active or veil.over
-	Motion.Go(veil, "tone", on and 1 or 0, 0.12, function(v, p)
-		local c = Motion.Between(IDLE, GOLD, p)
-		v:SetBackdropColor(0.05 + 0.13 * p, 0.05 + 0.09 * p, 0.06, 0.55 + 0.15 * p)
-		v:SetBackdropBorderColor(c[1], c[2], c[3], 1)
-	end)
+	if active and not veil.chosen then
+		veil.chosen = dressed(veil, "selected")
+	end
+	if veil.chosen then
+		fitted(veil.chosen, veil:GetWidth(), veil:GetHeight())
+		if active then veil.chosen:Show() else veil.chosen:Hide() end
+	end
+	if active then veil.look:Hide() else veil.look:Show() end
+	fitted(veil.look, veil:GetWidth(), veil:GetHeight())
+	Motion.Go(veil, "tone", on and 1 or 0, 0.12, function(v, p) v.look.ground:SetAlpha(0.75 + 0.6 * p > 1 and 1 or 0.75 + 0.6 * p) end)
 	local element = veil.element
 	local text = element.label
 	if element.scale and on and element.scale.get() ~= 1 then text = text .. "  " .. math.floor(element.scale.get() * 100 + 0.5) .. "%" end
 	veil.text:SetText(text)
-	-- a name wider than its element goes on several lines, or only shows under the mouse
+	-- the name only shows under the mouse; one wider than its element goes on several lines
 	local wide = veil:GetWidth()
-	local fits = ForeverUI.Kit.Measure(text, 10) < wide + 8
-	local tall = not fits and veil:GetHeight() > 60
+	local tall = ForeverUI.Kit.Measure(text, 12) >= wide + 8 and veil:GetHeight() > 60
 	veil.text:SetWidth(tall and wide or 0)
-	fits = fits or tall
-	veil.text:SetAlpha((on or fits) and 1 or 0)
-	if on or element.moved() then veil.text:SetTextColor(1, 0.82, 0) else veil.text:SetTextColor(0.9, 0.9, 0.9) end
+	veil.text:SetAlpha(on and 1 or 0)
 end
 
 local function follow(veil)
@@ -214,8 +265,12 @@ local function veilFor(element)
 	veils[element.id] = veil
 	veil.element = element
 	veil:SetFrameLevel(stage:GetFrameLevel() + 5)
-	veil:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1, insets = { left = 0, right = 0, top = 0, bottom = 0 } })
-	veil.text = veil:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	veil.look = dressed(veil, "highlight")
+	local over = CreateFrame("Frame", nil, veil)
+	over:SetAllPoints(veil)
+	over:SetFrameLevel(veil:GetFrameLevel() + 2)
+	veil.text = over:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	veil.text:SetFont(ForeverUI.Kit.FONT, 12, "OUTLINE")
 	veil.text:SetPoint("CENTER", veil, "CENTER", 0, 0)
 	veil:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 	veil:SetScript("OnMouseDown", function(self, button)

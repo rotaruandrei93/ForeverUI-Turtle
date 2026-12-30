@@ -330,8 +330,11 @@ local function plates()
 		if on then
 			d.back:Show()
 			local font = K.FONT
-			plate.name:SetFont(font, 12)
-			plate.level:SetFont(font, 11, "OUTLINE")
+			-- the plates do not grow with the interface (MorePlates.lua)
+			local more = ForeverUI.MorePlates
+			local k = more and more.S and more.S(1) or 1.2
+			plate.name:SetFont(font, 12 * k)
+			plate.level:SetFont(font, 11 * k, "OUTLINE")
 			-- the client's is in the middle of bar and level together
 			if d.place and d.place[1] then
 				plate.name:ClearAllPoints()

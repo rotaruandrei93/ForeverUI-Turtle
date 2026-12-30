@@ -1,7 +1,9 @@
 ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- Size of the whole interface, in percent of the size that suits the screen. 1.12 draws every screen
 -- at the same share of its height, so on a big one all is huge; and its own option "Use UI Scale"
--- only goes from 0.64 to 1. Here 100 % is 1.035 screen pixels per unit, whatever the screen.
+-- only goes from 0.64 to 1. Here 100 % is 1.242 screen pixels per unit, whatever the screen.
+-- The action bars have a size of their own (100 % is 1.035 pixels): they stay as they are when the
+-- rest grows. ForeverUIDB: size, bars
 
 local ForeverUI = ForeverUI or {}
 _G.ForeverUI = ForeverUI
@@ -21,14 +23,23 @@ local function lines()
 end
 
 -- the client's scale that is 100 %; never more than 1, small screens have no room for it
-function Z.Base() return math.min(1, 1.035 * 768 / lines()) end
+function Z.Base() return math.min(1, 1.242 * 768 / lines()) end
+
+-- the scale of the action bars in the interface
+function Z.Bars()
+	local db = ForeverUIDB
+	return math.min(1, 1.035 * 768 / lines()) * (db and db.bars or Z.standard) / (Z.Base() * Z.Get())
+end
 
 -- Up to 3.4 100 % was a ninth larger: what was chosen then keeps its size
 local function adopt()
 	local db = ForeverUIDB
-	if not db or db.sizeBase then return end
-	db.sizeBase = 2
-	if db.size then db.size = math.max(Z.min, math.min(Z.max, math.floor(db.size / 0.9 / Z.step + 0.5) * Z.step)) end
+	if not db then return end
+	-- up to 3.9-turtle.8 one size was for all
+	if (db.sizeBase or 0) < 3 and not db.bars then db.bars = db.size and (db.sizeBase and db.size or db.size / 0.9) or nil end
+	local old = db.sizeBase
+	db.sizeBase = 3
+	if db.size and not old then db.size = math.max(Z.min, math.min(Z.max, math.floor(db.size / 0.9 / Z.step + 0.5) * Z.step)) end
 end
 
 function Z.Get()
@@ -52,6 +63,7 @@ function Z.Apply()
 	local scale = Z.Base() * Z.Get() / 100
 	-- the screen as it was at the login: what places of earlier versions belong to
 	Z.before = Z.before or { Z.Size() }
+	if ForeverUI.BarScale then ForeverUI.BarScale() end
 	if math.abs(UIParent:GetScale() - scale) < 0.002 then return end
 	set("useUiScale", "1")
 	set("uiscale", string.format("%.4f", math.max(LOWEST, math.min(HIGHEST, scale))))
@@ -68,6 +80,16 @@ function Z.Set(percent)
 	ForeverUIDB.size = math.max(Z.min, math.min(Z.max, math.floor(percent + 0.5)))
 	Z.Apply()
 	return ForeverUIDB.size
+end
+
+function Z.GetBars() return ForeverUIDB and ForeverUIDB.bars or Z.standard end
+function Z.SetBars(percent)
+	ForeverUIDB = ForeverUIDB or {}
+	adopt()
+	percent = math.max(Z.min, math.min(Z.max, math.floor(percent + 0.5)))
+	ForeverUIDB.bars = percent ~= Z.standard and percent or nil
+	Z.Apply()
+	if ForeverUI.Refit then ForeverUI.Refit() end
 end
 
 -- The client goes back to its own setting after its video options and a change of resolution

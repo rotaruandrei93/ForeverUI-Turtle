@@ -657,6 +657,8 @@ local drivers = {}
 local function followDrivers()
 	local raid = GetNumRaidMembers() > 0
 	local group = raid or GetNumPartyMembers() > 0
+	-- the raid frames can stand in for those of the party
+	raid = raid or ForeverUI.PartyAsRaid and group
 	for f, rule in pairs(drivers) do
 		local result
 		for part in string.gfind(rule, "[^;]+") do
@@ -699,6 +701,13 @@ local function fillHeader(h)
 			h.foreverButtons[n]:Show()
 		end
 	end
+	if ForeverUI.PartyAsRaid and group == 1 and GetNumRaidMembers() == 0 and GetNumPartyMembers() > 0 then
+		for i = 0, math.min(GetNumPartyMembers(), size - 1) do
+			n = n + 1
+			M.SetAttribute(h.foreverButtons[n], "unit", i == 0 and "player" or "party" .. i)
+			h.foreverButtons[n]:Show()
+		end
+	end
 	for i = n + 1, size do
 		h.foreverButtons[i]:Hide()
 		M.SetAttribute(h.foreverButtons[i], "unit", nil)
@@ -736,6 +745,7 @@ for _, e in ipairs({ "PARTY_MEMBERS_CHANGED", "RAID_ROSTER_UPDATE", "PLAYER_ENTE
 	groupWatcher:RegisterEvent(e)
 end
 groupWatcher:SetScript("OnEvent", followRaid)
+ForeverUI.FollowGroup = followRaid
 -- nothing is locked in combat on 1.12, even where another addon answers this with the real state
 set("InCombatLockdown", function() return nil end)
 for _, name in ipairs({ "UnitHasVehicleUI", "UnitTargetsVehicleInRaidUI", "GetReadyCheckStatus",

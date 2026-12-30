@@ -1194,6 +1194,10 @@ local function layoutBags()
 
 	-- those that were dragged stay where they are
 	if ForeverUI.OneBag then bags = ForeverUI.OneBag.Placed(bags, scale) end
+	if ForeverUI.OneBag then
+		ForeverUI.OneBag.Pile(bags, scale, offsetX, offsetY, screenHeight - R.topMargin / scale, R.bagGap)
+		return
+	end
 	for index, frame in ipairs(bags) do
 		frame:SetScale(scale)
 		frame:ClearAllPoints()

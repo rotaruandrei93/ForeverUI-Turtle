@@ -139,3 +139,24 @@ Locked: the window stays where it is|Verrouillée : la fenêtre reste où elle e
 Unlocked: drag the window by its frame|Déverrouillée : faites glisser la fenêtre par son cadre|Entsperrt: Das Fenster am Rahmen ziehen|Desbloqueada: arrastra la ventana por su marco|Не закреплено: тяните окно за рамку
 Slots per Row in the Bank|Emplacements par ligne à la banque|Plätze pro Reihe in der Bank|Casillas por fila en el banco|Ячеек в ряду банка
 More are taken when the bank would not fit the screen.|Davantage si la banque ne tient pas à l'écran.|Mehr, wenn die Bank sonst nicht auf den Bildschirm passt.|Más si el banco no cabe en la pantalla.|Больше, если банк не помещается на экран.
+Action Bar Size|Taille des barres d'action|Größe der Aktionsleisten|Tamaño de las barras de acción|Размер панелей команд
+Of all action bars, the menu and the bags. They do not follow the size of the interface.|De toutes les barres d'action, du menu et des sacs. Elles ne suivent pas la taille de l'interface.|Aller Aktionsleisten, des Menüs und der Taschen. Sie folgen der Größe des Interfaces nicht.|De todas las barras de acción, el menú y las bolsas. No siguen el tamaño de la interfaz.|Всех панелей команд, меню и сумок. Они не зависят от размера интерфейса.
+Nameplate Size|Taille des barres de nom|Größe der Namensplaketten|Tamaño de las placas de nombre|Размер индикаторов здоровья
+Of the bar, its texts and icons together.|De la barre, de ses textes et de ses icônes à la fois.|Von Balken, Texten und Symbolen zusammen.|De la barra, sus textos y sus iconos a la vez.|Полосы, её надписей и значков вместе.
+Raid Frames|Cadres de raid|Schlachtzugsfenster|Marcos de banda|Рамки рейда
+Use for a Party Too|Aussi pour un groupe|Auch für eine Gruppe|También para un grupo|Также для группы
+You and your party in the raid frames, in place of the party frames.|Vous et votre groupe dans les cadres de raid, à la place des portraits de groupe.|Ihr und Eure Gruppe in den Schlachtzugsfenstern, anstelle der Gruppenfenster.|Tú y tu grupo en los marcos de banda, en lugar de los de grupo.|Вы и ваша группа в рамках рейда вместо рамок группы.
+Hide Party Frames in a Raid|Masquer les portraits de groupe en raid|Gruppenfenster im Schlachtzug verbergen|Ocultar marcos de grupo en banda|Скрывать рамки группы в рейде
+Show Group Headers|Afficher les titres des groupes|Gruppenüberschriften zeigen|Mostrar títulos de grupo|Показывать заголовки групп
+Compact Layout|Disposition compacte|Kompakte Ansicht|Disposición compacta|Компактный вид
+Full Layout|Disposition complète|Volle Ansicht|Disposición completa|Полный вид
+Show Buffs|Afficher les améliorations|Stärkungszauber zeigen|Mostrar beneficios|Показывать положительные эффекты
+Show Debuffs|Afficher les affaiblissements|Schwächungszauber zeigen|Mostrar perjuicios|Показывать отрицательные эффекты
+Show Dispel Indicators|Afficher les effets à dissiper|Bannbare Effekte anzeigen|Mostrar efectos disipables|Показывать снимаемые эффекты
+Colors the frame of who has a magic, curse, poison or disease effect.|Colore le cadre de qui subit une magie, une malédiction, un poison ou une maladie.|Färbt das Fenster von jedem mit Magie, Fluch, Gift oder Krankheit.|Colorea el marco de quien tiene magia, maldición, veneno o enfermedad.|Окрашивает рамку того, на ком магия, проклятие, яд или болезнь.
+Show Aggro Indicators|Afficher qui est attaqué|Angegriffene markieren|Mostrar quién es atacado|Показывать, кого атакуют
+Marks who is being attacked by what the group is fighting.|Signale qui est attaqué par ce que le groupe combat.|Markiert, wer von den Gegnern der Gruppe angegriffen wird.|Marca a quien ataca aquello contra lo que lucha el grupo.|Отмечает того, кого атакуют противники группы.
+Show Healing Predictions|Afficher les soins à venir|Eingehende Heilung zeigen|Mostrar curas entrantes|Показывать входящее исцеление
+Heals that are being cast, as far as others announce them.|Les soins en cours d'incantation, si les autres les annoncent.|Heilungen, die gerade gewirkt werden, soweit andere sie melden.|Curas que se están lanzando, si los demás las anuncian.|Исцеления, которые сейчас произносят, если другие о них сообщают.
+Show Combat Numbers|Afficher les chiffres du combat|Kampfzahlen zeigen|Mostrar números de combate|Показывать числа боя
+Damage and healing taken, on the frame of each member.|Dégâts et soins reçus, sur le cadre de chaque membre.|Erlittener Schaden und Heilung auf dem Fenster jedes Mitglieds.|Daño y curas recibidos, en el marco de cada miembro.|Полученные урон и исцеление на рамке каждого участника.

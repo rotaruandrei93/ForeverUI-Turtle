@@ -348,10 +348,11 @@ local function plates()
 		d.bar:SetMinMaxValues(0, to - from)
 		d.bar:SetValue(math.max(0, math.min(to - from, channel and to - now or now - from)))
 		if unit ~= "target" then
-			d.bar:SetHeight(more.Get("plateCastHeight"))
-			d.bar.icon:SetWidth(more.Get("plateCastHeight") + 4)
-			d.bar.icon:SetHeight(more.Get("plateCastHeight") + 4)
-			d.bar.text:SetFont(K.FONT, more.Get("plateCastFont"))
+			local S = ForeverUI.MorePlates and ForeverUI.MorePlates.S or function(v) return v * 1.2 end
+			d.bar:SetHeight(S(more.Get("plateCastHeight")))
+			d.bar.icon:SetWidth(S(more.Get("plateCastHeight") + 4))
+			d.bar.icon:SetHeight(S(more.Get("plateCastHeight") + 4))
+			d.bar.text:SetFont(K.FONT, S(more.Get("plateCastFont")))
 			if not more.Get("plateCastName") then name = "" end
 			local below = plate.foreverMore and plate.foreverMore.below or 0
 			if d.below ~= below then
