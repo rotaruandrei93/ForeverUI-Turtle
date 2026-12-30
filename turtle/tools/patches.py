@@ -3,8 +3,8 @@
 TOC = """## Interface: 11200
 ## Title: ForeverUI
 ## Notes: One modern interface with all of ShaguTweaks' options, for 1.12 (Turtle WoW). /fui: settings, Ctrl+Shift+Alt: move
-## Version: 3.9-turtle.7
-## OptionalDeps: !!!ClassicAPI, BetterCharacterStats, EqMaps, Questline, ShaguDPS, ShaguTweaks
+## Version: 3.9-turtle.8
+## OptionalDeps: !!!ClassicAPI, BetterCharacterStats, Questline, ShaguDPS, ShaguTweaks
 ## SavedVariables: ForeverUIDB, ShaguTweaks_player_cache, ShaguTweaks_social_cache
 ## SavedVariablesPerCharacter: ShaguTweaks_config, ShaguTweaks_cache
 
@@ -23,11 +23,11 @@ RaidFrame.lua TabMacros.lua TabardColors.lua
 SpellBook.lua SpellBookSearch.lua Bags.lua
 CharacterFrame.lua ReputationTab.lua SkillsTab.lua PvPTab.lua PetTab.lua
 Social.lua SocialWho.lua SocialRaid.lua TabardFrame.lua Chat.lua Tooltips.lua Templates.lua WorldMap.lua QuestLog.lua ObjectiveTracker.lua Talents.lua
-GuildFrame.lua GuildRoster.lua GuildInfo.lua GameMenu.lua Bindings.lua Macros.lua ColorPicker.lua 
+GuildTabard.lua GuildFrame.lua GuildRoster.lua GuildInfo.lua GameMenu.lua Bindings.lua Macros.lua ColorPicker.lua 
 DressUp.lua Inspect.lua Merchant.lua Trade.lua Mail.lua Bank.lua AuctionHouse.lua NpcDialog.lua Trainer.lua Taxi.lua Stable.lua
 PvPScoreboard.lua Dialogs.lua TradeSkill.lua ProfessionsBook.lua Loot.lua OptionsTexts.lua ExtrasTexts.lua Tweaks.lua Kit.lua Effects.lua
 Extras.lua MinimapExtras.lua UnitExtras.lua Compact.lua Modern.lua Casting.lua KeyBind.lua AddOnList.lua BagExtras.lua Services.lua Fading.lua Layouts.lua MicroMenu.lua
-PanelTexts.lua Panel.lua More.lua MoreBars.lua MorePlates.lua MoreFrames.lua MapPinsData.lua MapPins.lua MoreBags.lua Homes.lua Profiles.lua Options.lua NewItems.lua Dragons.lua""".split()
+PanelTexts.lua Panel.lua More.lua MoreBars.lua MainBar.lua MorePlates.lua MoreFrames.lua Bubbles.lua MapPinsData.lua MapPins.lua MoreBags.lua Homes.lua Profiles.lua Options.lua NewItems.lua Dragons.lua""".split()
 
 # where each file goes in the addon; only the .toc and Bindings.xml have to be in its first folder
 FOLDERS = {
@@ -37,10 +37,10 @@ FOLDERS = {
              " UIAtlas_05_character_sheet UIAtlas_06_extras UIAtlas_07_cutouts",
     "Texts": "Texts Texts_enUS Texts_frFR Texts_deDE Texts_esES Texts_ruRU MoverTexts OptionsTexts ExtrasTexts PanelTexts",
     "Settings": "Panel More Options AddOnList KeyBind Tweaks",
-    "HUD": "Bars Eagles Dragons Cooldowns MicroMenu Fading MoreBars UnitExtras Modern MoreFrames MorePlates Compact Casting MinimapExtras"
+    "HUD": "Bars Eagles Dragons Cooldowns MicroMenu Fading MoreBars MainBar UnitExtras Modern MoreFrames MorePlates Compact Casting MinimapExtras Bubbles"
            " ObjectiveTracker Tooltips Chat NewItems RaidFrame",
     "Windows": "Bags BagExtras MoreBags Bank CharacterFrame ReputationTab SkillsTab PvPTab PetTab Inspect DressUp SpellBook SpellBookSearch"
-               " Talents Social SocialWho SocialRaid GuildFrame GuildRoster GuildInfo TabardFrame TabardColors GameMenu Bindings Macros"
+               " Talents Social SocialWho SocialRaid GuildFrame GuildRoster GuildInfo TabardFrame TabardColors GuildTabard GameMenu Bindings Macros"
                " TabMacros ColorPicker Merchant Trade Mail AuctionHouse NpcDialog Trainer Taxi Stable PvPScoreboard Dialogs TradeSkill"
                " ProfessionsBook Loot WorldMap MapPins MapPinsData QuestLog",
 }

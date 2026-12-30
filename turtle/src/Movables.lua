@@ -146,9 +146,29 @@ local function bar(name, label, prefix, count, o)
 end
 
 local T = _G["ShaguTweaks"] and ShaguTweaks.T
-local function reduced() return T and C[T["Reduced Action Bar Size"]] == 1 end
+local function reduced() return ForeverUI.Bars.Apart() end
 
-bar("MainMenuBar", N.mainBar, "ActionButton", 12, { low = true })
+bar("MainMenuBar", N.mainBar, "ActionButton", 12, { low = true, sizes = true })
+-- what is part of the main bar grows with it, but stays where it was put
+do
+	local scale = bars[#bars].scale
+	local set = scale.set
+	scale.set = function(v)
+		local k = scale.get() / v
+		local lists = { C.ActionBarPositions, C.EndCaps or {} }
+		for _, key in ipairs({ "PetActionBarFrame", "ShapeshiftBarFrame", "MainMenuExpBar", "ReputationWatchBar", "left", "right" }) do
+			for _, list in ipairs(lists) do
+				if type(list[key]) == "table" then list[key] = { list[key][1] * k, list[key][2] * k } end
+			end
+		end
+		set(v)
+		if ForeverUI.MainBar then
+			ForeverUI.MainBar.y = nil
+			ForeverUI.MainBar.Apply()
+		end
+		relayout()
+	end
+end
 bar("MultiBarBottomLeft", N.bottomLeft, "MultiBarBottomLeftButton", 12, { sizes = true })
 bar("MultiBarBottomRight", N.bottomRight, "MultiBarBottomRightButton", 12, { sizes = true })
 bar("MultiBarRight", N.right, "MultiBarRightButton", 12, { sizes = true, upright = true })
@@ -200,11 +220,6 @@ local function late()
 	if focus then
 		hold(focus, "MoveUnitframes", "ShaguTweaksFocusFrame", N.focus, { sizes = true,
 			home = { "TOPLEFT", "UIParent", "CENTER", 187.5, 175 }, shown = function() return true end })
-	end
-	for _, panel in ipairs({ { "ShaguTweaksReducedActionBarBags", N.bagBar, 48 }, { "ShaguTweaksReducedActionBarMicroMenu", N.menuBar, 8 } }) do
-		if _G[panel[1]] then
-			hold(_G[panel[1]], "MoveUnitframes", panel[1], panel[2], { home = { "BOTTOMRIGHT", "UIParent", "BOTTOMRIGHT", -8, panel[3] } })
-		end
 	end
 	local clock, timer = _G["MinimapClock"], _G["MinimapTimer"]
 	if clock then
@@ -271,6 +286,9 @@ end
 -- ------------------------------------------------------------------- Target of target
 if TargetofTargetFrame then
 	local frame = TargetofTargetFrame
+	-- the client's place, a little further from the level of the target
+	frame:ClearAllPoints()
+	frame:SetPoint("TOPLEFT", TargetFrame, "TOPLEFT", 113, -73)
 	local place = Layout.Hold(frame, function() return C.TargetOfTargetPosition ~= nil end)
 	-- moved away, it leaves its room to the target's debuffs
 	local update = TargetDebuffButton_Update

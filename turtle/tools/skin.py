@@ -413,6 +413,31 @@ def keyring_light(A):
     return Image.merge("RGBA", (*im.convert("RGB").point(lambda v: v * 6 // 10).split(), a))
 
 
+def bubble():
+    """a speech bubble: corners of 8 of 32 pixels; its tail is a picture of its own"""
+    im = canvas(32, 32)
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 0, 32 * Z - 1, 32 * Z - 1], 5 * Z, fill=(8, 7, 6, 230))
+    d.rounded_rectangle([Z, Z, 31 * Z - 1, 31 * Z - 1], 4 * Z, fill=(134, 126, 112, 255))
+    d.rounded_rectangle([2 * Z, 2 * Z, 30 * Z - 1, 30 * Z - 1], 3 * Z, fill=(24, 22, 18, 235))
+    return im
+
+
+def bubble_tail():
+    big = 8
+    im = Image.new("RGBA", (16 * big, 16 * big), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    def tail(grow, color):
+        d.polygon([(int(x * big), int(y * big)) for x, y in ((3 - grow, 0), (11 + grow, 0), (10 + grow, 5), (12 + grow, 11 + grow), (7 - grow / 2, 8 + grow / 2))],
+                  fill=color)
+    tail(1.6, (8, 7, 6, 230))
+    tail(0.8, (134, 126, 112, 255))
+    tail(-0.2, (24, 22, 18, 255))
+    # nothing over the lower line of the box beside it
+    d.rectangle([0, 0, 16 * big, int(0.5 * big)], fill=(0, 0, 0, 0))
+    return im.resize((16 * Z, 16 * Z), Image.LANCZOS)
+
+
 def end_cap(A, name):
     im = canvas(128, 128)
     put(im, A(name), 0, 54, 127, 74)
@@ -461,6 +486,30 @@ def status(frame):
                           outer.filter(ImageFilter.GaussianBlur(1)).point(lambda v: int(v * 0.6)))
     white = Image.new("L", soft.size, 255)
     return Image.merge("RGBA", (white, white, white, soft))
+
+
+def lock(shut):
+    """the square button that holds the bags in their place: a gold padlock on black"""
+    from PIL import ImageDraw
+    im = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rectangle((4, 4, 123, 123), fill=(8, 6, 5, 255), outline=(228, 172, 58, 255), width=7)
+    lift = 0 if shut else -4
+    left = 40 if shut else 62
+    d.rectangle((left, 24 + lift, left + 48, 62), outline=(247, 236, 150, 255), width=11)
+    if not shut:
+        d.rectangle((left + 37, 44, left + 48, 62), fill=(8, 6, 5, 255))
+    d.rectangle((28, 58, 100, 104), fill=(250, 200, 62, 255), outline=(206, 128, 38, 255), width=6)
+    d.rectangle((59, 70, 69, 90), fill=(40, 24, 8, 255))
+    return im.resize((32, 32), Image.LANCZOS)
+
+
+def bag_ground(A):
+    """the brown stone behind the bags"""
+    rock = A.file("framegeneral/ui-background-rock").convert("L").crop((0, 0, 512, 512))
+    mean = sum(rock.resize((32, 32), Image.BOX).getdata()) / 1024
+    bands = [rock.point(lambda v, c=c: max(0, min(255, int(c * (1 + 1.15 * (v - mean) / mean))))) for c in (63, 48, 37)]
+    return Image.merge("RGBA", bands + [Image.new("L", rock.size, 255)])
 
 
 def dragonui(name, w, h, x=None):
@@ -543,7 +592,7 @@ def make(src, out, dst):
         "frame-elite": big_frame(A, ("ui-hud-unitframe-target-portraiton-boss-gold-c60", -46, -50.5)),
         "frame-rare": big_frame(A, ("ui-hud-unitframe-target-portraiton-boss-rare-silver-c60", -46, -50.5)),
         "pet": small_frame(A, (24, 23.5), 112.5, ((22, 28), (30, 36)), 15.5),
-        "tot": small_frame(A, (24, 23), 88.5, ((16, 22), (24, 30)), 17),
+        "tot": small_frame(A, (24, 23), 118.5, ((16, 22), (24, 30)), 17),
         "party": small_frame(A, (25, 24), 114.5, ((11, 17), (19, 25)), 15.5),
         "bar": bar_file(A, False),
         "bar-keys": bar_file(A, True),
@@ -576,7 +625,7 @@ def make(src, out, dst):
     files["modern-status"] = status(files["modern-player"])
     files["modern-name"] = name_strip()
     files["modern-pet"] = modern_small(A, (24, 23.5), 112.5, ((22, 28), (30, 36)), 16)
-    files["modern-tot"] = modern_small(A, (24, 23), 88.5, ((16, 22), (24, 30)), 17.5)
+    files["modern-tot"] = modern_small(A, (24, 23), 118.5, ((16, 22), (24, 30)), 17.5)
     files["modern-party"] = modern_small(A, (25, 24), 114.5, ((11, 17), (19, 25)), 16)
     files["modern-fill"] = gray(A.file("hud/uiunitframe").crop((696, 240, 812, 255))).resize((128, 32), Image.LANCZOS)
     files["plate-back"], files["plate-rim"] = dragonui("plate-back", 256, 32, 8), dragonui("plate-rim", 256, 32, 8)
@@ -611,6 +660,9 @@ def make(src, out, dst):
                        ("professions", "professions"), ("honor", "legacy"), ("groupfinder", "groupfinder")):
         for state in ("up", "down", "disabled"):
             files["micro-%s-%s" % (name, state)] = micro(A, icon, state)
+    files["bag-lock"], files["bag-unlock"] = lock(True), lock(False)
+    files["bag-ground"] = bag_ground(A)
+    files["bubble"], files["bubble-tail"] = bubble(), bubble_tail()
     files["micro-hover"] = micro(A, None, "up")
     for state in ("up", "down"):
         files["micro-keyring-" + state] = micro(A, "keyring", state)

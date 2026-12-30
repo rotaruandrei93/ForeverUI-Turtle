@@ -91,16 +91,6 @@ function I.AdoptStats(parent)
 	parent:Show()
 end
 
--- ------------------------------------------------------------------------- EqMaps
--- Its minimap has its own shape, buttons and place: ours would fight it for the same frames.
-function I.OtherMinimap()
-	if not IsAddOnLoaded("EqMaps") or not _G["OpenMapOctoFrame"] then
-		return false
-	end
-	local options = _G["OpenMapOctoOptions"]
-	return not (type(options) == "table" and options.minimap == false)
-end
-
 -- ---------------------------------------------------------------------- Questline
 -- true while its quest list is on screen in place of ours
 function I.OtherTracker()

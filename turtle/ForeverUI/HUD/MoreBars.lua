@@ -69,6 +69,7 @@ local function buttons()
 		end
 	end)
 	for _, name in ipairs(ground) do R.Hide(_G[name], not Get("barGround")) end
+	for i = 0, 3 do R.Hide(_G["MainMenuMaxLevelBar" .. i], not Get("barGround")) end
 	local pages = Get("pageNumbers")
 	for _, f in ipairs({ ActionBarUpButton, ActionBarDownButton }) do
 		f:SetAlpha(pages and 1 or 0)
@@ -77,6 +78,7 @@ local function buttons()
 	MainMenuBarPageNumber:SetAlpha(pages and 1 or 0)
 end
 
+ForeverUI.MainBarGround = buttons
 R.Add("actionbars/general", D["Buttons"], buttons, {
 	{ "check", "counts", D["Show Count Text"], nil, true },
 	{ "check", "pageNumbers", D["Show Page Numbers"], nil, true },
@@ -130,8 +132,8 @@ R.Add("actionbars/layout", D["Quick Presets"], nil, {
 
 -- ------------------------------------------------------------------- The menu and the bags fade like bars
 
-local function proxy(name, list)
-	local f = CreateFrame("Frame", name, MainMenuBarArtFrame)
+local function proxy(name, list, panel)
+	local f = CreateFrame("Frame", name, panel)
 	local shown = {}
 	for _, n in ipairs(list) do
 		if _G[n] then shown[_len(shown) + 1] = _G[n] end
@@ -140,20 +142,21 @@ local function proxy(name, list)
 	f:SetPoint("BOTTOMRIGHT", shown[_len(shown)], "BOTTOMRIGHT", 0, 0)
 	f.SetAlpha = function(self, a)
 		for _, b in ipairs(shown) do b:SetAlpha(a) end
+		if panel.art then panel.art:SetAlpha(a) end
 	end
 	return f
 end
 proxy("ForeverUIMenuFade", { "CharacterMicroButton", "ForeverUIProfessionsMicroButton", "SpellbookMicroButton", "TalentMicroButton",
 	"ForeverUIHonorMicroButton", "QuestLogMicroButton", "SocialsMicroButton", "ForeverUIGroupFinderMicroButton", "WorldMapMicroButton",
-	"MainMenuMicroButton", "MainMenuBarPerformanceBarFrame", "HelpMicroButton", "KeyRingButton" })
-proxy("ForeverUIBagFade", { "CharacterBag3Slot", "CharacterBag2Slot", "CharacterBag1Slot", "CharacterBag0Slot", "MainMenuBarBackpackButton" })
+	"MainMenuMicroButton", "MainMenuBarPerformanceBarFrame", "HelpMicroButton", "KeyRingButton" }, ForeverUI.MicroMenu.panel)
+proxy("ForeverUIBagFade", { "CharacterBag3Slot", "CharacterBag2Slot", "CharacterBag1Slot", "CharacterBag0Slot", "MainMenuBarBackpackButton" }, ForeverUI.MicroMenu.bags)
 table.insert(ForeverUI.Fading.bars, { "ForeverUIMenuFade", "menu", D["Micro Menu"] })
 table.insert(ForeverUI.Fading.bars, { "ForeverUIBagFade", "bags", D["Bags"] })
 
 -- ------------------------------------------------------------------- The menu
 
 local M = ForeverUI.MicroMenu
-if not M.reduced then
+do
 	local list = {
 		{ "check", "menuInvert", D["Invert Button Order"], nil, false },
 		{ "slider", "menuStep", D["Icon Spacing"], nil, 28, 20, 28, 1 },

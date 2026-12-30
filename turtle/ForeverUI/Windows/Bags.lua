@@ -181,6 +181,20 @@ local function skinFrame(frame)
 	end
 
 	ForeverUI.SetPanelArt(frame)
+	-- WoW Forever's brown stone instead of the plain dark ground
+	do
+		local parts = frame.foreverPanel and frame.foreverPanel.background
+		if parts then
+			for i = 1, 3 do parts[i]:SetVertexColor(0.24, 0.185, 0.14, 1) end
+			_M.SetTexture(parts[3], 0.24, 0.185, 0.14, 1)
+			local stone = parts[4]
+			_M.SetTexture(stone, "Interface\\AddOns\\ForeverUI\\art\\skin\\bag-ground")
+			-- as large as the window, not stretched
+			_M.SetScript(frame, "OnSizeChanged", function()
+				stone:SetTexCoord(0, math.min(1, _M.GetWidth(frame) / 512), 0, math.min(1, _M.GetHeight(frame) / 512))
+			end)
+		end
+	end
 
 	-- The client portrait is replaced by an icon cut round by the ring, not masked.
 	local old = _G[name .. "Portrait"]
@@ -347,7 +361,7 @@ function Search.Keyring()
 		local veil = _M.CreateTexture(b, nil, "OVERLAY")
 		_M.SetTexture(veil, 0, 0, 0, 0.8)
 		-- (on the main bar it is a button of the menu, whose upper part is empty)
-		local menu = ForeverUI.MicroMenu and not ForeverUI.MicroMenu.reduced
+		local menu = ForeverUI.MicroMenu
 		veil:SetPoint("TOPLEFT", b, "TOPLEFT", menu and 2 or 0, menu and -20 or 0)
 		veil:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", menu and -4 or 0, menu and 4 or 0)
 		veil:Hide()
@@ -760,9 +774,11 @@ local function layoutTools()
 	-- Both are anchored to the top, as in the source: the attic has a fixed height.
 	field:SetParent(host)
 	field:ClearAllPoints()
-	field:SetWidth(R.fieldWidth)
+	-- over the whole width of the one window, as in WoW Forever
+	local one = ForeverUI.OneBag and ForeverUI.OneBag.Holds(host)
+	field:SetWidth(one and _M.GetWidth(host) - 62 - 46 or R.fieldWidth)
 	field:SetHeight(R.fieldHeight)
-	field:SetPoint("TOPLEFT", host, "TOPLEFT", R.fieldX, R.fieldY)
+	field:SetPoint("TOPLEFT", host, "TOPLEFT", one and 62 or R.fieldX, R.fieldY)
 	field:Show()
 
 	sortButton:SetParent(host)
@@ -1164,6 +1180,9 @@ end
 -- its height plus the gap, and topMargin is kept below the screen top, so no bag goes past
 -- the top edge.
 local function layoutBags()
+	-- over the panels of the menu and the bags, when those are in the corner
+	local corner = ForeverUI.MainBar and ForeverUI.MainBar.Corner() or 0
+	R.bottomEdge = math.max(corner > 0 and corner + 8 or 85, 60)
 	local bags = openBags()
 	local scale = containerScale(bags)
 	local screenHeight = GetScreenHeight() / scale

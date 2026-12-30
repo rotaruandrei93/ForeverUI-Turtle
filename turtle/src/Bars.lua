@@ -41,6 +41,12 @@ function B.Free(button)
 	return not (string.find(name, "^ActionButton") or string.find(name, "^BonusActionButton"))
 end
 
+-- the main bar without the menu and the bags (MainBar.lua)
+function B.Apart()
+	local more = (ForeverUIDB or {}).more
+	return more and more.apart and true or false
+end
+
 -- fn(button) for each of them
 function B.Each(fn)
 	for _, row in ipairs(B.rows) do
@@ -116,9 +122,8 @@ end
 -- first: where the row begins in its frame, which the client puts 8 and 518 from the bar's left end.
 local NARROW = 5
 local function first(prefix)
-	local st = _G["ShaguTweaks"]
 	-- one above the other, over half a bar
-	if st and (_G["ShaguTweaks_config"] or {})[st.T["Reduced Action Bar Size"]] == 1 then return 6.5 end
+	if B.Apart() then return 6.5 end
 	return prefix == "MultiBarBottomLeftButton" and 10.5 or 0.5
 end
 
@@ -207,11 +212,8 @@ function B.Apply()
 			button:ClearAllPoints()
 			button:SetPoint("CENTER", MainMenuBarArtFrame, "BOTTOMLEFT", -11, y)
 			button:SetHitRectInsets(6, 6, 8, 8)
-			-- over the statue
-			button:SetFrameStrata(MultiBarBottomLeftButton1:GetFrameStrata())
-			button:SetFrameLevel(math.max(MainMenuBarArtFrame:GetFrameLevel(), ActionButton1:GetFrameLevel(), BonusActionButton1:GetFrameLevel(),
-				MultiBarBottomLeftButton1:GetFrameLevel(), MultiBarBottomRightButton12:GetFrameLevel()) + 8)
 		end
+		if ForeverUI.Eagles then ForeverUI.Eagles.Level() end
 		MainMenuBarPageNumber:SetParent(ActionBarUpButton)
 		MainMenuBarPageNumber:ClearAllPoints()
 		MainMenuBarPageNumber:SetPoint("CENTER", ActionBarUpButton, "CENTER", 0, -8.5)

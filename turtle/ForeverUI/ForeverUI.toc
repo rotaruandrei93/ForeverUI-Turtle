@@ -1,8 +1,8 @@
 ## Interface: 11200
 ## Title: ForeverUI
 ## Notes: One modern interface with all of ShaguTweaks' options, for 1.12 (Turtle WoW). /fui: settings, Ctrl+Shift+Alt: move
-## Version: 3.9-turtle.7
-## OptionalDeps: !!!ClassicAPI, BetterCharacterStats, EqMaps, Questline, ShaguDPS, ShaguTweaks
+## Version: 3.9-turtle.8
+## OptionalDeps: !!!ClassicAPI, BetterCharacterStats, Questline, ShaguDPS, ShaguTweaks
 ## SavedVariables: ForeverUIDB, ShaguTweaks_player_cache, ShaguTweaks_social_cache
 ## SavedVariablesPerCharacter: ShaguTweaks_config, ShaguTweaks_cache
 
@@ -82,7 +82,6 @@ Tweaks\mods\unitframes-hide-pet.lua
 Tweaks\mods\cooldown-numbers.lua
 Tweaks\mods\turtle-wow.lua
 Tweaks\mods\superwow.lua
-Tweaks\mods\reduced-actionbar.lua
 Tweaks\mods\actionbar-extra.lua
 Tweaks\mods\actionbar-cast-progress.lua
 Tweaks\mods\actionbar-grid.lua
@@ -100,8 +99,6 @@ Tweaks\mods\actionbar-right-center.lua
 Tweaks\mods\actionbar-reagents.lua
 Tweaks\mods\actionbar-pet-mana.lua
 Tweaks\mods\actionbar-float.lua
-Tweaks\mods\reduced-actionbar-bags.lua
-Tweaks\mods\reduced-actionbar-micromenu.lua
 Tweaks\mods\actionbar-mouseover-common.lua
 Tweaks\mods\actionbar-mouseover-bar-right.lua
 Tweaks\mods\actionbar-mouseover-bar-right2.lua
@@ -178,6 +175,7 @@ Windows\WorldMap.lua
 Windows\QuestLog.lua
 HUD\ObjectiveTracker.lua
 Windows\Talents.lua
+Windows\GuildTabard.lua
 Windows\GuildFrame.lua
 Windows\GuildRoster.lua
 Windows\GuildInfo.lua
@@ -223,8 +221,10 @@ Texts\PanelTexts.lua
 Settings\Panel.lua
 Settings\More.lua
 HUD\MoreBars.lua
+HUD\MainBar.lua
 HUD\MorePlates.lua
 HUD\MoreFrames.lua
+HUD\Bubbles.lua
 Windows\MapPinsData.lua
 Windows\MapPins.lua
 Windows\MoreBags.lua

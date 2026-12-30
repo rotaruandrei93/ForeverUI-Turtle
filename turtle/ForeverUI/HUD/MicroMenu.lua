@@ -1,35 +1,32 @@
 ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- The menu on the main bar as WoW Forever has it: eleven buttons close together on one ground, the
 -- connection as a thin line under the last one. Professions, honor and the group finder have none in
--- the 1.12 client. (Reduced Action Bar Size gives the client's buttons a bar of their own, made for
--- their spacing: nothing of this then.)
+-- the 1.12 client.
 
 local ForeverUI = ForeverUI or {}
 _G.ForeverUI = ForeverUI
 
-local st = _G["ShaguTweaks"]
 local M = {}
 ForeverUI.MicroMenu = M
-M.reduced = st and (_G["ShaguTweaks_config"] or {})[st.T["Reduced Action Bar Size"]] == 1
 local face = MicroButtonPortrait
 
-if M.reduced then
-	-- the player's face inside the frame of its button, not over it
-	if face then
-		face:SetWidth(15)
-		face:SetHeight(21)
-		face:ClearAllPoints()
-		face:SetPoint("TOP", CharacterMicroButton, "TOP", 0, -30)
-	end
-	return
+-- The menu's part of the bar and that of the bags. They lie on the bar, or are panels of their own
+-- (MainBar.lua).
+local function panel(name, from, width)
+	local f = CreateFrame("Frame", name, MainMenuBarArtFrame)
+	f:SetWidth(width)
+	f:SetHeight(43)
+	f:SetPoint("BOTTOMLEFT", MainMenuBarArtFrame, "BOTTOMLEFT", from, 0)
+	return f
 end
+M.panel, M.bags = panel("ForeverUIMenuPanel", 512, 294), panel("ForeverUIBagPanel", 806, 218)
 
 local SKIN, L = "Interface\\AddOns\\ForeverUI\\art\\skin\\micro-", ForeverUI.L
 -- the art is in the lower half; from the end of the action buttons to the bags
-local WIDTH, HEIGHT, LEFT, ROOM, BOTTOM = 27, 52, 518, 284, 3.2
+local WIDTH, HEIGHT, LEFT, ROOM, BOTTOM = 27, 52, 6, 284, 3.2
 
 local function create(name, art, text, binding, click, open)
-	local b = CreateFrame("Button", "ForeverUI" .. name .. "MicroButton", MainMenuBarArtFrame)
+	local b = CreateFrame("Button", "ForeverUI" .. name .. "MicroButton", M.panel)
 	b:SetNormalTexture(SKIN .. art .. "-up")
 	b:SetPushedTexture(SKIN .. art .. "-down")
 	-- light under the mouse
@@ -74,6 +71,13 @@ local own = { professions or false, honor, finder or false }
 
 local ORDER = { CharacterMicroButton, professions or false, SpellbookMicroButton, TalentMicroButton, honor, QuestLogMicroButton,
 	SocialsMicroButton, finder or false, WorldMapMicroButton, MainMenuMicroButton, HelpMicroButton }
+
+for _, b in ipairs(ORDER) do
+	if b and not b.glow then b:SetParent(M.panel) end
+end
+for _, f in ipairs({ KeyRingButton or false, MainMenuBarPerformanceBarFrame or false }) do
+	if f then f:SetParent(M.panel) end
+end
 
 -- the client's own light is made for other frames, two pixels lower
 for _, b in ipairs(ORDER) do
@@ -172,7 +176,7 @@ function M.Place()
 		b:SetHeight(HEIGHT)
 		b:SetHitRectInsets(1, 2, 19, 0)
 		b:ClearAllPoints()
-		b:SetPoint("BOTTOMLEFT", MainMenuBarArtFrame, "BOTTOMLEFT", x + step * (i - 1), BOTTOM)
+		b:SetPoint("BOTTOMLEFT", M.panel, "BOTTOMLEFT", x + step * (i - 1), BOTTOM)
 	end
 	if face then
 		face:SetWidth(16)

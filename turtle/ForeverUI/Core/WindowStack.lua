@@ -204,7 +204,7 @@ local function fit(f)
 		return
 	end
 	f.pending = nil
-	local k = math.min(1, _M.GetWidth(UIParent) / (_M.GetWidth(f.frame) + f.extraW),
+	local k = math.min(P.size or 1, _M.GetWidth(UIParent) / (_M.GetWidth(f.frame) + f.extraW),
 		_M.GetHeight(UIParent) / (_M.GetHeight(f.frame) + f.extraH))
 	if math.abs(f.panel:GetScale() - k) > 0.001 then f.panel:SetScale(k) end
 	local p = positions()[f.key]
@@ -229,6 +229,11 @@ function P.fitToScreen(key, panel, frame, x, y, extraW, extraH)
 	_M.HookScript(panel, "OnShow", function() fit(f) end)
 	_M.HookScript(frame, "OnSizeChanged", function() fit(f) end)
 	fit(f)
+end
+
+-- after another size was chosen
+function P.refit()
+	for _, f in pairs(fits) do fit(f) end
 end
 
 -- ---------- Client panels kept on screen

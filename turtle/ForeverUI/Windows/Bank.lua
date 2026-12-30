@@ -17,16 +17,16 @@ local SEP = string.char(92)
 
 local N = {
 	width = 480, baseHeight = 460, rowLine = 47, baseRows = 6,
-	columns = 8, first = { 47, -63 }, gapX = 13, gapY = 10, cell = 37, perPage = 88,
+	columns = 14, first = { 14, -63 }, gapX = 4, gapY = 4, cell = 37, bottom = 112,
 	background = { 0, -20, 0, 30 },
 	shadows = { topLeft = { 2, -22 }, bottomLeft = { 2, 2 }, topRight = { -3, -22 }, bottomRight = { -3, 2 }, thickness = 17,
 		slices = { side = { 0.015625, 0.28125 }, down = { 0.015625, 0.28125 }, top = { 0.3125, 0.578125 } } },
 	tab = { x = 3, y = -60, gap = -2, side = 55, icon = 50, iconX = -3, crop = 0.03125 },
 	search = { -56, -33, 110, 20 }, sort = { 8, -1, 28, 26 },
 	money = { box = { -3, 3, 180, 25 }, edge = { 178, 19 } },
-	bags = { text = { 43, 80 }, first = { 20, 5 }, step = 50, scale = 0.75 },
-	cost = { 101, 45, 8, 0 }, purchase = { 8, 4, 124, 21 },
-	rule = { scale = 0.48, y = 220 },
+	bags = { text = { 16, 68 }, first = { 12, 5 }, step = 46, scale = 0.75 },
+	cost = { 16, 40, 8, 0 }, purchase = { 8, 4, 124, 21 },
+	rule = { scale = 0.48, y = 200 },
 	portrait = { side = 48, x = 1, y = 1.5 },
 }
 
@@ -166,32 +166,36 @@ local function allCells()
 	return cells
 end
 
--- camelot GenerateItemSlotsForSelectedTab: page, window height (460, plus 47 per row beyond
--- six) and cell positions.
+-- All slots on one page: the client cannot have more banks. The window is as large as they need.
 function B.Layout()
 	local f = BankFrame
 	if not f or not f.foreverSkin then return end
 	local cells = allCells()
-	local pages = math.max(1, math.ceil(_len(cells) / N.perPage))
-	B.pages = pages
-	if B.page > pages then B.page = pages end
-	if B.page < 1 then B.page = 1 end
-	local start = (B.page - 1) * N.perPage
-	local displayedCount = math.min(N.perPage, _len(cells) - start)
-	local ranks = math.ceil(displayedCount / N.columns)
-	f:SetHeight(N.baseHeight + math.max(0, ranks - N.baseRows) * N.rowLine)
+	local start, displayedCount = 0, _len(cells)
+	local stepX, stepY = N.cell + N.gapX, N.cell + N.gapY
+	local columns = ForeverUI.More and ForeverUI.More.Get("bankColumns") or N.columns
+	-- as high as the screen allows, then wider
+	local most = math.max(4, math.floor((_M.GetHeight(UIParent) / f:GetScale() - 40 + N.first[2] - N.bottom) / stepY))
+	while math.ceil(displayedCount / columns) > most do columns = columns + 1 end
+	local ranks = math.ceil(displayedCount / columns)
+	-- (the row of the bags below needs its room too)
+	local width = math.max(400, 2 * N.first[1] + columns * stepX - N.gapX)
+	local left = (width - columns * stepX + N.gapX) / 2
+	f:SetWidth(width)
+	f:SetHeight(-N.first[2] + ranks * stepY - N.gapY + N.bottom)
+	local info = UIPanelWindows["BankFrame"]
+	if info then info.width = width * f:GetScale() + 16 end
 	-- Hide everything, then lay out the page
 	for i = 1, NUM_BANKGENERIC_SLOTS do _G["BankFrameItem" .. i]:Hide() end
 	for _, p in pairs(B.carriers) do
 		for _, b in pairs(p.cells) do b:Hide() end
 	end
-	local stepX, stepY = N.cell + N.gapX, N.cell + N.gapY
 	for k = start + 1, start + displayedCount do
 		local c = cells[k]
 		local b = cellOf(c.bag, c.i)
 		local n = k - start - 1
-		place(b, "TOPLEFT", f, "TOPLEFT", N.first[1] + (_mod(n, N.columns)) * stepX,
-			N.first[2] - math.floor(n / N.columns) * stepY)
+		place(b, "TOPLEFT", f, "TOPLEFT", left + (_mod(n, columns)) * stepX,
+			N.first[2] - math.floor(n / columns) * stepY)
 		b:Show()
 		if c.bag ~= BANK_CONTAINER then
 			updateCell(b, c.bag, c.i)
@@ -199,7 +203,6 @@ function B.Layout()
 			B.AfterBankCell(b)
 		end
 	end
-	B.UpdateTabs()
 end
 
 -- After BankFrameItemButton_Update: quality and frame of a bank cell (bag cells use
@@ -570,7 +573,6 @@ function B.Skin()
 	purchase(f)
 	money(f)
 	tools(f)
-	tabs(f)
 	hooksecurefunc("BankFrameItemButton_Update", afterButtonUpdate)
 	_M.HookScript(f, "OnShow", function()
 		SetPortraitTexture(skin.portrait, "npc")

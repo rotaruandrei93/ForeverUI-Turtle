@@ -34,7 +34,14 @@ local function targetsName()
 	if not name or not bar then return end
 	name:SetFont(ForeverUI.Kit.FONT, 10)
 	name:SetTextColor(1, 0.82, 0)
-	name:SetWidth(130)
+	-- as long as the bars; a longer name is written smaller, and cut at the end if that is not enough
+	local room = 78
+	name:SetWidth(0)
+	for size = 10, 8, -1 do
+		name:SetFont(ForeverUI.Kit.FONT, size)
+		if name:GetStringWidth() <= room then break end
+	end
+	name:SetWidth(room)
 	name:SetHeight(11)
 	name:SetJustifyH("LEFT")
 	name:ClearAllPoints()
@@ -54,6 +61,25 @@ local function small(name, frame, on, left, lower, right)
 		size(bar, on, right - x, sizes[bar] and sizes[bar][2] or _M.GetHeight(bar))
 		P.Move(bar, on, "TOPLEFT", frame, "TOPLEFT", x, places[bar])
 	end
+end
+
+-- The target of the target is longer than the client's in both looks: its bars were too short for a name
+local function targetsFrame(on)
+	if not TargetofTargetFrame then return end
+	size(TargetofTargetFrame, true, 122, 45)
+	local art = _G["TargetofTargetTexture"]
+	art:ClearAllPoints()
+	art:SetPoint("TOPLEFT", TargetofTargetFrame, "TOPLEFT", 0, 0)
+	art:SetWidth(126)
+	art:SetHeight(45)
+	art:SetTexCoord(0.015625, 1, 0, 0.703125)
+	size(_G["TargetofTargetBackground"], true, 78, 15)
+	if on then
+		small("TargetofTarget", TargetofTargetFrame, true, 41.7, 41.7, 119.5)
+	else
+		small("TargetofTarget", TargetofTargetFrame, true, 45, 45, 118)
+	end
+	targetsName()
 end
 
 local was = false
@@ -99,8 +125,7 @@ function O.Apply()
 	for _, bar in ipairs({ "Health", "Mana" }) do
 		P.Move(_G["PlayerFrame" .. bar .. "BarText"], on, "CENTER", _G["PlayerFrame" .. bar .. "Bar"], "CENTER", 0, 0)
 	end
-	targetsName()
-	if TargetofTargetFrame then small("TargetofTarget", TargetofTargetFrame, on, 41.7, 41.7, 89.5) end
+	targetsFrame(on)
 	small("PetFrame", PetFrame, on, 40.2, 38.4, 113.5)
 	for i = 1, 4 do small("PartyMemberFrame" .. i, _G["PartyMemberFrame" .. i], on, 39, 41.2, 115.5) end
 	local light = ForeverUI.Effects.light
@@ -120,5 +145,19 @@ function O.SetStyle(style)
 	end
 end
 
-X.Late(O.Apply)
+X.Late(function()
+	targetsFrame(false)
+	O.Apply()
+end)
+-- the client writes the name when the target chooses another one
+if TargetofTarget_Update then
+	local last
+	hooksecurefunc("TargetofTarget_Update", function()
+		local text = _G["TargetofTargetName"] and _G["TargetofTargetName"]:GetText()
+		if text ~= last then
+			last = text
+			targetsName()
+		end
+	end)
+end
 end)

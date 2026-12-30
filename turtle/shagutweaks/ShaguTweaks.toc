@@ -93,7 +93,6 @@ mods\unitframes-hide-pet.lua
 mods\cooldown-numbers.lua
 mods\turtle-wow.lua
 mods\superwow.lua
-mods\reduced-actionbar.lua
 mods\actionbar-extra.lua
 mods\actionbar-cast-progress.lua
 mods\actionbar-grid.lua
@@ -114,8 +113,6 @@ mods\actionbar-right-center.lua
 mods\actionbar-reagents.lua
 mods\actionbar-pet-mana.lua
 mods\actionbar-float.lua
-mods\reduced-actionbar-bags.lua
-mods\reduced-actionbar-micromenu.lua
 mods\actionbar-mouseover-common.lua
 mods\actionbar-mouseover-bar-right.lua
 mods\actionbar-mouseover-bar-right2.lua

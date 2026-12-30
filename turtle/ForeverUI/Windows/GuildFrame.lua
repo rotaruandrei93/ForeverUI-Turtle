@@ -331,15 +331,15 @@ local function buildColumn(f)
 	local banner = _M.CreateTexture(e, nil, "ARTWORK")
 	ForeverUI.SetAtlas(banner, "communities-guildbanner-background")
 	banner:SetWidth(52) banner:SetHeight(51)
-	banner:SetPoint("TOPLEFT", e, "TOPLEFT", 6, -11)
+	banner:SetPoint("TOPLEFT", e, "TOPLEFT", 8, -17)
 	local emblem = _M.CreateTexture(e, nil, "ARTWORK")
 	_M.SetTexture(emblem, EMBLEMS_LG)
 	emblem:SetWidth(36) emblem:SetHeight(42)
-	emblem:SetPoint("CENTER", e, "TOPLEFT", 32, -31)
+	emblem:SetPoint("CENTER", e, "TOPLEFT", 34, -37)
 	local bannerBorder = _M.CreateTexture(e, nil, "OVERLAY")
 	ForeverUI.SetAtlas(bannerBorder, "communities-guildbanner-border")
 	bannerBorder:SetWidth(52) bannerBorder:SetHeight(51)
-	bannerBorder:SetPoint("TOPLEFT", e, "TOPLEFT", 6, -11)
+	bannerBorder:SetPoint("TOPLEFT", e, "TOPLEFT", 8, -17)
 	local name = _M.CreateFontString(e, nil, "OVERLAY", "GameFontNormal")
 	name:SetJustifyH("LEFT")
 	name:SetPoint("LEFT", e, "LEFT", 60, 0)
@@ -363,6 +363,11 @@ function G.updateTabard()
 	local background, motif, color
 	if ForeverUI.GuildTabard then background, motif, color = ForeverUI.GuildTabard() end
 	local p = G.portrait
+	if not p then return end
+	if background then G.portraitHost:Show() else G.portraitHost:Hide() end
+	if S.frame.portrait then
+		if background and G.portraitHost:IsVisible() then S.frame.portrait:Hide() else S.frame.portrait:Show() end
+	end
 	if background then
 		p.background:SetVertexColor(background[1], background[2], background[3])
 		p.border:SetVertexColor(1, 1, 1)
@@ -387,8 +392,9 @@ local function buildPortrait(f)
 	local host = CreateFrame("Frame", nil, f)
 	host:SetAllPoints(S.frame)
 	host:SetFrameLevel(S.frame:GetFrameLevel() + 19)
-	-- 1.12 does not tell the guild's tabard: the window keeps its own portrait
+	-- while the guild's tabard is not known the window keeps its own portrait
 	host:Hide()
+	G.portraitHost = host
 	local bg = piece(host, "BACKGROUND", GUILD_SHEET, TABARD.background)
 	bg:SetWidth(P.side) bg:SetHeight(P.side)
 	bg:SetPoint("TOPLEFT", S.frame, "TOPLEFT", P.x, P.y)

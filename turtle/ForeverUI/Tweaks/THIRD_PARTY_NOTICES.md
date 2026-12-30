@@ -66,7 +66,7 @@ ShaguTweaks-extras:
 
 - Action bar: `actionbar-df-gryphon.lua`, `actionbar-right-center.lua`,
   `actionbar-reagents.lua`, `actionbar-float.lua`,
-  `reduced-actionbar-bags.lua`, `reduced-actionbar-micromenu.lua`,
+  (`reduced-actionbar-bags.lua` and `reduced-actionbar-micromenu.lua` were part of it up to 3.9-turtle.7)
   `actionbar-mouseover-common.lua`, `actionbar-mouseover-bar-right.lua`,
   `actionbar-mouseover-bar-right2.lua`, `actionbar-hide-macro.lua`
 - Merchant: `buy-em-all.lua`

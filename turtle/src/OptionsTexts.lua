@@ -50,7 +50,6 @@ TEXTS.enUS = {
 	superwow = "Cast bar of the target when ClassicAPI is absent.",
 	bcs = "Its statistics fill the character sheet.",
 	questline = "Its quest tracker takes the place of ForeverUI's.",
-	eqmaps = "Its map; its minimap replaces ForeverUI's if you turn it on there.",
 	dps = "Damage meter, in ForeverUI's colors.",
 }
 TEXTS.frFR = {
@@ -98,7 +97,6 @@ TEXTS.frFR = {
 	superwow = "Barre d'incantation de la cible sans ClassicAPI.",
 	bcs = "Ses statistiques remplissent la feuille de personnage.",
 	questline = "Son suivi des quêtes prend la place de celui de ForeverUI.",
-	eqmaps = "Sa carte ; sa minicarte remplace celle de ForeverUI si vous l'y activez.",
 	dps = "Compteur de dégâts, aux couleurs de ForeverUI.",
 }
 TEXTS.deDE = {
@@ -146,7 +144,6 @@ TEXTS.deDE = {
 	superwow = "Zauberleiste des Ziels ohne ClassicAPI.",
 	bcs = "Seine Werte füllen das Charakterfenster.",
 	questline = "Seine Questverfolgung ersetzt die von ForeverUI.",
-	eqmaps = "Seine Karte; seine Minikarte ersetzt die von ForeverUI, wenn sie dort aktiviert ist.",
 	dps = "Schadensanzeige in den Farben von ForeverUI.",
 }
 TEXTS.esES = {
@@ -194,7 +191,6 @@ TEXTS.esES = {
 	superwow = "Barra de lanzamiento del objetivo sin ClassicAPI.",
 	bcs = "Sus estadísticas llenan la hoja de personaje.",
 	questline = "Su seguimiento de misiones sustituye al de ForeverUI.",
-	eqmaps = "Su mapa; su minimapa sustituye al de ForeverUI si lo activas allí.",
 	dps = "Medidor de daño con los colores de ForeverUI.",
 }
 TEXTS.ruRU = {
@@ -242,7 +238,6 @@ TEXTS.ruRU = {
 	superwow = "Полоса заклинаний цели без ClassicAPI.",
 	bcs = "Его характеристики в окне персонажа.",
 	questline = "Его список заданий заменяет список ForeverUI.",
-	eqmaps = "Его карта; его миникарта заменяет миникарту ForeverUI, если включена там.",
 	dps = "Счётчик урона в цветах ForeverUI.",
 }
 

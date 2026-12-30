@@ -29,7 +29,7 @@ function E.File(style)
 end
 
 -- above the buttons of the three bars it touches, and what lies on them
-function E.Level()
+local function above()
 	local level = MainMenuBarArtFrame:GetFrameLevel()
 	for _, name in ipairs({ "ActionButton1", "BonusActionButton1", "MultiBarBottomLeftButton1", "MultiBarBottomRightButton12" }) do
 		if _G[name] then level = math.max(level, _G[name]:GetFrameLevel()) end
@@ -72,13 +72,25 @@ for _, side in ipairs({ "Left", "Right" }) do local side = side
 		scale = { get = E.Scale, set = function(v) E.SetScale(v) end } })
 end
 
+-- The client gives a bar another level when it is moved, shown or changes its parent: the statues
+-- come over it again, and the page arrows over them.
+function E.Level()
+	local strata, level = MultiBarBottomLeftButton1:GetFrameStrata(), above()
+	for _, f in ipairs(sides) do
+		if f:GetFrameStrata() ~= strata then f:SetFrameStrata(strata) end
+		if f:GetFrameLevel() ~= level then f:SetFrameLevel(level) end
+	end
+	for _, f in ipairs({ ActionBarUpButton, ActionBarDownButton }) do
+		if f:GetFrameStrata() ~= strata then f:SetFrameStrata(strata) end
+		if f:GetFrameLevel() ~= level + 4 then f:SetFrameLevel(level + 4) end
+	end
+end
+
 function E.Apply()
 	local file = E.File(E.Style())
 	for _, f in ipairs(sides) do
 		-- over the end of the bar and the first button above it, as in WoW Forever; the page arrows
 		-- lie on the statue (Bars.lua)
-		f:SetFrameStrata(MultiBarBottomLeftButton1:GetFrameStrata())
-		f:SetFrameLevel(E.Level())
 		f:SetWidth(SIZE * E.Scale())
 		f:SetHeight(SIZE * E.Scale())
 		f.place()
@@ -89,6 +101,7 @@ function E.Apply()
 			f:Hide()
 		end
 	end
+	E.Level()
 end
 
 function E.SetStyle(style)

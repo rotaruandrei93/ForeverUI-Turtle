@@ -103,7 +103,6 @@ All optional; nothing of theirs is included here. Each goes in its own folder in
 - **SuperWoW** (a DLL): the target's cast bar when ClassicAPI is absent.
 - **BetterCharacterStats**: its statistics and menus fill the character sheet, three groups at once.
 - **Questline**: its quest tracker takes the place of this one.
-- **EqMaps**: keeps its own minimap if its minimap option is on.
 - **ShaguDPS**: its window takes these colors.
 
 If Turtle's *Compact Group Frame* option is on, turn it off, or two sets of raid frames show.

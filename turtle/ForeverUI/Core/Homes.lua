@@ -81,6 +81,35 @@ local function wire()
 		end
 	end
 end
+-- ------------------------------------------------------------------- Size
+-- Some windows of the newer clients are drawn for a larger screen than others: those of friends,
+-- guild, guild bank and quests came out much smaller than the character's. On top of that, everyone can choose. The three
+-- that WindowStack fits to the screen take the size from there.
+local BASE = { FriendsFrame = 1.25, GuildBankFrame = 1.25, QuestLogFrame = 1.25, QuestFrame = 1.25, GossipFrame = 1.25 }
+local SIZED = { "FriendsFrame", "CharacterFrame", "InspectFrame", "TradeSkillFrame", "GuildBankFrame" }
+for _, name in ipairs(waiting) do SIZED[_len(SIZED) + 1] = name end
+local sized = {}
+local function resize(name)
+	local f = _G[name]
+	if not f then return end
+	if not sized[name] then
+		local info = UIPanelWindows and UIPanelWindows[name]
+		sized[name] = { f:GetScale() * (BASE[name] or 1), type(info) == "table" and (info.width or _M.GetWidth(f)) or nil }
+		-- the client keeps this much room for it beside another window
+		if sized[name][2] and BASE[name] then info.width = sized[name][2] * BASE[name] + 16 end
+	end
+	local k = sized[name][1] * R.Get("windowSize") / 100
+	-- never higher than the screen
+	k = math.min(k, math.max(sized[name][1], (_M.GetHeight(UIParent) - 20) / math.max(1, _M.GetHeight(f))))
+	if math.abs(f:GetScale() - k) > 0.001 then f:SetScale(k) end
+end
+local function resizeAll()
+	for _, name in ipairs(SIZED) do resize(name) end
+	ForeverUI.WindowStack.size = R.Get("windowSize") / 100
+	ForeverUI.WindowStack.refit()
+end
+ForeverUI.WindowSize = resizeAll
+
 -- the client places its windows anew whenever one opens or closes
 if type(UpdateUIPanelPositions) == "function" then
 	hooksecurefunc("UpdateUIPanelPositions", function()
@@ -92,6 +121,10 @@ local watcher = CreateFrame("Frame", nil, UIParent)
 _M.SetScript(watcher, "OnUpdate", function(self, elapsed)
 	local places = X.DB().positions
 	if waiting[1] then wire() end
+	-- those that are only loaded when they are needed
+	for _, name in ipairs(SIZED) do
+		if not sized[name] and _G[name] then resize(name) end
+	end
 	if not R.Get("windowsHome") then return end
 	for key, w in pairs(WINDOWS) do
 		if w.open() then
@@ -122,7 +155,8 @@ for _, name in ipairs({ "WorldMapFrame_Minimize", "WorldMapFrame_Maximize" }) do
 	if _G[name] then hooksecurefunc(name, function() homes.WorldMapFrame = nil end) end
 end
 
-R.Add("enhancements", D["Windows"], nil, {
+R.Add("enhancements", D["Windows"], resizeAll, {
+	{ "slider", "windowSize", D["Window Size"], D["Of the character sheet, spellbook, talents, social and all other windows, on top of Interface Size."], 100, 60, 160, 5, "%" },
 	{ "check", "windowsHome", D["Closed Windows Return to Their Place"], D["Windows can be dragged by their title. Once closed, they open at their usual place again. Turned off, they stay where they were dragged. The bags always do."], true },
 })
 end)

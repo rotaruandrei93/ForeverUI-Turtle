@@ -1,0 +1,282 @@
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
+-- The main bar on its own: twelve buttons, with the menu and the bags as two panels of their own,
+-- each to be moved and resized (WoW Forever's way when its bars are arranged). Off, it is the one
+-- long bar. Both show at once, without a reload.
+-- ForeverUIDB.more: apart, below, noMenuPanel, noBagPanel; places as those of the bars.
+
+local ForeverUI = ForeverUI or {}
+_G.ForeverUI = ForeverUI
+
+local R, B, D, N = ForeverUI.More, ForeverUI.Bars, ForeverUI.PanelTexts, ForeverUI.MoverTexts
+local M = ForeverUI.MicroMenu
+local C = ShaguTweaks_config
+local ART = MainMenuBarArtFrame
+local BAR = "Interface\\AddOns\\ForeverUI\\art\\skin\\bar"
+
+local P = {}
+ForeverUI.MainBar = P
+local Apart = B.Apart
+
+-- ------------------------------------------------------------------- The two panels
+
+-- the four rows of the bar's file, each 256 of its 1024 pixels
+local ROWS = { { 0.83203125, 1 }, { 0.58203125, 0.75 }, { 0.33203125, 0.5 }, { 0.08203125, 0.25 } }
+local panels = {
+	{ frame = M.panel, id = "ForeverUIMenuPanel", from = 512, to = 806, label = N.menuBar, option = "menuPanel", home = { -4, 47 } },
+	{ frame = M.bags, id = "ForeverUIBagPanel", from = 806, to = 1024, label = N.bagBar, option = "bagPanel", home = { -4, 4 } },
+}
+
+C.ActionBarPositions = C.ActionBarPositions or {}
+C.ElementScale = C.ElementScale or {}
+local places, sizes = C.ActionBarPositions, C.ElementScale
+
+local function place(p)
+	local f, id = p.frame, p.id
+	f:ClearAllPoints()
+	if not Apart() then
+		f:SetParent(ART)
+		f:SetScale(1)
+		f:SetFrameLevel(ART:GetFrameLevel() + 1)
+		f:SetPoint("BOTTOMLEFT", ART, "BOTTOMLEFT", p.from, 0)
+		f.art:Hide()
+		f:EnableMouse(false)
+		f:Show()
+		return
+	end
+	f:SetParent(UIParent)
+	f:SetFrameStrata("MEDIUM")
+	f:SetFrameLevel(2)
+	f:SetScale(sizes[id] or 1)
+	if places[id] then
+		f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", places[id][1], places[id][2])
+	else
+		f:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", p.home[1], p.home[2])
+	end
+	f.art:Show()
+	-- a click between two buttons is not one into the world
+	f:EnableMouse(true)
+	if R.Get(p.option) == false then f:Hide() else f:Show() end
+end
+
+for _, p in ipairs(panels) do local p = p; local p = p
+	local f = p.frame
+	-- the ground of its part of the bar
+	f.art = CreateFrame("Frame", nil, f)
+	f.art:SetAllPoints(f)
+	f.art:SetFrameLevel(f:GetFrameLevel())
+	for i = 1, 4 do
+		local a, b = math.max(p.from, (i - 1) * 256), math.min(p.to, i * 256)
+		if a < b then
+			local t = _M.CreateTexture(f.art, nil, "BACKGROUND")
+			_M.SetTexture(t, BAR)
+			t:SetTexCoord(a / 256 - i + 1, b / 256 - i + 1, ROWS[i][1], ROWS[i][2])
+			t:SetWidth(b - a)
+			t:SetHeight(43)
+			t:SetPoint("BOTTOMLEFT", f.art, "BOTTOMLEFT", a - p.from, 0)
+		end
+	end
+	ForeverUI_Movable(p.id, { label = p.label, frame = f, usable = Apart,
+		shown = function() return f:IsVisible() end,
+		moved = function() return places[p.id] ~= nil end,
+		move = function(left, top)
+			places[p.id] = { left, top }
+			place(p)
+		end,
+		reset = function()
+			places[p.id] = nil
+			place(p)
+		end,
+		scale = { get = function() return sizes[p.id] or 1 end, set = function(v)
+			local at = places[p.id]
+			if at then at[1], at[2] = at[1] * (sizes[p.id] or 1) / v, at[2] * (sizes[p.id] or 1) / v end
+			sizes[p.id] = v ~= 1 and v or nil
+			place(p)
+		end } })
+end
+
+for _, name in ipairs({ "MainMenuBarBackpackButton", "CharacterBag0Slot", "CharacterBag1Slot", "CharacterBag2Slot", "CharacterBag3Slot" }) do
+	_G[name]:SetParent(M.bags)
+end
+MainMenuBarBackpackButton:ClearAllPoints()
+MainMenuBarBackpackButton:SetPoint("BOTTOMRIGHT", M.bags, "BOTTOMRIGHT", -6, 2)
+
+-- ------------------------------------------------------------------- The bar
+
+local WIDE = { "MainMenuBar", "MainMenuExpBar", "MainMenuBarMaxLevelBar", "ReputationWatchBar", "ReputationWatchStatusBar" }
+local PIECES = { "MainMenuBarTexture", "MainMenuMaxLevelBar" }
+local was
+
+local function shape()
+	local on = Apart()
+	if was == on then return end
+	was = on
+	for _, name in ipairs(WIDE) do
+		_G[name]:SetWidth(on and 512 or 1024)
+		_G[name].foreverWide = nil
+	end
+	for _, piece in ipairs(PIECES) do
+		for i = 0, 3 do
+			local t = _G[piece .. i]
+			if t then
+				t:ClearAllPoints()
+				if piece == "MainMenuBarTexture" then
+					t:SetPoint("BOTTOMLEFT", ART, "BOTTOMLEFT", 256 * i, 0)
+				else
+					t:SetPoint("BOTTOMLEFT", MainMenuBarMaxLevelBar, "BOTTOMLEFT", 256 * i, 0)
+				end
+				if on and i > 1 then t:Hide() else t:Show() end
+			end
+		end
+	end
+	for i = 2, 3 do
+		if on then _G["MainMenuXPBarTexture" .. i]:Hide() else _G["MainMenuXPBarTexture" .. i]:Show() end
+	end
+	-- where the statues stand
+	for name, x in pairs({ MainMenuBarLeftEndCap = -1, MainMenuBarRightEndCap = 1 }) do
+		_G[name]:ClearAllPoints()
+		_G[name]:SetPoint("BOTTOM", ART, "BOTTOM", x * (on and 288 or 544), 0)
+	end
+	B.Apply()
+end
+
+local function free(name)
+	local f = _G[name]
+	return f:IsShown() and not ForeverUI_IsMoved(name)
+end
+
+-- What rests on the half bar: the client counts with the long one
+local function rest()
+	if not Apart() then return end
+	for i = 2, 3 do
+		for _, piece in ipairs({ "ReputationWatchBarTexture", "ReputationXPBarTexture" }) do _G[piece .. i]:Hide() end
+	end
+	local exp, rep = free("MainMenuExpBar") and MainMenuExpBar, free("ReputationWatchBar") and ReputationWatchBar
+	if R.Get("hideXP") then exp = nil end
+	local top, over = MainMenuBar, R.Get("barGround") == false and -8 or -3
+	if R.Get("below") then
+		-- reputation, then experience, under the buttons
+		local under = MainMenuBar
+		for _, f in ipairs({ rep or false, exp or false }) do
+			if f then
+				f:ClearAllPoints()
+				f:SetPoint("TOP", under, "BOTTOM", 0, under == MainMenuBar and -1 or -4)
+				under = f
+			end
+		end
+	elseif rep then
+		rep:ClearAllPoints()
+		if exp then rep:SetPoint("BOTTOM", exp, "TOP", 0, 0) else rep:SetPoint("TOP", MainMenuBar, "TOP", 0, 0) end
+		top, over = rep, 3
+	elseif exp then
+		top, over = exp, 3
+	end
+	local shown = function(f) return f:IsShown() end
+	MultiBarBottomLeft:ClearAllPoints()
+	MultiBarBottomLeft:SetPoint("BOTTOM", top, "TOP", 2, over)
+	MultiBarBottomRight:ClearAllPoints()
+	local first = shown(MultiBarBottomLeft) and not ForeverUI_IsMoved("MultiBarBottomLeft") and MultiBarBottomLeft
+	if first then MultiBarBottomRight:SetPoint("BOTTOM", first, "TOP", 0, 5) else MultiBarBottomRight:SetPoint("BOTTOM", top, "TOP", 2, over) end
+	local second = shown(MultiBarBottomRight) and not ForeverUI_IsMoved("MultiBarBottomRight") and MultiBarBottomRight or first
+	ShapeshiftBarFrame:ClearAllPoints()
+	ShapeshiftBarFrame:SetPoint("BOTTOMLEFT", second or top, "TOPLEFT", 8, second and 4 or over + 3)
+	local third = shown(ShapeshiftBarFrame) and not ForeverUI_IsMoved("ShapeshiftBarFrame") and ShapeshiftBarFrame or second
+	PetActionBarFrame:ClearAllPoints()
+	-- (its first button is 36 from its left end)
+	PetActionBarFrame:SetPoint("BOTTOMLEFT", third or top, "TOPLEFT", third == ShapeshiftBarFrame and -37.5 or -29.5, third and 4 or over + 3)
+	local lift = 0
+	for _, name in ipairs({ "ShapeshiftBarFrame", "PetActionBarFrame" }) do
+		if free(name) then lift = lift + B.size + 10 end
+	end
+	CastingBarFrame:SetPoint("BOTTOM", second or top, "TOP", 0, 14 + lift)
+end
+
+-- as high as what is under it, when that is there
+local function stand()
+	local y = 0
+	if Apart() and R.Get("below") then
+		y = 3
+		for _, name in ipairs({ "MainMenuExpBar", "ReputationWatchBar" }) do
+			if free(name) and not (name == "MainMenuExpBar" and R.Get("hideXP")) then y = y + _M.GetHeight(_G[name]) + 4 end
+		end
+	end
+	if P.y ~= y then
+		P.y = y
+		MainMenuBar:ClearAllPoints()
+		MainMenuBar:SetPoint("BOTTOM", UIParent, "BOTTOM", 0, y / (sizes.MainMenuBar or 1))
+	end
+end
+
+local function arrange()
+	stand()
+	rest()
+	ForeverUI.Eagles.Level()
+end
+hooksecurefunc("UIParent_ManageFramePositions", arrange)
+hooksecurefunc("ReputationWatchBar_Update", arrange)
+
+function P.Apply()
+	shape()
+	for _, p in ipairs(panels) do place(p) end
+	M.Place()
+	if ReputationWatchBar_Update then ReputationWatchBar_Update() end
+	UIParent_ManageFramePositions()
+	-- the rested part is measured on the bar's width
+	local old = _G["event"]
+	_G["event"] = "PLAYER_XP_UPDATE"
+	if _G["ExhaustionTick_Update"] then _G["ExhaustionTick_Update"]() end
+	_G["event"] = old
+	ForeverUI.Eagles.Apply()
+	if updateContainerFrameAnchors then updateContainerFrameAnchors() end
+end
+
+-- how much of the lower right corner the panels at their own place take
+function P.Corner()
+	local high = 0
+	if not Apart() then return high end
+	for _, p in ipairs(panels) do
+		if not places[p.id] and p.frame:IsShown() then high = math.max(high, (p.home[2] + 43) * (sizes[p.id] or 1)) end
+	end
+	return high
+end
+
+-- ------------------------------------------------------------------- Two ready ones
+
+local RESTS = { "MainMenuBar", "MultiBarBottomLeft", "MultiBarBottomRight", "ShapeshiftBarFrame", "PetActionBarFrame", "MainMenuExpBar",
+	"ReputationWatchBar", "ForeverUIMenuPanel", "ForeverUIBagPanel" }
+local function preset(centered)
+	return function()
+		for _, id in ipairs(RESTS) do
+			if ForeverUI_IsMoved(id) then ForeverUI_Movables.byID[id].reset() end
+		end
+		for _, id in ipairs({ "eagleleft", "eagleright" }) do
+			if ForeverUI_IsMoved(id) then ForeverUI_Movables.byID[id].reset() end
+		end
+		R.Set("apart", centered)
+		R.Set("below", centered)
+		R.Set("barGround", not centered)
+		R.Set("menuPanel", true)
+		R.Set("bagPanel", true)
+		ForeverUI.Eagles.SetStyle(centered and "hidden" or "faction")
+		P.y = nil
+		P.Apply()
+		ForeverUI.MainBarGround("barGround")
+		ForeverUI_Settle()
+	end
+end
+
+R.Add("actionbars/layout", D["Main Bar"], P.Apply, {
+	{ "button", preset(true), D["Centered, as in WoW Forever"] }, { "button", preset(false), D["One Long Bar"] },
+	{ "check", "apart", D["Menu and Bags on Their Own"], D["The main bar is only its twelve buttons, in the middle. The menu and the bags are panels of their own: hold Ctrl+Shift+Alt to move and resize each of them."], false },
+	{ "check", "below", D["Experience Under the Buttons"], D["The experience and reputation bars lie under the buttons of the main bar, not over them."], false },
+	{ "check", "menuPanel", D["Show the Menu Panel"], D["Only while the menu and the bags are on their own."], true },
+	{ "check", "bagPanel", D["Show the Bag Panel"], D["Only while the menu and the bags are on their own."], true },
+})
+
+-- moved, shown or given to another frame, a bar comes to lie over the statues
+ForeverUI.Extras.Every(0.4, function()
+	ForeverUI.Eagles.Level()
+	-- the client slides the pet bar to a place it counts for the long bar
+	if Apart() and _M.GetNumPoints(PetActionBarFrame) > 1 and not ForeverUI_IsMoved("PetActionBarFrame") then rest() end
+end)
+hooksecurefunc("ForeverUI_Settle", ForeverUI.Eagles.Level)
+end)

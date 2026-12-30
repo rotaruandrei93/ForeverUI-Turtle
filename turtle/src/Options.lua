@@ -251,7 +251,6 @@ local ADDONS = {
 	{ name = "ShaguDPS", text = "dps", open = say("SHAGUMETER", "config") },
 	{ name = "BetterCharacterStats", text = "bcs" },
 	{ name = "Questline", text = "questline", open = say("QUESTLINE") },
-	{ name = "EqMaps", text = "eqmaps", open = say("OPENMAPOCTO") },
 }
 
 -- installed, enabled, why it cannot load
@@ -367,7 +366,7 @@ end
 local function modules(list)
 	section(list, D["Modules"])
 	add(list, { kind = "note", text = D["These modules change how the whole interface works; most start after a reload."] })
-	takes(list, { "Reduced Action Bar Size", "Action Bar 6", "Action Bar 7", "Player Auras", "Target Auras", "Focus Frame", "World Map Window",
+	takes(list, { "Action Bar 6", "Action Bar 7", "Player Auras", "Target Auras", "Focus Frame", "World Map Window",
 		"Addon Button Panel", "Improved Castbar", "Loss of Control Alert", "Turtle WoW Compatibility", "Skip Gossip Text" })
 	S.Others(list)
 end
@@ -547,6 +546,8 @@ local ACTIONBARS = {
 		list[#list + 1] = { kind = "rest", category = "Action Bar", plain = true }
 	end },
 	{ id = "layout", name = D["Layout"], build = function(list)
+		section(list, D["Main Bar"])
+		for _, id in ipairs({ "MainMenuBar", "ForeverUIMenuPanel", "ForeverUIBagPanel" }) do size(list, id) end
 		for _, row in ipairs(B.rows) do local row = row
 			local frame = B.frames[row[1]]
 			if frame and _G[frame] then
@@ -666,7 +667,7 @@ end
 local function micromenu(list)
 	local M = ForeverUI.MicroMenu
 	section(list, D["Micro Menu"])
-	if not M.reduced then
+	do
 		add(list, { kind = "check", label = D["Grayscale Icons"], get = function() return truthy(db().grayMenu) end, set = function(on)
 			db().grayMenu = on or nil
 			M.Look()
@@ -674,7 +675,6 @@ local function micromenu(list)
 		add(list, { kind = "check", label = D["Latency Line"], tip = D["The line under the last button: green, yellow or red."],
 			get = hiddenGet("noLatency"), set = hiddenSet("noLatency", M.Look), default = true })
 	end
-	takes(list, { "Show Micro Buttons", "Show Bags" })
 end
 
 local function bags(list)

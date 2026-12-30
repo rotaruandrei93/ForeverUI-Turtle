@@ -113,6 +113,7 @@ for i = 1, NUM_CONTAINER_FRAMES do
 	f:SetMovable(true)
 	f:RegisterForDrag("LeftButton")
 	f:SetScript("OnDragStart", function(self)
+		if X.DB().bagLock and key(self) == "one" then return end
 		self.foreverMoving = true
 		self:StartMoving()
 	end)
@@ -186,11 +187,45 @@ end
 
 -- ------------------------------------------------------------------- The window
 
+-- The square button beside the cross: the window stays where it is
+local lock
+local function lockLook()
+	lock:SetNormalTexture(X.SKIN .. (X.DB().bagLock and "bag-lock" or "bag-unlock"))
+end
+local function lockTip(self)
+	GameTooltip:SetOwner(self, "ANCHOR_TOP")
+	GameTooltip:SetText(X.DB().bagLock and D["Locked: the window stays where it is"] or D["Unlocked: drag the window by its frame"], 1, 1, 1)
+	GameTooltip:Show()
+end
+function B.Lock(main)
+	if not lock then
+		lock = CreateFrame("Button", "ForeverUIBagLock", UIParent)
+		lock:SetWidth(19)
+		lock:SetHeight(19)
+		lock:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+		lock:SetScript("OnClick", function(self)
+			PlaySound("igMainMenuOptionCheckBoxOn")
+			X.DB().bagLock = not X.DB().bagLock or nil
+			lockLook()
+			lockTip(self)
+		end)
+		lock:SetScript("OnEnter", lockTip)
+		lock:SetScript("OnLeave", function() GameTooltip:Hide() end)
+		lockLook()
+	end
+	lock:SetParent(main)
+	lock:SetFrameLevel(main:GetFrameLevel() + 5)
+	lock:ClearAllPoints()
+	lock:SetPoint("TOPRIGHT", main, "TOPRIGHT", -26, -2)
+	lock:Show()
+end
+
 function B.Lay()
 	local bags = open()
 	local main = bags[0]
 	if not on() or not main then
 		if tabs then tabs:Hide() end
+		if lock then lock:Hide() end
 		B.kind = "all"
 		return
 	end
@@ -244,7 +279,11 @@ function B.Lay()
 			f:SetAllPoints(main)
 		end
 	end
-	for i, b in ipairs(list) do
+	-- a row that is not full is the first one, at its right end
+	local before = B.kind == "all" and rows * columns - #list or 0
+	if #list == 0 then before = 0 end
+	for at, b in ipairs(list) do
+		local i = at + before
 		local row = math.floor((i - 1) / columns)
 		b:SetWidth(SLOT)
 		b:SetHeight(SLOT)
@@ -264,7 +303,9 @@ function B.Lay()
 		purse:Show()
 	end
 	local title = main.foreverTitle
-	if title then title:SetText(D["Bags"]) end
+	if title then title:SetText(D["Combined Backpack"]) end
+	B.Lock(main)
+	if ForeverUI.BagsLayout then ForeverUI.BagsLayout() end
 end
 
 -- once, after all that a change of the bags sets off
@@ -338,11 +379,12 @@ end
 R.Add("bags", D["One Window"], change, {
 	{ "check", "oneBag", D["All Bags in One Window"], nil, false },
 	{ "slider", "bagColumns", D["Slots per Row"], nil, 10, 5, 16, 1, usable = on },
-	{ "check", "bagTabAll", D["Show 'All' Tab"], nil, true, usable = on },
-	{ "check", "bagTabGear", D["Show Equipment Tab"], nil, true, usable = on },
-	{ "check", "bagTabUse", D["Show Usable Tab"], nil, true, usable = on },
-	{ "check", "bagTabGoods", D["Show Trade Goods Tab"], nil, true, usable = on },
-	{ "check", "bagTabQuest", D["Show Quest Tab"], nil, true, usable = on },
+	{ "slider", "bankColumns", D["Slots per Row in the Bank"], D["More are taken when the bank would not fit the screen."], 14, 8, 24, 1 },
+	{ "check", "bagTabAll", D["Show 'All' Tab"], nil, false, usable = on },
+	{ "check", "bagTabGear", D["Show Equipment Tab"], nil, false, usable = on },
+	{ "check", "bagTabUse", D["Show Usable Tab"], nil, false, usable = on },
+	{ "check", "bagTabGoods", D["Show Trade Goods Tab"], nil, false, usable = on },
+	{ "check", "bagTabQuest", D["Show Quest Tab"], nil, false, usable = on },
 })
 
 R.Add("bags", D["Position"], nil, {

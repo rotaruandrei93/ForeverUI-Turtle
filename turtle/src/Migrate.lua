@@ -61,6 +61,19 @@ if first then
 	end
 end
 C.foreverLayout, C[T["Movable Interface"]] = nil, nil
+-- the reduced bar of ShaguTweaks is a layout of ours now (MainBar.lua)
+for _, title in ipairs({ "Reduced Action Bar Size", "Reduced Actionbar Size" }) do
+	if C[T[title]] == 1 then
+		ForeverUIDB = ForeverUIDB or {}
+		local more = ForeverUIDB.more or {}
+		ForeverUIDB.more = more
+		more.apart = true
+		more.menuPanel = C[T["Show Micro Buttons"]] == 1 and nil or false
+		more.bagPanel = C[T["Show Bags"]] == 1 and nil or false
+	end
+	C[T[title]] = nil
+end
+for _, title in ipairs({ "Show Micro Buttons", "Show Bags" }) do C[T[title]] = nil end
 for _, title in ipairs({ "Movable Unit Frames", "Movable Loot Frames", "Moveable Loot Frames" }) do C[T[title]] = nil end
 for _, title in ipairs({ "Forever Action Bars", "Forever Unit Frames", "Forever Minimap", "Forever Cast Bars", "Forever Bags" }) do
 	C[title] = nil
