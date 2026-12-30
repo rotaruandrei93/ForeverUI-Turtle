@@ -157,7 +157,9 @@ end
 local close = CreateFrame("Button", "ForeverUILootFrameCloseButton", panel)
 Tpl.CloseButton(close, panel)
 close:SetFrameLevel(panel:GetFrameLevel() + 12)
-_M.SetScript(close, "OnClick", function() HideUIPanel(LootFrame) end)
+-- (Loot and loot council addons hide the client's frame behind its back, without its OnHide: then
+-- there is nothing to hide any more, and this window and the loot stayed open)
+_M.SetScript(close, "OnClick", function() P.Leave() end)
 
 -- ScrollBox: a clipping scroll frame; the cards are laid out in its child
 local zone = CreateFrame("ScrollFrame", "ForeverUILootList", panel)
@@ -455,6 +457,7 @@ function P.Open()
 	stop(panel)
 	placePanel(-A.drop)
 	panel:SetAlpha(0)
+	P.open = true
 	panel:Show()
 	_M.Raise(panel)
 	play(panel, A.open, function(p)
@@ -476,7 +479,27 @@ function P.Close()
 	end, function() panel:Hide() end)
 end
 
+-- all of it: the client's frame, the loot itself, the master looter's menu and this window
+function P.Leave()
+	local list = _G["DropDownList1"]
+	if list and list:IsShown() and _menu("UIDROPDOWNMENU_OPEN_MENU") == GroupLootDropDown then CloseDropDownMenus() end
+	StaticPopup_Hide("CONFIRM_LOOT_DISTRIBUTION")
+	HideUIPanel(LootFrame)
+	if LootFrame:IsShown() then LootFrame:Hide() end
+	if P.open then
+		P.open = nil
+		CloseLoot()
+	end
+	P.Close()
+end
+-- Esc closes it as well when the client's frame is gone
+table.insert(UISpecialFrames, "ForeverUILootFrame")
+
 _M.SetScript(panel, "OnHide", function()
+	if P.open and not LootFrame:IsShown() then
+		P.open = nil
+		CloseLoot()
+	end
 	stop(panel)
 	panel:SetAlpha(1)
 	if P.anchor then placePanel(0) end
@@ -521,10 +544,16 @@ local function reopenMasterLootList()
 end
 
 local events = CreateFrame("Frame")
+_M.RegisterEvent(events, "LOOT_CLOSED")
 _M.RegisterEvent(events, "LOOT_SLOT_CLEARED")
 _M.RegisterEvent(events, "LOOT_SLOT_CHANGED")
 _M.RegisterEvent(events, "UPDATE_MASTER_LOOT_LIST")
 _M.SetScript(events, "OnEvent", function(_, event, slot)
+	if event == "LOOT_CLOSED" then
+		P.open = nil
+		P.Close()
+		return
+	end
 	if event == "UPDATE_MASTER_LOOT_LIST" then
 		reopenMasterLootList()
 		return

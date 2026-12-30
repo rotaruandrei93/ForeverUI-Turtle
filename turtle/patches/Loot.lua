@@ -44,3 +44,59 @@ end
 ====
 	title = { 30, -1, -24, 20, -4.5 },               -- TitleContainer, its text at TOP (0, -5)
 >>>>
+<<<<
+close:SetScript("OnClick", function() HideUIPanel(LootFrame) end)
+====
+-- (Loot and loot council addons hide the client's frame behind its back, without its OnHide: then
+-- there is nothing to hide any more, and this window and the loot stayed open)
+close:SetScript("OnClick", function() P.Leave() end)
+>>>>
+<<<<
+panel:SetScript("OnHide", function()
+====
+-- all of it: the client's frame, the loot itself, the master looter's menu and this window
+function P.Leave()
+	local list = _G["DropDownList1"]
+	if list and list:IsShown() and UIDROPDOWNMENU_OPEN_MENU == GroupLootDropDown then CloseDropDownMenus() end
+	StaticPopup_Hide("CONFIRM_LOOT_DISTRIBUTION")
+	HideUIPanel(LootFrame)
+	if LootFrame:IsShown() then LootFrame:Hide() end
+	if P.open then
+		P.open = nil
+		CloseLoot()
+	end
+	P.Close()
+end
+-- Esc closes it as well when the client's frame is gone
+table.insert(UISpecialFrames, "ForeverUILootFrame")
+
+panel:SetScript("OnHide", function()
+	if P.open and not LootFrame:IsShown() then
+		P.open = nil
+		CloseLoot()
+	end
+>>>>
+<<<<
+	panel:SetAlpha(0)
+	panel:Show()
+====
+	panel:SetAlpha(0)
+	P.open = true
+	panel:Show()
+>>>>
+<<<<
+events:RegisterEvent("LOOT_SLOT_CLEARED")
+====
+events:RegisterEvent("LOOT_CLOSED")
+events:RegisterEvent("LOOT_SLOT_CLEARED")
+>>>>
+<<<<
+	if event == "UPDATE_MASTER_LOOT_LIST" then
+====
+	if event == "LOOT_CLOSED" then
+		P.open = nil
+		P.Close()
+		return
+	end
+	if event == "UPDATE_MASTER_LOOT_LIST" then
+>>>>
