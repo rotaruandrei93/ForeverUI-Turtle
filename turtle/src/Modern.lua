@@ -81,6 +81,30 @@ local function targetsFrame(on)
 	targetsName()
 end
 
+-- The number of the player's group in a raid: a tab that stands on the frame, in the metal of the look.
+-- (the client's ends in two feet, over the edge of another frame)
+local function groupTab()
+	local tab = _G["PlayerFrameGroupIndicator"]
+	if not tab then return end
+	local silver = O.On() or P.On()
+	for i, part in ipairs({ "Left", "Middle", "Right" }) do
+		local t = _G["PlayerFrameGroupIndicator" .. part]
+		if t then
+			t:SetTexture(X.SKIN .. "group-tab")
+			t:SetTexCoord(i == 1 and 0 or i == 2 and 0.375 or 0.625, i == 1 and 0.375 or i == 2 and 0.625 or 1, 0, 1)
+			if silver then t:SetVertexColor(1, 1, 1) else t:SetVertexColor(0.95, 0.68, 0.35) end
+			t:SetAlpha(1)
+		end
+	end
+	local text = _G["PlayerFrameGroupIndicatorText"]
+	if text then
+		text:ClearAllPoints()
+		text:SetPoint("CENTER", tab, "CENTER", 0, -1)
+	end
+	tab:ClearAllPoints()
+	tab:SetPoint("BOTTOMRIGHT", PlayerFrame, "TOPLEFT", 226, O.On() and -22.5 or -21.5)
+end
+
 local was = false
 local strips = {}
 function O.Apply()
@@ -94,8 +118,9 @@ function O.Apply()
 		local function row(region, y, h, more)
 			if not region then return end
 			more = more or 0
-			size(region, on, 125 + more, h)
-			P.Move(region, on, "TOPLEFT", frame, "TOPLEFT", name == "Player" and x - more or x, -y)
+			-- (one more at the outer end, under the metal: the world shone through between them)
+			size(region, on, 126 + more, h)
+			P.Move(region, on, "TOPLEFT", frame, "TOPLEFT", name == "Player" and x - more or x - 1, -y)
 		end
 		row(_G[name .. "FrameHealthBar"], 37, 19)
 		row(_G[name .. "FrameManaBar"], 58, 9, name == "Target" and 9)
@@ -142,11 +167,13 @@ function O.SetStyle(style)
 		O.Apply()
 		P.Apply()
 	end
+	groupTab()
 end
 
 X.Late(function()
 	targetsFrame(false)
 	O.Apply()
+	groupTab()
 end)
 -- the client writes the name when the target chooses another one
 if TargetofTarget_Update then

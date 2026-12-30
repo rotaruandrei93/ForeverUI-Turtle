@@ -43,6 +43,7 @@ ShaguTweaks.FormatChatPlayerLinks = function(text, formatLink, context)
       nextPosition = nextPosition + 1
       if string.sub(text, nextPosition, nextPosition + 1) == "|r" then nextPosition = nextPosition + 2 end
     end
+    local before = string.sub(text, cursor, first - 1)
     local replacement
     if not string.find(label, "|H", 1, true) then
       local _, _, name = string.find(payload, "^([^:]+)")
@@ -50,11 +51,21 @@ ShaguTweaks.FormatChatPlayerLinks = function(text, formatLink, context)
       shown = string.gsub(shown, "|r", "")
       local bracketed = name and shown == "[" .. name .. "]"
       if name and (shown == name or bracketed) then
-        replacement = formatLink(string.sub(text, first, last), payload, name, label, bracketed,
-          string.sub(text, last + 1, nextPosition - 1), text, nextPosition, context)
+        local link, suffix = string.sub(text, first, last), string.sub(text, last + 1, nextPosition - 1)
+        replacement = formatLink(link, payload, name, label, bracketed, suffix, text, nextPosition, context)
+        -- ForeverUI: a name put into a message comes in a colour of its own, |cffffffff[Name]|r. The one
+        -- inside ends it, so only "[" kept it: with a new colour for the name the old one goes
+        if bracketed and replacement and string.sub(suffix, 1, 2) == "|r"
+          and string.sub(replacement, 1, string.len(link)) ~= link then
+          local plain, count = string.gsub(before, "|c%x%x%x%x%x%x%x%x$", "")
+          if count > 0 then
+            before = plain
+            replacement = formatLink(link, payload, name, label, bracketed, string.sub(suffix, 3), text, nextPosition, context)
+          end
+        end
       end
     end
-    table.insert(parts, string.sub(text, cursor, first - 1))
+    table.insert(parts, before)
     table.insert(parts, replacement or string.sub(text, first, nextPosition - 1))
     cursor = nextPosition
   end
