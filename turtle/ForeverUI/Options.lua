@@ -398,7 +398,9 @@ local PAGES = {
 		end, false)
 		clients(list, { "SHOW_TARGET_OF_TARGET_TEXT", "TARGET_OF_TARGET_STATE_TEXT", "SHOW_BUFF_DURATION_TEXT" })
 		local U = ForeverUI.UnitExtras
-		wish(list, "compact", "compact", ForeverUI.Compact.Apply, ForeverUI.Compact.Usable)
+		local L = ForeverUI.UnitLook
+		add(list, { kind = "choice", label = T.look, tip = T.lookTip, values = L.styles, wide = true,
+			labels = { T.lookClassic, T.lookModern, T.compact }, default = "classic", get = L.Style, set = L.SetStyle, usable = L.Usable })
 		check(list, "pvpBadge", hiddenGet("noPvpBadge"), hiddenSet("noPvpBadge", U.Badges), true)
 		check(list, "barMotion", hiddenGet("noBarMotion"), hiddenSet("noBarMotion"), true)
 		wish(list, "partyBuffs", "partyBuffs", U.PartyBuffs)

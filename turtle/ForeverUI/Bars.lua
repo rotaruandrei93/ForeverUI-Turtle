@@ -14,6 +14,12 @@ B.rows = { { "ActionButton" }, { "BonusActionButton" }, { "MultiBarBottomLeftBut
 	{ "MultiBarRightButton", true }, { "MultiBarLeftButton", true }, { "PetActionButton" }, { "ShapeshiftButton" },
 	{ "ShaguTweaksExtraActionBar6Button" }, { "ShaguTweaksExtraActionBar7Button", true } }
 
+-- a button that is not part of the main bar
+function B.Free(button)
+	local name = button:GetName() or ""
+	return not (string.find(name, "^ActionButton") or string.find(name, "^BonusActionButton"))
+end
+
 -- fn(button) for each of them
 function B.Each(fn)
 	for _, row in ipairs(B.rows) do
@@ -35,8 +41,8 @@ function ForeverUI.Unseen(texture)
 	alpha(texture, 0)
 end
 
--- The dark ground of a slot: the main bar has it in its art, the other buttons get it from here. The
--- client draws the border of an empty slot half clear, which leaves it pale on a bright ground.
+-- An empty slot of the other bars is clear, with a thin frame (WoW Forever): only the main bar has a
+-- ground. The client draws that frame half clear, which leaves it pale on a bright ground.
 local function ground(button)
 	if button.foreverGround then return end
 	local under = CreateFrame("Frame", nil, button)
@@ -45,8 +51,8 @@ local function ground(button)
 	button.foreverGround = under
 	local t = _M.CreateTexture(under, nil, "BACKGROUND")
 	_M.SetTexture(t, "Interface\\AddOns\\ForeverUI\\art\\skin\\slot")
-	t:SetWidth(B.size + 1)
-	t:SetHeight(B.size + 1)
+	t:SetWidth(B.size)
+	t:SetHeight(B.size)
 	t:SetPoint("CENTER", under, "CENTER", 0, 0)
 end
 local function whole(button)
@@ -72,7 +78,22 @@ function B.Border(button)
 	texture:SetPoint("CENTER", button, "CENTER", 0, 0)
 end
 
+-- The two rows above the main bar are a little tighter than it and leave its ends to the statues.
+-- first: where the row begins in its frame, which the client puts 8 and 518 from the bar's left end.
+local NARROW = 5
+local function first(prefix)
+	local st = _G["ShaguTweaks"]
+	-- one above the other, over half a bar
+	if st and (_G["ShaguTweaks_config"] or {})[st.T["Reduced Action Bar Size"]] == 1 then return 6.5 end
+	return prefix == "MultiBarBottomLeftButton" and 10.5 or 0.5
+end
+
 local function fit(button, i, row)
+	local above = string.find(row[1], "^MultiBarBottom")
+	if above and i == 1 then
+		button:ClearAllPoints()
+		button:SetPoint("BOTTOMLEFT", button:GetParent(), "BOTTOMLEFT", first(row[1]), 0)
+	end
 	button:SetWidth(B.size)
 	button:SetHeight(B.size)
 	if i > 1 then
@@ -80,12 +101,21 @@ local function fit(button, i, row)
 		if row[2] then
 			button:SetPoint("TOP", _G[row[1] .. (i - 1)], "BOTTOM", 0, -B.gap)
 		else
-			button:SetPoint("LEFT", _G[row[1] .. (i - 1)], "RIGHT", B.gap, 0)
+			button:SetPoint("LEFT", _G[row[1] .. (i - 1)], "RIGHT", above and NARROW or B.gap, 0)
 		end
 	end
 	B.Border(button)
 	whole(button)
-	if row[1] ~= "ActionButton" and row[1] ~= "BonusActionButton" then ground(button) end
+	local free, icon = B.Free(button), _G[button:GetName() .. "Icon"]
+	if free then ground(button) end
+	if icon then
+		-- without the pale rim every icon file has, and inside the cut corners of the thin frame
+		icon:SetTexCoord(0.06, 0.94, 0.06, 0.94)
+		icon:ClearAllPoints()
+		icon:SetPoint("CENTER", button, "CENTER", 0, 0)
+		icon:SetWidth(free and B.size - 3 or B.size)
+		icon:SetHeight(free and B.size - 3 or B.size)
+	end
 	local name = button:GetName()
 	local cooldown, model = _G[name .. "Cooldown"], _G["ActionButton1Cooldown"]
 	if cooldown and cooldown ~= model then
@@ -105,14 +135,19 @@ end
 
 function B.Apply()
 	B.Each(fit)
-	-- the page arrows and their number, in the middle of their part of the bar
+	-- the page arrows and their number: beside the first button, on the statue
 	if ActionBarUpButton then
-		ActionBarUpButton:ClearAllPoints()
-		ActionBarUpButton:SetPoint("CENTER", MainMenuBarArtFrame, "TOPLEFT", 527, -22)
-		ActionBarDownButton:ClearAllPoints()
-		ActionBarDownButton:SetPoint("CENTER", MainMenuBarArtFrame, "TOPLEFT", 527, -42)
+		for button, y in pairs({ [ActionBarUpButton] = 34, [ActionBarDownButton] = 17 }) do
+			button:ClearAllPoints()
+			button:SetPoint("CENTER", MainMenuBarArtFrame, "BOTTOMLEFT", -11, y)
+			button:SetHitRectInsets(6, 6, 8, 8)
+			button:SetFrameLevel(math.max(MainMenuBarArtFrame:GetFrameLevel(), MultiBarBottomRightButton1:GetFrameLevel()) + 4)
+		end
+		MainMenuBarPageNumber:SetParent(ActionBarUpButton)
 		MainMenuBarPageNumber:ClearAllPoints()
-		MainMenuBarPageNumber:SetPoint("CENTER", MainMenuBarArtFrame, "TOPLEFT", 542, -32)
+		MainMenuBarPageNumber:SetPoint("CENTER", ActionBarUpButton, "CENTER", 0, -8.5)
+		MainMenuBarPageNumber:SetFont(MainMenuBarPageNumber:GetFont(), 9)
+		MainMenuBarPageNumber:SetTextColor(1, 0.82, 0.25)
 	end
 	-- as high as its buttons: the pet bar rests on it
 	ShapeshiftBarFrame:SetHeight(B.size + 3)
@@ -125,6 +160,21 @@ if MicroButtonPortrait then
 	MicroButtonPortrait:SetHeight(21)
 	MicroButtonPortrait:ClearAllPoints()
 	MicroButtonPortrait:SetPoint("TOP", CharacterMicroButton, "TOP", 0, -30)
+end
+
+-- The menu buttons have the room of the page arrows too. Reduced Action Bar Size gives them a bar of
+-- their own, made for the client's spacing.
+local st = _G["ShaguTweaks"]
+if not (st and (_G["ShaguTweaks_config"] or {})[st.T["Reduced Action Bar Size"]] == 1) then
+	CharacterMicroButton:ClearAllPoints()
+	CharacterMicroButton:SetPoint("BOTTOMLEFT", MainMenuBarArtFrame, "BOTTOMLEFT", 518, 2)
+	local before = CharacterMicroButton
+	for _, name in ipairs({ "Spellbook", "Talent", "QuestLog", "Socials", "WorldMap", "MainMenu", "Help" }) do
+		local button = _G[name .. "MicroButton"]
+		button:ClearAllPoints()
+		button:SetPoint("BOTTOMLEFT", before, "BOTTOMRIGHT", 1.5, 0)
+		before = button
+	end
 end
 
 -- the client sets the borders of the stance buttons again and again

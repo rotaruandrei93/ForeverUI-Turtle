@@ -62,9 +62,21 @@ for _, name in ipairs({ "spellbook", "talents", "quest", "socials", "world", "ma
 	end
 end
 
-local function find(set, path)
+-- the buttons beside the main bar have a frame of their own
+FILES.free = {}
+for file, art in pairs(FILES.bars) do FILES.free[file] = art == "button" and "button-free" or art end
+
+-- the other look of the unit frames (Modern.lua)
+local MODERN = { frame = "modern-target", ["frame-elite"] = "modern-elite", ["frame-rare"] = "modern-rare",
+	pet = "modern-pet", tot = "modern-tot", party = "modern-party" }
+local modern = false
+
+local function find(set, path, texture)
 	if type(path) ~= "string" then return nil end
 	path = string.gsub(string.lower(path), "%.%a%a%a$", "")
+	if modern and set == FILES.units and MODERN[set[path]] then
+		return ART .. (texture and texture == _G["PlayerFrameTexture"] and "modern-player" or MODERN[set[path]])
+	end
 	return set[path] and ART .. set[path] or nil
 end
 
@@ -73,6 +85,8 @@ local function paint(texture)
 	_M.SetDesaturated(texture, nil)
 	texture:SetVertexColor(1, 1, 1)
 end
+
+local dressed, filled = {}, {}
 
 -- From now on this texture shows the art whenever it is given the client's file
 local function dress(texture, set)
@@ -84,8 +98,10 @@ local function dress(texture, set)
 	if not find(set, path) then return end
 	texture.foreverSkin = true
 	local old = texture.SetTexture
+	if set == FILES.units then dressed[_len(dressed) + 1] = texture end
 	texture.SetTexture = function(self, a, b, c, d)
-		local art = find(set, a)
+		local art = find(set, a, self)
+		texture.foreverPath = a
 		texture.foreverSkinned = art ~= nil
 		if type(a) == "number" then
 			old(self, a, b, c, d or 1)
@@ -149,6 +165,8 @@ local FLAT = "interface\\targetingframe\\ui-statusbar"
 -- The pure colors of the client on the shaded fill are harsh: these are close to camelot's
 local SOFT = { ["0-1-0"] = { 0.36, 0.78, 0.16 } }
 
+local BRIGHT = { 0.48, 0.92, 0.18 }
+
 local function fill(bar, file, soften)
 	if not bar or bar.foreverFill then return end
 	bar.foreverFill = true
@@ -157,18 +175,44 @@ local function fill(bar, file, soften)
 	if path and string.lower(path) ~= FLAT then return end
 	local old = bar.SetStatusBarTexture
 	bar.SetStatusBarTexture = function(self, a)
-		if type(a) == "string" and string.lower(a) == FLAT then a = ART .. file end
+		self.foreverFlat = type(a) == "string" and string.lower(a) == FLAT
+		if self.foreverFlat then a = ART .. (modern and file == "fill" and "modern-fill" or file) end
 		old(self, a)
 	end
-	old(bar, ART .. file)
+	filled[_len(filled) + 1] = bar
+	bar:SetStatusBarTexture(path or FLAT)
 	if soften then
 		local color = bar.SetStatusBarColor
 		bar.SetStatusBarColor = function(self, r, g, b, a)
 			local soft = SOFT[(r or 0) .. "-" .. (g or 0) .. "-" .. (b or 0)]
+			if soft and modern then soft = BRIGHT end
 			if soft then r, g, b = soft[1], soft[2], soft[3] end
 			color(self, r, g, b, a or 1)
 		end
+		bar.foreverColor = function() color(bar, unpack(modern and BRIGHT or SOFT["0-1-0"])) end
 		bar:SetStatusBarColor(bar:GetStatusBarColor())
+	end
+end
+
+-- The unit frames in one look or the other, at once
+ForeverUI.Skin = ForeverUI.Skin or {}
+function ForeverUI.Skin.Modern(on)
+	if modern == on then return end
+	modern = on
+	for _, texture in ipairs(dressed) do
+		if texture.foreverPath then _M.SetTexture(texture, texture.foreverPath) end
+	end
+	for _, bar in ipairs(filled) do
+		if bar.foreverFlat then
+			local r, g, b = bar:GetStatusBarColor()
+			bar:SetStatusBarTexture(FLAT)
+			bar:SetStatusBarColor(r, g, b)
+			-- a full, unhurt green is the look's own
+			local was = on and SOFT["0-1-0"] or BRIGHT
+			if bar.foreverColor and r and math.abs(r - was[1]) + math.abs(g - was[2]) + math.abs(b - was[3]) < 0.05 then
+				bar.foreverColor()
+			end
+		end
 	end
 end
 
@@ -214,8 +258,9 @@ function E.bars(late)
 	walk({ "MainMenuBar", "ReputationWatchBar", "BonusActionBarFrame" }, set, 5)
 	walk(MENU, set, 0, true)
 	Bars.Each(function(button)
-		dressButton(button, set)
-		each(button, set, 0)
+		local own = Bars.Free(button) and FILES.free or set
+		dressButton(button, own)
+		each(button, own, 0)
 		if not late then return end
 		Bars.Border(button)
 		bare(button)

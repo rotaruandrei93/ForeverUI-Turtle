@@ -1,0 +1,69 @@
+-- The other look of WoW Forever's unit frames: a taller health bar in a thin rim, the name above it and
+-- a portrait with one square corner. The art follows through Skin.lua; here what lies in it takes its
+-- place. Also the choice between the looks: "classic", "modern", "plate" (Compact.lua).
+
+local ForeverUI = ForeverUI or {}
+_G.ForeverUI = ForeverUI
+
+local O = { styles = { "classic", "modern", "plate" } }
+ForeverUI.UnitLook = O
+
+local X, P = ForeverUI.Extras, ForeverUI.Compact
+local db = X.DB
+
+O.Usable = P.Usable
+function O.On() return db().modern and not db().compact and O.Usable() and true or false end
+
+function O.Style() return db().compact and "plate" or db().modern and "modern" or "classic" end
+
+local sizes = {}
+local function size(region, on, w, h)
+	if not region then return end
+	if not sizes[region] then
+		if not on then return end
+		sizes[region] = { region:GetWidth(), region:GetHeight() }
+	end
+	region:SetWidth(on and w or sizes[region][1])
+	region:SetHeight(on and h or sizes[region][2])
+end
+
+local was = false
+function O.Apply()
+	local on = O.On()
+	if on == was then return end
+	was = on
+	ForeverUI.Skin.Modern(on)
+	for _, side in ipairs({ { "Player", PlayerFrame, 103 }, { "Target", TargetFrame, 4 } }) do
+		local name, frame, x = side[1], side[2], side[3]
+		local function row(region, y, h)
+			if not region then return end
+			size(region, on, 125, h)
+			P.Move(region, on, "TOPLEFT", frame, "TOPLEFT", x, -y)
+		end
+		row(_G[name .. "FrameHealthBar"], 36, 19)
+		row(_G[name .. "FrameManaBar"], 57, 9)
+		row(_G[name .. "FrameBackground"], 35.5, 31)
+		row(_G[name .. "FrameNameBackground"], 21, 13)
+		P.Move(_G[name .. "Name"], on, "CENTER", frame, "TOPLEFT", name == "Player" and 166 or 66, -28)
+	end
+	for _, bar in ipairs({ "Health", "Mana" }) do
+		P.Move(_G["PlayerFrame" .. bar .. "BarText"], on, "CENTER", _G["PlayerFrame" .. bar .. "Bar"], "CENTER", 0, 0)
+	end
+	local light = ForeverUI.Effects.light
+	if light and not P.On() then light:SetTexture(X.SKIN .. (on and "modern-status" or "status")) end
+end
+
+-- what a look moved goes home before the next one moves it
+function O.SetStyle(style)
+	db().modern = style == "modern" or nil
+	db().compact = style == "plate" or nil
+	if style == "modern" then
+		P.Apply()
+		O.Apply()
+	else
+		O.Apply()
+		P.Apply()
+	end
+end
+
+X.Late(O.Apply)

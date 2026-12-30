@@ -290,23 +290,30 @@ local function unitFrame(parent, mirrored)
 	f.name:SetPoint("CENTER", f, b, 165 * side, -31)
 	f.healthText = K.Text(art, 10, C.white, "CENTER", "OVERLAY")
 	f.manaText = K.Text(art, 10, C.white, "CENTER", "OVERLAY")
-	f.Shape = function(big)
-		_M.SetTexture(f.art, SKIN .. (big and "frame-big" or "frame"))
-		f.top, f.tall = big and 22 or 41, big and 30 or 12
+	f.Shape = function(big, modern)
+		modern = modern and not big
+		_M.SetTexture(f.art, SKIN .. (modern and (mirrored and "modern-target" or "modern-player") or big and "frame-big" or "frame"))
+		f.top, f.tall = modern and 36 or big and 22 or 41, modern and 19 or big and 30 or 12
+		f.left, f.wide, f.low = modern and 103 or 106, modern and 125 or 119, modern and 57 or 52
+		_M.SetTexture(f.health, SKIN .. (modern and "modern-fill" or "fill"))
 		f.health:SetHeight(f.tall)
-		f.mana:SetHeight(11)
+		f.mana:SetHeight(modern and 9 or 11)
+		f.back:SetWidth(f.wide)
+		f.back:SetHeight(modern and 31 or 41)
+		f.back:SetPoint(a, f, b, f.left * side, modern and -35.5 or -22)
+		f.name:SetPoint("CENTER", f, b, 165 * side, modern and -28 or -31)
 		f.healthText:ClearAllPoints()
 		f.healthText:SetPoint("CENTER", f, b, 165 * side, -f.top - f.tall / 2 - (big and 7 or 0))
 		f.manaText:ClearAllPoints()
-		f.manaText:SetPoint("CENTER", f, b, 165 * side, -57)
+		f.manaText:SetPoint("CENTER", f, b, 165 * side, modern and -61.5 or -57)
 	end
 	-- shares of health and mana
 	f.Fill = function(h, m)
-		for _, x in ipairs({ { f.health, h, f.top }, { f.mana, m, 52 } }) do
+		for _, x in ipairs({ { f.health, h, f.top }, { f.mana, m, f.low } }) do
 			local t = x[1]
-			t:SetWidth(math.max(1, 119 * x[2]))
+			t:SetWidth(math.max(1, f.wide * x[2]))
 			t:ClearAllPoints()
-			t:SetPoint("TOPLEFT", f, "TOPLEFT", mirrored and 232 - 106 - 119 or 106, -x[3])
+			t:SetPoint("TOPLEFT", f, "TOPLEFT", mirrored and 232 - f.left - f.wide or f.left, -x[3])
 			t:SetTexCoord(0, x[2], 0, 1)
 		end
 	end
@@ -338,15 +345,16 @@ function Scenes.units(area)
 	return { refresh = function()
 		local _, class = UnitClass("player")
 		local big, colors = picked("Unit Frame Big Health"), picked("Unit Frame Class Colors")
-		you.Shape(big == "player" or big == "both")
-		foe.Shape(big == "target" or big == "both")
+		local modern = ForeverUI.UnitLook.Style() == "modern"
+		you.Shape(big == "player" or big == "both", modern)
+		foe.Shape(big == "target" or big == "both", modern)
 		local style = picked("Unit Frame Portrait Style")
 		portrait(you.portrait, style == "class" and class)
 		portrait(foe.portrait, style == "class" and "MAGE")
 		you.name:SetText(on("Hide Player Name") and "" or UnitName("player"))
 		foe.name:SetText(T.preview)
 		for f, c in pairs({ [you] = classColor(class), [foe] = classColor("MAGE") }) do
-			local h, n = colors == "health" and c or { 0.36, 0.78, 0.16 }, colors == "name" and c or C.gold
+			local h, n = colors == "health" and c or modern and { 0.48, 0.92, 0.18 } or { 0.36, 0.78, 0.16 }, colors == "name" and c or C.gold
 			f.health:SetVertexColor(h[1], h[2], h[3])
 			f.name:SetTextColor(n[1], n[2], n[3])
 		end

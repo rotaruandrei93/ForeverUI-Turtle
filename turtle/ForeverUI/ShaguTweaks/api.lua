@@ -424,14 +424,17 @@ end
 -- ClassicAPI updates its own left/right modifier bitmap before firing
 -- MODIFIER_STATE_CHANGED; use it rather than vanilla's merged Win32 key state.
 API.IsShiftKeyDown = function()
+  if not API.modifierkeys then return _G.IsShiftKeyDown() and true or false end
   return (_G.IsLeftShiftKeyDown() or _G.IsRightShiftKeyDown()) and true or false
 end
 
 API.IsControlKeyDown = function()
+  if not API.modifierkeys then return _G.IsControlKeyDown() and true or false end
   return (_G.IsLeftControlKeyDown() or _G.IsRightControlKeyDown()) and true or false
 end
 
 API.IsAltKeyDown = function()
+  if not API.modifierkeys then return _G.IsAltKeyDown() and true or false end
   return (_G.IsLeftAltKeyDown() or _G.IsRightAltKeyDown()) and true or false
 end
 

@@ -36,6 +36,7 @@ local function move(region, on, point, relative, relativePoint, x, y)
 		for _, p in ipairs(homes[region]) do region:SetPoint(p[1], p[2], p[3], p[4], p[5]) end
 	end
 end
+P.Move = move
 
 local function plate(frame, x)
 	local under = CreateFrame("Frame", nil, frame)

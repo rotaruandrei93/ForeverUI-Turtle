@@ -12,7 +12,7 @@ ForeverUI.Eagles = E
 local N = ForeverUI.MoverTexts
 local ART = "Interface\\AddOns\\ForeverUI\\art\\skin\\"
 local FILES = { eagle = ART .. "gryphon", vulture = ART .. "wyvern" }
-local SIZE = 128
+local SIZE = 136
 
 ShaguTweaks_config = ShaguTweaks_config or {}
 local C = ShaguTweaks_config
@@ -32,7 +32,6 @@ local sides = {}
 for _, side in ipairs({ "Left", "Right" }) do local side = side
 	local client = _G["MainMenuBar" .. side .. "EndCap"]
 	local f = CreateFrame("Frame", "ForeverUI" .. side .. "Eagle", MainMenuBarArtFrame)
-	f:SetFrameLevel(MainMenuBarArtFrame:GetFrameLevel())
 	f.art = f:CreateTexture(nil, "OVERLAY")
 	f.art:SetAllPoints(f)
 	if side == "Right" then f.art:SetTexCoord(1, 0, 0, 1) end
@@ -43,7 +42,8 @@ for _, side in ipairs({ "Left", "Right" }) do local side = side
 		if saved[key] then
 			f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", saved[key][1], saved[key][2])
 		else
-			f:SetPoint("BOTTOM", client, "BOTTOM", 0, 0)
+			-- the beak just reaches the corner of the row above
+			f:SetPoint("BOTTOM", client, "BOTTOM", side == "Left" and -7 or 7, 0)
 		end
 	end
 	sides[#sides + 1] = f
@@ -64,6 +64,9 @@ end
 function E.Apply()
 	local file = E.File(E.Style())
 	for _, f in ipairs(sides) do
+		-- behind every bar: the client has the rows above the main one on a higher layer anyway
+		f:SetFrameStrata("LOW")
+		f:SetFrameLevel(0)
 		f:SetWidth(SIZE * E.Scale())
 		f:SetHeight(SIZE * E.Scale())
 		f.place()
@@ -89,4 +92,10 @@ end
 E.Apply()
 local watcher = CreateFrame("Frame")
 watcher:RegisterEvent("PLAYER_ENTERING_WORLD")
-watcher:SetScript("OnEvent", E.Apply)
+watcher:SetScript("OnEvent", function()
+	-- once: places chosen while the client's own pair showed too, or at another size, are off
+	if not saved.placed then
+		saved.placed, saved.left, saved.right = 1, nil, nil
+	end
+	E.Apply()
+end)

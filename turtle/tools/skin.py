@@ -148,6 +148,87 @@ def small_frame(A, ring, right, rows, r):
     return im
 
 
+def bronze(size, top, bottom):
+    """from light to dark, downwards"""
+    line = Image.new("RGBA", (1, 256))
+    for y in range(256):
+        line.putpixel((0, y), (*(round(a + (b - a) * y / 255) for a, b in zip(top, bottom)), 255))
+    return line.resize(size)
+
+
+def modern(w, h, ring, r, corner, bars, strip=None, circle=None, edge=3, dragon=None, start=None):
+    """the other look of WoW Forever, drawn after its sheet hud/uiunitframe: a thin rim around bars side
+    by side with a ring that may have one square corner (-1 left, 1 right, at the bottom).
+    bars: x1, x2, and the rows (top, bottom); strip: rows of the shade behind the name"""
+    K = 8
+    big = lambda: Image.new("L", (w * K, h * K), 0)
+    im = Image.new("RGBA", (w * K, h * K), (0, 0, 0, 0))
+    at = lambda *v: [round(x * K) for x in v]
+    cx, cy = ring
+    x1, x2, rows = bars
+
+    def shape(radius):
+        m = big()
+        d = ImageDraw.Draw(m)
+        d.ellipse(at(cx - radius, cy - radius, cx + radius, cy + radius), fill=255)
+        if corner:
+            d.rectangle(at(min(cx, cx + corner * radius), cy, max(cx, cx + corner * radius), cy + radius), fill=255)
+        return m
+
+    def ink(mask, color):
+        layer = color if isinstance(color, Image.Image) else Image.new("RGBA", im.size, color)
+        a = ImageChops.multiply(layer.getchannel("A"), mask)
+        layer = layer.copy()
+        layer.putalpha(a)
+        im.alpha_composite(layer)
+
+    def frame(top, bottom, grow):
+        m = big()
+        ImageDraw.Draw(m).rounded_rectangle(at(x1 - grow, top - grow, x2 + grow, bottom + grow), radius=(1.5 + grow) * K, fill=255)
+        return m
+
+    # soft shadow of everything
+    top, bottom = rows[0][0], rows[-1][1]
+    under = ImageChops.lighter(frame(top, bottom, 2.4), shape(r + 1))
+    ink(under.filter(ImageFilter.GaussianBlur(1.6 * K)).point(lambda v: v * 6 // 10), (0, 0, 0, 255))
+    if strip:
+        m = big()
+        ImageDraw.Draw(m).rounded_rectangle(at(x1 - 1, strip[0], x2 + 1, strip[1] + 3), radius=2 * K, fill=255)
+        ImageDraw.Draw(m).rectangle(at(0, strip[1], w, h), fill=0)
+        ink(m, (0, 0, 0, 95))
+    # the rim: dark, light, dark
+    ink(frame(top, bottom, 2.1), (5, 4, 4, 235))
+    ink(frame(top, bottom, 1.5), bronze(im.size, (176, 170, 156), (138, 131, 120)))
+    ink(frame(top, bottom, 0.5), (5, 4, 4, 255))
+    for (_, a), (b, _) in zip(rows, rows[1:]):
+        m = big()
+        ImageDraw.Draw(m).rectangle(at(x1, (a + b) / 2 - 0.5, x2, (a + b) / 2 + 0.5), fill=255)
+        ink(m, (128, 122, 111, 255))
+    hole = big()
+    for i, (a, b) in enumerate(rows):
+        ImageDraw.Draw(hole).rounded_rectangle(at(start or x1, a, x2, b), radius=(0 if start else 1.2) * K, fill=255)
+    im.putalpha(ImageChops.multiply(im.getchannel("A"), ImageChops.invert(hole)))
+    # the ring; the portrait is round, a square corner behind it is dark
+    ink(shape(r + 0.7), (12, 8, 5, 235))
+    ink(shape(r), bronze(im.size, (206, 142, 70), (112, 70, 32)))
+    ink(shape(r - edge + 0.5), (12, 8, 5, 255))
+    inner = big()
+    ImageDraw.Draw(inner).ellipse(at(cx - r + edge, cy - r + edge, cx + r - edge, cy + r - edge), fill=255)
+    im.putalpha(ImageChops.multiply(im.getchannel("A"), ImageChops.invert(inner)))
+    if dragon:
+        k = 27 / 25.6
+        d = dragon[0]
+        d = d.convert("RGBa").resize(tuple(at(d.width * k, d.height * k)), Image.LANCZOS).convert("RGBA")
+        im.alpha_composite(d, tuple(at(cx + dragon[1] * k, cy + dragon[2] * k)))
+    if circle:
+        ox, oy, o = circle
+        for radius, color in ((o + 0.7, (12, 8, 5, 235)), (o, (164, 102, 58, 255)), (o - 1.6, (24, 20, 18, 255))):
+            m = big()
+            ImageDraw.Draw(m).ellipse(at(ox - radius, oy - radius, ox + radius, oy + radius), fill=255)
+            ink(m, color)
+    return im.convert("RGBa").resize((w * Z, h * Z), Image.LANCZOS).convert("RGBA")
+
+
 # --------------------------------------------------------------------------- action bar
 
 SLOT = 42        # from one button to the next
@@ -166,7 +247,7 @@ def bar(A, keyring):
     dark = Image.new("RGBA", (8, 8), (14, 10, 7, 255))
     put(im, dark, 2, 2, 1020, 41)
     key = 14 if keyring else 0
-    parts = [(0, 512), (512, 551), (551, 772 - (8 if keyring else 0)), (772 - (8 if keyring else 0), 808), (806, 1024)]
+    parts = [(0, 512), (512, 772 - (8 if keyring else 0)), (772 - (8 if keyring else 0), 808), (806, 1024)]
     for a, b in parts:
         nine(im, frame, a, 0, b - a, 46, 24, 9)
     for i in range(12):
@@ -195,10 +276,11 @@ def bar_file(A, keyring):
 
 def xp_frame(A, h):
     im = canvas(1024, h)
-    frame, pip = A("ui-hud-experiencebar-frame-camelot"), A("ui-hud-experiencebar-frame-pip-camelot")
+    frame = A("ui-hud-experiencebar-frame-camelot")
+    line = Image.new("RGBA", (8, 8), (128, 122, 112, 235))
     warp(im, frame, [(0, 0), (8, 8), (1012, 1016), (1020, 1024)], [(0, 0), (4, 2.6), (9, h - 2.6), (13, h)])
     for i in range(1, 20):
-        put(im, pip, 1024 * i / 20 - 4, 0, 8, h)
+        put(im, line, 1024 * i / 20 - 0.5, 2, 1, h - 4)
     return im
 
 
@@ -230,11 +312,23 @@ def button_border(A):
     return im
 
 
+def free_border(A):
+    """a button of a bar without ground: a thin frame of its own, a little space to the next one"""
+    im = canvas(64, 64)
+    k = 64 / 66
+    rim = A("ui-hud-actionbar-iconframe-c60-2x").convert("RGBA")
+    grey = Image.merge("RGBA", (*[rim.convert("L")] * 3, rim.getchannel("A")))
+    put(im, Image.blend(rim, grey, 0.45), 32 - 19.5 * k + 0.5, 32 - 19.2 * k + 0.5, 39 * k, 38.4 * k)
+    return im
+
+
 def slot_ground(A):
-    """the inside of a slot, 37 units on the whole file"""
+    """an empty slot of such a bar: clear, a breath darker than the world behind it"""
     im = canvas(32, 32)
-    put(im, Image.new("RGBA", (8, 8), (14, 10, 7, 255)), 1, 1, 30, 30)
-    put(im, A("ui-hud-actionbar-iconframe-slot-c60-2x"), 0, 0, 32, 32)
+    n = im.size[0]
+    c = n * 0.13
+    ImageDraw.Draw(im).polygon([(c, 1), (n - c, 1), (n - 2, c), (n - 2, n - c), (n - c, n - 2), (c, n - 2), (1, n - c), (1, c)],
+                               fill=(8, 10, 12, 60))
     return im
 
 
@@ -278,11 +372,10 @@ def globe(A):
 
 
 def arrow(A, name, state):
+    """a bare gold hook: it lies on the statue at the left of the bar"""
     im = canvas(32, 32)
-    put(im, Image.new("RGBA", (8, 8), (14, 10, 7, 255)), 7.5, 7.5, 17, 16)
-    nine(im, A("ui-hud-actionbar-frame").crop((4, 5, 106, 107)), 6, 6, 20, 19, 24, 6)
     piece = A("ui-hud-actionbar-%s-%s" % (name, state))
-    put(im, piece, 16 - 7.6, 15.5 - 6.3, 15.2, 12.6)
+    put(im, piece, 16 - 7.6, 16 - 6.3, 15.2, 12.6)
     return im
 
 
@@ -420,6 +513,7 @@ def make(src, out, dst):
         "reputation": rep_file(A),
         "maxlevel": max_level(A),
         "button": button_border(A),
+        "button-free": free_border(A),
         "slot": slot_ground(A),
         "gryphon": end_cap(A, "ui-hud-actionbar-gryphon-left-c60-2x"),
         "wyvern": end_cap(A, "ui-hud-actionbar-wyvern-left-c60-2x"),
@@ -437,6 +531,17 @@ def make(src, out, dst):
     files["frame-big-elite"] = big_frame(A, ("ui-hud-unitframe-target-portraiton-boss-gold-c60", -46, -50.5), two)
     files["frame-big-rare"] = big_frame(A, ("ui-hud-unitframe-target-portraiton-boss-rare-silver-c60", -46, -50.5), two)
     files["status"] = status(files["frame"])
+    # src/Modern.lua puts the bars in these rows
+    look = lambda corner, dragon=None: modern(256, 128, (181, 45), 30.5, corner, (28, 153, ((36, 55), (57, 66))), (20, 34),
+                                              (203.5, 65.5, 12.5), dragon=dragon)
+    files["modern-player"], files["modern-target"] = look(-1), look(0)
+    for name, piece in (("elite", "gold"), ("rare", "rare-silver")):
+        files["modern-" + name] = look(0, (A("ui-hud-unitframe-target-portraiton-boss-%s-c60" % piece), -46, -50.5))
+    files["modern-status"] = status(files["modern-player"])
+    files["modern-pet"] = modern(128, 64, (24, 23.5), 18.5, 1, (40, 112, ((22, 28), (30, 36))), start=44, edge=2.2)
+    files["modern-tot"] = modern(128, 64, (24, 23), 19.5, 0, (41, 88, ((16, 22), (24, 30))), start=43, edge=2.2)
+    files["modern-party"] = modern(128, 64, (25, 24), 18.5, 1, (41, 114, ((11, 17), (19, 25))), start=46, edge=2.2)
+    files["modern-fill"] = gray(A.file("hud/uiunitframe").crop((696, 240, 812, 255))).resize((128, 32), Image.LANCZOS)
     files["plate-back"], files["plate-rim"] = dragonui("plate-back", 256, 32, 8), dragonui("plate-rim", 256, 32, 8)
     files["levelup-shade"], files["levelup-line"] = dragonui("levelup-shade", 256, 128), dragonui("levelup-line", 512, 8)
     files["swing-frame"] = onto(dragonui("swing-frame", 474, 41, 16), 512, 64)
