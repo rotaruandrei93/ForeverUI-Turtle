@@ -33,18 +33,18 @@ function O.Apply()
 	if on == was then return end
 	was = on
 	ForeverUI.Skin.Modern(on)
-	for _, side in ipairs({ { "Player", PlayerFrame, 103 }, { "Target", TargetFrame, 4 } }) do
+	for _, side in ipairs({ { "Player", PlayerFrame, 104 }, { "Target", TargetFrame, 4 } }) do
 		local name, frame, x = side[1], side[2], side[3]
 		local function row(region, y, h)
 			if not region then return end
 			size(region, on, 125, h)
 			P.Move(region, on, "TOPLEFT", frame, "TOPLEFT", x, -y)
 		end
-		row(_G[name .. "FrameHealthBar"], 36, 19)
-		row(_G[name .. "FrameManaBar"], 57, 9)
-		row(_G[name .. "FrameBackground"], 35.5, 31)
-		row(_G[name .. "FrameNameBackground"], 21, 13)
-		P.Move(_G[name .. "Name"], on, "CENTER", frame, "TOPLEFT", name == "Player" and 166 or 66, -28)
+		row(_G[name .. "FrameHealthBar"], 37, 19)
+		row(_G[name .. "FrameManaBar"], 58, 9)
+		row(_G[name .. "FrameBackground"], 36.5, 31)
+		row(_G[name .. "FrameNameBackground"], 22.5, 12)
+		P.Move(_G[name .. "Name"], on, "CENTER", frame, "TOPLEFT", name == "Player" and 166 or 66, -28.5)
 	end
 	for _, bar in ipairs({ "Health", "Mana" }) do
 		P.Move(_G["PlayerFrame" .. bar .. "BarText"], on, "CENTER", _G["PlayerFrame" .. bar .. "Bar"], "CENTER", 0, 0)

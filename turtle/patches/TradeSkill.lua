@@ -108,3 +108,11 @@
 	linkIcon:SetBlendMode("ADD")
 	linkIcon:SetWidth(20) linkIcon:SetHeight(20)
 >>>>
+<<<<
+	result = { 28, -28, 47, icon = 53, outline = 68, glow = 66, count = { -4, 1 } },
+	name = { 14, 17 },
+====
+	-- as large as a reagent's
+	result = { 21, -28, 37, icon = 37, outline = 47, glow = 37, count = { -4, 1 } },
+	name = { 10, 11 },
+>>>>

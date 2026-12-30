@@ -100,10 +100,15 @@ local function first(prefix)
 end
 
 local function fit(button, i, row)
-	local above = string.find(row[1], "^MultiBarBottom")
+	local stance = row[1] == "ShapeshiftButton"
+	local above = stance or string.find(row[1], "^MultiBarBottom")
 	if above and i == 1 then
 		button:ClearAllPoints()
-		button:SetPoint("BOTTOMLEFT", button:GetParent(), "BOTTOMLEFT", first(row[1]), 0)
+		-- the stances begin where the row under them does: the client puts their frame 22 (or 8, over
+		-- the reduced bar) further to the right
+		local x = first(stance and "MultiBarBottomLeftButton" or row[1])
+		if stance then x = x - (x == 6.5 and 8 or 22) end
+		button:SetPoint("BOTTOMLEFT", button:GetParent(), "BOTTOMLEFT", x, stance and 3 or 0)
 	end
 	button:SetWidth(B.size)
 	button:SetHeight(B.size)

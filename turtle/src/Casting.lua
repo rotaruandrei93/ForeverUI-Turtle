@@ -1,5 +1,5 @@
 -- The cast bar in Forever's colors: gold while casting, green while channeling, red when broken off,
--- with the part at its end that the way to the server takes; and a thin bar for the global cooldown.
+-- on request with the part at its end that the way to the server takes; and a thin bar for the global cooldown.
 -- After DragonUI's castbar.lua and gcd.lua.
 
 local ForeverUI = ForeverUI or {}
@@ -22,6 +22,10 @@ late:SetPoint("TOPRIGHT", bar, "TOPRIGHT", 0, 0)
 late:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", 0, 0)
 late:Hide()
 
+-- the name in the middle of the bar's height
+CastingBarText:ClearAllPoints()
+CastingBarText:SetPoint("CENTER", bar, "CENTER", 0, 0.5)
+
 local function look(state)
 	bar:SetStatusBarTexture(SKIN .. "cast-" .. state)
 	bar:SetStatusBarColor(1, 1, 1)
@@ -39,7 +43,7 @@ local function paint(event)
 		local _, _, ping = GetNetStats()
 		local seconds = (bar.maxValue or 0) - (bar.startTime or 0)
 		local share = seconds > 0 and math.min(0.3, (ping or 0) / 1000 / seconds) or 0
-		if share > 0.005 then
+		if db().castLate and share > 0.005 then
 			late:SetWidth(bar:GetWidth() * share)
 			late:Show()
 		else

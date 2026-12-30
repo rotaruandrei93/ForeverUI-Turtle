@@ -23,7 +23,7 @@ local N = {
 	pad = 6, spacing = 2, card = 46,               -- ScrollBoxPad, ScrollBoxSpacing, element height
 	bar = { -16, -28, 6 },                         -- ScrollBar at the panel's TOPRIGHT / BOTTOMRIGHT
 	background = { 6, -20, -2, 2 },                -- DefaultPanelFlatTemplate Bg
-	title = { 30, -1, -24, 20, -5 },               -- TitleContainer, its text at TOP (0, -5)
+	title = { 30, -1, -24, 20, -4.5 },               -- TitleContainer, its text at TOP (0, -5)
 	item = { 5, -4, 37, -157 },                    -- ItemButton TOPLEFT (5, -4), hit rect to the right
 	stripe = { 100, 13 },                          -- QualityStripe, TOPRIGHT
 	quality = { -4, -2 },                          -- QualityText, TOPRIGHT
@@ -146,8 +146,9 @@ do
 	local title = _M.CreateFontString(container, nil, "OVERLAY", "GameFontNormal")
 	title:SetPoint("TOP", container, "TOP", 0, T[5])
 	-- the middle of the window, not of the room between the portrait and the close button
-	title:SetPoint("LEFT", container, "LEFT", -(T[1] + T[3]), 0)
-	title:SetPoint("RIGHT", container, "RIGHT")
+	title:ClearAllPoints()
+	title:SetPoint("TOPLEFT", container, "TOPLEFT", -(T[1] + T[3]), T[5])
+	title:SetPoint("TOPRIGHT", container, "TOPRIGHT", 0, T[5])
 	title:SetText(ITEMS)
 	P.title = title
 end

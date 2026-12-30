@@ -28,7 +28,7 @@ local N = {
 	line = 32,
 	background = { 2, -21, -2, 2 },       -- Bg of PortraitFrameTemplate
 	stripes = { 6, -21, -2, -21, 43 },
-	titleFrame = { 0, -1, 20, -5 },  -- TitleContainer without portrait, text at -5
+	titleFrame = { 0, -1, 20, -4.5 },  -- TitleContainer without portrait, text at -5
 	levels = { routes = 1, metal = 20, title = 21, closeButton = 22 },
 }
 
@@ -323,9 +323,8 @@ function V.Skin()
 	container:SetPoint("TOPRIGHT", f, "TOPRIGHT", -T[1], T[2])
 	container:SetFrameLevel(f:GetFrameLevel() + N.levels.title)
 	local title = _M.CreateFontString(container, nil, "OVERLAY", "GameFontNormal")
-	title:SetPoint("TOP", container, "TOP", 0, T[4])
-	title:SetPoint("LEFT", container, "LEFT")
-	title:SetPoint("RIGHT", container, "RIGHT")
+	title:SetPoint("TOPLEFT", container, "TOPLEFT", 0, T[4])
+	title:SetPoint("TOPRIGHT", container, "TOPRIGHT", 0, T[4])
 	title:SetText(L.TAXI_TITLE)
 	skin.title = title
 	Tpl.CloseButton(TaxiCloseButton, f)

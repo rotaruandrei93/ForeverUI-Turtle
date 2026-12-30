@@ -875,7 +875,7 @@ local PORTRAIT = {
 		{ name = "ui-frame-metal-cornerbottomleft", point = "BOTTOMLEFT", x = -13, y = -8 },
 		{ name = "ui-frame-metal-cornerbottomright", point = "BOTTOMRIGHT", x = 2, y = -8 },
 	},
-	title = { x1 = 58, x2 = -24, y = -1, h = 20, textY = -5 },
+	title = { x1 = 58, x2 = -24, y = -1, h = 20, textY = -4.5 },
 }
 
 function Tpl.PortraitWindow(f, o)

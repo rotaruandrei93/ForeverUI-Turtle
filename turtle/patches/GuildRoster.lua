@@ -36,3 +36,8 @@ local P = {
 ====
 	nf:SetPoint("LEFT", l.className, "RIGHT", 20, 0)
 >>>>
+<<<<
+	title:SetPoint("TOP", skin, "TOP", 0, -6)
+====
+	title:SetPoint("TOP", skin, "TOP", 0, -5.5)
+>>>>

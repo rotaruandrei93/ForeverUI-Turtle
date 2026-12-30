@@ -488,7 +488,7 @@ function G.skinControl(gc)
 	banner:SetAllPoints(skin)
 	banner:SetFrameLevel(metal:GetFrameLevel() + 1)
 	local title = _M.CreateFontString(banner, nil, "OVERLAY", "GameFontNormal")
-	title:SetPoint("TOP", skin, "TOP", 0, -6)
+	title:SetPoint("TOP", skin, "TOP", 0, -5.5)
 	title:SetText(txt("GUILDCONTROL"))
 	gc.foreverTitle = title
 	local closeButton = CreateFrame("Button", nil, gc)

@@ -350,7 +350,7 @@ local spellbookPaper = {
 }
 
 local function RestoreSpellbookParchment(frame, source)
-  if source.stSpellbookPaper then return end
+  if source.stSpellbookPaper or source:GetAlpha() == 0 then return end
   local path = source:GetTexture()
   if type(path) ~= "string" then return end
   local _, _, side = string.find(string.lower(path), "^interface\\spellbook\\ui%-spellbookpanel%-(%a+)$")
@@ -381,7 +381,7 @@ local function RestoreQuestParchment(frame)
     or name == "GossipFrameGreetingPanel") then return end
   for _, source in pairs({frame:GetRegions()}) do
     local path = source.GetTexture and source:GetTexture()
-    if type(path) == "string" and not source.stQuestPaper and not source.stOriginalQuestPaper then
+    if type(path) == "string" and not source.stQuestPaper and not source.stOriginalQuestPaper and source:GetAlpha() > 0 then
       local lower = string.lower(path)
       local left = string.find(lower, "%-topleft$") or string.find(lower, "%-botleft$")
       local right = string.find(lower, "%-topright$") or string.find(lower, "%-botright$")
@@ -416,7 +416,7 @@ local function RestoreQuestLogParchment(frame)
   if not frame.GetName or frame:GetName() ~= "QuestLogFrame" then return end
   for _, source in pairs({frame:GetRegions()}) do
     local path = source.GetTexture and source:GetTexture()
-    if type(path) == "string" and not source.stQuestLogCrops and not source.stOriginalQuestPaper then
+    if type(path) == "string" and not source.stQuestLogCrops and not source.stOriginalQuestPaper and source:GetAlpha() > 0 then
       local lower = string.lower(path)
       local crops, tileWidth
       -- Turtle's two native tiles, verified against its shipped artwork.
@@ -474,6 +474,7 @@ local function IsBorderArtwork(texture)
 end
 
 local function TintBorderTexture(texture, color, alpha)
+  if texture:GetAlpha() == 0 then return end
   if ShaguTweaks.UIBorderOverride and texture.SetDesaturated then texture:SetDesaturated(true) end
   texture:SetVertexColor(color.r, color.g, color.b, alpha or color.a or 1)
 end
@@ -553,7 +554,8 @@ local function DarkenFrame(frame, r, g, b, a, scan)
     local preserveBottomFill = frame == settingsBackground or frame == tweaksBackground
     for id, region in pairs({frame:GetRegions()}) do
       if capture then scan.regions = scan.regions + 1 end
-      if region.SetVertexColor and region:GetObjectType() == "Texture" then
+      if region.SetVertexColor and region:GetObjectType() == "Texture" and region:GetAlpha() > 0 then
+        -- (1.12 has one alpha per texture: a color would show again what is hidden by it)
         if preserveBottomFill and (region == frame.BottomLeft or region == frame.BottomRight) then
           -- These atlas fills use the same native color as the solid panel background.
         elseif region:GetTexture() and string.find(region:GetTexture(), "UI%-Panel%-Button%-Up") then

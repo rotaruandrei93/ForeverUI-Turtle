@@ -180,7 +180,7 @@ local PORTRAIT_Y = PANEL_CORNERS.topLeftCorner.y + PORTRAIT_HOLE_Y
 -- TOPLEFT (58, -1) and TOPRIGHT (-24, -1), text at TOP (0, -5). It is centered between the
 -- portrait and the close button, not on the window; one line.
 local TITLE_LEFT, TITLE_RIGHT = 58, -24
-local TITLE_CONTAINER, TITLE_TEXT = -1, -5
+local TITLE_CONTAINER, TITLE_TEXT = -1, -4.5
 local TITLE_STRIP_HEIGHT = 20
 
 -- The title always shows the character's name and title (camelot shows the open panel's name).
@@ -559,8 +559,9 @@ local function placeTitle(frame)
 		local text = _M.CreateFontString(strip, nil, "OVERLAY", "GameFontNormal")
 		text:SetPoint("TOP", strip, "TOP", 0, TITLE_TEXT)
 		-- the middle of the window, not of the room between the portrait and the close button
-		text:SetPoint("LEFT", strip, "LEFT", -(TITLE_LEFT + TITLE_RIGHT), 0)
-		text:SetPoint("RIGHT", strip, "RIGHT")
+		text:ClearAllPoints()
+		text:SetPoint("TOPLEFT", strip, "TOPLEFT", -(TITLE_LEFT + TITLE_RIGHT), TITLE_TEXT)
+		text:SetPoint("TOPRIGHT", strip, "TOPRIGHT", 0, TITLE_TEXT)
 		text:SetJustifyH("CENTER")
 		frame.foreverTitleStrip = strip
 		frame.foreverTitle = text

@@ -31,5 +31,16 @@ end
 	title:SetPoint("LEFT", container, "LEFT")
 ====
 	-- the middle of the window, not of the room between the portrait and the close button
-	title:SetPoint("LEFT", container, "LEFT", -(T[1] + T[3]), 0)
+	title:ClearAllPoints()
+	title:SetPoint("TOPLEFT", container, "TOPLEFT", -(T[1] + T[3]), T[5])
+>>>>
+<<<<
+	title:SetPoint("RIGHT", container, "RIGHT")
+====
+	title:SetPoint("TOPRIGHT", container, "TOPRIGHT", 0, T[5])
+>>>>
+<<<<
+	title = { 30, -1, -24, 20, -5 },               -- TitleContainer, its text at TOP (0, -5)
+====
+	title = { 30, -1, -24, 20, -4.5 },               -- TitleContainer, its text at TOP (0, -5)
 >>>>

@@ -59,7 +59,7 @@ local R = {
 	titleRight = -24,      -- SetTitleOffsets default
 	titleContainer = -1,    -- TitleContainer: TOPLEFT / TOPRIGHT at -1
 	titleStripHeight = 20,        -- its height
-	titleText = -5,        -- TitleText: TOP (0, -5) in the container
+	titleText = -4.5,        -- TitleText: TOP (0, -4.5) in the container
 	closeSize = 24,
 	closeX = 1,
 	closeY = 0,
@@ -213,8 +213,9 @@ local function skinFrame(frame)
 	local title = _M.CreateFontString(titleStrip, nil, "OVERLAY", "GameFontNormal")
 	title:SetPoint("TOP", titleStrip, "TOP", 0, R.titleText)
 	-- the middle of the window, not of the room between the portrait and the close button
-	title:SetPoint("LEFT", titleStrip, "LEFT", -(R.titleLeft + R.titleRight), 0)
-	title:SetPoint("RIGHT", titleStrip, "RIGHT")
+	title:ClearAllPoints()
+	title:SetPoint("TOPLEFT", titleStrip, "TOPLEFT", -(R.titleLeft + R.titleRight), R.titleText)
+	title:SetPoint("TOPRIGHT", titleStrip, "TOPRIGHT", 0, R.titleText)
 	title:SetJustifyH("CENTER")
 	frame.foreverTitleStrip = titleStrip
 	frame.foreverTitle = title
@@ -382,148 +383,143 @@ end
 local Sort = { queue = {}, active = false }
 ForeverUI.BagSort = Sort
 
-local classRank
+local classRank, general
+-- armor by its place on the body
+local BODY = {}
+for i, slot in ipairs({ "HEAD", "NECK", "SHOULDER", "CLOAK", "CHEST", "ROBE", "BODY", "TABARD", "WRIST", "HAND", "WAIST",
+	"LEGS", "FEET", "FINGER", "TRINKET", "SHIELD", "HOLDABLE", "RELIC" }) do BODY["INVTYPE_" .. slot] = i end
+local HEARTHSTONE = "6948"
 
--- classRank: item class name -> its rank in GetAuctionItemClasses.
+-- classRank: item class name -> its rank in GetAuctionItemClasses; general: the kind of a bag for anything
 local function buildRanks()
-	if classRank then
-		return
-	end
+	if classRank then return end
 	classRank = {}
-	if GetAuctionItemClasses then
-		local classes = { GetAuctionItemClasses() }
-		for index, name in ipairs(classes) do
-			classRank[name] = index
-		end
-	end
+	for index, name in ipairs({ GetAuctionItemClasses() }) do classRank[name] = index end
+	general = GetAuctionItemSubClasses(3)
+end
+
+-- a quiver, a soul bag or a profession bag refuses most items and keeps what it has
+local function special(bag)
+	if Sort.refused[bag] then return true end
+	if bag < 1 or not general then return false end
+	local link = GetInventoryItemLink("player", ContainerIDToInventoryID(bag))
+	local _, _, _, _, _, _, kind = GetItemInfo(link)
+	return kind ~= nil and kind ~= general
 end
 
 -- Item in a bag slot with its sort keys; nil when the slot is empty.
 local function readCell(bag, slot)
 	local link = GetContainerItemLink(bag, slot)
-	if not link then
-		return nil
-	end
-	local _, count, locked = GetContainerItemInfo(bag, slot)
-	local name, _, quality, _, _, type_, subType, maxStack = GetItemInfo(link)
-	return {
-		link = link,
-		count = count or 1,
-		locked = locked,
-		name = name or string.match(link, "%[(.+)%]") or link,
-		quality = quality or 0,
-		className = classRank[type_ or ""] or 99,
-		subType = subType or "",
-		maxStack = maxStack or 1,
-	}
+	if not link then return nil end
+	local _, count = GetContainerItemInfo(bag, slot)
+	local name, _, quality, _, _, type_, subType, maxStack, equip = GetItemInfo(link)
+	local _, _, id, exact = string.find(link, "item:(%d+)([-%d:]*)")
+	local class = classRank[type_ or ""] or 90
+	if quality == 0 then class = 99 end
+	if id == HEARTHSTONE then class = 0 end
+	return { id = id, item = (id or link) .. (exact or ""), count = count or 1, name = name or link, quality = quality or 0,
+		className = class, subType = subType or "", body = BODY[equip or ""] or 50, maxStack = maxStack or 1 }
 end
 
--- Sort order: class, subtype, quality (best first), name, then larger stacks first.
+-- Hearthstone first, then the game's classes, junk last; the last keys leave no two items without an order
+local KEYS = { "className", "body", "subType", "quality", "name", "item", "count" }
+local DOWN = { quality = true, count = true }
 local function before(a, b)
-	if a.className ~= b.className then
-		return a.className < b.className
+	for _, key in ipairs(KEYS) do
+		if a[key] ~= b[key] then
+			if DOWN[key] then return a[key] > b[key] end
+			return a[key] < b[key]
+		end
 	end
-	if a.subType ~= b.subType then
-		return a.subType < b.subType
-	end
-	if a.quality ~= b.quality then
-		return a.quality > b.quality
-	end
-	if a.name ~= b.name then
-		return a.name < b.name
-	end
-	return a.count > b.count
+	return false
 end
 
--- Current bag state: one cell per slot, in order. General bags only (bagType 0, as
--- EquipmentManager_UpdateFreeBagSpace): a quiver, soul bag or profession bag refuses most
--- items (ERR_WRONG_BAG_TYPE), so it keeps its contents.
 local function collect()
 	local cells = {}
 	for _, bag in ipairs(Sort.bags or BAGS) do
-		local _, bagType = GetContainerNumFreeSlots(bag)
-		if (bagType or 0) == 0 then
+		if not special(bag) then
 			for slot = 1, (GetContainerNumSlots(bag) or 0) do
-				table.insert(cells, {
-					bag = bag,
-					slot = slot,
-					object = readCell(bag, slot),
-				})
+				local _, _, isLocked = GetContainerItemInfo(bag, slot)
+				table.insert(cells, { bag = bag, slot = slot, object = readCell(bag, slot), busy = isLocked and true or false })
 			end
 		end
 	end
 	return cells
 end
 
-local function locked(cell)
-	local _, _, isLocked = GetContainerItemInfo(cell.bag, cell.slot)
-	return isLocked
-end
-
--- Makes one move per call; returns true while work remains. The server must confirm each
--- move before the next, otherwise the slot is still locked.
-local function doStep()
-	-- The last move did not complete (refused by its target, or the player took an item
-	-- meanwhile): put the item back and stop, rather than wait on its locked slot
-	if CursorHasItem() then
-		ClearCursor()
+-- What comes back again and again is refused: its bag takes only its own kind and is left alone then
+local function move(from, to)
+	from.busy, to.busy = true, true
+	local key = to.bag .. ":" .. to.slot .. ":" .. from.object.item .. ":" .. from.object.count
+	Sort.tries[key] = (Sort.tries[key] or 0) + 1
+	if Sort.tries[key] > 4 then
+		if to.bag ~= from.bag and to.bag > 0 then Sort.refused[to.bag] = true end
 		return false
 	end
+	ClearCursor()
+	PickupContainerItem(from.bag, from.slot)
+	PickupContainerItem(to.bag, to.slot)
+	return true
+end
+
+local AT_ONCE = 6
+
+-- Makes the moves that do not touch each other; returns true while work remains, and how many it made.
+-- A slot stays locked until the server has confirmed its move.
+local function doStep()
+	if CursorHasItem() then ClearCursor() end
 	local cells = collect()
+	local moved, busy = 0, false
+	for _, cell in ipairs(cells) do busy = busy or cell.busy end
 
 	-- 1. merge partial stacks of the same item
-	for i = 1, _len(cells) do
-		local a = cells[i].object
+	local partial, merging = {}, false
+	for _, cell in ipairs(cells) do
+		local a = cell.object
 		if a and a.count < a.maxStack then
-			for j = i + 1, _len(cells) do
-				local b = cells[j].object
-				if b and b.link == a.link and b.count < b.maxStack then
-					if locked(cells[i]) or locked(cells[j]) then
-						return true
-					end
-					PickupContainerItem(cells[j].bag, cells[j].slot)
-					PickupContainerItem(cells[i].bag, cells[i].slot)
-					return true
-				end
+			local target = partial[a.item]
+			if target then
+				merging = true
+				if moved < AT_ONCE and not cell.busy and not target.busy and move(cell, target) then moved = moved + 1 end
+				partial[a.item] = nil
+			else
+				partial[a.item] = cell
 			end
 		end
 	end
+	-- the counts are only right once all is confirmed
+	if merging or busy and Sort.merging then
+		Sort.merging = true
+		return true, moved
+	end
+	Sort.merging = false
 
-    -- 2. order: cell i must hold the i-th sorted item
+	-- 2. order: cell i must hold the i-th sorted item
 	local objects = {}
 	for _, cell in ipairs(cells) do
-		if cell.object then
-			table.insert(objects, cell.object)
-		end
+		if cell.object then table.insert(objects, cell.object) end
 	end
 	table.sort(objects, before)
-
-	for i = 1, _len(cells) do
-		local wanted = objects[i]
-		local present = cells[i].object
-		local sameItem = (wanted == nil and present == nil)
-			or (wanted and present and wanted.link == present.link and wanted.count == present.count)
-		if not sameItem then
-			if wanted == nil then
-				return false        -- nothing left to place
-			end
-			-- find the cell holding the wanted item
-			for j = i + 1, _len(cells) do
-				local candidate = cells[j].object
-				if candidate and candidate.link == wanted.link and candidate.count == wanted.count then
-					if locked(cells[i]) or locked(cells[j]) then
-						return true
+	local function holds(cell, wanted)
+		local o = cell.object
+		return o and wanted and o.item == wanted.item and o.count == wanted.count or false
+	end
+	local remains = false
+	for i, wanted in ipairs(objects) do
+		if not holds(cells[i], wanted) then
+			remains = true
+			if moved < AT_ONCE and not cells[i].busy then
+				for j = i + 1, _len(cells) do
+					if holds(cells[j], wanted) and not holds(cells[j], objects[j]) then
+						-- a locked one may be on its way here: the client shows an empty slot as empty until then
+						if not cells[j].busy and move(cells[j], cells[i]) then moved = moved + 1 end
+						break
 					end
-					PickupContainerItem(cells[j].bag, cells[j].slot)
-					PickupContainerItem(cells[i].bag, cells[i].slot)
-					return true
 				end
 			end
-			return false            -- not found: stop rather than loop
 		end
 	end
-
-	return false                    -- everything in place
+	return remains or busy, moved
 end
 
 local MAX_STEPS = 400
@@ -539,7 +535,10 @@ _M.SetScript(clock, "OnUpdate", function(self, elapsed)
 	timeSinceStep = 0
 
 	Sort.steps = (Sort.steps or 0) + 1
-	if Sort.steps > MAX_STEPS or not doStep() then
+	local more, moved = doStep()
+	-- three seconds without a move: something is in the way
+	Sort.idle = moved > 0 and 0 or Sort.idle + 1
+	if Sort.steps > MAX_STEPS or Sort.idle > 30 or not more then
 		Sort.active = false
 		self:Hide()
 		Search.All()
@@ -557,7 +556,7 @@ function Sort.Start(bags)
 	end
 	buildRanks()
 	Sort.active = true
-	Sort.steps = 0
+	Sort.steps, Sort.idle, Sort.refused, Sort.tries, Sort.merging = 0, 0, {}, {}, false
 	timeSinceStep = 0
 	clock:Show()
 end
@@ -952,6 +951,14 @@ local function updateHeader(frame)
 			bagName = oldTitle and oldTitle:GetText() or ""
 		end
 		title:SetText(bagName)
+		-- in the middle of the window, unless its name would run under the portrait: then between it and
+		-- the button, and smaller if that is not enough
+		local room = _M.GetWidth(frame) - 42 - 26
+		_M.SetFontObject(title, GameFontNormal)
+		local wide = title:GetStringWidth()
+		if wide > room then _M.SetFontObject(title, GameFontNormalSmall) end
+		local left = _M.GetWidth(frame) / 2 - wide / 2 < 42 and 42 - R.titleLeft or -(R.titleLeft + R.titleRight)
+		title:SetPoint("TOPLEFT", frame.foreverTitleStrip, "TOPLEFT", left, wide > room and R.titleText - 1 or R.titleText)
 	end
 
 	-- UpdateMiscellaneousFrames: backpack, keyring, or the bag's own item icon.

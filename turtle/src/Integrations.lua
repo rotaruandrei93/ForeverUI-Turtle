@@ -79,7 +79,10 @@ function I.AdoptStats(parent)
 	end
 	own:EnableMouse(false)
 	for _, side in ipairs({ "Left", "Right" }) do
-		_G["PlayerStatFrame" .. side .. "DropDown"]:SetParent(parent)
+		local menu = _G["PlayerStatFrame" .. side .. "DropDown"]
+		menu:SetParent(parent)
+		-- its own mouse area would lie over the button that opens it
+		menu:EnableMouse(false)
 		for i = 1, 6 do
 			_G["PlayerStatFrame" .. side .. i]:SetParent(parent)
 		end
@@ -138,6 +141,22 @@ end
 -- Its "classic" theme in our colors: header band, dark panel, gold rule.
 local METER = { back = { 0.03, 0.03, 0.03 }, border = { 0.62, 0.52, 0.32 }, rule = { 0.75, 0.61, 0.25, 0.8 } }
 
+-- Its windows and buttons lie on the layer of the client's windows, with levels above theirs: one
+-- layer down, a window opened over them covers them.
+local function lower(frame)
+	if frame.GetFrameStrata and frame:GetFrameStrata() == "MEDIUM" then frame:SetFrameStrata("LOW") end
+	for _, child in ipairs({ frame:GetChildren() }) do lower(child) end
+end
+
+local function lowerMeter()
+	local meter = _G["ShaguDPS"]
+	if type(meter) ~= "table" or type(meter.window) ~= "table" then return end
+	for i = 1, 10 do
+		local window = meter.window[i]
+		if type(window) == "table" and window.GetChildren then lower(window) end
+	end
+end
+
 local function dressMeter()
 	local meter = _G["ShaguDPS"]
 	local skin = type(meter) == "table" and meter.skin
@@ -147,6 +166,7 @@ local function dressMeter()
 	meter.foreverDressed = true
 	skin.colors.bg, skin.colors.border, skin.colors.rule = METER.back, METER.border, METER.rule
 	hooksecurefunc(skin, "MeterPalette", function(window)
+		lower(window)
 		if not window.titleRule or not window.title then
 			return
 		end
@@ -180,5 +200,6 @@ watcher:SetScript("OnEvent", function(self, event)
 	hookQuestline()
 	if event == "PLAYER_ENTERING_WORLD" then
 		dressMeter()
+		lowerMeter()
 	end
 end)

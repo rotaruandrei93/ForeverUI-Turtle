@@ -18,6 +18,29 @@ local function place(r, ...)
 	r:SetPoint(...)
 end
 
+local function side(button, length)
+	button:SetWidth(length)
+	button:SetHeight(length)
+end
+
+-- the client's button in camelot's art, like the one of the spellbook
+local function red(button, name)
+	for state, file in pairs({ Normal = name, Pushed = name .. "-pressed", Highlight = "redbutton-highlight" }) do
+		local t = button["Get" .. state .. "Texture"](button)
+		if t then
+			ForeverUI.SetAtlas(t, file, true)
+			t:ClearAllPoints()
+			t:SetAllPoints(button)
+		end
+	end
+end
+
+-- ShaguTweaks' coordinates stand at the same place
+local function otherCoordinates()
+	local st = _G["ShaguTweaks"]
+	return st and st.T and (_G["ShaguTweaks_config"] or {})[st.T["World Map Coordinates"]] == 1 and WorldMapButton.coords ~= nil
+end
+
 local function windowed()
 	return WORLDMAP_WINDOWED == 1
 end
@@ -29,6 +52,7 @@ end
 -- The client writes the menus' text from the last list it filled, whichever that was: written here
 -- from the map shown
 function W.UpdateMenus()
+	W.title:SetText(WorldMapFrameTitle:GetText() or WORLD_MAP or "")
 	local continent, zone = GetCurrentMapContinent(), GetCurrentMapZone()
 	local continents = { GetMapContinents() }
 	local zones = continents[continent] and { GetMapZones(continent) } or {}
@@ -40,6 +64,11 @@ end
 local MOUSE_TEXT = MOUSE_LABEL or ({ deDE = "Maus", frFR = "Souris", esES = "Ratón", ruRU = "Мышь" })[GetLocale()] or "Mouse"
 
 function W.UpdateCoordinates()
+	if otherCoordinates() then
+		W.player:SetText("")
+		W.cursor:SetText("")
+		return
+	end
 	local x, y = GetPlayerMapPosition("player")
 	if x and y and (x > 0 or y > 0) then
 		W.player:SetText(PLAYER .. ": |cffffffff" .. coordinates(x, y) .. "|r")
@@ -73,8 +102,8 @@ function W.Minimized()
 	WorldMapDetailFrame:SetScale(N.scale)
 	WorldMapButton:SetScale(N.scale)
 	place(WorldMapDetailFrame, "TOPLEFT", f, "TOPLEFT", N.mapX / N.scale, N.mapY / N.scale)
-	place(WorldMapFrameTitle, "TOP", f, "TOP", 0, -5)
-	WorldMapFrameTitle:SetParent(W.titleHost)
+	-- the client and others move the client's title about: the window's own shows its text
+	WorldMapFrameTitle:SetAlpha(0)
 	for _, d in ipairs({ WorldMapContinentDropDown, WorldMapZoneDropDown }) do
 		d:SetAlpha(1)
 		_G[d:GetName() .. "Button"]:EnableMouse(true)
@@ -84,16 +113,22 @@ function W.Minimized()
 	WorldMapZoomOutButton:Show()
 	place(WorldMapZoomOutButton, "LEFT", WorldMapZoneDropDown, "RIGHT", 18, 0)
 	place(WorldMapFrameCloseButton, "TOPRIGHT", f, "TOPRIGHT", 1, 1)
-	place(WorldMapFrameMaximizeButton, "RIGHT", WorldMapFrameCloseButton, "LEFT", 2, 0)
+	side(WorldMapFrameCloseButton, 24)
+	side(WorldMapFrameMaximizeButton, 24)
+	place(WorldMapFrameMaximizeButton, "RIGHT", WorldMapFrameCloseButton, "LEFT", 1, 0)
 end
 
 function W.Maximized()
 	W.window:Hide()
-	WorldMapFrameTitle:SetParent(WorldMapFrame)
+	WorldMapFrameTitle:SetAlpha(1)
 	place(WorldMapContinentDropDown, "TOP", WorldMapPositioningGuide, "TOP", -150, -38)
 	place(WorldMapZoneDropDown, "LEFT", WorldMapContinentDropDown, "RIGHT", 40, 0)
 	place(WorldMapZoomOutButton, "LEFT", WorldMapZoneDropDown, "RIGHT", 18, 0)
-	place(WorldMapFrameCloseButton, "TOPRIGHT", WorldMapPositioningGuide, "TOPRIGHT", 4, 4)
+	-- both in the middle of their openings in the frame
+	side(WorldMapFrameCloseButton, 22)
+	side(WorldMapFrameMinimizeButton, 22)
+	place(WorldMapFrameCloseButton, "CENTER", WorldMapPositioningGuide, "TOPRIGHT", -12, -12)
+	place(WorldMapFrameMinimizeButton, "CENTER", WorldMapPositioningGuide, "TOPRIGHT", -32, -12)
 end
 
 function W.Skin()
@@ -107,7 +142,7 @@ function W.Skin()
 	local skin = Tpl.PortraitWindow(window, { portraitSide = 48, portraitX = 1, portraitY = 1.5 })
 	f.foreverSkin = skin
 	SetPortraitToTexture(skin.portrait, "Interface" .. SEP .. "Icons" .. SEP .. "INV_Misc_Map_01")
-	W.titleHost = skin.banner
+	W.title = skin.title
 	W.player = skin.banner:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 	W.player:SetPoint("BOTTOMLEFT", window, "BOTTOMLEFT", 16, 14)
 	W.cursor = skin.banner:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
@@ -124,6 +159,8 @@ function W.Skin()
 		b:SetFrameLevel(f:GetFrameLevel() + 26)
 	end
 	Tpl.CloseButton(WorldMapFrameCloseButton, f)
+	red(WorldMapFrameMinimizeButton, "redbutton-condense")
+	red(WorldMapFrameMaximizeButton, "redbutton-expand")
 	Tpl.MenuStyle1(WorldMapContinentDropDown, 150, 26)
 	Tpl.MenuStyle1(WorldMapZoneDropDown, 170, 26)
 	Tpl.PanelButton(WorldMapZoomOutButton)

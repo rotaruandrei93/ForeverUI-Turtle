@@ -294,7 +294,8 @@ end
 		text:SetPoint("LEFT", strip, "LEFT")
 ====
 		-- the middle of the window, not of the room between the portrait and the close button
-		text:SetPoint("LEFT", strip, "LEFT", -(TITLE_LEFT + TITLE_RIGHT), 0)
+		text:ClearAllPoints()
+		text:SetPoint("TOPLEFT", strip, "TOPLEFT", -(TITLE_LEFT + TITLE_RIGHT), TITLE_TEXT)
 >>>>
 <<<<
 	for _, screen in ipairs(SIMPLE_SCREENS) do
@@ -322,4 +323,14 @@ end
 			end,
 		}) end
 	end
+>>>>
+<<<<
+		text:SetPoint("RIGHT", strip, "RIGHT")
+====
+		text:SetPoint("TOPRIGHT", strip, "TOPRIGHT", 0, TITLE_TEXT)
+>>>>
+<<<<
+local TITLE_CONTAINER, TITLE_TEXT = -1, -5
+====
+local TITLE_CONTAINER, TITLE_TEXT = -1, -4.5
 >>>>

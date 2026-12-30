@@ -136,3 +136,13 @@ for panelName, panelTab in pairs({ ShowFriendsPanel = 1, ShowIgnorePanel = 2 }) 
 	-- the texts this port adds are in its own environment, not among the client's
 	return _G[key] or ForeverUI_Env[key] or key
 >>>>
+<<<<
+	titleX1 = 58, titleX2 = -24, titleY = -1, titleH = 20, titleTextY = -5,
+====
+	titleX1 = 58, titleX2 = -24, titleY = -1, titleH = 20, titleTextY = -4.5,
+>>>>
+<<<<
+	a.title:SetPoint("TOP", a, "TOP", 0, -6)
+====
+	a.title:SetPoint("TOP", a, "TOP", 0, -5.5)
+>>>>

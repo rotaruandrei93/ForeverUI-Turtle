@@ -27,3 +27,8 @@
 	-- the middle of the window, not of the room between the portrait and the close button
 	title:SetPoint("TOP", banner, "TOP", -(T.x1 + T.x2) / 2, T.textY)
 >>>>
+<<<<
+	title = { x1 = 58, x2 = -24, y = -1, h = 20, textY = -5 },
+====
+	title = { x1 = 58, x2 = -24, y = -1, h = 20, textY = -4.5 },
+>>>>

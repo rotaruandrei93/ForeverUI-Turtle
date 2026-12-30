@@ -28,3 +28,16 @@ local function place(r, ...)
 ====
 local function place(r, ...)
 >>>>
+<<<<
+	title:SetPoint("TOP", container, "TOP", 0, T[4])
+	title:SetPoint("LEFT", container, "LEFT")
+	title:SetPoint("RIGHT", container, "RIGHT")
+====
+	title:SetPoint("TOPLEFT", container, "TOPLEFT", 0, T[4])
+	title:SetPoint("TOPRIGHT", container, "TOPRIGHT", 0, T[4])
+>>>>
+<<<<
+	titleFrame = { 0, -1, 20, -5 },  -- TitleContainer without portrait, text at -5
+====
+	titleFrame = { 0, -1, 20, -4.5 },  -- TitleContainer without portrait, text at -5
+>>>>

@@ -37,8 +37,9 @@ local N = {
 		flare = { 53, 16 }, text = -3 },
 	link = { -2, -4, 23, background = 34, icon = 25 },
 	card = { 2, 0, 360, 484 },
-	result = { 28, -28, 47, icon = 53, outline = 68, glow = 66, count = { -4, 1 } },
-	name = { 14, 17 },
+	-- as large as a reagent's
+	result = { 21, -28, 37, icon = 37, outline = 47, glow = 37, count = { -4, 1 } },
+	name = { 10, 11 },
 	tools = { 0, -4 },
 	textWidth = 250,                          -- name and tools: camelot's minimized schematic, wrapped
 	organizer = { -1, -12, 4 },

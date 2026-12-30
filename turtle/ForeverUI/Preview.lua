@@ -293,19 +293,19 @@ local function unitFrame(parent, mirrored)
 	f.Shape = function(big, modern)
 		modern = modern and not big
 		_M.SetTexture(f.art, SKIN .. (modern and (mirrored and "modern-target" or "modern-player") or big and "frame-big" or "frame"))
-		f.top, f.tall = modern and 36 or big and 22 or 41, modern and 19 or big and 30 or 12
-		f.left, f.wide, f.low = modern and 103 or 106, modern and 125 or 119, modern and 57 or 52
+		f.top, f.tall = modern and 37 or big and 22 or 41, modern and 19 or big and 30 or 12
+		f.left, f.wide, f.low = modern and 104 or 106, modern and 125 or 119, modern and 58 or 52
 		_M.SetTexture(f.health, SKIN .. (modern and "modern-fill" or "fill"))
 		f.health:SetHeight(f.tall)
 		f.mana:SetHeight(modern and 9 or 11)
 		f.back:SetWidth(f.wide)
 		f.back:SetHeight(modern and 31 or 41)
-		f.back:SetPoint(a, f, b, f.left * side, modern and -35.5 or -22)
-		f.name:SetPoint("CENTER", f, b, 165 * side, modern and -28 or -31)
+		f.back:SetPoint(a, f, b, f.left * side, modern and -36.5 or -22)
+		f.name:SetPoint("CENTER", f, b, 165 * side, modern and -28.5 or -31)
 		f.healthText:ClearAllPoints()
 		f.healthText:SetPoint("CENTER", f, b, 165 * side, -f.top - f.tall / 2 - (big and 7 or 0))
 		f.manaText:ClearAllPoints()
-		f.manaText:SetPoint("CENTER", f, b, 165 * side, modern and -61.5 or -57)
+		f.manaText:SetPoint("CENTER", f, b, 165 * side, modern and -62.5 or -57)
 	end
 	-- shares of health and mana
 	f.Fill = function(h, m)

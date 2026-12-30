@@ -148,85 +148,67 @@ def small_frame(A, ring, right, rows, r):
     return im
 
 
-def bronze(size, top, bottom):
-    """from light to dark, downwards"""
-    line = Image.new("RGBA", (1, 256))
-    for y in range(256):
-        line.putpixel((0, y), (*(round(a + (b - a) * y / 255) for a, b in zip(top, bottom)), 255))
-    return line.resize(size)
+MODERN_FILL = 137      # alpha of the sheet's dark ground, behind which the client has its bars
 
 
-def modern(w, h, ring, r, corner, bars, strip=None, circle=None, edge=3, dragon=None, start=None):
-    """the other look of WoW Forever, drawn after its sheet hud/uiunitframe: a thin rim around bars side
-    by side with a ring that may have one square corner (-1 left, 1 right, at the bottom).
-    bars: x1, x2, and the rows (top, bottom); strip: rows of the shade behind the name"""
-    K = 8
-    big = lambda: Image.new("L", (w * K, h * K), 0)
-    im = Image.new("RGBA", (w * K, h * K), (0, 0, 0, 0))
-    at = lambda *v: [round(x * K) for x in v]
-    cx, cy = ring
-    x1, x2, rows = bars
+def opened(piece, x1, x2, rows):
+    """the bars' rows of a piece without their ground; shadows and rims at their edges stay"""
+    piece = piece.copy()
+    for top, bottom in rows:
+        for y in range(top, bottom):
+            for x in range(x1, x2):
+                r, g, b, a = piece.getpixel((x, y))
+                if (r, g, b) != (0, 0, 0) and max(r, g, b) < 30:
+                    piece.putpixel((x, y), (r, g, b, max(0, a - MODERN_FILL) * 255 // (255 - MODERN_FILL)))
+    return piece
 
-    def shape(radius):
-        m = big()
-        d = ImageDraw.Draw(m)
-        d.ellipse(at(cx - radius, cy - radius, cx + radius, cy + radius), fill=255)
-        if corner:
-            d.rectangle(at(min(cx, cx + corner * radius), cy, max(cx, cx + corner * radius), cy + radius), fill=255)
-        return m
 
-    def ink(mask, color):
-        layer = color if isinstance(color, Image.Image) else Image.new("RGBA", im.size, color)
-        a = ImageChops.multiply(layer.getchannel("A"), mask)
-        layer = layer.copy()
-        layer.putalpha(a)
-        im.alpha_composite(layer)
-
-    def frame(top, bottom, grow):
-        m = big()
-        ImageDraw.Draw(m).rounded_rectangle(at(x1 - grow, top - grow, x2 + grow, bottom + grow), radius=(1.5 + grow) * K, fill=255)
-        return m
-
-    # soft shadow of everything
-    top, bottom = rows[0][0], rows[-1][1]
-    under = ImageChops.lighter(frame(top, bottom, 2.4), shape(r + 1))
-    ink(under.filter(ImageFilter.GaussianBlur(1.6 * K)).point(lambda v: v * 6 // 10), (0, 0, 0, 255))
-    if strip:
-        m = big()
-        ImageDraw.Draw(m).rounded_rectangle(at(x1 - 1, strip[0], x2 + 1, strip[1] + 3), radius=2 * K, fill=255)
-        ImageDraw.Draw(m).rectangle(at(0, strip[1], w, h), fill=0)
-        ink(m, (0, 0, 0, 95))
-    # the rim: dark, light, dark
-    ink(frame(top, bottom, 2.1), (5, 4, 4, 235))
-    ink(frame(top, bottom, 1.5), bronze(im.size, (176, 170, 156), (138, 131, 120)))
-    ink(frame(top, bottom, 0.5), (5, 4, 4, 255))
-    for (_, a), (b, _) in zip(rows, rows[1:]):
-        m = big()
-        ImageDraw.Draw(m).rectangle(at(x1, (a + b) / 2 - 0.5, x2, (a + b) / 2 + 0.5), fill=255)
-        ink(m, (128, 122, 111, 255))
-    hole = big()
-    for i, (a, b) in enumerate(rows):
-        ImageDraw.Draw(hole).rounded_rectangle(at(start or x1, a, x2, b), radius=(0 if start else 1.2) * K, fill=255)
-    im.putalpha(ImageChops.multiply(im.getchannel("A"), ImageChops.invert(hole)))
-    # the ring; the portrait is round, a square corner behind it is dark
-    ink(shape(r + 0.7), (12, 8, 5, 235))
-    ink(shape(r), bronze(im.size, (206, 142, 70), (112, 70, 32)))
-    ink(shape(r - edge + 0.5), (12, 8, 5, 255))
-    inner = big()
-    ImageDraw.Draw(inner).ellipse(at(cx - r + edge, cy - r + edge, cx + r - edge, cy + r - edge), fill=255)
-    im.putalpha(ImageChops.multiply(im.getchannel("A"), ImageChops.invert(inner)))
+def modern_big(A, player, dragon=None):
+    """the other look of WoW Forever, from the sheet it ships: openings of the bars at y 37 to 56 and 58 to 67"""
+    sheet = A.file("hud/uiunitframe").convert("RGBA")
+    im = canvas(256, 128)
+    if player:
+        piece = opened(sheet.crop((0, 86, 200, 160)), 66, 193, ((27, 46), (48, 58))).transpose(Image.FLIP_LEFT_RIGHT)
+        # the portrait is round in 1.12: dark in the square corner
+        corner = Image.new("L", im.size, 0)
+        d = ImageDraw.Draw(corner)
+        d.rectangle([(181 - 30) * Z, 45 * Z, 181 * Z, 75 * Z], fill=255)
+        d.ellipse([(181 - 27) * Z, (45 - 27) * Z, (181 + 27) * Z, (45 + 27) * Z], fill=0)
+        im.paste((10, 8, 6, 255), (0, 0), corner)
+        put(im, piece, 18.5, 9.5, 200, 74)
+    else:
+        put(im, opened(sheet.crop((0, 226, 194, 294)), 4, 130, ((26, 45), (47, 57))), 24, 10.5, 194, 68)
     if dragon:
         k = 27 / 25.6
-        d = dragon[0]
-        d = d.convert("RGBa").resize(tuple(at(d.width * k, d.height * k)), Image.LANCZOS).convert("RGBA")
-        im.alpha_composite(d, tuple(at(cx + dragon[1] * k, cy + dragon[2] * k)))
-    if circle:
-        ox, oy, o = circle
-        for radius, color in ((o + 0.7, (12, 8, 5, 235)), (o, (164, 102, 58, 255)), (o - 1.6, (24, 20, 18, 255))):
-            m = big()
-            ImageDraw.Draw(m).ellipse(at(ox - radius, oy - radius, ox + radius, oy + radius), fill=255)
-            ink(m, color)
-    return im.convert("RGBa").resize((w * Z, h * Z), Image.LANCZOS).convert("RGBA")
+        d = A(dragon)
+        put(im, d, 181 - 46 * k, 45 - 50.5 * k, d.width * k, d.height * k)
+    ImageDraw.Draw(im).ellipse([(203.5 - 12) * Z, (65.5 - 12) * Z, (203.5 + 12) * Z, (65.5 + 12) * Z], fill=(20, 17, 14, 255))
+    put(im, sheet.crop((194, 308, 223, 337)), 203.5 - 14.5, 65.5 - 14.5, 29, 29)
+    return im
+
+
+def modern_small(A, ring, right, rows, r):
+    """pet, target of target and party in the same look, without the name's row"""
+    piece = opened(A.file("hud/uipartyframe").convert("RGBA").crop((122, 56, 244, 108)), 41, 115, ((18, 28), (29, 36)))
+    im = canvas(128, 64)
+    (a, b), (c, d) = rows
+    left = ring[0] + r + 3
+    warp(im, piece, [(46, left - 3), (50, left + 1), (111, right - 3), (120, right + 6)],
+         [(15, a - 3.5), (19, a), (27, b), (30, c), (35, d), (41, d + 6)])
+    # the client's bars begin a little beside the ring
+    ground = canvas(128, 64)
+    for top, bottom in rows:
+        ImageDraw.Draw(ground).rectangle([ring[0] * Z, top * Z, (ring[0] + r + 6) * Z, bottom * Z - 1], fill=(12, 10, 9, 255))
+    im = Image.alpha_composite(ground, im)
+    k = r / 17.5
+    round_ring = canvas(128, 64)
+    put(round_ring, piece.crop((0, 0, 50, 50)), ring[0] - 25 * k, ring[1] - 24 * k, 50 * k, 50 * k)
+    outer = Image.new("RGBA", im.size, (0, 0, 0, 255))
+    disc(outer, ring[0], ring[1], r + 3)
+    round_ring.putalpha(ImageChops.multiply(round_ring.getchannel("A"), ImageChops.invert(outer.getchannel("A"))))
+    disc(im, ring[0], ring[1], r + 2)
+    im.alpha_composite(round_ring)
+    return im
 
 
 # --------------------------------------------------------------------------- action bar
@@ -419,7 +401,7 @@ def tracking(A):
 
 def cast_border(A, name="ui-castingbar-frame"):
     im = canvas(256, 64)
-    warp(im, A(name), [(0, 26), (8, 34), (206, 222), (214, 230)], [(0, 21.5), (4, 25.5), (12, 39.5), (16, 43.5)])
+    warp(im, A(name), [(0, 26), (8, 34), (206, 222), (214, 230)], [(0, 24.2), (4, 28.2), (12, 40.8), (16, 44.8)])
     return im
 
 
@@ -532,15 +514,13 @@ def make(src, out, dst):
     files["frame-big-rare"] = big_frame(A, ("ui-hud-unitframe-target-portraiton-boss-rare-silver-c60", -46, -50.5), two)
     files["status"] = status(files["frame"])
     # src/Modern.lua puts the bars in these rows
-    look = lambda corner, dragon=None: modern(256, 128, (181, 45), 30.5, corner, (28, 153, ((36, 55), (57, 66))), (20, 34),
-                                              (203.5, 65.5, 12.5), dragon=dragon)
-    files["modern-player"], files["modern-target"] = look(-1), look(0)
+    files["modern-player"], files["modern-target"] = modern_big(A, True), modern_big(A, False)
     for name, piece in (("elite", "gold"), ("rare", "rare-silver")):
-        files["modern-" + name] = look(0, (A("ui-hud-unitframe-target-portraiton-boss-%s-c60" % piece), -46, -50.5))
+        files["modern-" + name] = modern_big(A, False, "ui-hud-unitframe-target-portraiton-boss-%s-c60" % piece)
     files["modern-status"] = status(files["modern-player"])
-    files["modern-pet"] = modern(128, 64, (24, 23.5), 18.5, 1, (40, 112, ((22, 28), (30, 36))), start=44, edge=2.2)
-    files["modern-tot"] = modern(128, 64, (24, 23), 19.5, 0, (41, 88, ((16, 22), (24, 30))), start=43, edge=2.2)
-    files["modern-party"] = modern(128, 64, (25, 24), 18.5, 1, (41, 114, ((11, 17), (19, 25))), start=46, edge=2.2)
+    files["modern-pet"] = modern_small(A, (24, 23.5), 112.5, ((22, 28), (30, 36)), 16)
+    files["modern-tot"] = modern_small(A, (24, 23), 88.5, ((16, 22), (24, 30)), 17.5)
+    files["modern-party"] = modern_small(A, (25, 24), 114.5, ((11, 17), (19, 25)), 16)
     files["modern-fill"] = gray(A.file("hud/uiunitframe").crop((696, 240, 812, 255))).resize((128, 32), Image.LANCZOS)
     files["plate-back"], files["plate-rim"] = dragonui("plate-back", 256, 32, 8), dragonui("plate-rim", 256, 32, 8)
     files["levelup-shade"], files["levelup-line"] = dragonui("levelup-shade", 256, 128), dragonui("levelup-line", 512, 8)

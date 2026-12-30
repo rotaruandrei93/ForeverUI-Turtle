@@ -740,7 +740,11 @@ S.onResize = function(reduced)
 	end
 	local tabsRight = G.tabsX + nTabs * (G.tabW + G.tabGap) - G.tabGap
 	local boxRight = pagesW + G.settingsX - G.settingsW + M.boxX
-	box:SetWidth(math.max(1, math.min(boxRight - tabsRight - M.tabsGap, M.boxW) - M.boxCut))
+	-- in the small window the tabs leave little room: all of it, and a hint that fits on one line
+	local room = math.min(boxRight - tabsRight - M.tabsGap, M.boxW)
+	local wide = math.max(1, room - M.boxCut < 150 and room or room - M.boxCut)
+	box:SetWidth(wide)
+	box.instruction:SetText(wide < 200 and SEARCH or TEXT.instruction)
 end
 
 -- Combat start: the box drops focus and the preview hides. Combat end: the clear button

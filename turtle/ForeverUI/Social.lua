@@ -23,7 +23,7 @@ local G = {
 	-- the original 64 px DXT5 looks pixelated
 	portrait = "Interface\\AddOns\\ForeverUI\\art" .. SEP .. "friendsframe" .. SEP .. "battlenet-portrait-hd",
 	portraitSide = 60, portraitX = -5, portraitY = 7,
-	titleX1 = 58, titleX2 = -24, titleY = -1, titleH = 20, titleTextY = -5,
+	titleX1 = 58, titleX2 = -24, titleY = -1, titleH = 20, titleTextY = -4.5,
 	closeButton = 24, closeButtonX = -2, closeButtonY = 1,
 	frameBoxX1 = 4, frameBoxY1 = -83, frameBoxX2 = -6, frameBoxY2 = 26,
 	listX = 8, listY = -87, listX2 = -22, listY2 = 2, listX2NoBar = -4,
@@ -963,7 +963,7 @@ function S.createPopup(name, width, height, owner, annexes, x)
 	banner:SetAllPoints(a)
 	banner:SetFrameLevel(metal:GetFrameLevel() + 1)
 	a.title = _M.CreateFontString(banner, nil, "OVERLAY", "GameFontNormal")
-	a.title:SetPoint("TOP", a, "TOP", 0, -6)
+	a.title:SetPoint("TOP", a, "TOP", 0, -5.5)
 	a.title:SetWidth(width - 60)
 	local closeButton = CreateFrame("Button", nil, a)
 	closeButton:SetWidth(G.closeButton)

@@ -1,7 +1,7 @@
 ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- Size of the whole interface, in percent of the size that suits the screen. 1.12 draws every screen
 -- at the same share of its height, so on a big one all is huge; and its own option "Use UI Scale"
--- only goes from 0.64 to 1. Here 100 % is 1.15 screen pixels per unit, whatever the screen.
+-- only goes from 0.64 to 1. Here 100 % is 1.035 screen pixels per unit, whatever the screen.
 
 local ForeverUI = ForeverUI or {}
 _G.ForeverUI = ForeverUI
@@ -21,7 +21,15 @@ local function lines()
 end
 
 -- the client's scale that is 100 %; never more than 1, small screens have no room for it
-function Z.Base() return math.min(1, 1.15 * 768 / lines()) end
+function Z.Base() return math.min(1, 1.035 * 768 / lines()) end
+
+-- Up to 3.4 100 % was a ninth larger: what was chosen then keeps its size
+local function adopt()
+	local db = ForeverUIDB
+	if not db or db.sizeBase then return end
+	db.sizeBase = 2
+	if db.size then db.size = math.max(Z.min, math.min(Z.max, math.floor(db.size / 0.9 / Z.step + 0.5) * Z.step)) end
+end
 
 function Z.Get()
 	return ForeverUIDB and ForeverUIDB.size or Z.standard
@@ -40,6 +48,7 @@ local function set(name, value)
 end
 
 function Z.Apply()
+	adopt()
 	local scale = Z.Base() * Z.Get() / 100
 	-- the screen as it was at the login: what places of earlier versions belong to
 	Z.before = Z.before or { Z.Size() }
@@ -55,6 +64,7 @@ end
 
 function Z.Set(percent)
 	ForeverUIDB = ForeverUIDB or {}
+	adopt()
 	ForeverUIDB.size = math.max(Z.min, math.min(Z.max, math.floor(percent + 0.5)))
 	Z.Apply()
 	return ForeverUIDB.size
