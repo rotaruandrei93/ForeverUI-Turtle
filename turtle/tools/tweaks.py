@@ -31,7 +31,7 @@ def make(src, out):
     dst = os.path.join(out, "Tweaks")
     shutil.rmtree(dst, ignore_errors=True)
     names, bad = [], 0
-    for line in open(os.path.join(src, "ShaguTweaks.toc"), encoding="utf-8"):
+    for line in open(os.path.join(src, "ShaguTweaks.toc.source"), encoding="utf-8"):
         line = line.strip().replace("\\", "/")
         if not line or line.startswith("#"):
             continue

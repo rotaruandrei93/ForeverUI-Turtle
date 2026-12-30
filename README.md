@@ -2,7 +2,7 @@
 
 ForeverUI for World of Warcraft 1.12 (Turtle WoW 1.18.1). The addon is the folder [`turtle/ForeverUI`](turtle/ForeverUI); how to install and use it is in [`turtle/README.md`](turtle/README.md).
 
-It is a port of [mod-forever-ui](https://github.com/Adrestie/mod-forever-ui), which is made for 3.3.5a, under the same licence (GPL version 2). Everything outside of `turtle/` is that project; its own description follows.
+It is a port of [mod-forever-ui](https://github.com/Adrestie/mod-forever-ui), which is made for 3.3.5a, under the same licence (GPL version 2). Everything outside of `turtle/` is that project, kept as the source of this port (its `.toc` files are named `.toc.source` here, so that addon managers find only the finished addon: take the 3.3.5a version from its own repository). Its own description follows.
 
 ---
 

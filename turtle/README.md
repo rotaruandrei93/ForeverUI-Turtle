@@ -17,6 +17,8 @@ After an update, close the game completely before starting it again: it finds ne
 *Esc > ForeverUI Settings*, `/fui` or `/st` opens the settings. **Hold Ctrl + Shift + Alt to move anything on screen.**
 *Interface Size* 100 % suits every screen, whatever the client's own *UI Scale* says; 50 to 200 % can be chosen, and what was moved keeps its place.
 Change it in the settings, or with `/fui scale 50` to `/fui scale 200`.
+With an addon manager (Wuddle, GitAddonsManager): add `https://github.com/rotaruandrei93/ForeverUI-Turtle`. It finds one addon, `ForeverUI`.
+
 To uninstall, delete the folder. Settings are in `WTF\Account\<account>\SavedVariables\ForeverUI.lua` and, for each character,
 in its own `SavedVariables\ForeverUI.lua`.
 
