@@ -322,6 +322,30 @@ local function Refresh(button, counts, deferRange)
   return changed
 end
 
+-- SuperCleveRoidMacros keeps the icon of a macro up to date while it lies on one of the client's
+-- slots. These buttons are none: their macros are followed here, in the same way.
+local function FollowCleveRoids()
+  local macros = _G.CleveRoids
+  if not macros or not macros.GetMacroByIndex or not macros.TestForActiveAction then return end
+  local follower = CreateFrame("Frame")
+  follower.elapsed = 0
+  follower:SetScript("OnUpdate", function()
+    this.elapsed = this.elapsed + (arg1 or 0)
+    if this.elapsed < .2 or not macros.ready then return end
+    this.elapsed = 0
+    for button in pairs(macroButtons) do
+      local action = button.actions[button.index]
+      local index = action and button:IsVisible() and GetMacroIndex(action)
+      local macro = index and macros.GetMacroByIndex(index)
+      if type(macro) == "table" and macro.actions then
+        macros.TestForActiveAction(macro.actions)
+        if macros.PublishDisplay then macros.PublishDisplay(macro.actions) end
+        if Refresh(button, nil, true) then RefreshRange() end
+      end
+    end
+  end)
+end
+
 local function RefreshBinding(button)
   local key = GetBindingKey(button.binding)
   button.hotkey:SetText(key and GetBindingText(key, "KEY_", 1) or "")
@@ -548,7 +572,10 @@ local function Activate(button, mouseButton)
   else
     if MacroFrame_SaveMacro then MacroFrame_SaveMacro() end
     local index = GetMacroIndex(action)
-    if index then
+    if index and _G.CleveRoids and _G.CleveRoids.RunMacroHooked then
+      -- SuperCleveRoidMacros runs macros itself, with its own conditions
+      RunMacro(index)
+    elseif index then
       macroRunner:SetAttribute("macro", index)
       macroRunner:Click(mouseButton)
     end
@@ -690,6 +717,7 @@ local function Setup()
     end
   end
   ShaguTweaks.hooksecurefunc("MultiActionBar_UpdateGridVisibility", UpdateGrid)
+  FollowCleveRoids()
   return true
 end
 

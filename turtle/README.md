@@ -71,6 +71,9 @@ Sound and video stay in the game's own options.
 - *Enhancements > Windows*: every window is dragged by its title and returns to its place once closed; turned off, it stays where it was dragged.
 - *Bags > One Window*: all bags in one window, with tabs. Bags are moved by dragging their frame. *Panels > World Map > Map Pins*: flight points, inns, dungeons, raids and
   graveyards of the old zones (Turtle's own zones have none). *Profiles*: all settings under a name, for all characters.
+- The swing bars understand [SP_SwingTimer](https://github.com/MarcelineVQ/SP_SwingTimer) macros without that addon: `st_timer`, `st_timerMax`, `st_timerOff`, `st_timerRange`, `SP_ST_InRange()` and `/st`.
+- With [SuperCleveRoidMacros](https://github.com/brues-code/SuperCleveRoidMacros), extra bars run and show its macros, and raid frames count as `[@mouseover]`.
+- AtlasLoot, Outfitter, TurtleMail, Postal, TrinketMenu, LazyPig and other addons with the client's dialog frame get the Forever look (Enhancements > Other AddOns).
 - *Swing Timer*, *Wand Timer*, *Personal Resource Display* and *Minimap Square* are off until you turn them on.
 
 ## ShaguTweaks inside

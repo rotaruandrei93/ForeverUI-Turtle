@@ -401,8 +401,7 @@ local function enhancements(list)
 	button(list, T.lowHealthTest, T.lowHealthTestTip, U.TestLowHealth)
 	section(list, D["Personal Resource Display"])
 	takes(list, { "Personal Resource Display", "Personal Resource Display Class Color" })
-	section(list, D["Swing Timer"])
-	takes(list, { "Swing Timer", "Wand Timer", "Totem Timers", "Castbar/Swing Timer Style" })
+	takes(list, { "Totem Timers" })
 	section(list, D["Level-Up"])
 	local FX = ForeverUI.Effects
 	check(list, "levelUp", hiddenGet("noLevelUp"), hiddenSet("noLevelUp", function()
@@ -628,6 +627,10 @@ local CASTBARS = {
 	{ id = "target", name = D["Target"], build = function(list)
 		section(list, D["Target"])
 		takes(list, { "Enemy Castbars", "Enemy Castbars Scale" })
+	end },
+	{ id = "swing", name = D["Swing Timer"], build = function(list)
+		section(list, D["Swing Timer"])
+		takes(list, { "Swing Timer", "Wand Timer", "Castbar/Swing Timer Style" })
 	end },
 }
 

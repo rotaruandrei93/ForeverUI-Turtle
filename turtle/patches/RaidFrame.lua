@@ -72,3 +72,24 @@ R.P, R.updateThreat, R.updateHealth = P, updateThreat, updateHealth
 		-- 1.12 keeps one alpha per texture, and a color makes it whole again
 		f.overlay.background:SetAlpha(0.2)
 >>>>
+<<<<
+		if not self.display then return end
+		GameTooltip_SetDefaultAnchor(GameTooltip, self)
+====
+		if not self.display then return end
+		-- [@mouseover] of macros
+		local macros = _G["CleveRoids"]
+		if macros and macros.SetMouseoverFrom then macros.SetMouseoverFrom("foreverui", self.display)
+		elseif _G["SetMouseoverUnit"] then _G["SetMouseoverUnit"](self.display) end
+		GameTooltip_SetDefaultAnchor(GameTooltip, self)
+>>>>
+<<<<
+	f:SetScript("OnLeave", function() GameTooltip:FadeOut() end)
+====
+	f:SetScript("OnLeave", function()
+		local macros = _G["CleveRoids"]
+		if macros and macros.ClearMouseoverFrom then macros.ClearMouseoverFrom("foreverui")
+		elseif _G["SetMouseoverUnit"] then _G["SetMouseoverUnit"]("") end
+		GameTooltip:FadeOut()
+	end)
+>>>>

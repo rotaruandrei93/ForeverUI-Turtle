@@ -27,6 +27,8 @@ local wand = ShaguTweaks:register({
 })
 
 local WIDTH, HEIGHT = 230, 15
+-- What ForeverUI's settings and /st choose (src/SwingExtras.lua)
+ShaguTweaks.SwingLook = ShaguTweaks.SwingLook or {}
 local ART = "Interface\\AddOns\\ForeverUI\\art\\skin\\"
 local FILLS = { mainhand = ART .. "swing-main", offhand = ART .. "swing-off", ranged = ART .. "swing-ranged" }
 local SPACING = 24      -- one bar plus its cast bar border
@@ -149,6 +151,7 @@ end
 
 local function Wanted(bar)
   if bar.key == "ranged" then return S.ranged end
+  if bar.key == "offhand" and ShaguTweaks.SwingLook.noOffhand then return false end
   return S.melee
 end
 
@@ -172,7 +175,7 @@ local function Layout()
       if pos then
         bar:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", pos[1], pos[2])
       else
-        bar:SetPoint("BOTTOM", S.container, "BOTTOM", 0, slot * SPACING)
+        bar:SetPoint("BOTTOM", S.container, "BOTTOM", 0, slot * (bar:GetHeight() + SPACING - HEIGHT))
         slot = slot + 1
       end
     end
@@ -182,7 +185,7 @@ end
 local function SetProgress(bar, progress, r, g, b)
   bar:SetValue(progress)
   bar:SetStatusBarColor(r, g, b)
-  bar.spark:SetPoint("CENTER", bar, "LEFT", progress * WIDTH, bar.sparkY)
+  bar.spark:SetPoint("CENTER", bar, "LEFT", progress * bar:GetWidth(), bar.sparkY)
 end
 
 local function StopBar(bar)
@@ -394,6 +397,26 @@ local function RestorePosition()
   end
 end
 
+-- size, opacity and texts, whenever they are changed
+ShaguTweaks.ApplySwingLook = function()
+  if not S.container then return end
+  local look = ShaguTweaks.SwingLook
+  S.container:SetAlpha(look.alpha or 1)
+  S.container:SetWidth(look.width or WIDTH)
+  S.container:SetHeight(look.height or HEIGHT)
+  for i = 1, 3 do
+    local bar = S.bars[ORDER[i]]
+    bar:SetWidth(look.width or WIDTH)
+    bar:SetHeight(look.height or HEIGHT)
+    bar.spark:SetHeight((look.height or HEIGHT) + 5)
+    bar.text:SetAlpha(look.noTimes and 0 or 1)
+    bar.label:SetAlpha(look.noNames and 0 or 1)
+    if not Wanted(bar) and bar.active then StopBar(bar) end
+    if not Wanted(bar) then bar:Hide() end
+  end
+  Layout()
+end
+
 local function CreateCore()
   if S.container then return true end
 
@@ -513,6 +536,7 @@ local function CreateCore()
   S.combat = UnitAffectingCombat("player") and true or false
   UpdateSpeeds()
   RestorePosition()
+  ShaguTweaks.ApplySwingLook()
   return true
 end
 

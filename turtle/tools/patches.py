@@ -3,7 +3,7 @@
 TOC = """## Interface: 11200
 ## Title: ForeverUI
 ## Notes: One modern interface with all of ShaguTweaks' options, for 1.12 (Turtle WoW). /fui: settings, Ctrl+Shift+Alt: move
-## Version: 3.9-turtle.9
+## Version: 3.9-turtle.10
 ## OptionalDeps: !!!ClassicAPI, BetterCharacterStats, Questline, ShaguDPS, ShaguTweaks
 ## SavedVariables: ForeverUIDB, ShaguTweaks_player_cache, ShaguTweaks_social_cache
 ## SavedVariablesPerCharacter: ShaguTweaks_config, ShaguTweaks_cache
@@ -27,21 +27,21 @@ GuildTabard.lua GuildFrame.lua GuildRoster.lua GuildInfo.lua GameMenu.lua Bindin
 DressUp.lua Inspect.lua Merchant.lua Trade.lua Mail.lua Bank.lua AuctionHouse.lua NpcDialog.lua Trainer.lua Taxi.lua Stable.lua
 PvPScoreboard.lua Dialogs.lua TradeSkill.lua ProfessionsBook.lua Loot.lua OptionsTexts.lua ExtrasTexts.lua Tweaks.lua Kit.lua Effects.lua
 Extras.lua MinimapExtras.lua UnitExtras.lua Compact.lua Modern.lua Casting.lua KeyBind.lua AddOnList.lua BagExtras.lua Services.lua Fading.lua Layouts.lua MicroMenu.lua
-PanelTexts.lua Panel.lua More.lua MoreBars.lua MainBar.lua MorePlates.lua MoreFrames.lua RaidExtras.lua Bubbles.lua MapPinsData.lua MapPins.lua MoreBags.lua Homes.lua Profiles.lua Options.lua NewItems.lua Dragons.lua""".split()
+PanelTexts.lua Panel.lua More.lua MoreBars.lua MainBar.lua MorePlates.lua MoreFrames.lua RaidExtras.lua SwingExtras.lua Bubbles.lua MapPinsData.lua MapPins.lua MoreBags.lua Homes.lua Skins.lua MailAddons.lua Profiles.lua Options.lua NewItems.lua Dragons.lua""".split()
 
 # where each file goes in the addon; only the .toc and Bindings.xml have to be in its first folder
 FOLDERS = {
-    "Core": "Start Compat Migrate AtlasUtil Panes ScrollBar Motion Scale Integrations DropDown Templates Kit Extras Services Skin Effects"
+    "Core": "Start Compat Migrate AtlasUtil Panes ScrollBar Motion Scale Integrations DropDown Templates Kit Extras Services Skin Skins Effects"
             " WindowStack Homes Layout Layouts Movables Mover Profiles",
     "Atlas": "UIAtlas UIAtlas_01_character_select UIAtlas_02_character_create UIAtlas_03_action_bar UIAtlas_04_unit_frames"
              " UIAtlas_05_character_sheet UIAtlas_06_extras UIAtlas_07_cutouts",
     "Texts": "Texts Texts_enUS Texts_frFR Texts_deDE Texts_esES Texts_ruRU MoverTexts OptionsTexts ExtrasTexts PanelTexts",
     "Settings": "Panel More Options AddOnList KeyBind Tweaks",
     "HUD": "Bars Eagles Dragons Cooldowns MicroMenu Fading MoreBars MainBar UnitExtras Modern MoreFrames MorePlates Compact Casting MinimapExtras Bubbles"
-           " ObjectiveTracker Tooltips Chat NewItems RaidFrame RaidExtras",
+           " ObjectiveTracker Tooltips Chat NewItems RaidFrame RaidExtras SwingExtras",
     "Windows": "Bags BagExtras MoreBags Bank CharacterFrame ReputationTab SkillsTab PvPTab PetTab Inspect DressUp SpellBook SpellBookSearch"
                " Talents Social SocialWho SocialRaid GuildFrame GuildRoster GuildInfo TabardFrame TabardColors GuildTabard GameMenu Bindings Macros"
-               " TabMacros ColorPicker Merchant Trade Mail AuctionHouse NpcDialog Trainer Taxi Stable PvPScoreboard Dialogs TradeSkill"
+               " TabMacros ColorPicker Merchant Trade Mail MailAddons AuctionHouse NpcDialog Trainer Taxi Stable PvPScoreboard Dialogs TradeSkill"
                " ProfessionsBook Loot WorldMap MapPins MapPinsData QuestLog",
 }
 FOLDER = {n + ".lua": d for d, names in FOLDERS.items() for n in names.split()}

@@ -231,11 +231,20 @@ local function configure(f)
 	_M.HookScript(f, "OnShow", function(self) R.updateButton(self) end)
 	_M.SetScript(f, "OnEnter", function(self)
 		if not self.display then return end
+		-- [@mouseover] of macros
+		local macros = _G["CleveRoids"]
+		if macros and macros.SetMouseoverFrom then macros.SetMouseoverFrom("foreverui", self.display)
+		elseif _G["SetMouseoverUnit"] then _G["SetMouseoverUnit"](self.display) end
 		GameTooltip_SetDefaultAnchor(GameTooltip, self)
 		GameTooltip:SetUnit(self.display)
 		GameTooltip:Show()
 	end)
-	_M.SetScript(f, "OnLeave", function() GameTooltip:FadeOut() end)
+	_M.SetScript(f, "OnLeave", function()
+		local macros = _G["CleveRoids"]
+		if macros and macros.ClearMouseoverFrom then macros.ClearMouseoverFrom("foreverui")
+		elseif _G["SetMouseoverUnit"] then _G["SetMouseoverUnit"]("") end
+		GameTooltip:FadeOut()
+	end)
 	table.insert(R.buttons, f)
 end
 
