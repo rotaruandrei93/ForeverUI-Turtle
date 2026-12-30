@@ -549,6 +549,11 @@ local ACTIONBARS = {
 							return n == 1 and count or columns
 						end, set = function(v) B.SetLook(row, field, v) end, default = (n == 1 or not row[2]) and 12 or 1 })
 				end
+				local standard = string.find(row[1], "^MultiBarBottom") and 5 or B.gap
+				add(list, { kind = "slider", label = D["Button Spacing"], min = 0, max = 20, step = 1, default = standard, get = function()
+					local _, _, gap = B.Look(row)
+					return gap or standard
+				end, set = function(v) B.SetLook(row, "gap", v ~= standard and v or nil) end })
 			end
 		end
 	end },
@@ -558,7 +563,7 @@ local ACTIONBARS = {
 		add(list, { kind = "note", text = T.fadingTip })
 		for _, bar in ipairs(Fading.bars) do local bar = bar; local bar = bar
 			if _G[bar[1]] then
-				add(list, { kind = "menu", label = N[bar[2]], default = "always", get = function() return Fading.Get(bar[1]) end,
+				add(list, { kind = "menu", label = bar[3] or N[bar[2]], default = "always", get = function() return Fading.Get(bar[1]) end,
 					set = function(rule) Fading.Set(bar[1], rule) end, fill = function()
 						local lines = {}
 						for _, rule in ipairs(Fading.rules) do lines[_len(lines) + 1] = { text = T["fade_" .. rule], value = rule } end
@@ -568,7 +573,7 @@ local ACTIONBARS = {
 		end
 		section(list, D["Fading"])
 		for _, o in ipairs({ { "shown", "Visible Alpha" }, { "hidden", "Hidden Alpha" }, { "into", "Fade In Duration", true },
-			{ "out", "Fade Out Duration", true } }) do local o = o; local o = o
+			{ "out", "Fade Out Duration", true }, { "wait", "Fade Out Delay", true } }) do local o = o; local o = o
 			add(list, { kind = "slider", label = D[o[2]], min = 0, max = o[3] and 2 or 100, step = o[3] and 0.05 or 5,
 				format = o[3] and secondsText or percentText, default = Fading.standard[o[1]] * (o[3] and 1 or 100),
 				get = function() return Fading.Value(o[1]) * (o[3] and 1 or 100) end,
@@ -747,6 +752,68 @@ local FORMER = { layout = "general", bars = "actionbars", units = "unitframes", 
 local PAGES, VIEWS = {}, {}
 function O.Views() return VIEWS end
 
+-- What the files after More.lua declare for a page: under the heading they name, or under a new one
+local function extend(list, id)
+	for _, group in ipairs(ForeverUI.More.pages[id] or {}) do local group = group; local group = group
+		local R, at = ForeverUI.More, nil
+		for i, option in ipairs(list) do
+			if option.kind == "section" then
+				if at then break end
+				if option.text == group.section then at = i end
+			end
+			if at then at = i end
+		end
+		if not at then
+			section(list, group.section)
+			at = _len(list)
+		end
+		for _, o in ipairs(group.list) do local o = o; local o = o
+			local kind, key, usable = o[1], o[2], o.usable
+			local option = { kind = kind, label = o[3], tip = o[4], usable = group.usable and usable and function() return group.usable() and usable() end
+				or usable or group.usable }
+			if kind == "button" then
+				option.click = key
+			elseif o.cvar then
+				-- one of the game: absent where the client does not know it
+				if R.CVar(o.cvar) == nil then option = nil else
+					option.get = function()
+						local v = R.CVar(o.cvar)
+						if kind == "check" then return truthy(v) end
+						return (tonumber(v) or o[6]) * (o.times or 1)
+					end
+					option.set = function(v)
+						if kind == "check" then v = v and "1" or "0" else v = tostring(v / (o.times or 1)) end
+						pcall(_G["SetCVar"], o.cvar, v)
+						if group.after then group.after(key, v) end
+					end
+					option.default = o[5]
+				end
+			else
+				option.get = function() return R.Get(key) end
+				option.set = function(v)
+					R.Set(key, v)
+					if group.after then group.after(key, v) end
+				end
+				option.default = o[5]
+			end
+			if option and kind == "slider" then
+				option.min, option.max, option.step = o[6], o[7], o[8]
+				local unit = o[9]
+				if unit == "%" then option.format = percentText elseif unit then
+					option.format = function(v) return string.format(o[8] < 1 and "%.1f %s" or "%d %s", v, unit) end
+				end
+			elseif option and kind == "choice" then
+				option.values, option.labels = {}, {}
+				for i, line in ipairs(o[6]) do option.values[i], option.labels[i] = line[1], line[2] end
+			end
+			if option then
+				at = at + 1
+				table.insert(list, at, option)
+			end
+		end
+	end
+end
+
 local function gather()
 	S.Begin()
 	for _, group in ipairs(GROUPS) do
@@ -756,6 +823,7 @@ local function gather()
 				view.page, view.options = page, {}
 				if not page.tabs then page.view = page end
 				view.build(view.options)
+			extend(view.options, page.tabs and page.id .. "/" .. view.id or page.id)
 				VIEWS[_len(VIEWS) + 1] = view
 			end
 			page.view = page.view or page.tabs[1]
@@ -869,6 +937,17 @@ function BUILD.choice(cell, option)
 	local lines = {}
 	for i, v in ipairs(option.values) do lines[i] = { text = option.labels[i], value = v } end
 	return drop(cell, option, function() return lines, option.get() end, option.set)
+end
+
+function BUILD.color(cell, option)
+	local c = P.Color(cell, short(option, P.cell - 48), option.get, function(v)
+		option.set(v)
+		changed()
+	end)
+	c:SetPoint("TOPLEFT", cell, "TOPLEFT", 0, -6)
+	option.show, option.enable, option.mark = c.Set, c.Enable, c.Late
+	explain(c, option)
+	return c
 end
 
 function BUILD.button(cell, option)
@@ -988,6 +1067,7 @@ local function differs(option)
 	if v == nil then return false end
 	local now = option.get()
 	if type(v) == "number" then return math.abs(now - v) > 0.001 end
+	if type(v) == "table" then return math.abs(now[1] - v[1]) + math.abs(now[2] - v[2]) + math.abs(now[3] - v[3]) > 0.01 end
 	return now ~= v
 end
 

@@ -419,11 +419,36 @@ local function IsInline(group)
   return group == weapons and settings.inline or group == book and settings.consolidatedInline
 end
 
+-- The place of a group is that of its first row. More rows than there were when it was chosen must not
+-- run into the group under it: that one gives way, for as long as they are there.
+local placed = {}
+local function Settle()
+  table.sort(placed, function(a, b)
+    if a.y ~= b.y then return a.y > b.y end
+    return a.order < b.order
+  end)
+  for i, group in ipairs(placed) do
+    local moved = true
+    while moved do
+      moved = nil
+      for j = 1, i - 1 do
+        local other = placed[j]
+        if group.left < other.right - 1 and group.right > other.left + 1
+          and group.y > other.y - other.height + 1 and group.y - group.height < other.y - 1 then
+          group.y, moved = other.y - other.height, true
+        end
+      end
+    end
+    PlaceGroup(group.group, group.x, group.y)
+  end
+end
+
 local function LayoutGroups()
   local scale = MinimapCluster and MinimapCluster:GetScale() or 1
   local homeX = HOME_X - (scale > 1 and MinimapCluster:GetWidth() * (scale - 1) or 0)
   local y = HOME_Y
-  for _, group in ipairs(movable) do
+  for index = table.getn(placed), 1, -1 do table.remove(placed, index) end
+  for order, group in ipairs(movable) do
     for index = table.getn(cells), 1, -1 do table.remove(cells, index) end
     if group == buffs then
       if IsInline(book) then AddCells(book) end
@@ -434,17 +459,20 @@ local function LayoutGroups()
     local size = settings[group.sizeField]
     group.frame:SetWidth(size)
     group.frame:SetHeight(size)
-    local rows, _, down = PlayerAuras.LayoutCells(group.frame, cells, size,
-      group.perRowField and settings[group.perRowField] or group.max)
+    local count = table.getn(cells)
+    local perRow = group.perRowField and settings[group.perRowField] or group.max
+    local rows, across, down = PlayerAuras.LayoutCells(group.frame, cells, size,
+      perRow)
     local saved = positions[group.key]
-    if saved then
-      PlaceGroup(group, saved.x, saved.y)
-      rows = 1
-    else
-      PlaceGroup(group, homeX, y)
-    end
+    local at = { group = group, order = order, x = saved and saved.x or homeX, y = saved and saved.y or y, height = rows * down }
+    local width = math.min(count, perRow) * across
+    at.left = settings.growRight and at.x - size or at.x - width
+    at.right = at.left + width
+    if count > 0 then table.insert(placed, at) else PlaceGroup(group, at.x, at.y) end
+    if saved then rows = 1 end
     if not IsInline(group) then y = y - math.max(1, rows) * down end
   end
+  Settle()
 end
 
 sweeps = Auras.CreateSweeps(function(sweep, button)

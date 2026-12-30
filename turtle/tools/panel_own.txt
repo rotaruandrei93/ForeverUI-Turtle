@@ -1,0 +1,22 @@
+Main Bar Background|Fond de la barre principale|Hintergrund der Hauptleiste|Fondo de la barra principal|Фон основной панели
+The stone ground and the frames behind the main bar.|Le fond de pierre et les cadres derrière la barre principale.|Der Steingrund und die Rahmen hinter der Hauptleiste.|El fondo de piedra y los marcos tras la barra principal.|Каменный фон и рамки за основной панелью.
+Slots of the Other Bars|Emplacements des autres barres|Plätze der anderen Leisten|Casillas de las otras barras|Ячейки других панелей
+The thin frame of the empty buttons of all other bars.|Le fin cadre des boutons vides des autres barres.|Der dünne Rahmen leerer Tasten auf allen anderen Leisten.|El marco fino de los botones vacíos de las otras barras.|Тонкая рамка пустых кнопок остальных панелей.
+Macro Font Size|Taille du nom des macros|Schriftgröße der Makros|Tamaño del nombre de macro|Размер имени макроса
+Out of Combat|Hors combat|Außerhalb des Kampfes|Fuera de combate|Вне боя
+While Shift Is Held|Avec Maj enfoncée|Solange Umschalt gedrückt ist|Con Mayús pulsada|При удержании Shift
+Offset Outward|Décalage vers l'extérieur|Versatz nach außen|Desplazamiento hacia fuera|Сдвиг наружу
+Moves both statues away from the bar, or into it.|Éloigne les deux statues de la barre, ou les rapproche.|Schiebt beide Statuen von der Leiste weg oder in sie hinein.|Aleja ambas estatuas de la barra o las acerca.|Отодвигает обе статуи от панели или придвигает к ней.
+Offset Upward|Décalage vers le haut|Versatz nach oben|Desplazamiento hacia arriba|Сдвиг вверх
+Shorter cooldowns, in seconds, show no text.|Les temps de recharge plus courts, en secondes, n'ont pas de texte.|Kürzere Abklingzeiten (Sekunden) zeigen keinen Text.|Los tiempos más cortos, en segundos, no muestran texto.|Более короткое восстановление (в секундах) без текста.
+Text Color|Couleur du texte|Textfarbe|Color del texto|Цвет текста
+Of cooldowns with more than ten seconds left.|Des temps de recharge de plus de dix secondes.|Bei mehr als zehn Sekunden Restzeit.|Cuando quedan más de diez segundos.|Когда осталось больше десяти секунд.
+Both 3x4|Les deux 3x4|Beide 3x4|Ambas 3x4|Обе 3x4
+Both 4x3|Les deux 4x3|Beide 4x3|Ambas 4x3|Обе 4x3
+Micro Menu Buttons|Boutons du micro-menu|Tasten des Mikromenüs|Botones del micromenú|Кнопки микроменю
+Hide Experience Bar|Masquer la barre d'expérience|Erfahrungsleiste ausblenden|Ocultar la barra de experiencia|Скрыть полосу опыта
+Reputation Bar|Barre de réputation|Rufleiste|Barra de reputación|Полоса репутации
+Name in the Middle|Nom au milieu|Name in der Mitte|Nombre en el centro|Название посередине
+Name and Time|Nom et durée|Name und Zeit|Nombre y tiempo|Название и время
+Show Total Time|Afficher la durée totale|Gesamtzeit anzeigen|Mostrar tiempo total|Показывать полное время
+Hide Cast Bar|Masquer la barre d'incantation|Zauberleiste ausblenden|Ocultar la barra de lanzamiento|Скрыть полосу заклинаний

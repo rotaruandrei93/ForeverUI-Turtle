@@ -598,6 +598,59 @@ function P.Drop(parent, label, fill, pick)
 	return f
 end
 
+-- ------------------------------------------------------------------- Color
+-- A field that opens the client's color picker. get() gives { r, g, b }; change({ r, g, b })
+function P.Color(parent, label, get, change)
+	local f = CreateFrame("Button", nil, parent)
+	f:SetWidth(P.cell)
+	f:SetHeight(26)
+	local edge = _M.CreateTexture(f, nil, "BACKGROUND")
+	_M.SetTexture(edge, PLAIN)
+	edge:SetVertexColor(0.42, 0.33, 0.22)
+	edge:SetWidth(34)
+	edge:SetHeight(18)
+	edge:SetPoint("LEFT", f, "LEFT", 4, 0)
+	local field = _M.CreateTexture(f, nil, "ARTWORK")
+	_M.SetTexture(field, PLAIN)
+	field:SetPoint("TOPLEFT", edge, "TOPLEFT", 1, -1)
+	field:SetPoint("BOTTOMRIGHT", edge, "BOTTOMRIGHT", -1, 1)
+	f.label = K.Text(f, 12, WHITE)
+	f.label:SetPoint("LEFT", edge, "RIGHT", 8, 0)
+	f.label:SetText(label)
+	function f.Set()
+		local c = get()
+		field:SetVertexColor(c[1], c[2], c[3])
+	end
+	function f.Late(v) if v then f.label:SetTextColor(1, 0.6, 0.1) else f.label:SetTextColor(1, 1, 1) end end
+	function f.Enable(on)
+		f:EnableMouse(on and true or false)
+		f:SetAlpha(on and 1 or 0.5)
+	end
+	_M.SetScript(f, "OnClick", function()
+		sound()
+		P.Shut()
+		local picker, old = ColorPickerFrame, get()
+		old = { old[1], old[2], old[3] }
+		picker:Hide()
+		picker.func, picker.opacityFunc, picker.cancelFunc = nil, nil, nil
+		picker.hasOpacity = false
+		picker:SetColorRGB(old[1], old[2], old[3])
+		picker.func = function()
+			local r, g, b = picker:GetColorRGB()
+			change({ r, g, b })
+			f.Set()
+		end
+		picker.cancelFunc = function()
+			change(old)
+			f.Set()
+		end
+		picker:SetFrameStrata("FULLSCREEN_DIALOG")
+		ShowUIPanel(picker)
+	end)
+	f.hover = { f }
+	return f
+end
+
 -- ------------------------------------------------------------------- Buttons, search, scrolling
 
 function P.Button(parent, text, click, width)

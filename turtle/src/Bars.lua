@@ -22,7 +22,7 @@ B.frames = { MultiBarBottomLeftButton = "MultiBarBottomLeft", MultiBarBottomRigh
 -- buttons shown and columns of a row
 function B.Look(row)
 	local look = ((_G["ShaguTweaks_config"] or {}).BarLook or {})[B.frames[row[1]] or ""] or {}
-	return look.count or 12, look.columns or (row[2] and 1 or 12)
+	return look.count or 12, look.columns or (row[2] and 1 or 12), look.gap
 end
 
 function B.SetLook(row, field, value)
@@ -76,6 +76,8 @@ local function ground(button)
 	t:SetHeight(B.size)
 	t:SetPoint("CENTER", under, "CENTER", 0, 0)
 end
+
+B.Ground = ground
 
 -- The textures of a button's border. A name can belong to something else (another addon's frame, or
 -- nothing of use): only what can be colored counts.
@@ -133,17 +135,19 @@ local function fit(button, i, row)
 	end
 	button:SetWidth(B.size)
 	button:SetHeight(B.size)
+	local count, columns, gap = 12, nil, nil
+	if B.frames[row[1]] then count, columns, gap = B.Look(row) end
+	gap = gap or above and NARROW or B.gap
 	if i > 1 then
 		button:ClearAllPoints()
 		if row[2] then
-			button:SetPoint("TOP", _G[row[1] .. (i - 1)], "BOTTOM", 0, -B.gap)
+			button:SetPoint("TOP", _G[row[1] .. (i - 1)], "BOTTOM", 0, -gap)
 		else
-			button:SetPoint("LEFT", _G[row[1] .. (i - 1)], "RIGHT", above and NARROW or B.gap, 0)
+			button:SetPoint("LEFT", _G[row[1] .. (i - 1)], "RIGHT", gap, 0)
 		end
 	end
 	if B.frames[row[1]] then
-		local count, columns = B.Look(row)
-		local start, step = _G[row[1] .. 1], B.size + (above and NARROW or B.gap)
+		local start, step = _G[row[1] .. 1], B.size + gap
 		local column, line = (i - 1) - math.floor((i - 1) / columns) * columns, math.floor((i - 1) / columns)
 		if i > count then
 			-- out of the screen: the client shows its buttons again and again, and a key goes on working

@@ -64,6 +64,27 @@ local own = { professions or false, honor, finder or false }
 local ORDER = { CharacterMicroButton, professions or false, SpellbookMicroButton, TalentMicroButton, honor, QuestLogMicroButton,
 	SocialsMicroButton, finder or false, WorldMapMicroButton, MainMenuMicroButton, HelpMicroButton }
 
+-- key of the option, name
+M.buttons = {}
+for i, key in ipairs({ "Character", "Professions", "Spellbook", "Talents", "Honor", "Quests", "Socials", "Finder", "Map", "Main", "Help" }) do
+	local names = { _G["CHARACTER_BUTTON"], _G["TRADE_SKILLS"], _G["SPELLBOOK_ABILITIES_BUTTON"], _G["TALENTS_BUTTON"], _G["HONOR"], _G["QUESTLOG_BUTTON"],
+		_G["SOCIAL_BUTTON"], _G["LFT_MINIMAP_TOOLTIP_LINE_1"], _G["WORLDMAP_BUTTON"], _G["MAINMENU_BUTTON"], _G["HELP_BUTTON"] }
+	if ORDER[i] then
+		ORDER[i].foreverKey = "menu" .. key
+		M.buttons[#M.buttons + 1] = { key, names[i] or key }
+	end
+end
+local function wanted(b)
+	local more = ForeverUI.More
+	return not more or more.Get(b.foreverKey) ~= false
+end
+-- one of them put away
+function M.Reduced()
+	for _, b in ipairs(ORDER) do
+		if b and not wanted(b) then return true end
+	end
+end
+
 function M.States()
 	for _, b in ipairs(own) do
 		if b then b:SetButtonState(b.open() and "PUSHED" or "NORMAL", b.open() and 1 or nil) end
@@ -78,7 +99,7 @@ local function connection()
 	meter:ClearAllPoints()
 	meter:SetWidth(WIDTH)
 	meter:SetHeight(7)
-	meter:SetPoint("BOTTOM", HelpMicroButton, "BOTTOM", -1, -2.4)
+	meter:SetPoint("BOTTOM", M.last or HelpMicroButton, "BOTTOM", -1, -2.4)
 	meter:SetFrameStrata("MEDIUM")
 	meter:SetFrameLevel(HelpMicroButton:GetFrameLevel() + 2)
 	line:SetTexture("Interface\\Buttons\\WHITE8X8")
@@ -91,10 +112,23 @@ end
 function M.Place()
 	local there = {}
 	for _, b in ipairs(ORDER) do
+		if b and not wanted(b) then
+			b.foreverAway = true
+			b:Hide()
+		elseif b and b.foreverAway then
+			b.foreverAway = nil
+			-- the client says when there are talents
+			if b ~= TalentMicroButton or UnitLevel("player") >= 10 then b:Show() end
+		end
 		if b and b:IsShown() then there[#there + 1] = b end
 	end
+	local more = ForeverUI.More
+	if more and more.Get("menuInvert") then
+		for i = 1, math.floor(#there / 2) do there[i], there[#there + 1 - i] = there[#there + 1 - i], there[i] end
+	end
+	M.last = there[#there] or HelpMicroButton
 	-- a button the client hides (talents before level 10) leaves no hole
-	local step = math.min(28, (ROOM - WIDTH) / math.max(1, #there - 1))
+	local step = math.min(more and more.Get("menuStep") or 28, (ROOM - WIDTH) / math.max(1, #there - 1))
 	local x = LEFT + (ROOM - WIDTH - step * (#there - 1)) / 2
 	for i, b in ipairs(there) do
 		b:SetWidth(WIDTH)

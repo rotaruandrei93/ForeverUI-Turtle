@@ -26,7 +26,8 @@ local SetCooldown
 local function FontSize(parent)
   local size = parent:GetHeight() or 0
   size = size > 0 and size * .64 or 12
-  return size > 14 and 14 or size
+  local most = ForeverUI_More and ForeverUI_More("cooldownSize") or 14
+  return size > 14 and most or size * most / 14
 end
 
 local function NativeNumbersEnabled()
@@ -65,18 +66,32 @@ local function NativeTarget(cooldown, parent)
   return child
 end
 
+-- the chosen color (settings window), white by default
+local function LongColor()
+  local color = ForeverUI_More and ForeverUI_More("cooldownColor")
+  if not color then return "|cffffffff" end
+  return string.format("|cff%02x%02x%02x", math.floor(color[1] * 255), math.floor(color[2] * 255), math.floor(color[3] * 255))
+end
+
+local function Shortest()
+  return ForeverUI_More and ForeverUI_More("cooldownFrom") or 2
+end
+
+local formatterColor
 local function GetFormatter()
-  if formatter then return formatter end
+  local white = LongColor()
+  if formatter and formatterColor == white then return formatter end
+  formatterColor = white
   local up = _G.Enum.NumericRuleFormatRounding.Up
   formatter = _G.C_StringUtil.CreateNumericRuleFormatter()
   -- Match TimeConvert, including its colors before rounding at 5/10 seconds.
   formatter:SetBreakpoints({
     { threshold = 0, step = 1, rounding = up, format = "|cffff5555%d" },
     { threshold = 5, step = 1, rounding = up, format = "|cffffff55%d" },
-    { threshold = 10, step = 1, rounding = up, format = "|cffffffff%d" },
-    { threshold = 60, format = "|cffffffff%dm", components = { { div = 60, step = 1, rounding = up } } },
-    { threshold = 3600, format = "|cffffffff%dh", components = { { div = 3600, step = 1, rounding = up } } },
-    { threshold = 86400, format = "|cffffffff%dd", components = { { div = 86400, step = 1, rounding = up } } },
+    { threshold = 10, step = 1, rounding = up, format = white .. "%d" },
+    { threshold = 60, format = white .. "%dm", components = { { div = 60, step = 1, rounding = up } } },
+    { threshold = 3600, format = white .. "%dh", components = { { div = 3600, step = 1, rounding = up } } },
+    { threshold = 86400, format = white .. "%dd", components = { { div = 86400, step = 1, rounding = up } } },
   })
   return formatter
 end
@@ -127,7 +142,7 @@ local function CooldownOnUpdate()
 
   local remaining = this.duration - elapsed
   if remaining > 0 then
-    local text = TimeConvert(remaining)
+    local text = string.gsub(TimeConvert(remaining), "|cffffffff", this.color or "|cffffffff")
     if this.lastText ~= text then
       this.lastText = text
       this.text:SetText(text)
@@ -188,9 +203,9 @@ SetCooldown = function(this, start, duration, enable)
         if target == this then this.stNativeCountdown = true end
         target:SetCountdownFormatter(GetFormatter())
         -- Native threshold is strictly greater-than; retain duration >= 2s.
-        target:SetMinimumCountdownDuration(1999)
+        target:SetMinimumCountdownDuration(Shortest() * 1000 - 1)
         local active = start and start > 0 and duration
-          and duration >= 2 and (not enable or enable > 0)
+          and duration >= Shortest() and (not enable or enable > 0)
         target:SetHideCountdownNumbers(not active)
         if target ~= this then
           if active then target:SetCooldown(start, duration) else target:Hide() end
@@ -210,7 +225,7 @@ SetCooldown = function(this, start, duration, enable)
   if type(this.SetHideCountdownNumbers) == "function" then this:SetHideCountdownNumbers(true) end
 
   -- don't draw global cooldowns
-  if not duration or duration < 2 then
+  if not duration or duration < Shortest() then
     -- hide if already existing
     if this.cooldowntext then
       this.cooldowntext:Hide()
@@ -231,6 +246,8 @@ SetCooldown = function(this, start, duration, enable)
       this.cooldowntext:Hide()
     end
 
+    this.cooldowntext.color = LongColor()
+    this.cooldowntext.text:SetFont(STANDARD_TEXT_FONT, FontSize(parent), "OUTLINE")
     this.cooldowntext.start = start
     this.cooldowntext.duration = duration
   end

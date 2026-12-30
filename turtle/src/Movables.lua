@@ -52,7 +52,8 @@ local function hold(frame, store, key, label, o)
 	if placed and o.home then place.default(o.home[1], _G[o.home[2]] or UIParent, o.home[3], o.home[4], o.home[5]) end
 	local function apply()
 		local p = saved[key]
-		if p then place.at("TOPLEFT", UIParent, "BOTTOMLEFT", p[1], p[2]) end
+		-- low: with its frame at the edge of the screen, not only its buttons
+		if p then place.at("TOPLEFT", UIParent, "BOTTOMLEFT", p[1], o.low and math.max(p[2], frame:GetHeight()) or p[2]) end
 	end
 	applies[#applies + 1] = function()
 		-- a place the client kept by itself becomes one of ours
@@ -111,7 +112,7 @@ local bars = {}
 -- Moving one bar must not take along those that rest on it: they stay where they are
 local function pinOthers(owner)
 	for _, bar in ipairs(bars) do
-		if bar.frame ~= owner and not bar.moved() and dependsOn(bar.frame, owner, 0) then
+		if bar.frame ~= owner and not (bar.progress and owner == MainMenuBar) and not bar.moved() and dependsOn(bar.frame, owner, 0) then
 			local left, top = bar.frame:GetLeft(), bar.frame:GetTop()
 			if left and top then bar.move(left, top) end
 		end
@@ -141,21 +142,36 @@ local function bar(name, label, prefix, count, o)
 		return frame:IsVisible() or (hover and hover.enabled)
 	end
 	bars[#bars + 1] = hold(frame, "ActionBarPositions", name, label, o)
+	bars[#bars].progress = o.progress
 end
 
 local T = _G["ShaguTweaks"] and ShaguTweaks.T
 local function reduced() return T and C[T["Reduced Action Bar Size"]] == 1 end
 
-bar("MainMenuBar", N.mainBar, "ActionButton", 12)
+bar("MainMenuBar", N.mainBar, "ActionButton", 12, { low = true })
 bar("MultiBarBottomLeft", N.bottomLeft, "MultiBarBottomLeftButton", 12, { sizes = true })
 bar("MultiBarBottomRight", N.bottomRight, "MultiBarBottomRightButton", 12, { sizes = true })
 bar("MultiBarRight", N.right, "MultiBarRightButton", 12, { sizes = true, upright = true })
 bar("MultiBarLeft", N.right2, "MultiBarLeftButton", 12, { sizes = true, upright = true })
 bar("PetActionBarFrame", N.pet, "PetActionButton", 10, { sizes = true })
 bar("ShapeshiftBarFrame", N.stance, "ShapeshiftButton", 10, { sizes = true })
--- part of the main bar's art unless that is reduced
-bar("MainMenuExpBar", N.experience, nil, nil, { usable = reduced })
-bar("ReputationWatchBar", N.reputation, nil, nil, { usable = reduced })
+-- Both go with the main bar until they have a place of their own. Up to 3.6 they could not be moved,
+-- but were left behind when the main bar was: those places were nobody's choice.
+if not C.ProgressFree then
+	C.ProgressFree = true
+	if C.ActionBarPositions and not reduced() then
+		C.ActionBarPositions.MainMenuExpBar, C.ActionBarPositions.ReputationWatchBar = nil, nil
+	end
+end
+bar("MainMenuExpBar", N.experience, nil, nil, { sizes = true, progress = true })
+bar("ReputationWatchBar", N.reputation, nil, nil, { sizes = true, progress = true })
+hooksecurefunc("ReputationWatchBar_Update", function()
+	-- alone over the main bar, it takes the room of the experience bar
+	if C.ActionBarPositions.MainMenuExpBar and not reduced() then
+		ReputationWatchBar:ClearAllPoints()
+		ReputationWatchBar:SetPoint("TOP", MainMenuBar, "TOP", 0, 0)
+	end
+end)
 
 -- ------------------------------------------------------------------- Frames
 local units = C.MoveUnitframes or {}

@@ -46,7 +46,9 @@ module.enable = function(self)
     local xpPct = math.floor(curr / max * 100)
 
     -- "1555/3000  51%", like the reputation bar's current/max text.
-    local text = "|cffffffff" .. curr .. "/" .. max .. "  " .. xpPct .. "%|r"
+    local more = ForeverUI_More
+    local always = more and more("barText")
+    local text = "|cffffffff" .. curr .. "/" .. max .. (more and not more("barPercent") and "" or "  " .. xpPct .. "%") .. "|r"
     if rest > 0 then
       -- Turtle WoW 1.18.1 reduced rested creature XP from +100% to +50%.
       -- The effective GetXPExhaustion full-rest threshold is about 112.5% of
@@ -60,7 +62,7 @@ module.enable = function(self)
       self.lastText = text
     end
 
-    if exp.hovered then
+    if exp.hovered or always then
       if not exp.text:IsShown() then exp.text:Show() end
     elseif exp.text:IsShown() then
       exp.text:Hide()
@@ -96,9 +98,11 @@ module.enable = function(self)
 
     ShaguTweaks.HookScript(MainMenuExpBar, "OnLeave", function()
       exp.hovered = false
-      if exp.text:IsShown() then exp.text:Hide() end
+      if exp.text:IsShown() and not (ForeverUI_More and ForeverUI_More("barText")) then exp.text:Hide() end
     end)
   end
+
+  ForeverUI_XPText = UpdateXPText
 
   -- Refresh immediately in case the module is enabled after entering the world.
   MainMenuBarOverlayFrame:Hide()

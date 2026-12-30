@@ -53,6 +53,19 @@ OWN = {
  "Class Colors": ("Couleurs de classe", "Klassenfarben", "Colores de clase", "Цвета классов"),
  "Defaults": ("Par défaut", "Standard", "Por defecto", "По умолчанию"),
 }
+import os, glob
+here = os.path.dirname(os.path.abspath(__file__))
+# English|fr|de|es|ru
+for line in open(here + "/panel_own.txt", encoding="utf-8"):
+    if line.strip():
+        k, *v = line.rstrip("\n").split("|")
+        assert len(v) == 4, line
+        OWN[k] = tuple(v)
+# whatever the files ask for
+for f in sorted(glob.glob(here + "/../src/*.lua")):
+    if "Texts" not in f:
+        for k in re.findall(r'\bD\["((?:[^"\\]|\\.)*)"\]', open(f, encoding="utf-8").read()):
+            if k not in KEYS and k not in OWN: KEYS.append(k)
 LANGS = ("frFR", "deDE", "esES", "ruRU")
 src = sys.argv[1]
 drag = {}

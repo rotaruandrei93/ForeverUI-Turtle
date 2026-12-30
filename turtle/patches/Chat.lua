@@ -35,8 +35,35 @@ C.placer:SetScript("OnUpdate", function(self, elapsed)
 	if self.wait > 0 then return end
 	self.wait = 0.5
 	C.PlaceDefault()
+	C.Tidy()
 end)
 hooksecurefunc("UIParent_ManageFramePositions", C.PlaceDefault)
+
+-- A window that has come loose and lies on the default one makes both unreadable: back to its tabs.
+-- So does one of the tabs that is shown without being the chosen one.
+local function covers(a, b)
+	local l, r, t, d = a:GetLeft(), a:GetRight(), a:GetTop(), a:GetBottom()
+	local l2, r2, t2, d2 = b:GetLeft(), b:GetRight(), b:GetTop(), b:GetBottom()
+	if not (l and l2 and r and r2 and t and t2 and d and d2) then return end
+	local w, h = math.min(r, r2) - math.max(l, l2), math.min(t, t2) - math.max(d, d2)
+	return w > 0 and h > 0 and w * h > 0.4 * math.min((r - l) * (t - d), (r2 - l2) * (t2 - d2))
+end
+function C.Tidy()
+	local main = DEFAULT_CHAT_FRAME
+	if not main or not main:IsVisible() or MOVING_CHATFRAME or IsMouseButtonDown and IsMouseButtonDown("LeftButton") then return end
+	for i = 1, NUM_CHAT_WINDOWS or 7 do
+		local window = _G["ChatFrame" .. i]
+		if window and window ~= main and window:IsShown() then
+			if window.isDocked then
+				if window ~= SELECTED_DOCK_FRAME and SELECTED_DOCK_FRAME then FCF_DockUpdate() end
+			elseif covers(window, main) then
+				local chosen = SELECTED_DOCK_FRAME or main
+				FCF_DockFrame(window)
+				FCF_SelectDockFrame(chosen)
+			end
+		end
+	end
+end
 if FCF_UpdateDockPosition then hooksecurefunc("FCF_UpdateDockPosition", C.PlaceDefault) end
 >>>>
 <<<<

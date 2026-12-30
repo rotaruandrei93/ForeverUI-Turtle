@@ -53,7 +53,9 @@ for _, side in ipairs({ "Left", "Right" }) do local side = side; local side = si
 			f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", saved[key][1], saved[key][2])
 		else
 			-- the beak just reaches the corner of the row above
-			f:SetPoint("BOTTOM", client, "BOTTOM", side == "Left" and -7 or 7, 0)
+			local more = ForeverUI.More
+			local x = 7 + (more and more.Get("statuesX") or 0)
+			f:SetPoint("BOTTOM", client, "BOTTOM", side == "Left" and -x or x, more and more.Get("statuesY") or 0)
 		end
 	end
 	sides[_len(sides) + 1] = f

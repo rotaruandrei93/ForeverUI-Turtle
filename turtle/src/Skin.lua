@@ -256,21 +256,53 @@ local BAGS = { "MainMenuBarBackpackButton", "CharacterBag0Slot", "CharacterBag1S
 -- that is not under them (moved, faded, at the highest level) the fill stuck out below the frame.
 local function progress()
 	local exp, rep = _G["MainMenuExpBar"], _G["ReputationWatchStatusBar"]
-	exp:SetHeight(10)
-	local narrow = exp:GetWidth() < 600
-	for i = 0, narrow and 1 or 3 do
-		local t = _G["MainMenuXPBarTexture" .. i]
-		t:ClearAllPoints()
-		if narrow and i == 1 then t:SetPoint("TOPRIGHT", exp, "TOPRIGHT", 0, 0) else t:SetPoint("TOPLEFT", exp, "TOPLEFT", 256 * i, 0) end
+	local more = ForeverUI.More
+	local function chosen(key, standard) return more and more.Get(key) or standard end
+	-- In share % of the width that the client, or the reduced bar, gives it. art: names of the four pieces
+	-- of the frame, their height, and how far above the bar they begin
+	local function size(key, bars, h, art)
+		local bar, share = bars[1], chosen(key, 100) / 100
+		if not bar.foreverWide or math.abs(bar:GetWidth() - bar.foreverWide * bar.foreverShare) > 1 then
+			bar.foreverWide, bar.foreverShare = bar:GetWidth(), 1
+		end
+		local wide = bar.foreverWide * share
+		if share ~= bar.foreverShare then
+			for _, f in ipairs(bars) do f:SetWidth(wide) end
+			bar.foreverShare = share
+		end
+		local narrow = bar.foreverWide < 600
+		local piece = narrow and 256 * share or wide / 4
+		for _, a in ipairs(art) do
+			for i = 0, narrow and 1 or 3 do
+				local t = _G[a[1] .. i]
+				t:ClearAllPoints()
+				t:SetWidth(piece)
+				t:SetHeight(a[2])
+				if narrow and i == 1 then t:SetPoint("TOPRIGHT", bar, "TOPRIGHT", 0, a[3]) else t:SetPoint("TOPLEFT", bar, "TOPLEFT", piece * i, a[3]) end
+			end
+		end
 	end
-	if _G["ExhaustionLevelFillBar"] then _G["ExhaustionLevelFillBar"]:SetHeight(10) end
-	if rep:GetHeight() > 10 then rep:SetHeight(10) end
+	local h = chosen("expHeight", 10)
+	exp:SetHeight(h)
+	size("expWidth", { exp }, h, { { "MainMenuXPBarTexture", h, 0 } })
+	if _G["ExhaustionLevelFillBar"] then _G["ExhaustionLevelFillBar"]:SetHeight(h) end
+	if more and (more.Any("repWidth", "repHeight") or rep.foreverSized) then
+		-- the client's is 8 high over the experience bar and 13 in its place
+		rep.foreverSized = true
+		h = more.Any("repHeight") and more.Get("repHeight") or math.min(10, rep:GetHeight())
+		rep:SetHeight(h)
+		_G["ReputationWatchBar"]:SetHeight(h + 1)
+		size("repWidth", { rep, _G["ReputationWatchBar"] }, h, { { "ReputationXPBarTexture", h, 0 }, { "ReputationWatchBarTexture", h * 11 / 8, h / 4 } })
+	elseif rep:GetHeight() > 10 then
+		rep:SetHeight(10)
+	end
 	local text = _G["ReputationWatchStatusBarText"]
 	text:SetFont(ForeverUI.Kit.FONT or "Fonts\\FRIZQT__.TTF", 11, "OUTLINE")
 	text:ClearAllPoints()
 	text:SetPoint("CENTER", rep, "CENTER", 0, 0)
 end
 hooksecurefunc("ReputationWatchBar_Update", progress)
+ForeverUI.SizeProgress = progress
 
 function E.bars(late)
 	local set = FILES.bars
