@@ -227,19 +227,26 @@ def bar(A, keyring):
     im = canvas(1024, 43)
     frame = A("ui-hud-actionbar-frame").crop((4, 5, 106, 107))
     dark = Image.new("RGBA", (8, 8), (14, 10, 7, 255))
-    put(im, dark, 2, 2, 1020, 41)
-    key = 14 if keyring else 0
-    parts = [(0, 512), (512, 772 - (8 if keyring else 0)), (772 - (8 if keyring else 0), 808), (806, 1024)]
+    # up to the edge: the experience bar behind must not shine through where the frames meet
+    put(im, dark, 0, 0, 1024, 8)
+    put(im, dark, 3, 0, 1018, 43)
+    # under the menu: stone, and a little of the world through it, as in Forever
+    x1, x2 = (512, 789) if keyring else (512, 808)
+    rock = A.file("framegeneral/ui-background-rock").convert("L").crop((0, 0, int((x2 - x1) * 1.8), 77))
+    low, high = rock.getextrema()
+    grain = rock.point(lambda v: int(255 * (v - low) / max(1, high - low)))
+    stone = Image.merge("RGBA", (grain.point(lambda v: 30 + v * 44 // 255), grain.point(lambda v: 28 + v * 40 // 255),
+                                 grain.point(lambda v: 25 + v * 36 // 255), Image.new("L", rock.size, 226)))
+    clear(im, x1 + 2, 2, x2 - 2, 43)
+    put(im, stone, x1 + 2, 2, x2 - x1 - 4, 40)
+    # the menu has one ground from the last action button to the key ring, or to the bags
+    parts = [(0, 512), (512, 789), (787, 812), (806, 1024)] if keyring else [(0, 512), (512, 808), (806, 1024)]
     for a, b in parts:
-        nine(im, frame, a, 0, b - a, 46, 24, 9)
+        nine(im, frame, a, 0, b - a, 43, 24, 9)
     for i in range(12):
         slot(im, A, 8 + SLOT * i, 3)
     for i in range(5):
         slot(im, A, 813.5 + SLOT * i, 3, "ui-hud-actionbar-iconframe-bags-c60-2x")
-    # the gauge of the connection shines through three openings
-    x = 775 if keyring else 783
-    for y1, y2 in ((4, 15), (18, 28), (31, 41)):
-        clear(im, x, y1, x + 7, y2)
     return im
 
 
@@ -260,6 +267,9 @@ def xp_frame(A, h):
     im = canvas(1024, h)
     frame = A("ui-hud-experiencebar-frame-camelot")
     line = Image.new("RGBA", (8, 8), (128, 122, 112, 235))
+    # the fill is square: nothing of it outside the round ends
+    for x in (0, 1021):
+        put(im, Image.new("RGBA", (8, 8), (14, 10, 7, 255)), x, 0, 3, h)
     warp(im, frame, [(0, 0), (8, 8), (1012, 1016), (1020, 1024)], [(0, 0), (4, 2.6), (9, h - 2.6), (13, h)])
     for i in range(1, 20):
         put(im, line, 1024 * i / 20 - 0.5, 2, 1, h - 4)
@@ -328,7 +338,8 @@ def micro(A, icon, state):
             i = Image.blend(i, Image.new("RGBA", i.size, (0, 0, 0, 0)), 0.3 if state == "down" else 0.6)
         put(im, i, 5.5, 33, 18, 18)
     elif icon:
-        i = A("ui-hud-micromenu-%s-%s-c60-2x" % (icon, {"disabled": "disable"}.get(state, state)))
+        name = "ui-hud-micromenu-%s-%s-c60-2x" % (icon, state)
+        i = A(name if name in A.entries else name.replace("disabled", "disable"))
         i = i.crop((4, 12, 60, 74))
         put(im, i, 14.5 - 14, 42 - 15.5, 28, 31)
     return im
@@ -548,7 +559,8 @@ def make(src, out, dst):
     for dragon in ("gold", "goldwinged", "silverwinged"):
         files["compact-" + dragon] = dragonui("compact-" + dragon, 256, 256)
     for name, icon in (("character", None), ("spellbook", "spellbookabilities"), ("talents", "spectalents"), ("quest", "questlog"),
-                       ("socials", "guildcommunities"), ("world", "globe"), ("mainmenu", "shop"), ("help", "gamemenu")):
+                       ("socials", "guildcommunities"), ("world", "globe"), ("mainmenu", "shop"), ("help", "gamemenu"),
+                       ("professions", "professions"), ("honor", "legacy"), ("groupfinder", "groupfinder")):
         for state in ("up", "down", "disabled"):
             files["micro-%s-%s" % (name, state)] = micro(A, icon, state)
     for name, piece in (("pageup", "pageuparrow"), ("pagedown", "pagedownarrow")):

@@ -3,7 +3,7 @@
 TOC = """## Interface: 11200
 ## Title: ForeverUI
 ## Notes: One modern interface with all of ShaguTweaks' options, for 1.12 (Turtle WoW). /fui: settings, Ctrl+Shift+Alt: move
-## Version: 3.5-turtle.1
+## Version: 3.6-turtle.1
 ## OptionalDeps: !!!ClassicAPI, BetterCharacterStats, EqMaps, Questline, ShaguDPS, ShaguTweaks
 ## SavedVariables: ForeverUIDB, ShaguTweaks_player_cache, ShaguTweaks_social_cache
 ## SavedVariablesPerCharacter: ShaguTweaks_config, ShaguTweaks_cache
@@ -26,7 +26,7 @@ Social.lua SocialWho.lua SocialRaid.lua TabardFrame.lua Chat.lua Tooltips.lua Te
 GuildFrame.lua GuildRoster.lua GuildInfo.lua GameMenu.lua Bindings.lua Macros.lua ColorPicker.lua 
 DressUp.lua Inspect.lua Merchant.lua Trade.lua Mail.lua Bank.lua AuctionHouse.lua NpcDialog.lua Trainer.lua Taxi.lua Stable.lua
 PvPScoreboard.lua Dialogs.lua TradeSkill.lua ProfessionsBook.lua Loot.lua OptionsTexts.lua ExtrasTexts.lua Tweaks.lua Kit.lua Effects.lua
-Extras.lua MinimapExtras.lua UnitExtras.lua Compact.lua Modern.lua Casting.lua KeyBind.lua AddOnList.lua BagExtras.lua Services.lua Fading.lua Layouts.lua
+Extras.lua MinimapExtras.lua UnitExtras.lua Compact.lua Modern.lua Casting.lua KeyBind.lua AddOnList.lua BagExtras.lua Services.lua Fading.lua Layouts.lua MicroMenu.lua
 Preview.lua Options.lua NewItems.lua Dragons.lua""".split()
 
 # too many upvalues for Lua 5.0

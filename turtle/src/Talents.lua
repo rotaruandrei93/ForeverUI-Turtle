@@ -450,7 +450,8 @@ local function painting(f)
 	for _, side in ipairs({ { "left", "RIGHT" }, { "right", "LEFT" } }) do
 		local bar = rim:CreateTexture(nil, "OVERLAY")
 		atlas(bar, "talents-divider-" .. side[1] .. "-c60")
-		bar:SetPoint(side[2], f, "TOPLEFT", G.middle, -G.bar)
+		-- 56 high, with its line 9 above the lower end and its shade filling the row of the points
+		bar:SetPoint("BOTTOM" .. side[2], f, "TOPLEFT", G.middle, -G.bar - 9)
 	end
 	for _, x in ipairs(G.columns) do
 		local post = rim:CreateTexture(nil, "ARTWORK")

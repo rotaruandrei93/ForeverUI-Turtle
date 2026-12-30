@@ -255,8 +255,7 @@ local BAGS = { "MainMenuBarBackpackButton", "CharacterBag0Slot", "CharacterBag1S
 
 function E.bars(late)
 	local set = FILES.bars
-	walk({ "MainMenuBar", "ReputationWatchBar", "BonusActionBarFrame" }, set, 5)
-	walk(MENU, set, 0, true)
+	-- first: the stance and pet bars are children of the main bar in the client, but not part of it
 	Bars.Each(function(button)
 		local own = Bars.Free(button) and FILES.free or set
 		dressButton(button, own)
@@ -265,6 +264,8 @@ function E.bars(late)
 		Bars.Border(button)
 		bare(button)
 	end)
+	walk({ "MainMenuBar", "ReputationWatchBar", "BonusActionBarFrame" }, set, 5)
+	walk(MENU, set, 0, true)
 	for i = 0, 3 do walk({ "CharacterBag" .. i .. "Slot" }, set, 0, true) end
 	walk({ "MainMenuBarBackpackButton" }, set, 0, true)
 	fill(_G["MainMenuExpBar"], "fill")

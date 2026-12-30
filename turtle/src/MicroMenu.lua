@@ -1,0 +1,122 @@
+-- The menu on the main bar as WoW Forever has it: eleven buttons close together on one ground, the
+-- connection as a thin line under the last one. Professions, honor and the group finder have none in
+-- the 1.12 client. (Reduced Action Bar Size gives the client's buttons a bar of their own, made for
+-- their spacing: nothing of this then.)
+
+local ForeverUI = ForeverUI or {}
+_G.ForeverUI = ForeverUI
+
+local st = _G["ShaguTweaks"]
+local M = {}
+ForeverUI.MicroMenu = M
+M.reduced = st and (_G["ShaguTweaks_config"] or {})[st.T["Reduced Action Bar Size"]] == 1
+local face = MicroButtonPortrait
+
+if M.reduced then
+	-- the player's face inside the frame of its button, not over it
+	if face then
+		face:SetWidth(15)
+		face:SetHeight(21)
+		face:ClearAllPoints()
+		face:SetPoint("TOP", CharacterMicroButton, "TOP", 0, -30)
+	end
+	return
+end
+
+local SKIN, L = "Interface\\AddOns\\ForeverUI\\art\\skin\\micro-", ForeverUI.L
+-- the art is in the lower half; from the end of the action buttons to the key ring
+local WIDTH, HEIGHT, LEFT, ROOM, BOTTOM = 27, 52, 515.5, 270, 3.2
+
+local function create(name, art, text, binding, click, open)
+	local b = CreateFrame("Button", "ForeverUI" .. name .. "MicroButton", MainMenuBarArtFrame)
+	b:SetNormalTexture(SKIN .. art .. "-up")
+	b:SetPushedTexture(SKIN .. art .. "-down")
+	b:SetHighlightTexture("Interface\\Buttons\\UI-MicroButton-Hilight")
+	b:GetHighlightTexture():SetBlendMode("ADD")
+	b:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+		GameTooltip:SetText(binding and _G["MicroButtonTooltipText"] and _G["MicroButtonTooltipText"](text, binding) or text, 1, 1, 1)
+		GameTooltip:Show()
+	end)
+	b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	b:SetScript("OnClick", function()
+		click()
+		M.States()
+	end)
+	b.open = open
+	return b
+end
+
+local function shown(name)
+	local f = _G[name]
+	return f and f:IsVisible() and true or false
+end
+
+local Book = ForeverUI.ProfessionsBook
+local professions = Book and create("Professions", "professions", _G["TRADE_SKILLS"] or "Professions", nil,
+	function() Book.Toggle() end, function() return Book.IsOpen() end)
+local honor = create("Honor", "honor", _G["HONOR"] or "Honor", "TOGGLECHARACTER4", function() ToggleCharacter("HonorFrame") end,
+	function() return shown("HonorFrame") or shown("ForeverUIPvPFrame") end)
+local finder = _G["LFT_Toggle"] and create("GroupFinder", "groupfinder", _G["LFT_MINIMAP_TOOLTIP_LINE_1"] or "Group Finder", nil,
+	function() _G["LFT_Toggle"]() end, function() return shown("LFTFrame") end)
+local own = { professions or false, honor, finder or false }
+
+local ORDER = { CharacterMicroButton, professions or false, SpellbookMicroButton, TalentMicroButton, honor, QuestLogMicroButton,
+	SocialsMicroButton, finder or false, WorldMapMicroButton, MainMenuMicroButton, HelpMicroButton }
+
+function M.States()
+	for _, b in ipairs(own) do
+		if b then b:SetButtonState(b.open() and "PUSHED" or "NORMAL", b.open() and 1 or nil) end
+	end
+end
+if ForeverUI.UpdateProfessionsMicro == nil then ForeverUI.UpdateProfessionsMicro = function() M.States() end end
+
+-- the line under the last button, in the color of the delay
+local line, meter = MainMenuBarPerformanceBar, MainMenuBarPerformanceBarFrame
+local function connection()
+	if not meter then return end
+	meter:ClearAllPoints()
+	meter:SetWidth(WIDTH)
+	meter:SetHeight(7)
+	meter:SetPoint("BOTTOM", HelpMicroButton, "BOTTOM", -1, -2.4)
+	meter:SetFrameStrata("MEDIUM")
+	meter:SetFrameLevel(HelpMicroButton:GetFrameLevel() + 2)
+	line:SetTexture("Interface\\Buttons\\WHITE8X8")
+	line:SetWidth(13)
+	line:SetHeight(2)
+	line:ClearAllPoints()
+	line:SetPoint("CENTER", meter, "CENTER", 0, 0)
+end
+
+function M.Place()
+	local there = {}
+	for _, b in ipairs(ORDER) do
+		if b and b:IsShown() then there[#there + 1] = b end
+	end
+	-- a button the client hides (talents before level 10) leaves no hole
+	local step = math.min(28, (ROOM - WIDTH) / math.max(1, #there - 1))
+	local x = LEFT + (ROOM - WIDTH - step * (#there - 1)) / 2
+	for i, b in ipairs(there) do
+		b:SetWidth(WIDTH)
+		b:SetHeight(HEIGHT)
+		b:SetHitRectInsets(1, 2, 19, 0)
+		b:ClearAllPoints()
+		b:SetPoint("BOTTOMLEFT", MainMenuBarArtFrame, "BOTTOMLEFT", x + step * (i - 1), BOTTOM)
+	end
+	if face then
+		face:SetWidth(16)
+		face:SetHeight(22)
+		face:ClearAllPoints()
+		face:SetPoint("CENTER", CharacterMicroButton, "TOP", -1, -34.2)
+	end
+	connection()
+end
+M.Place()
+
+for _, name in ipairs({ "MainMenuBar_UpdateKeyRing", "UpdateTalentButton" }) do
+	if _G[name] then hooksecurefunc(name, function() M.Place() end) end
+end
+hooksecurefunc("UpdateMicroButtons", function() M.States() end)
+local watcher = CreateFrame("Frame")
+watcher:RegisterEvent("PLAYER_ENTERING_WORLD")
+watcher:SetScript("OnEvent", function() M.Place() end)

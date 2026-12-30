@@ -176,29 +176,6 @@ function B.Apply()
 end
 B.Apply()
 
--- the player's face inside the frame of its button, not over it
-if MicroButtonPortrait then
-	MicroButtonPortrait:SetWidth(15)
-	MicroButtonPortrait:SetHeight(21)
-	MicroButtonPortrait:ClearAllPoints()
-	MicroButtonPortrait:SetPoint("TOP", CharacterMicroButton, "TOP", 0, -30)
-end
-
--- The menu buttons have the room of the page arrows too. Reduced Action Bar Size gives them a bar of
--- their own, made for the client's spacing.
-local st = _G["ShaguTweaks"]
-if not (st and (_G["ShaguTweaks_config"] or {})[st.T["Reduced Action Bar Size"]] == 1) then
-	CharacterMicroButton:ClearAllPoints()
-	CharacterMicroButton:SetPoint("BOTTOMLEFT", MainMenuBarArtFrame, "BOTTOMLEFT", 518, 2)
-	local before = CharacterMicroButton
-	for _, name in ipairs({ "Spellbook", "Talent", "QuestLog", "Socials", "WorldMap", "MainMenu", "Help" }) do
-		local button = _G[name .. "MicroButton"]
-		button:ClearAllPoints()
-		button:SetPoint("BOTTOMLEFT", before, "BOTTOMRIGHT", 1.5, 0)
-		before = button
-	end
-end
-
 -- the client sets the borders of the stance buttons again and again
 local function borders()
 	for i = 1, 10 do B.Border(_G["ShapeshiftButton" .. i]) end
