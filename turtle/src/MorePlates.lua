@@ -128,6 +128,7 @@ local MARKS = { { 1, 0.92, 0 }, { 0.98, 0.57, 0 }, { 0.83, 0.22, 0.9 }, { 0.04, 
 local function text(parent, size)
 	local fs = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 	fs:SetFont(K.FONT, size, "OUTLINE")
+	fs:SetShadowOffset(0, 0)
 	return fs
 end
 
@@ -156,13 +157,19 @@ local function build(plate)
 	d.quest:SetPoint("RIGHT", plate.name, "LEFT", -2, 0)
 	d.power = CreateFrame("StatusBar", nil, plate)
 	d.power:SetStatusBarTexture(X.SKIN .. "fill")
-	d.power:SetPoint("TOPLEFT", plate.healthbar, "BOTTOMLEFT", 0, -5)
-	d.power:SetPoint("TOPRIGHT", plate.healthbar, "BOTTOMRIGHT", 0, -5)
-	local back = d.power:CreateTexture(nil, "BACKGROUND")
-	back:SetTexture(WHITE8)
-	back:SetVertexColor(0, 0, 0, 0.65)
-	back:SetPoint("TOPLEFT", d.power, "TOPLEFT", -1, 1)
-	back:SetPoint("BOTTOMRIGHT", d.power, "BOTTOMRIGHT", 1, -1)
+	d.power:SetPoint("TOPLEFT", plate.healthbar, "BOTTOMLEFT", 0, -6)
+	d.power:SetPoint("TOPRIGHT", plate.healthbar, "BOTTOMRIGHT", 0, -6)
+	-- the bronze line of the plate around it, the corners cut (its picture is too coarse for so low a bar)
+	local function strip(layer, x1, y1, x2, y2, r, g, b)
+		local t = d.power:CreateTexture(nil, layer)
+		t:SetTexture(WHITE8)
+		t:SetVertexColor(r, g, b)
+		t:SetPoint("TOPLEFT", d.power, "TOPLEFT", x1, y1)
+		t:SetPoint("BOTTOMRIGHT", d.power, "BOTTOMRIGHT", x2, y2)
+	end
+	strip("BACKGROUND", -2, 1, 2, -1, 0.42, 0.33, 0.22)
+	strip("BACKGROUND", -1, 2, 1, -2, 0.42, 0.33, 0.22)
+	strip("BORDER", -1, 1, 1, -1, 0.07, 0.055, 0.04)
 	for _, part in ipairs({ d.left, d.right, d.icon, d.quest, d.power, d.health, d.second }) do part:Hide() end
 	d.raid = { plate.raidicon and plate.raidicon:GetWidth() or 0 }
 	return d
@@ -347,7 +354,7 @@ local function refresh(plate, unit)
 		d.power:SetStatusBarColor(c.r, c.g, c.b)
 	end
 	X.Shown(d.power, power)
-	d.below = power and Get("platePowerHeight") + 4 or 0
+	d.below = power and Get("platePowerHeight") + 6 or 0
 
 	-- the target
 	local arrows = target and Get("plateArrows") and not bare

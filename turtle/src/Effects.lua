@@ -342,6 +342,8 @@ local function plates()
 				s:SetShadowOffset(1, -1)
 				s:SetShadowColor(0, 0, 0, 1)
 			end
+			-- it has an outline already: both together smear small digits
+			plate.level:SetShadowOffset(0, 0)
 		else
 			d.back:Hide()
 			d.rim:Hide()
