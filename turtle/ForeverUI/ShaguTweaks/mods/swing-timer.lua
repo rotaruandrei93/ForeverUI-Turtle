@@ -160,10 +160,12 @@ end
 
 -- Bars without a saved spot stack upward from the container, in a fixed
 -- order; bars with one sit where they were put.
+-- (upward: the main hand lies over the off hand)
+local STACK = { "offhand", "mainhand", "ranged" }
 local function Layout()
   local slot = 0
   for i = 1, 3 do
-    local bar = S.bars[ORDER[i]]
+    local bar = S.bars[STACK[i]]
     if bar:IsShown() then
       local pos = BarPosition(bar.key)
       bar:ClearAllPoints()
@@ -283,11 +285,15 @@ local function CreateBar(key)
   bar.spark:SetWidth(4)
   bar.spark:SetHeight(20)
 
-  bar.label = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  bar.label:SetPoint("LEFT", bar, "LEFT", 7, 0)
+  -- the texts over the marker that passes them
+  local over = CreateFrame("Frame", nil, bar)
+  over:SetAllPoints(bar)
+  over:SetFrameLevel(bar:GetFrameLevel() + 2)
+  bar.label = over:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  bar.label:SetPoint("LEFT", bar, "LEFT", 7, 1.5)
   bar.label:SetText(LABELS[key])
-  bar.text = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  bar.text:SetPoint("RIGHT", bar, "RIGHT", -7, 0)
+  bar.text = over:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  bar.text:SetPoint("RIGHT", bar, "RIGHT", -7, 1.5)
 
   -- As in pfUI, native duration objects own the fill and countdown. The
   -- spark follows the native fill texture without a Lua position updater.

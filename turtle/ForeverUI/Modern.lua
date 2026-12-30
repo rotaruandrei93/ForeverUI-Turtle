@@ -29,6 +29,7 @@ local function size(region, on, w, h)
 end
 
 local was = false
+local strips = {}
 function O.Apply()
 	local on = O.On()
 	if on == was then return end
@@ -36,15 +37,31 @@ function O.Apply()
 	ForeverUI.Skin.Modern(on)
 	for _, side in ipairs({ { "Player", PlayerFrame, 104 }, { "Target", TargetFrame, 4 } }) do
 		local name, frame, x = side[1], side[2], side[3]
-		local function row(region, y, h)
+		-- more: how far it goes on under the ring, which is narrower above and below its middle
+		local function row(region, y, h, more)
 			if not region then return end
-			size(region, on, 125, h)
-			P.Move(region, on, "TOPLEFT", frame, "TOPLEFT", x, -y)
+			more = more or 0
+			size(region, on, 125 + more, h)
+			P.Move(region, on, "TOPLEFT", frame, "TOPLEFT", name == "Player" and x - more or x, -y)
 		end
 		row(_G[name .. "FrameHealthBar"], 37, 19)
-		row(_G[name .. "FrameManaBar"], 58, 9)
-		row(_G[name .. "FrameBackground"], 36.5, 31)
-		row(_G[name .. "FrameNameBackground"], 22.5, 12)
+		row(_G[name .. "FrameManaBar"], 58, 9, name == "Target" and 9)
+		row(_G[name .. "FrameBackground"], 36.5, 31, name == "Target" and 9)
+		local strip = _G[name .. "FrameNameBackground"]
+		row(strip, 22.5, 13, 9)
+		-- the outer corner is cut as that of the frame
+		if strip then
+			if on then
+				strips[strip] = strips[strip] or strip:GetTexture()
+				_M.SetTexture(strip, X.SKIN .. "modern-name")
+				if name == "Player" then strip:SetTexCoord(1, 0, 0, 1) else strip:SetTexCoord(0, 1, 0, 1) end
+			elseif strips[strip] then
+				_M.SetTexture(strip, strips[strip])
+				strip:SetTexCoord(0, 1, 0, 1)
+			end
+		end
+		-- the digits of the client's font sit low in their circle
+		P.Move(_G[name .. "LevelText"], on, "CENTER", frame, "CENTER", name == "Player" and -63 or 63.5, -13.5)
 		-- the client's fills the whole ring of the old frame: this one is narrower
 		local face = _G[name .. "Portrait"]
 		size(face, on, 57, 57)

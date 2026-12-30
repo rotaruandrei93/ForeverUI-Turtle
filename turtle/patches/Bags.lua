@@ -226,8 +226,9 @@ local function layoutGrid(frame)
 	for index, frame in ipairs(bags) do
 		frame:SetScale(scale)
 ====
+	-- those that were dragged stay where they are
+	if ForeverUI.OneBag then bags = ForeverUI.OneBag.Placed(bags, scale) end
 	for index, frame in ipairs(bags) do
-		if ForeverUI.OneBag then ForeverUI.OneBag.Bare(frame) end
 		frame:SetScale(scale)
 >>>>
 <<<<
@@ -254,4 +255,24 @@ end
 			if ForeverUI.OneBag and ForeverUI.OneBag.Holds(frame) then
 				ForeverUI.OneBag.Ask()
 			elseif math.abs(frame:GetHeight() - m.height) > 0.5
+>>>>
+<<<<
+			texture = GetInventoryItemTexture("player", ContainerIDToInventoryID(id))
+====
+			-- the client refuses the slots of some bags with an error: its own picture of the bag then
+			local fine, icon = pcall(function() return GetInventoryItemTexture("player", ContainerIDToInventoryID(id)) end)
+			if fine then
+				texture = icon
+			elseif _G["SetBagPortaitTexture"] and pcall(_G["SetBagPortaitTexture"], portrait, id) then
+				portrait:SetTexCoord(0, 1, 0, 1)
+				return
+			else
+				texture = BACKPACK_PORTRAIT
+			end
+>>>>
+<<<<
+	local link = GetInventoryItemLink("player", ContainerIDToInventoryID(bag))
+====
+	local fine, link = pcall(function() return GetInventoryItemLink("player", ContainerIDToInventoryID(bag)) end)
+	if not fine or not link then return false end
 >>>>

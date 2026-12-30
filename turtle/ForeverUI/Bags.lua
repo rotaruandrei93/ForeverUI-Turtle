@@ -402,7 +402,8 @@ end
 local function special(bag)
 	if Sort.refused[bag] then return true end
 	if bag < 1 or not general then return false end
-	local link = GetInventoryItemLink("player", ContainerIDToInventoryID(bag))
+	local fine, link = pcall(function() return GetInventoryItemLink("player", ContainerIDToInventoryID(bag)) end)
+	if not fine or not link then return false end
 	local _, _, _, _, _, _, kind = GetItemInfo(link)
 	return kind ~= nil and kind ~= general
 end
@@ -971,7 +972,16 @@ local function updateHeader(frame)
 		elseif id == (KEYRING_CONTAINER or -2) then
 			texture = KEYRING_PORTRAIT
 		elseif ContainerIDToInventoryID then
-			texture = GetInventoryItemTexture("player", ContainerIDToInventoryID(id))
+			-- the client refuses the slots of some bags with an error: its own picture of the bag then
+			local fine, icon = pcall(function() return GetInventoryItemTexture("player", ContainerIDToInventoryID(id)) end)
+			if fine then
+				texture = icon
+			elseif _G["SetBagPortaitTexture"] and pcall(_G["SetBagPortaitTexture"], portrait, id) then
+				portrait:SetTexCoord(0, 1, 0, 1)
+				return
+			else
+				texture = BACKPACK_PORTRAIT
+			end
 		end
 		_M.SetTexture(portrait, texture)
 		-- Crop the 4 px dark border of the 64 px icon, as the client does for icons in a ring.
@@ -1160,8 +1170,9 @@ local function layoutBags()
 	local free = available
 	local previous, firstInColumn
 
+	-- those that were dragged stay where they are
+	if ForeverUI.OneBag then bags = ForeverUI.OneBag.Placed(bags, scale) end
 	for index, frame in ipairs(bags) do
-		if ForeverUI.OneBag then ForeverUI.OneBag.Bare(frame) end
 		frame:SetScale(scale)
 		frame:ClearAllPoints()
 		local height = _M.GetHeight(frame)

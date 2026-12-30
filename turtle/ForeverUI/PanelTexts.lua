@@ -345,6 +345,8 @@ TEXTS.frFR = {
 	["Enable All"] = "Tout activer",
 	["Disable All"] = "Tout désactiver",
 	["OK / Reload"] = "OK / Recharger",
+	["Reset Bag Positions"] = "Réinitialiser la position des sacs",
+	["Drag a bag by its frame to move it. This puts all of them back to the right edge."] = "Faites glisser un sac par son cadre pour le déplacer. Ceci les remet tous au bord droit.",
 }
 TEXTS.deDE = {
 	["Core"] = "Grundlagen",
@@ -689,6 +691,8 @@ TEXTS.deDE = {
 	["Enable All"] = "Alle aktivieren",
 	["Disable All"] = "Alle deaktivieren",
 	["OK / Reload"] = "OK / Neu laden",
+	["Reset Bag Positions"] = "Taschenpositionen zurücksetzen",
+	["Drag a bag by its frame to move it. This puts all of them back to the right edge."] = "Eine Tasche am Rahmen ziehen, um sie zu verschieben. Dies setzt alle an den rechten Rand zurück.",
 }
 TEXTS.esES = {
 	["Core"] = "Principal",
@@ -754,6 +758,7 @@ TEXTS.esES = {
 	["Show Usable Tab"] = "Mostrar pestaña de Usables",
 	["Show Trade Goods Tab"] = "Mostrar pestaña de Comercio",
 	["Show Quest Tab"] = "Mostrar pestaña de Misiones",
+	["Position"] = "Posición",
 	["Show Count Text"] = "Mostrar Texto de Cantidad",
 	["Show Page Numbers"] = "Mostrar Números de Página",
 	["Hotkey Font Size"] = "Tamaño de Fuente del Atajo",
@@ -1034,6 +1039,8 @@ TEXTS.esES = {
 	["Enable All"] = "Activar todos",
 	["Disable All"] = "Desactivar todos",
 	["OK / Reload"] = "OK / Recargar",
+	["Reset Bag Positions"] = "Restablecer posición de las bolsas",
+	["Drag a bag by its frame to move it. This puts all of them back to the right edge."] = "Arrastra una bolsa por su marco para moverla. Esto las devuelve todas al borde derecho.",
 }
 TEXTS.ruRU = {
 	["Core"] = "Основное",
@@ -1102,6 +1109,7 @@ TEXTS.ruRU = {
 	["Show Usable Tab"] = "Показать вкладку «Используемые»",
 	["Show Trade Goods Tab"] = "Показать вкладку «Товары»",
 	["Show Quest Tab"] = "Показать вкладку «Задания»",
+	["Position"] = "Позиция",
 	["Show Count Text"] = "Показать текст количества",
 	["Show Page Numbers"] = "Показать номера страниц",
 	["Hotkey Font Size"] = "Размер шрифта горячих клавиш",
@@ -1382,6 +1390,8 @@ TEXTS.ruRU = {
 	["Enable All"] = "Включить все",
 	["Disable All"] = "Отключить все",
 	["OK / Reload"] = "ОК / Перезагрузка",
+	["Reset Bag Positions"] = "Сбросить положение сумок",
+	["Drag a bag by its frame to move it. This puts all of them back to the right edge."] = "Перетащите сумку за рамку, чтобы переместить её. Эта кнопка возвращает все к правому краю.",
 }
 
 local own = TEXTS[GetLocale()] or {}

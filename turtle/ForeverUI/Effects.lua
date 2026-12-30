@@ -305,8 +305,17 @@ local function plates()
 				if blend then t:SetBlendMode(blend) end
 				return t
 			end
-			d.back = around("BACKGROUND", "plate-back")
+			-- (what lies under the fill of a nameplate's bar the client does not show: a frame without ground
+			-- over it, and a shade over the health that is lost)
+			d.back = around("OVERLAY", "plate-edge")
 			d.back:SetVertexColor(1, 0.84, 0.6)
+			d.lost = _M.CreateTexture(bar, nil, "OVERLAY")
+			_M.SetTexture(d.lost, "Interface\\Buttons\\WHITE8X8")
+			d.lost:SetVertexColor(0, 0, 0, 0.6)
+			d.lost:SetPoint("TOPRIGHT", bar, "TOPRIGHT", 0, 0)
+			d.lost:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", 0, 0)
+			d.lost:Hide()
+			if plate.name.GetPoint then d.place, d.beside = { _M.GetPoint(plate.name) }, { _M.GetPoint(plate.level) } end
 			d.rim = around("OVERLAY", "plate-rim", "ADD")
 			d.rim:Hide()
 			local fill = _M.GetStatusBarTexture(bar)
@@ -314,7 +323,7 @@ local function plates()
 			d.name = { plate.name:GetFont() }
 			d.level = { plate.level:GetFont() }
 		end
-		d.on, d.state = on, nil
+		d.on, d.state, d.value = on, nil, nil
 		plate.border:SetAlpha(on and 0 or 1)
 		plate.glow:SetAlpha(on and 0 or 1)
 		bar:SetStatusBarTexture(on and SKIN .. "fill" or d.fill)
@@ -322,7 +331,14 @@ local function plates()
 			d.back:Show()
 			local font = K.FONT
 			plate.name:SetFont(font, 12)
-			plate.level:SetFont(font, 11)
+			plate.level:SetFont(font, 11, "OUTLINE")
+			-- the client's is in the middle of bar and level together
+			if d.place and d.place[1] then
+				plate.name:ClearAllPoints()
+				plate.name:SetPoint("BOTTOM", bar, "TOP", 0, 5)
+				plate.level:ClearAllPoints()
+				plate.level:SetPoint("LEFT", bar, "RIGHT", 7, 0)
+			end
 			for _, s in ipairs({ plate.name, plate.level }) do
 				s:SetShadowOffset(1, -1)
 				s:SetShadowColor(0, 0, 0, 1)
@@ -330,6 +346,15 @@ local function plates()
 		else
 			d.back:Hide()
 			d.rim:Hide()
+			d.lost:Hide()
+			if d.place and d.place[1] then
+				plate.name:ClearAllPoints()
+				plate.name:SetPoint(unpack(d.place))
+				if d.beside[1] then
+					plate.level:ClearAllPoints()
+					plate.level:SetPoint(unpack(d.beside))
+				end
+			end
 			if d.name[1] then plate.name:SetFont(d.name[1], d.name[2], d.name[3]) end
 			if d.level[1] then plate.level:SetFont(d.level[1], d.level[2], d.level[3]) end
 		end
@@ -351,6 +376,19 @@ local function plates()
 		plate = plate or _G["this"]
 		local d = plate.foreverPlate
 		if not d or not d.on then return end
+		local bar = plate.healthbar
+		local low, high = bar:GetMinMaxValues()
+		local value, width = bar:GetValue() or 0, _M.GetWidth(bar)
+		if value ~= d.value or high ~= d.high or width ~= d.width then
+			d.value, d.high, d.width = value, high, width
+			local gone = high and high > low and width * (1 - (value - low) / (high - low)) or 0
+			if gone >= 0.5 then
+				d.lost:SetWidth(gone)
+				d.lost:Show()
+			else
+				d.lost:Hide()
+			end
+		end
 		local more, unit = ForeverUI.More, ForeverUI.MorePlates and ForeverUI.MorePlates.unit[plate]
 		local target
 		if unit then target = UnitIsUnit(unit, "target") else target = UnitExists("target") and plate:GetAlpha() > 0.99 end

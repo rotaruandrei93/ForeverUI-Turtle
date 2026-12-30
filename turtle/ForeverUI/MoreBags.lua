@@ -14,6 +14,7 @@ ForeverUI.OneBag = B
 local SLOT, GAP, SIDE, TOP, BOTTOM = 37, 5, 9, 74, 34
 local TABS = 26
 
+local tabs
 local function on() return Get("oneBag") end
 -- the frames of the bags that are open, by the number of the bag
 local function open()
@@ -62,6 +63,74 @@ local function chrome(frame, away)
 end
 function B.Bare(frame) chrome(frame, B.Holds(frame) and frame:GetID() ~= 0) end
 
+-- ------------------------------------------------------------------- Layers and places
+
+-- The client raises a bag that is clicked, with its slots: the ground of the backpack then lay over the
+-- slots of the others. In one window none of them rises alone.
+local function rises(frame, on)
+	if frame.SetToplevel and frame.foreverFlat ~= not on then
+		frame.foreverFlat = not on
+		frame:SetToplevel(on)
+	end
+end
+local function level(main, bags)
+	B.level = main:GetFrameLevel()
+	if tabs then tabs:SetFrameLevel(B.level + 3) end
+	for bag = 0, 4 do
+		local f = bags[bag]
+		if f then
+			if bag > 0 then f:SetFrameLevel(B.level) end
+			for i = 1, f.size do _G[f:GetName() .. "Item" .. i]:SetFrameLevel(B.level + 4) end
+		end
+	end
+end
+
+-- Each window goes where it is dragged; the rest is stacked at the right as before
+local function key(frame) return on() and frame:GetID() == 0 and "one" or "bag" .. frame:GetID() end
+local function place(frame, scale)
+	local p = (X.DB().bagPlaces or {})[key(frame)]
+	if not p then return false end
+	frame:SetScale(scale)
+	-- (the place is kept in the units of the screen, whatever the size of the bags)
+	local W, H = _M.GetWidth(UIParent), _M.GetHeight(UIParent)
+	local w, h = _M.GetWidth(frame) * scale, _M.GetHeight(frame) * scale
+	local right = math.max(math.min(w, W), math.min(W, p[1]))
+	local bottom = math.max(0, math.min(math.max(0, H - h), p[2]))
+	frame:ClearAllPoints()
+	frame:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMLEFT", right / scale, bottom / scale)
+	return true
+end
+-- of the open bags those that are still to be stacked
+function B.Placed(list, scale)
+	local rest = {}
+	for _, f in ipairs(list) do
+		B.Bare(f)
+		if not f.foreverMoving and not place(f, scale) then rest[_len(rest) + 1] = f end
+	end
+	return rest
+end
+for i = 1, NUM_CONTAINER_FRAMES do
+	local f = _G["ContainerFrame" .. i]
+	f:SetMovable(true)
+	f:RegisterForDrag("LeftButton")
+	_M.SetScript(f, "OnDragStart", function(self)
+		self.foreverMoving = true
+		self:StartMoving()
+	end)
+	local function stop(self)
+		if not self.foreverMoving then return end
+		self.foreverMoving = nil
+		self:StopMovingOrSizing()
+		if self.SetUserPlaced then self:SetUserPlaced(false) end
+		local db, scale = X.DB(), self:GetScale()
+		db.bagPlaces = db.bagPlaces or {}
+		if self:GetRight() then db.bagPlaces[key(self)] = { self:GetRight() * scale, self:GetBottom() * scale } end
+		if ForeverUI.BagsStack then ForeverUI.BagsStack() end
+	end
+	_M.SetScript(f, "OnDragStop", stop)
+	f.foreverStop = stop
+end
+
 -- ------------------------------------------------------------------- Kinds
 
 local function belongs(link, bag, slot)
@@ -82,10 +151,14 @@ local KINDS = {
 	{ "use", D["Usable"], "INV_Potion_54", "bagTabUse" }, { "goods", D["Trade Goods"], "INV_Fabric_Linen_01", "bagTabGoods" },
 	{ "quest", D["Quest Items"], "INV_Misc_Note_01", "bagTabQuest" },
 }
-local tabs
 local function buildTabs()
 	tabs = CreateFrame("Frame", "ForeverUIBagTabs", UIParent)
 	tabs.list = {}
+	-- whatever else moves the backpack in depth, its slots go with it
+	_M.SetScript(tabs, "OnUpdate", function()
+		local bags = open()
+		if bags[0] and bags[0]:GetFrameLevel() ~= B.level then level(bags[0], bags) end
+	end)
 	for i, kind in ipairs(KINDS) do local kind = kind; local kind = kind
 		local t = CreateFrame("Button", nil, tabs)
 		t:SetWidth(TABS)
@@ -159,7 +232,6 @@ function B.Lay()
 	main:SetHeight(top + B.rows * (SLOT + GAP) - GAP + BOTTOM)
 	if ForeverUI.UpdatePanelCorners then ForeverUI.UpdatePanelCorners(main) end
 	tabs:SetParent(main)
-	tabs:SetFrameLevel(main:GetFrameLevel() + 3)
 	tabs:SetWidth(shown * (TABS + 4))
 	tabs:SetHeight(TABS)
 	tabs:ClearAllPoints()
@@ -171,7 +243,6 @@ function B.Lay()
 			f:SetScale(main:GetScale())
 			f:ClearAllPoints()
 			f:SetAllPoints(main)
-			f:SetFrameLevel(main:GetFrameLevel())
 		end
 	end
 	for i, b in ipairs(list) do
@@ -180,9 +251,12 @@ function B.Lay()
 		b:SetHeight(SLOT)
 		b:ClearAllPoints()
 		b:SetPoint("TOPLEFT", main, "TOPLEFT", SIDE + (i - 1 - row * columns) * (SLOT + GAP), -top - row * (SLOT + GAP))
-		b:SetFrameLevel(main:GetFrameLevel() + 4)
 		b:Show()
 	end
+	for bag = 0, 4 do
+		if bags[bag] then rises(bags[bag], false) end
+	end
+	level(main, bags)
 	local purse = _G[main:GetName() .. "MoneyFrame"]
 	if purse then
 		purse:ClearAllPoints()
@@ -238,7 +312,9 @@ hooksecurefunc("ToggleBag", function(id)
 end)
 hooksecurefunc("ContainerFrame_OnHide", function()
 	local frame = _G["this"]
+	if frame and frame.foreverStop then frame.foreverStop(frame) end
 	if frame and frame.foreverBare then chrome(frame, false) end
+	if frame and frame.foreverFlat then rises(frame, true) end
 	if not busy and on() and frame and frame:GetID() == 0 then together() end
 end)
 
@@ -250,6 +326,7 @@ local function change(key)
 			local f = _G["ContainerFrame" .. i]
 			f:Hide()
 			chrome(f, false)
+			rises(f, true)
 		end
 		B.Lay()
 		if ForeverUI.BagsApply then ForeverUI.BagsApply() end
@@ -267,5 +344,12 @@ R.Add("bags", D["One Window"], change, {
 	{ "check", "bagTabUse", D["Show Usable Tab"], nil, true, usable = on },
 	{ "check", "bagTabGoods", D["Show Trade Goods Tab"], nil, true, usable = on },
 	{ "check", "bagTabQuest", D["Show Quest Tab"], nil, true, usable = on },
+})
+
+R.Add("bags", D["Position"], nil, {
+	{ "button", function()
+		X.DB().bagPlaces = nil
+		if ForeverUI.BagsStack then ForeverUI.BagsStack() end
+	end, D["Reset Bag Positions"], D["Drag a bag by its frame to move it. This puts all of them back to the right edge."] },
 })
 end)

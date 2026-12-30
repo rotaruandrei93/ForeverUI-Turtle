@@ -157,8 +157,8 @@ local function build(plate)
 	d.quest:SetPoint("RIGHT", plate.name, "LEFT", -2, 0)
 	d.power = CreateFrame("StatusBar", nil, plate)
 	d.power:SetStatusBarTexture(X.SKIN .. "fill")
-	d.power:SetPoint("TOPLEFT", plate.healthbar, "BOTTOMLEFT", 0, -2)
-	d.power:SetPoint("TOPRIGHT", plate.healthbar, "BOTTOMRIGHT", 0, -2)
+	d.power:SetPoint("TOPLEFT", plate.healthbar, "BOTTOMLEFT", 0, -5)
+	d.power:SetPoint("TOPRIGHT", plate.healthbar, "BOTTOMRIGHT", 0, -5)
 	local back = _M.CreateTexture(d.power, nil, "BACKGROUND")
 	_M.SetTexture(back, WHITE8)
 	back:SetVertexColor(0, 0, 0, 0.65)
@@ -348,7 +348,7 @@ local function refresh(plate, unit)
 		d.power:SetStatusBarColor(c.r, c.g, c.b)
 	end
 	X.Shown(d.power, power)
-	d.below = power and Get("platePowerHeight") + 3 or 0
+	d.below = power and Get("platePowerHeight") + 4 or 0
 
 	-- the target
 	local arrows = target and Get("plateArrows") and not bare
@@ -356,6 +356,12 @@ local function refresh(plate, unit)
 		t:SetWidth(18)
 		t:SetHeight(18)
 		X.Shown(t, arrows)
+	end
+	-- outside of the level where there is one
+	if arrows and d.beside ~= nolevel then
+		d.beside = nolevel
+		d.right:ClearAllPoints()
+		if nolevel then d.right:SetPoint("LEFT", bar, "RIGHT", 5, 0) else d.right:SetPoint("LEFT", plate.level, "RIGHT", 6, 0) end
 	end
 	local dim = Get("plateDim") and UnitExists("target") and not target and not bare
 	if dim and not d.dim then

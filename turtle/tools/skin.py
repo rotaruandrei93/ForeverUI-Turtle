@@ -187,6 +187,17 @@ def modern_big(A, player, dragon=None):
     return im
 
 
+def name_strip():
+    """the ground behind a name, the color comes in the game: the upper left corner cut"""
+    im = Image.new("RGBA", (256 * 4, 32 * 4), (255, 255, 255, 0))
+    a = Image.linear_gradient("L").resize(im.size).point(lambda v: 225 - v * 45 // 255)
+    im = Image.merge("RGBA", (a, a, a, Image.new("L", im.size, 0)))
+    m = Image.new("L", im.size, 0)
+    ImageDraw.Draw(m).polygon([(10 * 4, 0), (im.width, 0), (im.width, im.height), (3, im.height), (3, 13 * 4)], fill=255)
+    im.putalpha(m)
+    return im.resize((256, 32), Image.LANCZOS)
+
+
 def modern_small(A, ring, right, rows, r):
     """pet, target of target and party in the same look, without the name's row"""
     piece = opened(A.file("hud/uipartyframe").convert("RGBA").crop((122, 56, 244, 108)), 41, 115, ((18, 28), (29, 36)))
@@ -240,7 +251,8 @@ def bar(A, keyring):
     clear(im, x1 + 2, 2, x2 - 2, 43)
     put(im, stone, x1 + 2, 2, x2 - x1 - 4, 40)
     # the menu has one ground from the last action button to the key ring, or to the bags
-    parts = [(0, 512), (512, 789), (787, 812), (806, 1024)] if keyring else [(0, 512), (512, 808), (806, 1024)]
+    # (the key ring's button brings its own frame: one of the bar around it made two)
+    parts = [(0, 512), (512, 791), (808, 1024)] if keyring else [(0, 512), (512, 808), (806, 1024)]
     for a, b in parts:
         nine(im, frame, a, 0, b - a, 43, 24, 9)
     for i in range(12):
@@ -447,6 +459,20 @@ def dragonui(name, w, h, x=None):
     return out
 
 
+def hollow(im):
+    """the frame alone: it lies over the bar, under it the client does not draw it"""
+    out, px = im.copy(), im.load()
+    to = out.load()
+    for x in range(im.width):
+        for y in range(im.height):
+            r, g, b, a = px[x, y]
+            deep = min(x, y, im.width - 1 - x, im.height - 1 - y)
+            # the light line stays, the ground inside of it goes
+            if deep > 4 and max(r, g, b) < 60:
+                to[x, y] = (r, g, b, max(0, min(a, (a - 153) * 2)))
+    return out
+
+
 def onto(im, w, h):
     """at the upper left of a canvas of w x h"""
     out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
@@ -529,11 +555,13 @@ def make(src, out, dst):
     for name, piece in (("elite", "gold"), ("rare", "rare-silver")):
         files["modern-" + name] = modern_big(A, False, "ui-hud-unitframe-target-portraiton-boss-%s-c60" % piece)
     files["modern-status"] = status(files["modern-player"])
+    files["modern-name"] = name_strip()
     files["modern-pet"] = modern_small(A, (24, 23.5), 112.5, ((22, 28), (30, 36)), 16)
     files["modern-tot"] = modern_small(A, (24, 23), 88.5, ((16, 22), (24, 30)), 17.5)
     files["modern-party"] = modern_small(A, (25, 24), 114.5, ((11, 17), (19, 25)), 16)
     files["modern-fill"] = gray(A.file("hud/uiunitframe").crop((696, 240, 812, 255))).resize((128, 32), Image.LANCZOS)
     files["plate-back"], files["plate-rim"] = dragonui("plate-back", 256, 32, 8), dragonui("plate-rim", 256, 32, 8)
+    files["plate-edge"] = hollow(files["plate-back"])
     files["levelup-shade"], files["levelup-line"] = dragonui("levelup-shade", 256, 128), dragonui("levelup-line", 512, 8)
     files["swing-frame"] = onto(dragonui("swing-frame", 474, 41, 16), 512, 64)
     for hand in ("main", "off", "ranged"):

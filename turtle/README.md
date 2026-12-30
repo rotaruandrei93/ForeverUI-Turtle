@@ -68,7 +68,7 @@ Sound and video stay in the game's own options.
 - Off until chosen: frames without portrait, party buffs, global cooldown bar, low health warning, rounded square minimap, speed,
   cast on key press, bars that fade, cheapest items in full bags, automatic repair, joining friends or guild mates.
 - *Nameplates*: size, texts, names only for friends, own debuffs, power bars, totem and quest icons (most of it needs ClassicAPI).
-- *Bags > One Window*: all bags in one window, with tabs. *Panels > World Map > Map Pins*: flight points, inns, dungeons, raids and
+- *Bags > One Window*: all bags in one window, with tabs. Bags are moved by dragging their frame. *Panels > World Map > Map Pins*: flight points, inns, dungeons, raids and
   graveyards of the old zones (Turtle's own zones have none). *Profiles*: all settings under a name, for all characters.
 - *Swing Timer*, *Wand Timer*, *Personal Resource Display* and *Minimap Square* are off until you turn them on.
 

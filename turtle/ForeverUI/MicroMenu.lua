@@ -32,7 +32,7 @@ local function create(name, art, text, binding, click, open)
 	local b = CreateFrame("Button", "ForeverUI" .. name .. "MicroButton", MainMenuBarArtFrame)
 	b:SetNormalTexture(SKIN .. art .. "-up")
 	b:SetPushedTexture(SKIN .. art .. "-down")
-	-- (a highlight texture stays lit on buttons made here: a layer of its own, under the mouse only)
+	-- light under the mouse
 	local glow = _M.CreateTexture(b, nil, "OVERLAY")
 	_M.SetTexture(glow, SKIN .. "hover")
 	glow:SetBlendMode("ADD")

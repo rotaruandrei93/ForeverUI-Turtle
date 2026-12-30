@@ -140,6 +140,10 @@ local function plainText(bar)
 end
 hooksecurefunc("TextStatusBar_UpdateTextString", plainText)
 local function barTexts()
+	-- the client of Turtle has two of its own on the target's bar
+	for _, name in ipairs({ "TargetHPText", "TargetHPPercText" }) do
+		if _G[name] then _G[name]:SetFont(K.FONT, Get("barTextSize"), "OUTLINE") end
+	end
 	for bar, name in pairs(texts) do
 		if bar.TextString then
 			local size = Get("barTextSize") - (string.find(name, "Mana") and 1 or 0) - (string.find(name, "Pet") and 1 or 0)

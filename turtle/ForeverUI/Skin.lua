@@ -250,7 +250,8 @@ function E.units(late)
 end
 
 local MENU = { "CharacterMicroButton", "SpellbookMicroButton", "TalentMicroButton", "QuestLogMicroButton", "SocialsMicroButton",
-	"WorldMapMicroButton", "MainMenuMicroButton", "HelpMicroButton", "ActionBarUpButton", "ActionBarDownButton", "KeyRingButton" }
+	"WorldMapMicroButton", "MainMenuMicroButton", "HelpMicroButton", "ActionBarUpButton", "ActionBarDownButton", "KeyRingButton",
+	"ForeverUIProfessionsMicroButton", "ForeverUIHonorMicroButton", "ForeverUIGroupFinderMicroButton" }
 local BAGS = { "MainMenuBarBackpackButton", "CharacterBag0Slot", "CharacterBag1Slot", "CharacterBag2Slot", "CharacterBag3Slot" }
 
 -- The client draws both bars 13 high under a frame of 10 and lets the main bar cover the rest. Where
