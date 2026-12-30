@@ -79,3 +79,38 @@ Use the Chosen Profile|Utiliser le profil choisi|Gewähltes Profil verwenden|Usa
 The interface reloads.|L'interface se recharge.|Die Oberfläche lädt neu.|La interfaz se recarga.|Интерфейс перезагрузится.
 Name of the profile:|Nom du profil :|Name des Profils:|Nombre del perfil:|Название профиля:
 Use the profile %s? Settings that are in no profile are lost. The interface reloads.|Utiliser le profil %s ? Les réglages qui ne sont dans aucun profil sont perdus. L'interface se recharge.|Das Profil %s verwenden? Einstellungen, die in keinem Profil sind, gehen verloren. Die Oberfläche lädt neu.|¿Usar el perfil %s? Los ajustes que no estén en ningún perfil se pierden. La interfaz se recarga.|Применить профиль %s? Настройки, не сохранённые в профиле, пропадут. Интерфейс перезагрузится.
+Flight Point|Point de vol|Flugpunkt|Punto de vuelo|Точка полёта
+Inn|Auberge|Gasthaus|Posada|Таверна
+Graveyard|Cimetière|Friedhof|Cementerio|Кладбище
+Raid|Raid|Schlachtzug|Banda|Рейд
+Dungeon|Donjon|Dungeon|Mazmorra|Подземелье
+Map Pins|Repères de la carte|Kartensymbole|Marcas del mapa|Метки на карте
+Flight Points|Points de vol|Flugpunkte|Puntos de vuelo|Точки полёта
+Dungeons & Raids|Donjons et raids|Dungeons und Schlachtzüge|Mazmorras y bandas|Подземелья и рейды
+With the levels they are made for.|Avec les niveaux prévus.|Mit den passenden Stufen.|Con los niveles previstos.|С подходящими уровнями.
+Inns|Auberges|Gasthäuser|Posadas|Таверны
+Graveyards|Cimetières|Friedhöfe|Cementerios|Кладбища
+Of the Other Faction Too|De l'autre faction aussi|Auch die der anderen Fraktion|También de la otra facción|Также чужой фракции
+Pin Size|Taille des repères|Größe der Symbole|Tamaño de las marcas|Размер меток
+Fade While Moving|Estomper en mouvement|Beim Laufen verblassen|Atenuar al moverse|Бледнеть при движении
+The small map grows pale while you walk, unless the mouse is on it.|La petite carte pâlit quand vous marchez, sauf si la souris est dessus.|Die kleine Karte verblasst beim Laufen, außer die Maus ist darauf.|El mapa pequeño se atenúa al caminar, salvo con el ratón encima.|Малая карта бледнеет при ходьбе, если на ней нет курсора.
+Trade Goods|Artisanat|Handwerkswaren|Objetos comerciables|Хозяйственные товары
+Quest Items|Objets de quête|Questgegenstände|Objetos de misión|Предметы для заданий
+One Window|Fenêtre unique|Ein Fenster|Una ventana|Одно окно
+All Bags in One Window|Tous les sacs dans une fenêtre|Alle Taschen in einem Fenster|Todas las bolsas en una ventana|Все сумки в одном окне
+Slots per Row|Cases par rangée|Plätze pro Reihe|Ranuras por fila|Ячеек в ряду
+Text Size|Taille du texte|Textgröße|Tamaño del texto|Размер текста
+Of the numbers on the bars.|Des nombres sur les barres.|Der Zahlen auf den Balken.|De los números de las barras.|Чисел на полосах.
+Words Before the Numbers|Mots devant les nombres|Wörter vor den Zahlen|Palabras ante los números|Слова перед числами
+Health and Mana, Rage or Energy, as the client writes them.|Vie et mana, rage ou énergie, comme le client les écrit.|Gesundheit und Mana, Wut oder Energie, wie der Client sie schreibt.|Salud y maná, ira o energía, como las escribe el cliente.|Здоровье и мана, ярость или энергия, как пишет клиент.
+12.4k instead of 12400.|12.4k au lieu de 12400.|12.4k statt 12400.|12.4k en vez de 12400.|12.4k вместо 12400.
+Left click: bigger. Right click: smaller.|Clic gauche : plus grand. Clic droit : plus petit.|Linksklick: größer. Rechtsklick: kleiner.|Clic izquierdo: más grande. Clic derecho: más pequeño.|Левый щелчок: больше. Правый: меньше.
+Protected|Protégé|Geschützt|Protegido|Защищён
+Disabled|Désactivé|Deaktiviert|Desactivado|Отключён
+Parent Disabled|Parent désactivé|Übergeordnetes deaktiviert|Principal desactivado|Основной отключён
+Addon Memory:|Mémoire des addons :|Addon-Speicher:|Memoria de addons:|Память аддонов:
+Addon Manager|Gestionnaire d'addons|Addon-Verwaltung|Gestor de addons|Менеджер аддонов
+Load out of date AddOns|Charger les addons périmés|Veraltete Addons laden|Cargar addons obsoletos|Загружать устаревшие аддоны
+Enable All|Tout activer|Alle aktivieren|Activar todos|Включить все
+Disable All|Tout désactiver|Alle deaktivieren|Desactivar todos|Отключить все
+OK / Reload|OK / Recharger|OK / Neu laden|OK / Recargar|ОК / Перезагрузка

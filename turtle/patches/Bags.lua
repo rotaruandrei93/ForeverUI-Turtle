@@ -209,3 +209,49 @@ end
 ====
 	titleText = -4.5,        -- TitleText: TOP (0, -4.5) in the container
 >>>>
+<<<<
+local function layoutGrid(frame)
+	updateHeader(frame)
+====
+local function layoutGrid(frame)
+	updateHeader(frame)
+	-- all bags in one window (MoreBags.lua)
+	if ForeverUI.OneBag and ForeverUI.OneBag.Holds(frame) then
+		if frame:GetID() == 0 and _G[frame:GetName() .. "MoneyFrame"] then skinPurse(_G[frame:GetName() .. "MoneyFrame"]) end
+		ForeverUI.OneBag.Ask()
+		return
+	end
+>>>>
+<<<<
+	for index, frame in ipairs(bags) do
+		frame:SetScale(scale)
+====
+	for index, frame in ipairs(bags) do
+		if ForeverUI.OneBag then ForeverUI.OneBag.Bare(frame) end
+		frame:SetScale(scale)
+>>>>
+<<<<
+				table.insert(list, frame)
+			end
+		end
+	end
+	return list
+end
+====
+				table.insert(list, frame)
+			end
+		end
+	end
+	-- the bags that lie in the window of the backpack take no room of their own
+	return ForeverUI.OneBag and ForeverUI.OneBag.Stacked(list) or list
+end
+>>>>
+<<<<
+			local m = measure(frame)
+			if math.abs(frame:GetHeight() - m.height) > 0.5
+====
+			local m = measure(frame)
+			if ForeverUI.OneBag and ForeverUI.OneBag.Holds(frame) then
+				ForeverUI.OneBag.Ask()
+			elseif math.abs(frame:GetHeight() - m.height) > 0.5
+>>>>

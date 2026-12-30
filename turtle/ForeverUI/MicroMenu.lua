@@ -32,14 +32,24 @@ local function create(name, art, text, binding, click, open)
 	local b = CreateFrame("Button", "ForeverUI" .. name .. "MicroButton", MainMenuBarArtFrame)
 	b:SetNormalTexture(SKIN .. art .. "-up")
 	b:SetPushedTexture(SKIN .. art .. "-down")
-	b:SetHighlightTexture("Interface\\Buttons\\UI-MicroButton-Hilight")
-	b:GetHighlightTexture():SetBlendMode("ADD")
+	-- (a highlight texture stays lit on buttons made here: a layer of its own, under the mouse only)
+	local glow = _M.CreateTexture(b, nil, "OVERLAY")
+	_M.SetTexture(glow, SKIN .. "hover")
+	glow:SetBlendMode("ADD")
+	glow:SetAllPoints(b)
+	glow:Hide()
+	b.glow = glow
 	_M.SetScript(b, "OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 		GameTooltip:SetText(binding and _G["MicroButtonTooltipText"] and _G["MicroButtonTooltipText"](text, binding) or text, 1, 1, 1)
 		GameTooltip:Show()
+		glow:Show()
 	end)
-	_M.SetScript(b, "OnLeave", function() GameTooltip:Hide() end)
+	_M.SetScript(b, "OnLeave", function()
+		GameTooltip:Hide()
+		glow:Hide()
+	end)
+	_M.SetScript(b, "OnHide", function() glow:Hide() end)
 	_M.SetScript(b, "OnClick", function()
 		click()
 		M.States()
@@ -64,6 +74,15 @@ local own = { professions or false, honor, finder or false }
 
 local ORDER = { CharacterMicroButton, professions or false, SpellbookMicroButton, TalentMicroButton, honor, QuestLogMicroButton,
 	SocialsMicroButton, finder or false, WorldMapMicroButton, MainMenuMicroButton, HelpMicroButton }
+
+-- the client's own light is made for other frames, two pixels lower
+for _, b in ipairs(ORDER) do
+	local light = b and not b.glow and b:GetHighlightTexture()
+	if light then
+		_M.SetTexture(light, SKIN .. "hover")
+		light:SetBlendMode("ADD")
+	end
+end
 
 -- key of the option, name
 M.buttons = {}

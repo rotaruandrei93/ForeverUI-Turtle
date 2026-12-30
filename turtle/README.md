@@ -62,11 +62,14 @@ Sound and video stay in the game's own options.
 - *Names > Forever Nameplates*, *General > Level-Up Banner*, *General > Dragons in the Game Menu* and *Loot & Items > New Item
   Glow* can be turned off.
 - *Layout > Layouts*: keep the places and sizes of everything under a name for all characters, or give them away as a text.
-- `/kb` puts keys on the buttons under the mouse, `/addons` lists the addons (also in the Esc menu), `/tt` whispers to the target.
+- `/kb` puts keys on the buttons under the mouse, `/addons` opens the addon manager (also in the Esc menu), `/tt` whispers to the target.
 - On from the start: day and night dial, PvP badge, animated bars, cast bar colors with latency, target mark and cast bar on
   nameplates, red for unusable items, who of your characters has an item, quest titles by difficulty.
 - Off until chosen: frames without portrait, party buffs, global cooldown bar, low health warning, rounded square minimap, speed,
   cast on key press, bars that fade, cheapest items in full bags, automatic repair, joining friends or guild mates.
+- *Nameplates*: size, texts, names only for friends, own debuffs, power bars, totem and quest icons (most of it needs ClassicAPI).
+- *Bags > One Window*: all bags in one window, with tabs. *Panels > World Map > Map Pins*: flight points, inns, dungeons, raids and
+  graveyards of the old zones (Turtle's own zones have none). *Profiles*: all settings under a name, for all characters.
 - *Swing Timer*, *Wand Timer*, *Personal Resource Display* and *Minimap Square* are off until you turn them on.
 
 ## ShaguTweaks inside

@@ -44,6 +44,10 @@ function O.Apply()
 		row(_G[name .. "FrameManaBar"], 58, 9)
 		row(_G[name .. "FrameBackground"], 36.5, 31)
 		row(_G[name .. "FrameNameBackground"], 22.5, 12)
+		-- the client's fills the whole ring of the old frame: this one is narrower
+		local face = _G[name .. "Portrait"]
+		size(face, on, 57, 57)
+		P.Move(face, on, "CENTER", frame, "TOPLEFT", name == "Player" and 75 or 157, -45)
 		P.Move(_G[name .. "Name"], on, "CENTER", frame, "TOPLEFT", name == "Player" and 166 or 66, -28.5)
 	end
 	for _, bar in ipairs({ "Health", "Mana" }) do

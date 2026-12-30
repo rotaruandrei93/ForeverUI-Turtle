@@ -542,6 +542,7 @@ def make(src, out, dst):
     files["swing-pip"] = dragonui("swing-pip", 16, 64)
     files["resource-back"], files["resource-rim"] = (onto(dragonui("resource-" + n, 264, 32), 512, 32) for n in ("back", "rim"))
     files["resource-fill"] = dragonui("resource-fill", 512, 32)
+    files["map-pins"] = dragonui("map-pins", 256, 128)
     files["minimap-square"] = dragonui("minimap-square", 256, 256)
     files["newitem-glow"], files["newitem-flash"] = dragonui("newitem-glow", 512, 64), dragonui("newitem-flash", 64, 64)
     files["dragonbreath"], files["eye"] = dragonui("dragonbreath", 512, 256), dragonui("eye", 512, 256)
@@ -563,6 +564,7 @@ def make(src, out, dst):
                        ("professions", "professions"), ("honor", "legacy"), ("groupfinder", "groupfinder")):
         for state in ("up", "down", "disabled"):
             files["micro-%s-%s" % (name, state)] = micro(A, icon, state)
+    files["micro-hover"] = micro(A, None, "up")
     for name, piece in (("pageup", "pageuparrow"), ("pagedown", "pagedownarrow")):
         for state in ("up", "down", "disabled"):
             files["%s-%s" % (name, state)] = arrow(A, piece, state)

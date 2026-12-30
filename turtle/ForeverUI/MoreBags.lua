@@ -1,0 +1,271 @@
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
+-- All bags in one window. The client's bags stay what they are, each with its buttons, so all that
+-- others put on them goes on working; they only lose their frames, and their slots lie side by side in
+-- the window of the backpack. Above them a tab for each kind of thing. After DragonUI's bagster.
+
+local ForeverUI = ForeverUI or {}
+_G.ForeverUI = ForeverUI
+
+local R, X, D, K = ForeverUI.More, ForeverUI.Extras, ForeverUI.PanelTexts, ForeverUI.Kit
+local Get = R.Get
+local B = { kind = "all" }
+ForeverUI.OneBag = B
+
+local SLOT, GAP, SIDE, TOP, BOTTOM = 37, 5, 9, 74, 34
+local TABS = 26
+
+local function on() return Get("oneBag") end
+-- the frames of the bags that are open, by the number of the bag
+local function open()
+	local list = {}
+	for i = 1, NUM_CONTAINER_FRAMES do
+		local f = _G["ContainerFrame" .. i]
+		if f:IsShown() and f:GetID() >= 0 and f:GetID() <= 4 and (f.size or 0) > 1 then list[f:GetID()] = f end
+	end
+	return list
+end
+
+-- true for a bag whose slots lie in the common window (or are that window)
+function B.Holds(frame)
+	if not on() or not frame then return false end
+	local id = frame:GetID()
+	if id < 0 or id > 4 or (frame.size or 0) <= 1 then return false end
+	return open()[0] ~= nil
+end
+function B.Stacked(list)
+	if not on() or not open()[0] then return list end
+	local rest = {}
+	for _, f in ipairs(list) do
+		if f:GetID() == 0 or not B.Holds(f) then rest[_len(rest) + 1] = f end
+	end
+	return rest
+end
+
+-- The frame around a bag put away or brought back: client frames change their bag at every opening
+local function chrome(frame, away)
+	if not away and not frame.foreverBare then return end
+	if frame.foreverBare == away then return end
+	frame.foreverBare = away
+	for _, part in ipairs({ _M.GetRegions(frame) }) do
+		if part.foreverPanel or part == frame.foreverPortrait or not part:GetName() then R.Hide(part, away) end
+	end
+	for _, child in ipairs({ frame:GetChildren() }) do
+		local name = child:GetName()
+		if not name or not string.find(name, "Item%d+$") then
+			child.foreverBagAlpha = child.foreverBagAlpha or child:GetAlpha()
+			child:SetAlpha(away and 0 or child.foreverBagAlpha)
+		end
+	end
+	local close, portrait = _G[frame:GetName() .. "CloseButton"], _G[frame:GetName() .. "PortraitButton"]
+	for _, b in ipairs({ close, portrait }) do b:EnableMouse(not away) end
+	frame:EnableMouse(not away)
+end
+function B.Bare(frame) chrome(frame, B.Holds(frame) and frame:GetID() ~= 0) end
+
+-- ------------------------------------------------------------------- Kinds
+
+local function belongs(link, bag, slot)
+	local kind = B.kind
+	if kind == "all" then return true end
+	if not link then return false end
+	local id = X.ItemID(link)
+	local name, _, _, _, _, group = GetItemInfo(id or 0)
+	local class = name and X.Kind(group)
+	if kind == "gear" then return class == "weapon" or class == "armor" end
+	if kind == "use" then return class == "consumable" end
+	if kind == "goods" then return class == "goods" or class == "reagent" or class == "recipe" end
+	if kind == "quest" then return name and class == nil or false end
+	return true
+end
+local KINDS = {
+	{ "all", D["All"], "INV_Misc_Bag_08", "bagTabAll" }, { "gear", D["Equipment"], "INV_Chest_Chain", "bagTabGear" },
+	{ "use", D["Usable"], "INV_Potion_54", "bagTabUse" }, { "goods", D["Trade Goods"], "INV_Fabric_Linen_01", "bagTabGoods" },
+	{ "quest", D["Quest Items"], "INV_Misc_Note_01", "bagTabQuest" },
+}
+local tabs
+local function buildTabs()
+	tabs = CreateFrame("Frame", "ForeverUIBagTabs", UIParent)
+	tabs.list = {}
+	for i, kind in ipairs(KINDS) do local kind = kind; local kind = kind
+		local t = CreateFrame("Button", nil, tabs)
+		t:SetWidth(TABS)
+		t:SetHeight(TABS)
+		t.icon = _M.CreateTexture(t, nil, "ARTWORK")
+		_M.SetTexture(t.icon, "Interface\\Icons\\" .. kind[3])
+		t.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+		t.icon:SetPoint("TOPLEFT", t, "TOPLEFT", 2, -2)
+		t.icon:SetPoint("BOTTOMRIGHT", t, "BOTTOMRIGHT", -2, 2)
+		t.edge = _M.CreateTexture(t, nil, "BACKGROUND")
+		_M.SetTexture(t.edge, "Interface\\Buttons\\WHITE8X8")
+		t.edge:SetAllPoints(t)
+		_M.SetScript(t, "OnClick", function()
+			PlaySound("igMainMenuOptionCheckBoxOn")
+			B.kind = kind[1]
+			B.Lay()
+		end)
+		_M.SetScript(t, "OnEnter", function(self)
+			GameTooltip:SetOwner(self, "ANCHOR_TOP")
+			GameTooltip:SetText(kind[2])
+		end)
+		_M.SetScript(t, "OnLeave", function() GameTooltip:Hide() end)
+		tabs.list[i] = t
+	end
+end
+
+-- ------------------------------------------------------------------- The window
+
+function B.Lay()
+	local bags = open()
+	local main = bags[0]
+	if not on() or not main then
+		if tabs then tabs:Hide() end
+		B.kind = "all"
+		return
+	end
+	if not tabs then buildTabs() end
+	local columns = Get("bagColumns")
+	-- all slots, or those of the chosen kind; on a tab the empty ones are left out
+	local list = {}
+	for bag = 0, 4 do
+		local f = bags[bag]
+		if f then
+			chrome(f, bag ~= 0)
+			-- the first button is the last slot
+			for i = f.size, 1, -1 do
+				local b = _G[f:GetName() .. "Item" .. i]
+				if belongs(GetContainerItemLink(bag, b:GetID()), bag, b:GetID()) then list[_len(list) + 1] = b else b:Hide() end
+			end
+		end
+	end
+	local shown = 0
+	for i, kind in ipairs(KINDS) do
+		local t = tabs.list[i]
+		local want = Get(kind[4])
+		X.Shown(t, want)
+		if want then
+			t:ClearAllPoints()
+			t:SetPoint("LEFT", tabs, "LEFT", shown * (TABS + 4), 0)
+			shown = shown + 1
+			local chosen = B.kind == kind[1]
+			t.edge:SetVertexColor(chosen and 1 or 0.3, chosen and 0.82 or 0.3, chosen and 0 or 0.3)
+			t.icon:SetVertexColor(chosen and 1 or 0.6, chosen and 1 or 0.6, chosen and 1 or 0.6)
+		end
+	end
+	local top = TOP + (shown > 0 and TABS + 6 or 0)
+	local rows = math.max(1, math.ceil(_len(list) / columns))
+	-- a tab does not make the window jump: it stays as high as with everything
+	B.rows = B.kind == "all" and rows or math.max(rows, B.rows or 1)
+	main:SetWidth(columns * (SLOT + GAP) - GAP + 2 * SIDE)
+	main:SetHeight(top + B.rows * (SLOT + GAP) - GAP + BOTTOM)
+	if ForeverUI.UpdatePanelCorners then ForeverUI.UpdatePanelCorners(main) end
+	tabs:SetParent(main)
+	tabs:SetFrameLevel(main:GetFrameLevel() + 3)
+	tabs:SetWidth(shown * (TABS + 4))
+	tabs:SetHeight(TABS)
+	tabs:ClearAllPoints()
+	tabs:SetPoint("TOPLEFT", main, "TOPLEFT", SIDE, -TOP + 2)
+	X.Shown(tabs, shown > 0)
+	for bag = 1, 4 do
+		local f = bags[bag]
+		if f then
+			f:SetScale(main:GetScale())
+			f:ClearAllPoints()
+			f:SetAllPoints(main)
+			f:SetFrameLevel(main:GetFrameLevel())
+		end
+	end
+	for i, b in ipairs(list) do
+		local row = math.floor((i - 1) / columns)
+		b:SetWidth(SLOT)
+		b:SetHeight(SLOT)
+		b:ClearAllPoints()
+		b:SetPoint("TOPLEFT", main, "TOPLEFT", SIDE + (i - 1 - row * columns) * (SLOT + GAP), -top - row * (SLOT + GAP))
+		b:SetFrameLevel(main:GetFrameLevel() + 4)
+		b:Show()
+	end
+	local purse = _G[main:GetName() .. "MoneyFrame"]
+	if purse then
+		purse:ClearAllPoints()
+		purse:SetPoint("BOTTOMLEFT", main, "BOTTOMLEFT", 8, 14)
+		purse:SetPoint("BOTTOMRIGHT", main, "BOTTOMRIGHT", -8, 14)
+		purse:Show()
+	end
+	local title = main.foreverTitle
+	if title then title:SetText(D["Bags"]) end
+end
+
+-- once, after all that a change of the bags sets off
+local later = CreateFrame("Frame")
+later:Hide()
+_M.SetScript(later, "OnUpdate", function(self)
+	self:Hide()
+	B.Lay()
+	if ForeverUI.BagsStack then ForeverUI.BagsStack() end
+end)
+function B.Ask() later:Show() end
+
+-- The backpack brings the other bags with it, and takes them along
+local busy
+local function together()
+	if busy or not on() then return end
+	busy = true
+	if IsBagOpen(0) then
+		for bag = 1, 4 do
+			if (GetContainerNumSlots(bag) or 0) > 0 and not IsBagOpen(bag) then OpenBag(bag) end
+		end
+	else
+		for bag = 1, 4 do CloseBag(bag) end
+	end
+	busy = nil
+	B.Ask()
+end
+hooksecurefunc("ToggleBackpack", together)
+hooksecurefunc("OpenBackpack", together)
+-- the client's counts the open bags, which here go with the backpack
+local openAll = _G["OpenAllBags"]
+_G["OpenAllBags"] = function(force)
+	if not on() then return openAll(force) end
+	if not UIParent:IsVisible() then return end
+	if IsBagOpen(0) then
+		if not force then ToggleBackpack() end
+	else
+		ToggleBackpack()
+	end
+end
+hooksecurefunc("CloseBackpack", together)
+hooksecurefunc("ToggleBag", function(id)
+	if id == 0 then together() end
+end)
+hooksecurefunc("ContainerFrame_OnHide", function()
+	local frame = _G["this"]
+	if frame and frame.foreverBare then chrome(frame, false) end
+	if not busy and on() and frame and frame:GetID() == 0 then together() end
+end)
+
+local function change(key)
+	if not key then return end
+	if key == "oneBag" then
+		CloseAllBags()
+		for i = 1, NUM_CONTAINER_FRAMES do
+			local f = _G["ContainerFrame" .. i]
+			f:Hide()
+			chrome(f, false)
+		end
+		B.Lay()
+		if ForeverUI.BagsApply then ForeverUI.BagsApply() end
+	else
+		B.kind = "all"
+		B.Lay()
+		if ForeverUI.BagsStack then ForeverUI.BagsStack() end
+	end
+end
+R.Add("bags", D["One Window"], change, {
+	{ "check", "oneBag", D["All Bags in One Window"], nil, false },
+	{ "slider", "bagColumns", D["Slots per Row"], nil, 10, 5, 16, 1, usable = on },
+	{ "check", "bagTabAll", D["Show 'All' Tab"], nil, true, usable = on },
+	{ "check", "bagTabGear", D["Show Equipment Tab"], nil, true, usable = on },
+	{ "check", "bagTabUse", D["Show Usable Tab"], nil, true, usable = on },
+	{ "check", "bagTabGoods", D["Show Trade Goods Tab"], nil, true, usable = on },
+	{ "check", "bagTabQuest", D["Show Quest Tab"], nil, true, usable = on },
+})
+end)

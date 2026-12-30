@@ -116,6 +116,44 @@ end, {
 	{ "slider", "comboScale", D["Scale"], nil, 100, 60, 180, 5, "%" },
 }, function() return FX.combo ~= nil end)
 
+-- ------------------------------------------------------------------- The texts on the bars
+
+local BARS = { "PlayerFrameHealthBar", "PlayerFrameManaBar", "TargetFrameHealthBar", "TargetFrameManaBar", "PetFrameHealthBar", "PetFrameManaBar" }
+local texts = {}
+for _, name in ipairs(BARS) do
+	if _G[name] then texts[_G[name]] = name end
+end
+local function short(n)
+	n = tonumber(n)
+	return n >= 1000000 and string.format("%.1fm", n / 1000000) or n >= 10000 and string.format("%.1fk", n / 1000) or tostring(n)
+end
+local function plainText(bar)
+	bar = bar or _G["this"]
+	local fs = bar and texts[bar] and bar.TextString
+	local text = fs and fs:GetText()
+	if not text or text == "" then return end
+	local old = text
+	-- "Health 812 / 1003": the word goes
+	if not Get("barWords") and bar.prefix and string.find(text, bar.prefix .. " ", 1, true) == 1 then text = string.sub(text, string.len(bar.prefix) + 2) end
+	if Get("barShort") then text = string.gsub(text, "%d%d%d%d%d+", short) end
+	if text ~= old then fs:SetText(text) end
+end
+hooksecurefunc("TextStatusBar_UpdateTextString", plainText)
+local function barTexts()
+	for bar, name in pairs(texts) do
+		if bar.TextString then
+			local size = Get("barTextSize") - (string.find(name, "Mana") and 1 or 0) - (string.find(name, "Pet") and 1 or 0)
+			bar.TextString:SetFont(K.FONT, size, "OUTLINE")
+			_G["TextStatusBar_UpdateTextString"](bar)
+		end
+	end
+end
+R.Add("unitframes/general", D["Health and Power"], barTexts, {
+	{ "slider", "barTextSize", D["Text Size"], D["Of the numbers on the bars."], 11, 7, 18, 1 },
+	{ "check", "barWords", D["Words Before the Numbers"], D["Health and Mana, Rage or Energy, as the client writes them."], false },
+	{ "check", "barShort", D["Format Large Numbers"], D["12.4k instead of 12400."], false },
+})
+
 -- ------------------------------------------------------------------- All of them
 
 local POWERS = { [0] = "powerMana", [1] = "powerRage", [2] = "powerFocus", [3] = "powerEnergy" }

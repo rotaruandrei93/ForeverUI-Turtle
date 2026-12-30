@@ -984,6 +984,12 @@ end
 -- (ContainerFrameMixin:UpdateFrameSize, GetInitialItemAnchor, GetAnchorLayout).
 local function layoutGrid(frame)
 	updateHeader(frame)
+	-- all bags in one window (MoreBags.lua)
+	if ForeverUI.OneBag and ForeverUI.OneBag.Holds(frame) then
+		if frame:GetID() == 0 and _G[frame:GetName() .. "MoneyFrame"] then skinPurse(_G[frame:GetName() .. "MoneyFrame"]) end
+		ForeverUI.OneBag.Ask()
+		return
+	end
 
 	local size = frame.size or 0
 	if size <= 1 then
@@ -1097,7 +1103,8 @@ local function openBags()
 			end
 		end
 	end
-	return list
+	-- the bags that lie in the window of the backpack take no room of their own
+	return ForeverUI.OneBag and ForeverUI.OneBag.Stacked(list) or list
 end
 
 -- GetContainerScale: from 1 down to CONTAINER_SCALE by 0.01, the first scale at which no bag
@@ -1154,6 +1161,7 @@ local function layoutBags()
 	local previous, firstInColumn
 
 	for index, frame in ipairs(bags) do
+		if ForeverUI.OneBag then ForeverUI.OneBag.Bare(frame) end
 		frame:SetScale(scale)
 		frame:ClearAllPoints()
 		local height = _M.GetHeight(frame)
@@ -1187,7 +1195,9 @@ _M.SetScript(recheck, "OnUpdate", function(self)
 	for _, frame in ipairs(frames) do
 		if frame:IsShown() and (frame.size or 0) > 1 then
 			local m = measure(frame)
-			if math.abs(_M.GetHeight(frame) - m.height) > 0.5
+			if ForeverUI.OneBag and ForeverUI.OneBag.Holds(frame) then
+				ForeverUI.OneBag.Ask()
+			elseif math.abs(_M.GetHeight(frame) - m.height) > 0.5
 				or math.abs(_M.GetWidth(frame) - m.width) > 0.5 then
 				frame.foreverUndoCount = (frame.foreverUndoCount or 0) + 1
 				layoutGrid(frame)
