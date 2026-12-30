@@ -97,6 +97,12 @@ local function under()
 		local b = _G["BonusActionButton" .. i]
 		if b:GetFrameLevel() < level + 6 then b:SetFrameLevel(level + 6) end
 	end
+	for name, count in pairs(BUTTONS) do
+		for i = 1, count do
+			local cooldown = _G[name .. i .. "Cooldown"]
+			if cooldown and ForeverUI.Cooldowns then ForeverUI.Cooldowns.Over(cooldown) end
+		end
+	end
 	-- the numbers of the experience bar
 	local words = MainMenuBarOverlayFrame
 	if words and words:GetFrameLevel() < level + 9 then words:SetFrameLevel(level + 9) end

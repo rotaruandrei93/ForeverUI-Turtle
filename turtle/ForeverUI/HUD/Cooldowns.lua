@@ -86,8 +86,27 @@ local function build(cooldown, button)
 	return timer
 end
 
+-- The sweep lies over its button's icon and the number over the sweep. A button that is given another
+-- level (the ones of a stance, over the main bar) may leave them where they were: behind the icon.
+function C.Over(cooldown)
+	local button = cooldown:GetParent()
+	if not button or not button.GetFrameLevel then return end
+	local strata, level = button:GetFrameStrata(), button:GetFrameLevel() + 1
+	if cooldown:GetFrameStrata() ~= strata then cooldown:SetFrameStrata(strata) end
+	if cooldown:GetFrameLevel() < level then cooldown:SetFrameLevel(level) end
+	level = cooldown:GetFrameLevel() + 1
+	for _, key in ipairs({ "cooldowntext", "stCountdownNativeFrame", "foreverTimer" }) do
+		local text = cooldown[key]
+		if text then
+			if text:GetFrameStrata() ~= strata then text:SetFrameStrata(strata) end
+			if text:GetFrameLevel() < level then text:SetFrameLevel(level) end
+		end
+	end
+end
+
 hooksecurefunc("CooldownFrame_SetTimer", function(cooldown, start, duration, enable)
 	if not cooldown then return end
+	C.Over(cooldown)
 	local timer = cooldown.foreverTimer
 	start, duration = start or 0, duration or 0
 	if not (start > 0 and duration >= SHORTEST and (enable or 0) > 0) or not enabled() or otherAddon() then
@@ -110,4 +129,7 @@ function C.Toggle()
 	ForeverUIDB.hideCooldowns = enabled() and true or nil
 	ForeverUI.Layout.Say(enabled() and L.COOLDOWNS_ON or L.COOLDOWNS_OFF)
 end
+
+-- (the buttons were laid out before this file was there)
+ForeverUI.Eagles.Level()
 end)
