@@ -360,7 +360,7 @@ for _, id in ipairs({ "MainMenuBar", "MultiBarBottomLeft", "MultiBarBottomRight"
 	"MainMenuExpBar", "ReputationWatchBar", "eagleleft", "eagleright", "castbar", "ForeverUIGCD" }) do MIDDLE[id] = true end
 
 local function shift(element, dx, dy, old)
-	local frame = type(element.frame) == "function" and element.frame() or element.frame
+	local frame = ForeverUI_FrameOf(element)
 	if not frame or not frame:GetLeft() or not frame:GetTop() then return end
 	-- only those that hang on that corner: others follow the screen by themselves
 	local _, relative, corner = frame:GetPoint(1)
@@ -394,14 +394,21 @@ fitter:SetScript("OnUpdate", function(self, elapsed)
 	self.wait = self.wait - elapsed
 	if self.wait > 0 then return end
 	self:Hide()
-	local W, H = UIParent:GetWidth(), UIParent:GetHeight()
+	local W, H = ForeverUI.Scale.Size()
 	local first = not C.PositionScreen
 	local old = C.PositionScreen or ForeverUI.Scale.before or { W, H }
 	C.PositionScreen = { W, H }
 	if math.abs(W - old[1]) > 1 or math.abs(H - old[2]) > 1 then
 		for _, id in ipairs(ForeverUI_Movables.order) do
 			local element = ForeverUI_Movables.byID[id]
-			if element.moved() then shift(element, W - old[1], H - old[2], old) end
+			-- one that fails must not keep the others from their place
+			local ok, message = pcall(function()
+				if element.moved() then shift(element, W - old[1], H - old[2], old) end
+			end)
+			if not ok and not element.foreverOdd then
+				element.foreverOdd = true
+				geterrorhandler()("ForeverUI, " .. id .. ": " .. tostring(message))
+			end
 		end
 	end
 	if first then straighten() end
@@ -409,7 +416,7 @@ end)
 local entered
 function ForeverUI.Refit()
 	if not entered then return end
-	fitter.wait = 0
+	fitter.wait = 0.1
 	fitter:Show()
 end
 

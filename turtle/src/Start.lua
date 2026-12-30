@@ -37,6 +37,13 @@ ForeverUI_GAP = 6
 --   scale     { get = , set = }: size with the mouse wheel, 1 for 100 %
 ForeverUI_Movables = { order = {}, byID = {} }
 
+-- The frame of an element, nil while there is none: some are only made when needed (the target's
+-- buffs), their element has a function that looks for it
+function ForeverUI_FrameOf(element)
+	if type(element.frame) == "function" then return element.frame() end
+	return element.frame
+end
+
 function ForeverUI_Movable(id, element)
 	local M = ForeverUI_Movables
 	if not M.byID[id] then table.insert(M.order, id) end

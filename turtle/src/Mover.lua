@@ -31,9 +31,7 @@ local function cursor()
 end
 local function unit(frame) return frame:GetEffectiveScale() / UIParent:GetEffectiveScale() end
 
-local function frameOf(element)
-	return type(element.frame) == "function" and element.frame() or element.frame
-end
+local frameOf = ForeverUI_FrameOf
 
 local function present(element)
 	if element.usable and not element.usable() then return false end

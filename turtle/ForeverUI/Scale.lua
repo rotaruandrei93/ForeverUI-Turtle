@@ -27,13 +27,25 @@ function Z.Get()
 	return ForeverUIDB and ForeverUIDB.size or Z.standard
 end
 
+-- The screen in units of the interface: from the scale itself, since right after a change the client
+-- still gives the size of before
+function Z.Size()
+	local height = 768 / _M.GetEffectiveScale(UIParent)
+	local right, top = UIParent:GetRight(), UIParent:GetTop()
+	return right and top and top > 0 and height * right / top or _M.GetWidth(UIParent), height
+end
+
+local function set(name, value)
+	if tonumber(GetCVar(name) or "") ~= tonumber(value) then SetCVar(name, value) end
+end
+
 function Z.Apply()
 	local scale = Z.Base() * Z.Get() / 100
 	-- the screen as it was at the login: what places of earlier versions belong to
-	Z.before = Z.before or { _M.GetWidth(UIParent), _M.GetHeight(UIParent) }
+	Z.before = Z.before or { Z.Size() }
 	if math.abs(UIParent:GetScale() - scale) < 0.002 then return end
-	SetCVar("useUiScale", "1")
-	SetCVar("uiscale", string.format("%.4f", math.max(LOWEST, math.min(HIGHEST, scale))))
+	set("useUiScale", "1")
+	set("uiscale", string.format("%.4f", math.max(LOWEST, math.min(HIGHEST, scale))))
 	-- after the setting, which the client answers with a scale of its own
 	UIParent:SetScale(scale)
 	if UIParent_ManageFramePositions then UIParent_ManageFramePositions() end
