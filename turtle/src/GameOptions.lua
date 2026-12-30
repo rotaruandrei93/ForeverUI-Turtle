@@ -87,10 +87,10 @@ local host = Sk.Window(f, { title = title, close = close })
 host.metal.background:SetTexture(0.1216, 0.1176, 0.1294, 0.96)
 
 local inset = CreateFrame("Frame", nil, f)
-inset:SetFrameLevel(f:GetFrameLevel())
 inset:SetPoint("TOPLEFT", f, "TOPLEFT", P.margin.side, -P.margin.top)
 inset:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -P.margin.side, P.margin.bottom)
-P.Slices(inset, "options_innerframe", { 212, 40, 88, 168 })
+-- drawn by the window itself, over its ground and under all it holds
+P.Slices(inset, "options_innerframe", { 212, 40, 88, 168 }, "BORDER", nil, host)
 
 local function place(frame, ...)
 	if not frame then return end

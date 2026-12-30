@@ -23,7 +23,8 @@ end
 
 -- Any piece in nine, its margins as they are and the middle stretched; over: how far it goes beyond
 -- the frame on each side (left, right, top, bottom)
-function P.Slices(frame, name, margins, layer, over)
+-- owner: the frame that draws them, when it is not the one they are cut for
+function P.Slices(frame, name, margins, layer, over, owner)
 	local e = ForeverUI.AtlasEntry(name)
 	local l, r, t, b = margins[1], margins[2], margins[3], margins[4]
 	over = over or { 0, 0, 0, 0 }
@@ -32,7 +33,7 @@ function P.Slices(frame, name, margins, layer, over)
 	local all = {}
 	for row = 1, 3 do
 		for column = 1, 3 do
-			local s = frame:CreateTexture(nil, layer or "BACKGROUND")
+			local s = (owner or frame):CreateTexture(nil, layer or "BACKGROUND")
 			s:SetTexture(e[1])
 			s:SetTexCoord(us[column], us[column + 1], vs[row], vs[row + 1])
 			-- each hangs between two corners of the frame
