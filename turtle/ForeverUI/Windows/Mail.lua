@@ -25,7 +25,7 @@ local N = {
 		openAll = { 120, 24, 0, 26 }, readGray = 0.5 },
 	sending = { bar1 = { 2, -337 }, scroll = { 8, -83 }, bar = { 10, -4, 3 },
 		name = { 90, -30, 109, 25, edge = -2 }, cost = { -4, -34 }, moneyButton = { 15, 37 },
-		choice = { -14, 12 }, moneyInset = { 4, 4, 170, 27 }, moneyBorder = { 7, 6, 166, 25 },
+		choice = { -2, 12 }, moneyInset = { 4, 4, 170, 27 }, moneyBorder = { 7, 6, 166, 25 },
 		purse = { 175, 8 }, cancel = { -7, 4 }, attachmentBackground = { -1, 1 } },
 	pieces = { sending = { left = 14, right = 0, top = 82, stepX = -2, barX = 2, barY = 96 },
 		reading = { left = 14, right = 47, top = 28, stepX = 6, barX = 2, barY = 39 } },

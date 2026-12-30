@@ -88,7 +88,7 @@ local function reading()
 <<<<
 		choice = { 20, 12 }, moneyInset = { 4, 4, 170, 27 }, moneyBorder = { 7, 6, 166, 25 },
 ====
-		choice = { -14, 12 }, moneyInset = { 4, 4, 170, 27 }, moneyBorder = { 7, 6, 166, 25 },
+		choice = { -2, 12 }, moneyInset = { 4, 4, 170, 27 }, moneyBorder = { 7, 6, 166, 25 },
 >>>>
 <<<<
 	fs:SetPoint("LEFT", OpenMailSenderLabel, "RIGHT", 5, 0)
