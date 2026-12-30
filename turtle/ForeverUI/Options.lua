@@ -1,27 +1,18 @@
 ForeverUI_File(function() setfenv(1, ForeverUI_Env)
--- The settings window: categories on the left, the options of one in the middle, a live picture of
--- them on the right (Preview.lua); the controls are in Kit.lua. ForeverUI's own options, those of its
--- modules (Tweaks.lua), those of the game that matter with it, and the addons it works with.
--- What can take effect at once does; what needs a reload waits in the footer.
+-- The settings window: DragonUI's panel (its categories, tabs, sections and controls: Panel.lua) with
+-- what ForeverUI has to choose: its own options, those of its modules (Tweaks.lua), those of the game
+-- that matter with it, and the addons it works with. What can take effect at once does; what needs a
+-- reload is orange and waits in the footer.
 -- Opened from the Esc menu, with /fui or /st.
 
 local ForeverUI = ForeverUI or {}
 _G.ForeverUI = ForeverUI
 
-local Layout, Motion, K, S = ForeverUI.Layout, ForeverUI.Motion, ForeverUI.Kit, ForeverUI.Tweaks
-local T = ForeverUI.OptionsTexts
-local C = K.color
+local Motion, K, S, P = ForeverUI.Motion, ForeverUI.Kit, ForeverUI.Tweaks, ForeverUI.Panel
+local T, D = ForeverUI.OptionsTexts, ForeverUI.PanelTexts
 
 local O = {}
 ForeverUI.Options = O
-
-local N = {
-	width = 1010, height = 640, edge = 16,
-	top = 52, bottom = 40,            -- title and search; hint and footer
-	list = 196, item = 25, group = 26,
-	head = 58,                        -- icon, title and description of a page
-	label = 16, name = 13, text = 11, line = 13, lines = 3,
-}
 
 local function db()
 	ForeverUIDB = ForeverUIDB or {}
@@ -198,9 +189,11 @@ local function placeText(suffix, off, point, x, y)
 	end
 end
 
+function O.ApplyKeys() placeText("HotKey", db().hideHotkeys, "TOPRIGHT", -5, -5) end
+
 function O.ApplyBars()
 	placeText("Name", db().hideMacroNames, "BOTTOM", 0, 2)
-	placeText("HotKey", db().hideHotkeys, "TOPRIGHT", -5, -5)
+	O.ApplyKeys()
 end
 
 -- Icons in red while the target is too far for them
@@ -269,6 +262,8 @@ local function addonState(name)
 end
 
 -- ------------------------------------------------------------------- Pages
+-- A page is built from a list of options. Kinds: check, slider, menu, choice, button, addon, note;
+-- "section" opens the box in which the following ones stand.
 
 local function add(list, option)
 	if option then list[_len(list) + 1] = option end
@@ -278,115 +273,172 @@ local function clients(list, keys)
 	for _, key in ipairs(keys) do add(list, client(key)) end
 end
 
-local function percentText(v) return math.floor(v + 0.5) .. "%" end
-
-local function check(list, name, get, set, default)
-	add(list, { kind = "check", label = T[name], tip = T[name .. "Tip"], get = get, set = set, default = default })
+local function takes(list, titles)
+	for _, title in ipairs(titles) do S.Take(list, title) end
 end
+
+local function percentText(v) return math.floor(v + 0.5) .. "%" end
+local function secondsText(v) return string.format("%.2f s", v) end
 
 local function section(list, text) add(list, { kind = "section", text = text }) end
 
--- one that is on only when chosen
-local function wish(list, name, key, after, usable)
-	add(list, { kind = "check", label = T[name], tip = T[name .. "Tip"], get = function() return truthy(db()[key]) end, set = function(on)
-		db()[key] = on or nil
-		if after then after() end
-	end, default = false, usable = usable })
+local function check(list, name, get, set, default, usable)
+	add(list, { kind = "check", label = T[name], tip = T[name .. "Tip"], get = get, set = set, default = default, usable = usable })
 end
 
-local ICON = "Interface\\Icons\\"
+-- one that is on only when chosen
+local function wish(list, name, key, after, usable)
+	check(list, name, function() return truthy(db()[key]) end, function(on)
+		db()[key] = on or nil
+		if after then after() end
+	end, false, usable)
+end
 
--- A category with a build of its own is always there; the others come with the modules (Tweaks.lua)
-local PAGES = {
-	{ group = "groupInterface", id = "general", icon = "INV_Misc_Gear_01", build = function(list)
-		add(list, { kind = "slider", label = T.scale, tip = T.scaleTip, min = ForeverUI.Scale.min, max = ForeverUI.Scale.max,
-			step = ForeverUI.Scale.step, format = percentText, release = true,
-			get = ForeverUI.Scale.Get, set = ForeverUI.Scale.Set, default = ForeverUI.Scale.standard })
-		check(list, "motion", hiddenGet("noMotion"), hiddenSet("noMotion"), true)
-		check(list, "levelUp", hiddenGet("noLevelUp"), hiddenSet("noLevelUp", function()
-			local FX = ForeverUI.Effects
-			if ForeverUIDB.noLevelUp then FX.banner:Hide() else FX.LevelUp(UnitLevel("player"), { 24, 18, 1 }) end
-		end), true)
-		check(list, "dragons", hiddenGet("noDragons"), hiddenSet("noDragons", function() ForeverUI.Dragons.Apply() end), true)
-		check(list, "questColors", hiddenGet("noQuestColors"), hiddenSet("noQuestColors", function() ForeverUI.ObjectiveTracker.Update() end), true)
-		wish(list, "acceptFriends", "acceptFriends", ForeverUI.Services.Ask)
-		wish(list, "acceptGuild", "acceptGuild", ForeverUI.Services.Ask)
-		add(list, _G["OptionsFrame"] and { kind = "button", label = T.game, tip = T.gameTip, text = _G["OPTIONS"], click = function()
+local function button(list, label, tip, click, usable)
+	add(list, { kind = "button", label = label, tip = tip, click = click, usable = usable })
+end
+
+-- the size of something that can be moved
+local function size(list, id, label)
+	local element = ForeverUI_Movables.byID[id]
+	if not element or not element.scale then return end
+	add(list, { kind = "slider", label = label or element.label, min = 50, max = 200, step = 5, format = percentText,
+		get = function() return element.scale.get() * 100 end,
+		set = function(v) element.scale.set(v / 100) end, default = 100 })
+end
+
+local function edit()
+	O.Close()
+	ForeverUI.Mover.Hold(true)
+end
+local function bind() ForeverUI.KeyBind.Start() end
+
+local function general(list)
+	section(list, D["About"])
+	add(list, { kind = "note", text = string.format(
+		D["Version %s. The look of this window follows DragonUI (NeticSoul, MIT). Type /fui to open it, /fui move to move things, /kb to bind keys."],
+		GetAddOnMetadata("ForeverUI", "Version") or "") })
+	section(list, D["UI Scale"])
+	add(list, { kind = "slider", label = T.scale, tip = T.scaleTip, min = ForeverUI.Scale.min, max = ForeverUI.Scale.max,
+		step = ForeverUI.Scale.step, format = percentText, release = true,
+		get = ForeverUI.Scale.Get, set = ForeverUI.Scale.Set, default = ForeverUI.Scale.standard })
+	add(list, { kind = "slider", label = D["Settings Window"], min = 60, max = 150, step = 5, format = percentText, release = true,
+		get = function() return db().optionsScale or 100 end, set = function(v)
+			db().optionsScale = v ~= 100 and v or nil
+			O.Fit()
+		end, default = 100 })
+	section(list, D["Quick Actions"])
+	if not _G["ForeverUI_OtherTweaks"] then button(list, D["Editor Mode"], T.moveNote, edit) end
+	button(list, D["KeyBind Mode"], T.bindTip, bind)
+	button(list, T.addonList, T.addonListTip, function()
+		O.Close()
+		ForeverUI.AddOnList.Open()
+	end)
+	if _G["OptionsFrame"] then
+		button(list, T.game, T.gameTip, function()
 			O.Close()
 			ShowUIPanel(_G["OptionsFrame"])
-		end } or nil)
-		clients(list, { "LOOT_AT_WINDOW_CURSOR_TEXT", "AUTO_QUEST_WATCH_TEXT", "USE_UBERTOOLTIPS", "SHOW_GUILD_NAMES_ON_TOOLTIPS",
-			"HIDE_OUTDOOR_WORLD_STATE_TEXT", "SHOW_CLOAK", "SHOW_HELM", "SHOW_TUTORIALS", "SHOW_NEWBIE_TIPS_TEXT" })
-	end },
-	{ id = "layout", icon = "INV_Misc_Map_01", build = function(list)
-		-- a separate ShaguTweaks moves its own way
-		if not _G["ForeverUI_OtherTweaks"] then add(list, { kind = "note", text = T.moveNote }) end
-		section(list, T.moveSection)
-		check(list, "snap", hiddenGet("noSnap"), hiddenSet("noSnap"), true)
-		check(list, "grid", hiddenGet("noGrid"), hiddenSet("noGrid"), true)
-		add(list, { kind = "button", label = T.reset, tip = T.resetTip, text = T.resetButton, click = function()
-			StaticPopup_Show("FOREVERUI_OPTIONS_RESET")
-		end })
-		local L = ForeverUI.Layouts
-		section(list, T.layouts)
-		local some = function() return L.Chosen() ~= nil end
-		add(list, { kind = "menu", label = T.layoutSaved, tip = T.layoutSavedTip, usable = some, fill = function()
-			local lines = {}
-			for _, name in ipairs(L.Names()) do lines[_len(lines) + 1] = { text = name, value = name } end
-			return lines, L.Chosen()
-		end, pick = function(name) L.chosen = name end })
-		local function button(name, click, usable)
-			add(list, { kind = "button", label = T[name], tip = T[name .. "Tip"], text = T[name .. "Button"], click = click, usable = usable })
-		end
-		button("layoutSave", function() StaticPopup_Show("FOREVERUI_LAYOUT_SAVE") end)
-		button("layoutLoad", function() StaticPopup_Show("FOREVERUI_LAYOUT_LOAD", L.Chosen()) end, some)
-		button("layoutDelete", function() StaticPopup_Show("FOREVERUI_LAYOUT_DELETE", L.Chosen()) end, some)
-		button("layoutExport", function() L.Show(true) end)
-		button("layoutImport", function() L.Show(false) end)
-		section(list, T.sizeSection)
-		local all = ForeverUI_Movables
-		for _, id in ipairs(all.order) do
-			local element = all.byID[id]
-			if element.scale and not string.find(id, "^eagle") then
-				add(list, { kind = "slider", label = element.label, min = 50, max = 200, step = 5, format = percentText,
-					get = function() return element.scale.get() * 100 end,
-					set = function(v) element.scale.set(v / 100) end, default = 100 })
-			end
-		end
-	end },
-	{ group = "groupHud", id = "bars", icon = "Ability_Warrior_Charge", build = function(list)
-		local E = ForeverUI.Eagles
-		add(list, { kind = "choice", label = T.statues, tip = T.statuesTip, values = E.styles, wide = true,
-			labels = { T.faction, T.eagle, T.vulture, T.hidden }, default = "faction", get = E.Style, set = E.SetStyle })
-		add(list, { kind = "slider", label = T.statuesSize, tip = T.statuesSizeTip, min = 50, max = 150, step = 5, format = percentText,
-			get = function() return E.Scale() * 100 end, set = function(v) E.SetScale(v / 100) end, default = 100,
-			usable = function() return E.Style() ~= "hidden" end })
-		section(list, T.keepKeys)
-		clients(list, { "SHOW_MULTIBAR1_TEXT", "SHOW_MULTIBAR2_TEXT", "SHOW_MULTIBAR3_TEXT", "SHOW_MULTIBAR4_TEXT",
-			"ALWAYS_SHOW_MULTIBARS_TEXT", "LOCK_ACTIONBAR_TEXT" })
-		add(list, { kind = "button", label = T.bind, tip = T.bindTip, text = T.bindButton, click = function() ForeverUI.KeyBind.Start() end })
-		wish(list, "pressCast", "pressCast", ForeverUI.KeyBind.PressCast)
-		section(list, T.fading)
-		local Fading, N = ForeverUI.Fading, ForeverUI.MoverTexts
-		for i, bar in ipairs(Fading.bars) do local bar = bar; local bar = bar
-			if _G[bar[1]] then
-				add(list, { kind = "menu", label = N[bar[2]], tip = i == 1 and T.fadingTip or nil, default = "always", fill = function()
-					local lines = {}
-					for _, rule in ipairs(Fading.rules) do lines[_len(lines) + 1] = { text = T["fade_" .. rule], value = rule } end
-					return lines, Fading.Get(bar[1])
-				end, pick = function(rule) Fading.Set(bar[1], rule) end })
-			end
-		end
-		if S.There() then return end
-		check(list, "cooldowns", hiddenGet("hideCooldowns"), hiddenSet("hideCooldowns"), true)
-		check(list, "keys", hiddenGet("hideHotkeys"), hiddenSet("hideHotkeys", O.ApplyBars), true)
-		check(list, "macros", hiddenGet("hideMacroNames"), hiddenSet("hideMacroNames", O.ApplyBars), true)
+		end)
+	end
+	button(list, T.reload, T.reloadNote, function() ReloadUI() end)
+
+	local L = ForeverUI.Layouts
+	local some = function() return L.Chosen() ~= nil end
+	section(list, D["Layout Presets"])
+	add(list, { kind = "menu", label = T.layoutSaved, tip = T.layoutSavedTip, usable = some, fill = function()
+		local lines = {}
+		for _, name in ipairs(L.Names()) do lines[_len(lines) + 1] = { text = name, value = name } end
+		return lines, L.Chosen()
+	end, pick = function(name) L.chosen = name end })
+	button(list, T.layoutSave, T.layoutSaveTip, function() StaticPopup_Show("FOREVERUI_LAYOUT_SAVE") end)
+	button(list, T.layoutLoad, T.layoutLoadTip, function() if some() then StaticPopup_Show("FOREVERUI_LAYOUT_LOAD", L.Chosen()) end end, some)
+	button(list, T.layoutDelete, T.layoutDeleteTip, function() if some() then StaticPopup_Show("FOREVERUI_LAYOUT_DELETE", L.Chosen()) end end, some)
+	button(list, T.layoutExport, T.layoutExportTip, function() L.Show(true) end)
+	button(list, T.layoutImport, T.layoutImportTip, function() L.Show(false) end)
+
+	section(list, D["Moving"])
+	check(list, "snap", hiddenGet("noSnap"), hiddenSet("noSnap"), true)
+	check(list, "grid", hiddenGet("noGrid"), hiddenSet("noGrid"), true)
+	section(list, D["Everyday"])
+	check(list, "motion", hiddenGet("noMotion"), hiddenSet("noMotion"), true)
+	check(list, "dragons", hiddenGet("noDragons"), hiddenSet("noDragons", function() ForeverUI.Dragons.Apply() end), true)
+	clients(list, { "HIDE_OUTDOOR_WORLD_STATE_TEXT", "SHOW_TUTORIALS" })
+end
+
+local function modules(list)
+	section(list, D["Modules"])
+	add(list, { kind = "note", text = D["These modules change how the whole interface works; most start after a reload."] })
+	takes(list, { "Reduced Action Bar Size", "Action Bar 6", "Action Bar 7", "Player Auras", "Target Auras", "Focus Frame", "World Map Window",
+		"Addon Button Panel", "Improved Castbar", "Loss of Control Alert", "Turtle WoW Compatibility", "Skip Gossip Text" })
+	S.Others(list)
+end
+
+local function enhancements(list)
+	section(list, D["Range Indicator"])
+	takes(list, { "Range Color", "Proc & Reactive Spell Highlights" })
+	if not S.There() then
 		check(list, "range", function() return truthy(db().rangeColor) end, function(on)
 			db().rangeColor = on or nil
 			O.ApplyRange()
 		end, false)
-	end },
-	{ id = "units", icon = "INV_Misc_Head_Human_01", build = function(list)
+	end
+	section(list, D["Item Quality"])
+	takes(list, { "Item Rarity Borders", "Item Rarity Glows" })
+	section(list, D["Low HP Alert"])
+	local U = ForeverUI.UnitExtras
+	local on = function() return truthy(db().lowHealth) end
+	wish(list, "lowHealth", "lowHealth", U.LowHealth)
+	check(list, "lowHealthSound", hiddenGet("lowHealthQuiet"), hiddenSet("lowHealthQuiet"), true, on)
+	add(list, { kind = "slider", label = T.lowHealthAt, tip = T.lowHealthAtTip, min = 5, max = 90, step = 5, format = percentText,
+		get = U.Threshold, set = function(v)
+			db().lowHealthAt = v
+			U.LowHealth()
+		end, default = 35, usable = on })
+	button(list, T.lowHealthTest, T.lowHealthTestTip, U.TestLowHealth)
+	section(list, D["Personal Resource Display"])
+	takes(list, { "Personal Resource Display", "Personal Resource Display Class Color" })
+	section(list, D["Swing Timer"])
+	takes(list, { "Swing Timer", "Wand Timer", "Totem Timers", "Castbar/Swing Timer Style" })
+	section(list, D["Level-Up"])
+	local FX = ForeverUI.Effects
+	check(list, "levelUp", hiddenGet("noLevelUp"), hiddenSet("noLevelUp", function()
+		if ForeverUIDB.noLevelUp then FX.banner:Hide() end
+	end), true)
+	button(list, D["Try the Banner"], nil, function() FX.LevelUp(UnitLevel("player"), { 24, 18, 1 }) end)
+	section(list, D["Tooltips"])
+	clients(list, { "USE_UBERTOOLTIPS", "SHOW_GUILD_NAMES_ON_TOOLTIPS", "SHOW_NEWBIE_TIPS_TEXT" })
+	S.Rest(list, "Tooltip", nil, true)
+	section(list, D["Class Colors"])
+	takes(list, { "Modern Class Colors", "Blue Shaman Class Colors" })
+	section(list, D["Merchants"])
+	wish(list, "autoRepair", "autoRepair")
+	S.Rest(list, "Merchant", nil, true)
+	section(list, D["Auto-Accept"])
+	wish(list, "acceptFriends", "acceptFriends", ForeverUI.Services.Ask)
+	wish(list, "acceptGuild", "acceptGuild", ForeverUI.Services.Ask)
+	section(list, D["Macros"])
+	S.Rest(list, "Macro", nil, true)
+	-- what no other page has
+	section(list, D["More"])
+	list[_len(list) + 1] = { kind = "rest", category = "Interface" }
+	list[_len(list) + 1] = { kind = "rest", category = "General" }
+end
+
+local function profiles(list)
+	section(list, D["Reset"])
+	button(list, D["Reset Positions"], T.resetTip, function() StaticPopup_Show("FOREVERUI_OPTIONS_RESET") end)
+	button(list, D["Reset All Settings"], nil, function() StaticPopup_Show("FOREVERUI_OPTIONS_WIPE") end)
+end
+
+local FRAMES = {
+	{ id = "general", name = D["Style"], build = function(list)
+		local L, U = ForeverUI.UnitLook, ForeverUI.UnitExtras
+		section(list, D["Style"])
+		add(list, { kind = "choice", label = T.look, tip = T.lookTip, values = L.styles,
+			labels = { T.lookClassic, T.lookModern, T.compact }, default = "classic", get = L.Style, set = L.SetStyle, usable = L.Usable })
+		takes(list, { "Unit Frame Portrait Style", "Unit Frame Big Health", "Unit Frame Class Colors" })
+		check(list, "pvpBadge", hiddenGet("noPvpBadge"), hiddenSet("noPvpBadge", U.Badges), true)
+		section(list, D["Health and Power"])
 		clients(list, { "STATUS_BAR_TEXT" })
 		check(list, "percent", function() return truthy(GetCVar("statusTextPercentage")) end, function(on)
 			SetCVar("statusTextPercentage", on and "1" or "0")
@@ -396,20 +448,238 @@ local PAGES = {
 				end
 			end
 		end, false)
-		clients(list, { "SHOW_TARGET_OF_TARGET_TEXT", "TARGET_OF_TARGET_STATE_TEXT", "SHOW_BUFF_DURATION_TEXT" })
-		local U = ForeverUI.UnitExtras
-		local L = ForeverUI.UnitLook
-		add(list, { kind = "choice", label = T.look, tip = T.lookTip, values = L.styles, wide = true,
-			labels = { T.lookClassic, T.lookModern, T.compact }, default = "classic", get = L.Style, set = L.SetStyle, usable = L.Usable })
-		check(list, "pvpBadge", hiddenGet("noPvpBadge"), hiddenSet("noPvpBadge", U.Badges), true)
 		check(list, "barMotion", hiddenGet("noBarMotion"), hiddenSet("noBarMotion"), true)
-		wish(list, "partyBuffs", "partyBuffs", U.PartyBuffs)
-		check(list, "castArt", hiddenGet("noCastArt"), hiddenSet("noCastArt", ForeverUI.Casting.Apply), true)
-		wish(list, "gcd", "gcd", ForeverUI.Casting.ApplyGCD)
+		takes(list, { "Unit Frame White Numbers", "Unit Frame Abbreviated Names", "Real Health Numbers", "Unit Frame Energy & Mana Tick",
+			"Healing Predictions" })
 	end },
-	{ id = "playerAuras", icon = "Spell_Holy_WordFortitude" },
-	{ id = "targetAuras", icon = "Spell_Shadow_ShadowWordPain" },
-	{ id = "minimap", icon = "INV_Misc_Spyglass_03", build = function(list)
+	{ id = "player", name = D["Player"], build = function(list)
+		section(list, D["Player"])
+		size(list, "PlayerFrame", D["Scale"])
+		takes(list, { "Hide Player Name", "Hide Player Frame Resources" })
+	end },
+	{ id = "target", name = D["Target"], build = function(list)
+		section(list, D["Target"])
+		size(list, "TargetFrame", D["Scale"])
+		takes(list, { "Target Threat Percent" })
+		section(list, D["More"])
+		list[_len(list) + 1] = { kind = "rest", category = "Unit Frames" }
+	end },
+	{ id = "focus", name = D["Focus"], build = function(list)
+		section(list, D["Focus"])
+		size(list, "ShaguTweaksFocusFrame", D["Scale"])
+		takes(list, { "Focus Frame" })
+	end },
+	{ id = "pet", name = D["Pet"], build = function(list)
+		section(list, D["Pet"])
+		size(list, "PetFrame", D["Scale"])
+		takes(list, { "Hide Pet Unit Frame", "Pets Use Owner Class Color" })
+	end },
+	{ id = "tot", name = D["Target of Target"], build = function(list)
+		section(list, D["Target of Target"])
+		clients(list, { "SHOW_TARGET_OF_TARGET_TEXT", "TARGET_OF_TARGET_STATE_TEXT" })
+		takes(list, { "Efficient Target of Target" })
+	end },
+	{ id = "party", name = D["Party"], build = function(list)
+		section(list, D["Party"])
+		wish(list, "partyBuffs", "partyBuffs", ForeverUI.UnitExtras.PartyBuffs)
+		for i = 1, 4 do size(list, "PartyMemberFrame" .. i) end
+		section(list, D["Raid Frames"])
+		size(list, "raidframe", D["Scale"])
+	end },
+}
+
+local function nameplates(list)
+	if ForeverUI.Effects.Plates then
+		section(list, D["Nameplates"])
+		check(list, "plates", hiddenGet("noPlates"), hiddenSet("noPlates", function() ForeverUI.Effects.Plates(not ForeverUIDB.noPlates) end), true)
+		check(list, "plateMark", hiddenGet("noPlateMark"), hiddenSet("noPlateMark"), true)
+		check(list, "plateCast", hiddenGet("noPlateCast"), hiddenSet("noPlateCast"), true)
+	end
+	section(list, D["Names"])
+	clients(list, { "SHOW_PLAYER_NAMES", "SHOW_GUILD_NAMES", "SHOW_PLAYER_TITLES", "SHOW_PLAYER_CHALLENGES_TEXT", "SHOW_NPC_NAMES", "SHOW_OWN_NAME" })
+end
+
+local AURAS = {
+	{ id = "player", name = D["Player"], build = function(list)
+		section(list, D["Player"])
+		clients(list, { "SHOW_BUFF_DURATION_TEXT" })
+		list[_len(list) + 1] = { kind = "rest", category = "Player Auras" }
+	end },
+	{ id = "target", name = D["Target"], build = function(list)
+		section(list, D["Target"])
+		list[_len(list) + 1] = { kind = "rest", category = "Target Auras" }
+	end },
+}
+
+local B = ForeverUI.Bars
+local BARNAMES = { MultiBarBottomLeft = "bottomLeft", MultiBarBottomRight = "bottomRight", MultiBarRight = "right", MultiBarLeft = "right2",
+	ShaguTweaksExtraActionBar6 = "bar6", ShaguTweaksExtraActionBar7 = "bar7" }
+
+local ACTIONBARS = {
+	{ id = "general", name = D["General"], build = function(list)
+		local E = ForeverUI.Eagles
+		section(list, D["Eagles and Vultures"])
+		add(list, { kind = "choice", label = T.statues, tip = T.statuesTip, values = E.styles,
+			labels = { T.faction, T.eagle, T.vulture, T.hidden }, default = "faction", get = E.Style, set = E.SetStyle })
+		add(list, { kind = "slider", label = T.statuesSize, tip = T.statuesSizeTip, min = 50, max = 150, step = 5, format = percentText,
+			get = function() return E.Scale() * 100 end, set = function(v) E.SetScale(v / 100) end, default = 100,
+			usable = function() return E.Style() ~= "hidden" end })
+		section(list, D["Buttons"])
+		clients(list, { "SHOW_MULTIBAR1_TEXT", "SHOW_MULTIBAR2_TEXT", "SHOW_MULTIBAR3_TEXT", "SHOW_MULTIBAR4_TEXT",
+			"ALWAYS_SHOW_MULTIBARS_TEXT", "LOCK_ACTIONBAR_TEXT" })
+		wish(list, "pressCast", "pressCast", ForeverUI.KeyBind.PressCast)
+		if not S.There() then
+			check(list, "cooldowns", hiddenGet("hideCooldowns"), hiddenSet("hideCooldowns"), true)
+			check(list, "macros", hiddenGet("hideMacroNames"), hiddenSet("hideMacroNames", O.ApplyBars), true)
+		end
+		check(list, "keys", hiddenGet("hideHotkeys"), hiddenSet("hideHotkeys", O.ApplyKeys), true)
+		button(list, D["KeyBind Mode"], T.bindTip, bind)
+		list[_len(list) + 1] = { kind = "rest", category = "Action Bar", plain = true }
+	end },
+	{ id = "layout", name = D["Layout"], build = function(list)
+		for _, row in ipairs(B.rows) do local row = row; local row = row
+			local frame = B.frames[row[1]]
+			if frame and _G[frame] then
+				section(list, ForeverUI.MoverTexts[BARNAMES[frame]])
+				size(list, frame, D["Scale"])
+				for n, field in ipairs({ "count", "columns" }) do local n, field = n, field; local n, field = n, field
+					add(list, { kind = "slider", label = n == 1 and D["Buttons Shown"] or D["Columns"], min = 1, max = 12, step = 1,
+						get = function()
+							local count, columns = B.Look(row)
+							return n == 1 and count or columns
+						end, set = function(v) B.SetLook(row, field, v) end, default = (n == 1 or not row[2]) and 12 or 1 })
+				end
+			end
+		end
+	end },
+	{ id = "visibility", name = D["Visibility"], build = function(list)
+		local Fading, N = ForeverUI.Fading, ForeverUI.MoverTexts
+		section(list, T.fading)
+		add(list, { kind = "note", text = T.fadingTip })
+		for _, bar in ipairs(Fading.bars) do local bar = bar; local bar = bar
+			if _G[bar[1]] then
+				add(list, { kind = "menu", label = N[bar[2]], default = "always", get = function() return Fading.Get(bar[1]) end,
+					set = function(rule) Fading.Set(bar[1], rule) end, fill = function()
+						local lines = {}
+						for _, rule in ipairs(Fading.rules) do lines[_len(lines) + 1] = { text = T["fade_" .. rule], value = rule } end
+						return lines, Fading.Get(bar[1])
+					end, pick = function(rule) Fading.Set(bar[1], rule) end })
+			end
+		end
+		section(list, D["Fading"])
+		for _, o in ipairs({ { "shown", "Visible Alpha" }, { "hidden", "Hidden Alpha" }, { "into", "Fade In Duration", true },
+			{ "out", "Fade Out Duration", true } }) do local o = o; local o = o
+			add(list, { kind = "slider", label = D[o[2]], min = 0, max = o[3] and 2 or 100, step = o[3] and 0.05 or 5,
+				format = o[3] and secondsText or percentText, default = Fading.standard[o[1]] * (o[3] and 1 or 100),
+				get = function() return Fading.Value(o[1]) * (o[3] and 1 or 100) end,
+				set = function(v) Fading.SetValue(o[1], v / (o[3] and 1 or 100)) end })
+		end
+		takes(list, { "Mouseover Right", "Mouseover Right 2" })
+	end },
+}
+
+local function additionalbars(list)
+	section(list, D["Stance Bar"])
+	size(list, "ShapeshiftBarFrame", D["Scale"])
+	takes(list, { "Auto Stance" })
+	section(list, D["Pet Bar"])
+	size(list, "PetActionBarFrame", D["Scale"])
+	takes(list, { "Pet Out of Mana Color" })
+	section(list, D["Experience Bar"])
+	takes(list, { "XP Bar Text" })
+end
+
+local CASTBARS = {
+	{ id = "player", name = D["Player"], build = function(list)
+		section(list, D["Player"])
+		size(list, "castbar", D["Scale"])
+		check(list, "castArt", hiddenGet("noCastArt"), hiddenSet("noCastArt", ForeverUI.Casting.Apply), true)
+		add(list, { kind = "check", label = D["Latency on the Cast Bar"], tip = D["A red end as long as your delay: a new spell can be started there."],
+			get = function() return truthy(db().castLate) end, set = function(on) db().castLate = on or nil end, default = false,
+			usable = function() return not db().noCastArt end })
+		wish(list, "gcd", "gcd", ForeverUI.Casting.ApplyGCD)
+		size(list, "ForeverUIGCD")
+		takes(list, { "Cast Progress" })
+	end },
+	{ id = "target", name = D["Target"], build = function(list)
+		section(list, D["Target"])
+		takes(list, { "Enemy Castbars", "Enemy Castbars Scale" })
+	end },
+}
+
+local function minimap(list)
+	local M = ForeverUI.MinimapExtras
+	section(list, D["Style"])
+	takes(list, { "Minimap Scale", "Minimap Square" })
+	wish(list, "roundMinimap", "roundMinimap", M.Corners, function()
+		local st = S.There()
+		return st and S.Config()[st.T["Minimap Square"]] == 1
+	end)
+	takes(list, { "Minimap Silver Border", "Minimap Darker Backdrops", "Minimap Clean" })
+	section(list, D["Minimap"])
+	check(list, "dial", hiddenGet("noDial"), hiddenSet("noDial", M.Place), true)
+	check(list, "pingName", hiddenGet("noPingName"), hiddenSet("noPingName"), true)
+	wish(list, "speed", "speed", M.Speed, M.KnowsSpeed)
+	size(list, "ForeverUISpeed")
+	takes(list, { "Farm Mode" })
+	list[_len(list) + 1] = { kind = "rest", category = "Minimap & World Map", part = "Minimap", plain = true }
+end
+
+local function questtracker(list)
+	local tracker = ForeverUI.ObjectiveTracker
+	section(list, D["Quest Tracker"])
+	size(list, "tracking", D["Scale"])
+	add(list, { kind = "slider", label = D["Font Size"], min = 9, max = 18, step = 1, get = function() return 12 + (db().trackerFont or 0) end,
+		set = function(v)
+			db().trackerFont = v ~= 12 and v - 12 or nil
+			tracker.Look()
+		end, default = 12 })
+	add(list, { kind = "check", label = D["Show Header Background"], get = hiddenGet("noTrackerHeader"), set = hiddenSet("noTrackerHeader", tracker.Look),
+		default = true })
+	check(list, "questColors", hiddenGet("noQuestColors"), hiddenSet("noQuestColors", function() tracker.Update() end), true)
+	clients(list, { "AUTO_QUEST_WATCH_TEXT" })
+end
+
+local function chat(list)
+	section(list, D["Chat"])
+	clients(list, { "CHAT_LOCKED_TEXT", "SIMPLE_CHAT_TEXT", "REMOVE_CHAT_DELAY_TEXT", "GUILDMEMBER_ALERT", "CHAT_BUBBLES_TEXT",
+		"PARTY_CHAT_BUBBLES_TEXT", "SHOW_LOOT_SPAM", "AUTO_JOIN_GUILD_CHANNEL", "PROFANITY_FILTER" })
+	section(list, D["More"])
+	list[_len(list) + 1] = { kind = "rest", category = "Chat & Social" }
+end
+
+local function micromenu(list)
+	local M = ForeverUI.MicroMenu
+	section(list, D["Micro Menu"])
+	if not M.reduced then
+		add(list, { kind = "check", label = D["Grayscale Icons"], get = function() return truthy(db().grayMenu) end, set = function(on)
+			db().grayMenu = on or nil
+			M.Look()
+		end, default = false })
+		add(list, { kind = "check", label = D["Latency Line"], tip = D["The line under the last button: green, yellow or red."],
+			get = hiddenGet("noLatency"), set = hiddenSet("noLatency", M.Look), default = true })
+	end
+	takes(list, { "Show Micro Buttons", "Show Bags" })
+end
+
+local function bags(list)
+	local G = ForeverUI.BagExtras
+	section(list, D["Bags"])
+	check(list, "newItems", hiddenGet("noNewItems"), hiddenSet("noNewItems", function() ForeverUI.NewItems.Apply() end), true)
+	check(list, "unusable", hiddenGet("noUnusable"), hiddenSet("noUnusable", G.Paint), true)
+	wish(list, "triage", "triage", G.Paint, function() return S.There() and true or false end)
+	check(list, "owners", hiddenGet("noOwners"), hiddenSet("noOwners"), true)
+	takes(list, { "Free Slot Count" })
+end
+
+local PANELS = {
+	{ id = "character", name = D["Character"], build = function(list)
+		section(list, D["Character"])
+		clients(list, { "SHOW_CLOAK", "SHOW_HELM" })
+		size(list, "durability")
+	end },
+	{ id = "worldmap", name = D["World Map"], build = function(list)
+		section(list, D["World Map"])
 		if _G["WorldMapFrame_Minimize"] and _G["WorldMapFrame_Maximize"] then
 			check(list, "mapWindow", function() return truthy(_G["WORLDMAP_WINDOWED"]) end, function(on)
 				if on == truthy(_G["WORLDMAP_WINDOWED"]) then return end
@@ -422,212 +692,288 @@ local PAGES = {
 				if not ok then geterrorhandler()(message) end
 			end, true)
 		end
-		local M = ForeverUI.MinimapExtras
-		check(list, "dial", hiddenGet("noDial"), hiddenSet("noDial", M.Place), true)
-		wish(list, "roundMinimap", "roundMinimap", M.Corners, function()
-			local st = S.There()
-			return st and S.Config()[st.T["Minimap Square"]] == 1
-		end)
-		check(list, "pingName", hiddenGet("noPingName"), hiddenSet("noPingName"), true)
-		wish(list, "speed", "speed", M.Speed, M.KnowsSpeed)
+		list[_len(list) + 1] = { kind = "rest", category = "Minimap & World Map", plain = true }
 	end },
-	{ id = "names", icon = "INV_Misc_Note_01", build = function(list)
-		if ForeverUI.Effects.Plates then
-			check(list, "plates", hiddenGet("noPlates"), hiddenSet("noPlates", function()
-				ForeverUI.Effects.Plates(not ForeverUIDB.noPlates)
-			end), true)
-			check(list, "plateMark", hiddenGet("noPlateMark"), hiddenSet("noPlateMark"), true)
-			check(list, "plateCast", hiddenGet("noPlateCast"), hiddenSet("noPlateCast"), true)
-		end
-		clients(list, { "SHOW_PLAYER_NAMES", "SHOW_GUILD_NAMES", "SHOW_PLAYER_TITLES", "SHOW_PLAYER_CHALLENGES_TEXT",
-			"SHOW_NPC_NAMES", "SHOW_OWN_NAME" })
-	end },
-	{ group = "groupPlay", id = "chat", icon = "INV_Letter_15", build = function(list)
-		clients(list, { "CHAT_LOCKED_TEXT", "SIMPLE_CHAT_TEXT", "REMOVE_CHAT_DELAY_TEXT", "GUILDMEMBER_ALERT", "CHAT_BUBBLES_TEXT",
-			"PARTY_CHAT_BUBBLES_TEXT", "SHOW_LOOT_SPAM", "AUTO_JOIN_GUILD_CHANNEL", "PROFANITY_FILTER" })
-	end },
-	{ id = "combat", icon = "INV_Sword_04", build = function(list)
-		local U = ForeverUI.UnitExtras
-		wish(list, "lowHealth", "lowHealth", U.LowHealth)
-		local on = function() return truthy(db().lowHealth) end
-		add(list, { kind = "slider", label = T.lowHealthAt, tip = T.lowHealthAtTip, min = 5, max = 90, step = 5, format = percentText,
-			get = U.Threshold, set = function(v)
-				db().lowHealthAt = v
-				U.LowHealth()
-			end, default = 35, usable = on })
-		add(list, { kind = "check", label = T.lowHealthSound, tip = T.lowHealthSoundTip, get = hiddenGet("lowHealthQuiet"),
-			set = hiddenSet("lowHealthQuiet"), default = true, usable = on })
-		add(list, { kind = "button", label = T.lowHealthTest, tip = T.lowHealthTestTip, text = T.startTest, click = U.TestLowHealth })
-		clients(list, { "SHOW_DAMAGE_TEXT", "LOG_PERIODIC_EFFECTS", "SHOW_PET_MELEE_DAMAGE", "SHOW_COMBAT_TEXT_TEXT",
-			"COMBAT_TEXT_FLOAT_MODE_LABEL",
-			"COMBAT_TEXT_SHOW_LOW_HEALTH_MANA_TEXT", "COMBAT_TEXT_SHOW_AURAS_TEXT", "COMBAT_TEXT_SHOW_AURA_FADE_TEXT",
-			"COMBAT_TEXT_SHOW_COMBAT_STATE_TEXT", "COMBAT_TEXT_SHOW_DODGE_PARRY_MISS_TEXT", "COMBAT_TEXT_SHOW_RESISTANCES_TEXT",
-			"COMBAT_TEXT_SHOW_REPUTATION_TEXT", "COMBAT_TEXT_SHOW_REACTIVES_TEXT", "COMBAT_TEXT_SHOW_FRIENDLY_NAMES_TEXT",
-			"COMBAT_TEXT_SHOW_COMBO_POINTS_TEXT", "COMBAT_TEXT_SHOW_MANA_TEXT", "COMBAT_TEXT_SHOW_HONOR_GAINED_TEXT" })
-	end },
-	{ id = "tooltip", icon = "INV_Misc_Book_09" },
-	{ id = "loot", icon = "INV_Misc_Bag_08", build = function(list)
-		check(list, "newItems", hiddenGet("noNewItems"), hiddenSet("noNewItems", function() ForeverUI.NewItems.Apply() end), true)
-		local G = ForeverUI.BagExtras
-		check(list, "unusable", hiddenGet("noUnusable"), hiddenSet("noUnusable", G.Paint), true)
-		wish(list, "triage", "triage", G.Paint, function() return S.There() and true or false end)
-		check(list, "owners", hiddenGet("noOwners"), hiddenSet("noOwners"), true)
-	end },
-	{ id = "merchant", icon = "INV_Misc_Coin_02", build = function(list)
-		wish(list, "autoRepair", "autoRepair")
-	end },
-	{ group = "groupSystem", id = "macro", icon = "INV_Scroll_03" },
-	{ id = "controls", icon = "Ability_Rogue_Sprint", build = function(list)
-		clients(list, { "MOUSE_SENSITIVITY", "MOUSE_LOOK_SPEED", "INVERT_MOUSE", "MAX_FOLLOW_DIST", "CAMERA_FOLLOWING_STYLE",
-			"AUTO_FOLLOW_SPEED", "FOLLOW_TERRAIN", "HEAD_BOB", "WATER_COLLISION", "SMART_PIVOT", "CLICK_TO_MOVE",
-			"CLICK_CAMERA_STYLE", "GAMEFIELD_DESELECT_TEXT", "ASSIST_ATTACK", "AUTO_SELF_CAST_TEXT", "CLEAR_AFK", "BLOCK_TRADES" })
-	end },
-	{ id = "mods", icon = "INV_Misc_Wrench_01" },
-	{ id = "addons", icon = "INV_Gizmo_02", build = function(list)
-		add(list, { kind = "note", text = T.addonsNote })
-		add(list, { kind = "button", label = T.addonList, tip = T.addonListTip, text = T.addonListButton, click = function()
-			O.Close()
-			ForeverUI.AddOnList.Open()
-		end })
-		for _, a in ipairs(ADDONS) do add(list, { kind = "addon", addon = a, label = a.name, tip = T[a.text] }) end
-		add(list, { kind = "button", label = T.reload, tip = T.reloadNote, text = T.reload, click = function() ReloadUI() end })
+	{ id = "loot", name = D["Loot Window"], build = function(list)
+		section(list, D["Loot"])
+		clients(list, { "LOOT_AT_WINDOW_CURSOR_TEXT" })
+		list[_len(list) + 1] = { kind = "rest", category = "Loot & Items", plain = true }
 	end },
 }
 
--- ------------------------------------------------------------------- The control of each kind
--- BUILD[kind](row, option) gives the control, placed by buildRow, and sets
+local function controls(list)
+	section(list, T.controls)
+	clients(list, { "MOUSE_SENSITIVITY", "MOUSE_LOOK_SPEED", "MAX_FOLLOW_DIST", "AUTO_FOLLOW_SPEED", "CAMERA_FOLLOWING_STYLE", "CLICK_CAMERA_STYLE",
+		"INVERT_MOUSE", "FOLLOW_TERRAIN", "HEAD_BOB", "WATER_COLLISION", "SMART_PIVOT", "CLICK_TO_MOVE",
+		"GAMEFIELD_DESELECT_TEXT", "ASSIST_ATTACK", "AUTO_SELF_CAST_TEXT", "CLEAR_AFK", "BLOCK_TRADES" })
+end
+
+local function combat(list)
+	section(list, T.combat)
+	clients(list, { "SHOW_DAMAGE_TEXT", "LOG_PERIODIC_EFFECTS", "SHOW_PET_MELEE_DAMAGE", "SHOW_COMBAT_TEXT_TEXT", "COMBAT_TEXT_FLOAT_MODE_LABEL",
+		"COMBAT_TEXT_SHOW_LOW_HEALTH_MANA_TEXT", "COMBAT_TEXT_SHOW_AURAS_TEXT", "COMBAT_TEXT_SHOW_AURA_FADE_TEXT",
+		"COMBAT_TEXT_SHOW_COMBAT_STATE_TEXT", "COMBAT_TEXT_SHOW_DODGE_PARRY_MISS_TEXT", "COMBAT_TEXT_SHOW_RESISTANCES_TEXT",
+		"COMBAT_TEXT_SHOW_REPUTATION_TEXT", "COMBAT_TEXT_SHOW_REACTIVES_TEXT", "COMBAT_TEXT_SHOW_FRIENDLY_NAMES_TEXT",
+		"COMBAT_TEXT_SHOW_COMBO_POINTS_TEXT", "COMBAT_TEXT_SHOW_MANA_TEXT", "COMBAT_TEXT_SHOW_HONOR_GAINED_TEXT" })
+end
+
+local function addons(list)
+	section(list, T.addons)
+	add(list, { kind = "note", text = T.addonsNote })
+	for _, a in ipairs(ADDONS) do add(list, { kind = "addon", addon = a, label = a.name, tip = T[a.text] }) end
+end
+
+-- the list at the left, as DragonUI has it, and one group of the game's own options
+local GROUPS = {
+	{ D["Core"], { { id = "general", name = D["General"], build = general }, { id = "modules", name = D["Modules"], build = modules },
+		{ id = "enhancements", name = D["Enhancements"], build = enhancements }, { id = "profiles", name = D["Profiles"], build = profiles } } },
+	{ D["Frames"], { { id = "unitframes", name = D["Unit Frames"], tabs = FRAMES }, { id = "nameplates", name = D["Nameplates"], build = nameplates },
+		{ id = "auras", name = D["Auras"], tabs = AURAS } } },
+	{ D["Bars"], { { id = "actionbars", name = D["Action Bars"], tabs = ACTIONBARS },
+		{ id = "additionalbars", name = D["Additional Bars"], build = additionalbars }, { id = "castbars", name = D["Cast Bars"], tabs = CASTBARS } } },
+	{ D["Interface"], { { id = "minimap", name = D["Minimap"], build = minimap }, { id = "questtracker", name = D["Quest Tracker"], build = questtracker },
+		{ id = "chat", name = D["Chat"], build = chat }, { id = "micromenu", name = D["Micro Menu"], build = micromenu },
+		{ id = "bags", name = D["Bags"], build = bags }, { id = "panels", name = D["Panels"], tabs = PANELS } } },
+	{ D["Game"], { { id = "controls", name = T.controls, build = controls }, { id = "combat", name = T.combat, build = combat },
+		{ id = "addons", name = T.addons, build = addons } } },
+}
+
+-- ids of the window before this one, still asked for by others
+local FORMER = { layout = "general", bars = "actionbars", units = "unitframes", names = "nameplates", playerAuras = "auras", tooltip = "enhancements",
+	loot = "panels", merchant = "enhancements", macro = "enhancements", mods = "modules" }
+
+-- A view is what shows at once: a page, or one tab of it. Their options are listed at the first
+-- opening, all of them: the search needs them, and one page takes what the others left.
+local PAGES, VIEWS = {}, {}
+function O.Views() return VIEWS end
+
+local function gather()
+	S.Begin()
+	for _, group in ipairs(GROUPS) do
+		for _, page in ipairs(group[2]) do
+			PAGES[_len(PAGES) + 1] = page
+			for _, view in ipairs(page.tabs or { page }) do
+				view.page, view.options = page, {}
+				if not page.tabs then page.view = page end
+				view.build(view.options)
+				VIEWS[_len(VIEWS) + 1] = view
+			end
+			page.view = page.view or page.tabs[1]
+		end
+	end
+	for _, view in ipairs(VIEWS) do
+		local list = {}
+		for _, option in ipairs(view.options) do
+			if option.kind == "rest" then
+				S.Rest(list, option.category, option.part, option.plain)
+			else
+				list[_len(list) + 1] = option
+			end
+		end
+		-- a heading with nothing under it
+		for i = _len(list), 1, -1 do
+			local next = list[i + 1]
+			if list[i].kind == "section" and (not next or next.kind == "section") then table.remove(list, i) end
+		end
+		local heading
+		for _, option in ipairs(list) do
+			if option.kind == "section" then heading = option.text end
+			option.heading = heading
+		end
+		view.options = list
+	end
+end
+
+-- ------------------------------------------------------------------- Controls
+-- BUILD[kind](cell, option) gives the control and sets
 --   option.show()        reads the value again
---   option.enable(on)
+--   option.enable(on), option.mark(on): waiting for the reload
+--   option.wide          a line of its own; option.fit(width) then gives its height
 
 local BUILD = {}
 
--- the player chose something
-local function changed(option)
-	local row = option.row
-	Motion.Tween(row, "flash", 1, 0, 0.7, function(r, p) r.flash:SetAlpha(0.22 * p) end)
-	O.Refresh()
-end
+local function changed() O.Refresh() end
 
-local function useMouse(control)
-	return function(on) control:EnableMouse(on) end
-end
-
-function BUILD.check(row, option)
-	local b = K.Switch(row, function(on)
+function BUILD.check(cell, option)
+	local b = P.Check(cell, option.label, option.tip, function(on)
 		option.set(on)
-		changed(option)
+		changed()
 	end)
+	b:SetPoint("TOPLEFT", cell, "TOPLEFT", 0, 0)
 	option.show = function() b.Set(option.get()) end
-	option.enable = useMouse(b)
+	option.enable, option.mark, option.wide, option.fit = b.Enable, b.Late, true, b.Fit
+	_M.SetScript(b, "OnEnter", function()
+		b.Over(true)
+		local why = option.why and option.why()
+		if why or option.note then P.Tip(b, option.label, { { why, 1, 0.3, 0.3 }, { option.note, 1, 0.3, 0.3 } }, "ANCHOR_CURSOR") end
+	end)
+	_M.SetScript(b, "OnLeave", function()
+		b.Over(false)
+		GameTooltip:Hide()
+	end)
 	return b
 end
 
-function BUILD.slider(row, option)
-	local s = K.Slider(row, { min = option.min, max = option.max, step = option.step, format = option.format, release = option.release,
-		change = function(v)
+-- the explanation of what is not a check box comes with the mouse, as in DragonUI
+local function explain(control, option)
+	for _, frame in ipairs(control.hover) do local frame = frame
+		local enter, leave = _M.GetScript(frame, "OnEnter"), _M.GetScript(frame, "OnLeave")
+		_M.SetScript(frame, "OnEnter", function(...)
+			if enter then enter(_va(arg)) end
+			local why = option.why and option.why()
+			if option.tip or why or option.note or option.label ~= option.shownLabel then
+				P.Tip(control, option.label, { { option.tip }, { why, 1, 0.3, 0.3 }, { option.note, 1, 0.3, 0.3 } })
+			end
+		end)
+		_M.SetScript(frame, "OnLeave", function(...)
+			if leave then leave(_va(arg)) end
+			GameTooltip:Hide()
+		end)
+	end
+end
+
+-- a label too long for its place
+local function short(option, width)
+	local text = K.Wrap(option.label, 12, width, 1)
+	option.shownLabel = text
+	return text
+end
+
+function BUILD.slider(cell, option)
+	local s = P.Slider(cell, { label = short(option, P.cell), min = option.min, max = option.max, step = option.step, format = option.format,
+		release = option.release, change = function(v)
 			option.set(v)
-			changed(option)
+			changed()
 		end })
+	s:SetPoint("TOPLEFT", cell, "TOPLEFT", 0, 0)
 	option.show = function() s.Set(option.get()) end
-	option.enable = s.Enable
+	option.enable, option.mark = s.Enable, s.Late
+	explain(s, option)
 	return s
 end
 
-function BUILD.menu(row, option)
-	local d = K.Drop(row, option.fill, function(v)
-		option.pick(v)
-		changed(option)
+local function drop(cell, option, fill, pick)
+	local d = P.Drop(cell, short(option, P.cell - 6), fill, function(v)
+		pick(v)
+		changed()
 	end)
-	option.show = d.Set
-	option.enable = useMouse(d)
+	d:SetPoint("TOPLEFT", cell, "TOPLEFT", 0, 0)
+	option.show, option.enable, option.mark = d.Set, d.Enable, d.Late
+	explain(d, option)
 	return d
 end
 
-function BUILD.choice(row, option)
-	local function set(v)
-		option.set(v)
-		changed(option)
-	end
-	-- a few short ones are all in sight
-	if K.SegmentsWidth(option.labels) <= (option.wide and 260 or 215) then
-		local s = K.Segments(row, option.labels, function(i) set(option.values[i]) end)
-		option.show = function()
-			for i, v in ipairs(option.values) do
-				if v == option.get() then s.Set(i) end
-			end
-		end
-		option.enable = s.Enable
-		return s
-	end
+function BUILD.menu(cell, option) return drop(cell, option, option.fill, option.pick) end
+
+function BUILD.choice(cell, option)
 	local lines = {}
 	for i, v in ipairs(option.values) do lines[i] = { text = option.labels[i], value = v } end
-	local d = K.Drop(row, function() return lines, option.get() end, set)
-	option.show = d.Set
-	option.enable = useMouse(d)
-	return d
+	return drop(cell, option, function() return lines, option.get() end, option.set)
 end
 
-function BUILD.button(row, option)
+function BUILD.button(cell, option)
 	local changing = type(option.text) == "function"
-	local b = K.Button(row, changing and option.text() or option.text, 150, nil, function()
+	local function text() return changing and option.text() or option.label end
+	local b = P.Button(cell, text(), function()
 		option.click()
-		if changing then O.Refresh() end
-	end)
-	if changing then option.show = function() b.SetLabel(option.text()) end end
-	option.enable = useMouse(b)
+		if changing then changed() end
+	end, 130)
+	b:SetPoint("TOPLEFT", cell, "TOPLEFT", 0, -6)
+	if changing then option.show = function() b.SetLabel(text()) end end
+	option.enable = b.Able
+	option.shownLabel = not changing and option.label or nil
+	explain(b, option)
 	return b
 end
 
-function BUILD.addon(row, option)
+function BUILD.note(cell, option)
+	local text = K.Text(cell, 11, P.gray)
+	text:SetPoint("TOPLEFT", cell, "TOPLEFT", 0, -4)
+	text:SetJustifyV("TOP")
+	option.wide = true
+	option.fit = function(width)
+		local s, lines = K.Wrap(option.text, 11, width, 9)
+		text:SetWidth(width)
+		text:SetText(s)
+		return lines * 12 + 10
+	end
+	return cell
+end
+
+local GREEN, RED = { 0.35, 0.80, 0.35 }, { 1, 0.3, 0.3 }
+
+function BUILD.addon(cell, option)
 	local a = option.addon
-	local holder = CreateFrame("Frame", nil, row)
-	K.Size(holder, K.column + 40, K.height)
-	local state = K.Text(holder, 11, C.gray, "RIGHT")
-	local open = a.open and K.Button(holder, T.settings, 90, "quiet", function()
+	local b
+	if a.dll then
+		b = CreateFrame("Frame", nil, cell)
+		local name = K.Text(b, 12, P.white)
+		name:SetPoint("TOPLEFT", b, "TOPLEFT", 30, -8)
+		name:SetText(option.label)
+		local desc = K.Text(b, 11, P.gray)
+		desc:SetPoint("TOPLEFT", b, "TOPLEFT", 30, -23)
+		desc:SetJustifyV("TOP")
+		option.fit = function(width)
+			b:SetWidth(width)
+			local text, lines = K.Wrap(option.tip, 11, width - 200, 3)
+			desc:SetWidth(width - 200)
+			desc:SetText(text)
+			return 29 + lines * 12
+		end
+	else
+		b = P.Check(cell, option.label, option.tip, function(on)
+			if on then EnableAddOn(a.name) else DisableAddOn(a.name) end
+			option.show()
+		end)
+		option.fit = b.Fit
+	end
+	b:SetPoint("TOPLEFT", cell, "TOPLEFT", 0, 0)
+	b:SetHeight(28)
+	option.wide = true
+	local open = a.open and P.Button(b, T.settings, function()
 		O.Close()
 		a.open()
-	end)
-	local switch = not a.dll and K.Switch(holder, function(on)
-		if on then EnableAddOn(a.name) else DisableAddOn(a.name) end
-		option.show()
-	end)
-	if switch then switch:SetPoint("RIGHT", holder, "RIGHT", 0, 0) end
-	if open then open:SetPoint("RIGHT", holder, "RIGHT", -52, 0) end
+	end, 90)
+	if open then open:SetPoint("TOPRIGHT", cell, "TOPRIGHT", -4, -4) end
+	local state = K.Text(b, 11, P.gray, "RIGHT")
 	option.show = function()
 		local text, color
+		local x = -6
 		if a.dll then
 			local there = a.dll()
-			text, color = there and T.dll or T.dllMissing, there and { 0.35, 0.80, 0.35 } or C.gray
+			text, color = there and T.dll or T.dllMissing, there and GREEN or P.gray
 		else
 			local installed, enabled, reason = addonState(a.name)
-			if installed then switch:Show() else switch:Hide() end
-			switch.Set(enabled)
+			b.Set(enabled and installed)
+			b.Enable(installed)
+			b:EnableMouse(installed)
 			local loaded = truthy(IsAddOnLoaded(a.name))
 			if not installed then
-				text, color = T.missing, C.gray
+				text, color = T.missing, P.gray
 			elseif loaded == enabled then
-				text, color = loaded and T.loaded or T.off, loaded and { 0.35, 0.80, 0.35 } or C.red
+				text, color = loaded and T.loaded or T.off, loaded and GREEN or RED
 			elseif enabled and reason and reason ~= "DISABLED" then
 				-- without what it needs: the client says what is missing
-				text, color = _G["ADDON_" .. reason] or reason, C.red
+				text, color = _G["ADDON_" .. reason] or reason, RED
 			else
-				text, color = (enabled and T.loaded or T.off) .. " - " .. T.afterReload, C.gold
+				text, color = (enabled and T.loaded or T.off) .. " - " .. T.afterReload, P.gold
 			end
-			if open then if loaded then open:Show() else open:Hide() end end
-			state:ClearAllPoints()
-			state:SetPoint("RIGHT", holder, "RIGHT", installed and (open and loaded and -152 or -52) or 0, 0)
+			if open then
+				if loaded then open:Show() else open:Hide() end
+				if loaded then x = -_M.GetWidth(open) - 14 end
+			end
 		end
-		if a.dll then state:SetPoint("RIGHT", holder, "RIGHT", 0, 0) end
+		state:ClearAllPoints()
+		state:SetPoint("TOPRIGHT", cell, "TOPRIGHT", x, -9)
 		state:SetText(text)
 		state:SetTextColor(color[1], color[2], color[3])
 	end
-	return holder
+	return b
 end
 
--- ------------------------------------------------------------------- Rows
+-- ------------------------------------------------------------------- One view: boxes with their controls
 
 local window, scroll, content
-local items = {}
 
 local function default(option)
 	local v = option.default
@@ -651,510 +997,382 @@ local function useDefault(option)
 	return true
 end
 
-local function explain(row, option)
-	_M.SetScript(row, "OnEnter", function(self)
-		self.over = true
-		Motion.Go(self, "hover", 1, 0.12, self.light)
-		local why = option.why and option.why()
-		if not (row.cut or why or option.note) then return end
-		GameTooltip:SetOwner(self, "ANCHOR_TOPLEFT")
-		GameTooltip:SetText(option.label, 1, 1, 1)
-		if option.tip then GameTooltip:AddLine(option.tip, 1, 0.82, 0, 1) end
-		if why then GameTooltip:AddLine(why, 1, 0.3, 0.3, 1) end
-		if option.note then GameTooltip:AddLine(option.note, 1, 0.3, 0.3, 1) end
-		GameTooltip:Show()
-	end)
-	_M.SetScript(row, "OnLeave", function(self)
-		self.over = nil
-		Motion.Go(self, "hover", 0, 0.2, self.light)
-		GameTooltip:Hide()
-	end)
-end
-
--- width: of the column of rows
-local function buildRow(option, parent, width)
-	local row = CreateFrame("Frame", nil, parent)
-	option.row = row
-	if option.kind == "section" then
-		option.height = 38
-		row:SetHeight(option.height)
-		local text = K.Text(row, 11, C.gold)
-		text:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", N.label, 9)
-		text:SetText(K.Upper(option.text))
-		local rule = K.Texture(row, "ARTWORK", nil, C.line)
-		rule:SetHeight(1)
-		rule:SetPoint("LEFT", text, "RIGHT", 10, 0)
-		rule:SetPoint("RIGHT", row, "RIGHT", -N.label, 0)
-		return
-	end
-	if option.kind == "note" then
-		local text, lines = K.Wrap(option.text, 12, width - 56, 8)
-		option.height = lines * 15 + 26
-		row:SetHeight(option.height)
-		local card = K.Panel(CreateFrame("Frame", nil, row), { 0.11, 0.095, 0.05 }, C.bronze)
-		card:SetPoint("TOPLEFT", row, "TOPLEFT", 10, -4)
-		card:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -10, 2)
-		local label = K.Text(card, 12, C.white)
-		label:SetPoint("TOPLEFT", card, "TOPLEFT", 14, -9)
-		label:SetWidth(width - 56)
-		label:SetJustifyV("TOP")
-		label:SetText(text)
-		return
-	end
-
-	row:EnableMouse(true)
-	local control = BUILD[option.kind](row, option)
-	-- room for the arrow that puts the default back
-	local room = width - N.label * 2 - _M.GetWidth(control) - (option.get and 30 or 14)
-	local tip, lines, cut = "", 0, false
-	if option.tip and option.tip ~= "" then tip, lines, cut = K.Wrap(option.tip, N.text, room, N.lines) end
-	row.cut = cut
-	local name, nameLines = K.Wrap(option.label or "", N.name, room, 2)
-	option.height = 20 + nameLines * 15 + (lines > 0 and lines * N.line + 3 or 0)
-	row:SetHeight(option.height)
-	row.back = K.Texture(row, "BACKGROUND", nil, C.white, 0)
-	row.back:SetPoint("TOPLEFT", row, "TOPLEFT", 1, 0)
-	row.back:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -1, 0)
-	row.light = function(r, p) r.back:SetVertexColor(1, 1, 1, 0.035 * p) end
-	row.flash = K.Texture(row, "BORDER", nil, C.gold, 1)
-	row.flash:SetAllPoints(row.back)
-	row.flash:SetAlpha(0)
-	local rule = K.Texture(row, "BORDER", nil, { 1, 1, 1 }, 0.05)
-	rule:SetHeight(1)
-	rule:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", N.label, 0)
-	rule:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -N.label, 0)
-	-- waits for the reload
-	row.late = K.Texture(row, "ARTWORK", nil, C.gold)
-	row.late:SetWidth(3)
-	row.late:SetPoint("TOPLEFT", row, "TOPLEFT", 1, -3)
-	row.late:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 1, 3)
-	row.late:Hide()
-	row.name = K.Text(row, N.name, C.white)
-	row.name:SetPoint("TOPLEFT", row, "TOPLEFT", N.label, -10)
-	row.name:SetWidth(room)
-	row.name:SetJustifyV("TOP")
-	row.name:SetText(name)
-	if lines > 0 then
-		local text = K.Text(row, N.text, C.gray)
-		text:SetPoint("TOPLEFT", row, "TOPLEFT", N.label, -11 - nameLines * 15 - 1)
-		text:SetWidth(room)
-		text:SetJustifyV("TOP")
-		text:SetText(tip)
-	end
-	control:SetPoint("RIGHT", row, "RIGHT", -N.label, 0)
-	explain(row, option)
-	if option.get and option.default ~= nil then
-		local b = K.Icon(row, "reset", 14, function()
-			PlaySound("igMainMenuOptionCheckBoxOff")
-			if useDefault(option) then changed(option) end
-		end)
-		b:SetPoint("RIGHT", control, "LEFT", -4, 0)
-		b:SetAlpha(0)
-		option.back = b
+local function buildView(view)
+	view.frame = CreateFrame("Frame", nil, content)
+	local box
+	for _, option in ipairs(view.options) do
+		if option.kind == "section" then
+			box = P.Box(view.frame, option.text)
+			option.box = box
+		else
+			local cell = CreateFrame("Frame", nil, box or view.frame)
+			option.row = cell
+			option.control = BUILD[option.kind](cell, option)
+			-- found by the search
+			local glow = P.Art(cell, "options_list_hover", "BACKGROUND", true)
+			glow:SetPoint("TOPLEFT", cell, "TOPLEFT", -6, 0)
+			glow:SetPoint("BOTTOMRIGHT", cell, "BOTTOMRIGHT", 6, 0)
+			glow:Hide()
+			option.glow = glow
+		end
 	end
 end
 
-local function pageWidth(page)
-	return N.width - N.list - N.edge * 3 - (ForeverUI.Preview.Has(page.id) and ForeverUI.Preview.width + 18 + 12 or 0) - 12
-end
-
-local function buildPage(page)
-	page.frame = CreateFrame("Frame", nil, content)
-	page.options = {}
-	if page.build then page.build(page.options) end
-	S.Fill(page.id, page.options)
-	-- a heading with nothing under it
-	for i = _len(page.options), 1, -1 do
-		local next = page.options[i + 1]
-		if page.options[i].kind == "section" and (not next or next.kind == "section") then table.remove(page.options, i) end
+-- Puts the controls in their boxes, as many beside each other as fit, and the boxes under each other
+local INSIDE = 12
+local function arrange(view, width)
+	local y, box, x, top, line = 0, nil, 0, 0, 0
+	local room = width - INSIDE * 2
+	local function close()
+		if box then
+			local h = top + line + 10
+			box:SetHeight(h)
+			y = y + h + 12
+		end
 	end
-	for _, option in ipairs(page.options) do buildRow(option, page.frame, pageWidth(page)) end
-end
-
--- Puts a page's rows one under another: the search moves them to its own page and back
-local function arrange(page)
-	local y = 0
-	for _, option in ipairs(page.options) do
-		local row = option.row
-		if row:GetParent() ~= page.frame then row:SetParent(page.frame) end
-		row:ClearAllPoints()
-		row:SetPoint("TOPLEFT", page.frame, "TOPLEFT", 0, -y)
-		row:SetPoint("TOPRIGHT", page.frame, "TOPRIGHT", 0, -y)
-		row:Show()
-		y = y + option.height
+	for _, option in ipairs(view.options) do
+		if option.kind == "section" then
+			close()
+			box, x, top, line = option.box, 0, 28, 0
+			box:ClearAllPoints()
+			box:SetPoint("TOPLEFT", view.frame, "TOPLEFT", 0, -y)
+			box:SetWidth(width)
+		else
+			local cell, w, h = option.row, nil, nil
+			if option.wide then
+				w, h = room, option.fit(room)
+			else
+				w, h = _M.GetWidth(option.control), option.kind == "button" and 32 or _M.GetHeight(option.control) + 4
+			end
+			if x > 0 and (option.wide or x + w > room) then
+				x, top, line = 0, top + line, 0
+			end
+			cell:SetWidth(w)
+			cell:SetHeight(h)
+			if option.wide then option.control:SetHeight(h) end
+			cell:ClearAllPoints()
+			cell:SetPoint("TOPLEFT", box, "TOPLEFT", INSIDE + x, -top)
+			option.top = y + top
+			line = math.max(line, h)
+			x = option.wide and room + 1 or x + w + (option.kind == "button" and 10 or 2)
+		end
 	end
-	page.height = math.max(1, y + 8)
-	page.frame:SetHeight(page.height)
+	close()
+	view.height = math.max(1, y)
+	view.frame:SetWidth(width)
+	view.frame:SetHeight(view.height)
 end
 
--- The bar at the bottom comes up while something waits for a reload
+-- ------------------------------------------------------------------- Footer and refresh
+
 local function footer()
 	local count = S.There() and S.Pending() or 0
 	local f = window.footer
-	if count > 0 then f.text:SetText(count == 1 and T.pendingOne or string.format(T.pendingMany, count)) end
-	if (count > 0) == (f.up or false) then return end
-	f.up = count > 0
-	if f.up then f:Show() end
-	Motion.Go(f, "up", f.up and 1 or 0, 0.22, function(x, p)
-		x:SetAlpha(p)
-		x:ClearAllPoints()
-		x:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", -N.edge, 8 - 26 * (1 - p))
-	end, function(x) if not x.up then x:Hide() end end)
+	if count > 0 then
+		f.text:SetText(count == 1 and T.pendingOne or string.format(T.pendingMany, count))
+		f:Show()
+		window.hint:Hide()
+	else
+		f:Hide()
+		window.hint:Show()
+	end
 end
 
 function O.Refresh()
-	local page = O.page
-	if not (page and page.options and window:IsShown()) then return end
-	for _, option in ipairs(page.options) do
+	local view = O.view
+	if not (view and view.frame and window:IsShown()) then return end
+	for _, option in ipairs(view.options) do
 		if option.show then option.show() end
-		local on = not option.usable or option.usable()
-		if option.usable and option.enable then
-			Motion.Fade(option.row, on and 1 or 0.4, 0.15)
-			option.enable(on)
-		end
-		if option.back then
-			local away = on and differs(option)
-			Motion.Fade(option.back, away and 1 or 0, 0.15)
-			option.back:EnableMouse(away and true or false)
-		end
-		if option.late then
-			if option.late() then option.row.late:Show() else option.row.late:Hide() end
-		end
+		if option.usable and option.enable then option.enable(option.usable() and true or false) end
+		if option.late and option.mark then option.mark(option.late() and true or false) end
 	end
 	footer()
-	ForeverUI.Preview.Refresh()
 end
 
 -- ------------------------------------------------------------------- Going from page to page
 
-local FOUND = { id = "found", icon = "INV_Misc_Spyglass_03", heads = {} }
+local FOUND = { id = "found", count = 0, rows = {}, heads = {} }
+local tabs = {}
 
-local function paintList()
-	for _, b in ipairs(items) do
-		local here = O.page == b.page
-		Motion.Go(b, "here", here and 1 or 0, 0.18, b.paint)
-		if here then
-			window.mark:Show()
-			-- glides to its new place
-			Motion.Go(window.mark, "at", b.y, window:IsShown() and 0.22 or 0, function(m, y)
-				m:SetPoint("TOPLEFT", window, "TOPLEFT", N.edge, y)
-			end)
-		end
-	end
-	if O.page == FOUND then window.mark:Hide() end
+local function contentWidth()
+	return _M.GetWidth(window) - 2 * P.margin.side - 198 - 44
 end
 
-local function open(page)
-	K.CloseList()
-	local from = O.page
-	if from and from ~= page and from.frame then from.frame:Hide() end
-	if not page.frame then buildPage(page) end
-	arrange(page)
-	O.page = page
-	local width = pageWidth(page)
-	window.pane:SetWidth(width + 12)
-	scroll:SetWidth(width)
-	content:SetWidth(width)
-	page.frame:SetWidth(width)
-	page.frame:Show()
-	content:SetHeight(page.height)
-	_M.SetTexture(window.icon, ICON .. page.icon)
-	if page == FOUND then
-		window.heading:SetText(_G["SEARCH"])
-		window.about:SetText(page.count > 0 and string.format(T.found, page.count) or T.foundNone)
-	else
-		window.heading:SetText(T[page.id])
-		window.about:SetText(T.about[page.id] or "")
+-- the tabs over a page that has some; where the page itself begins under the title
+local function showTabs(page)
+	for _, b in ipairs(tabs) do b:Hide() end
+	local x = 0
+	for i, view in ipairs(page.tabs or {}) do local view = view; local view = view
+		if not view.button then
+			view.button = P.Tab(window.body, view.name, function() O.Show(view) end)
+			tabs[_len(tabs) + 1] = view.button
+		end
+		view.button:ClearAllPoints()
+		view.button:SetPoint("TOPLEFT", window.body, "TOPLEFT", 8 + x, -58)
+		view.button:SetFrameLevel(window.body:GetFrameLevel() + 3)
+		view.button.Select(page.view == view)
+		view.button:Show()
+		x = x + _M.GetWidth(view.button) + 2
 	end
+	if page.tabs then window.line:Show() else window.line:Hide() end
+	scroll:ClearAllPoints()
+	scroll:SetPoint("TOPLEFT", window.body, "TOPLEFT", 6, page.tabs and -92 or -58)
+	scroll:SetPoint("BOTTOMRIGHT", window.body, "BOTTOMRIGHT", -24, 8)
+end
+
+-- the height of the window inside, by its anchors: 1.12 knows the size of a scroll frame a frame later
+local function fitScroll(view, tabbed)
+	scroll:SetHeight(_M.GetHeight(window) - P.margin.top - P.margin.bottom - (tabbed and 92 or 58) - 8)
+	scroll.Fit(view.height)
+end
+
+function O.Show(view, at)
+	P.Shut()
+	local page = view.page
+	if O.view and O.view.frame and O.view ~= view then O.view.frame:Hide() end
+	if not view.frame then buildView(view) end
+	O.page, O.view, page.view = page, view, view
+	showTabs(page)
+	local width = contentWidth()
+	content:SetWidth(width)
+	arrange(view, width)
+	view.frame:ClearAllPoints()
+	view.frame:SetPoint("TOPLEFT", content, "TOPLEFT", 0, 0)
+	view.frame:Show()
+	window.heading:SetText(page.name)
 	local resets
-	for _, option in ipairs(page.options) do
+	for _, option in ipairs(view.options) do
 		if option.default ~= nil then resets = true end
 	end
-	if resets and page ~= FOUND then window.defaults:Show() else window.defaults:Hide() end
-	paintList()
-	scroll.To(0)
-	scroll.Fit(page.height)
-	ForeverUI.Preview.Show(page.id)
-	O.Refresh()
-	if from ~= page then
-		-- comes in from the side the list moved to
-		local way = from and (from.place or 0) > (page.place or 99) and -12 or 12
-		Motion.Tween(page.frame, "alpha", 0, 1, 0.18, function(f, v) f:SetAlpha(v) end)
-		Motion.Tween(page.frame, "slide", way, 0, 0.22, function(f, v)
-			f:ClearAllPoints()
-			f:SetPoint("TOPLEFT", content, "TOPLEFT", 0, v)
-		end)
-		Motion.Tween(window.heading, "alpha", 0, 1, 0.25, function(f, v)
-			f:SetAlpha(v)
-			window.about:SetAlpha(v)
-			window.icon:SetAlpha(v)
-		end)
+	if resets then window.defaults:Show() else window.defaults:Hide() end
+	for _, group in ipairs(GROUPS) do
+		for _, p in ipairs(group[2]) do p.row.Select(p == page) end
 	end
+	fitScroll(view, page.tabs)
+	scroll.To(at or 0)
+	O.Refresh()
 end
 
 function O.Select(id)
+	id = FORMER[id] or id
 	for _, page in ipairs(PAGES) do
-		if page.id == id and page ~= O.page then open(page) end
+		if page.id == id and page ~= O.page then O.Show(page.view) end
 	end
 end
 
--- The rows whose name or explanation holds the text, under the names of their pages
+-- ------------------------------------------------------------------- Search
+-- A list of what holds the text; a click goes there
+
+local function result(i)
+	local b = FOUND.rows[i]
+	if b then return b end
+	b = CreateFrame("Button", nil, FOUND.frame)
+	b:SetHeight(36)
+	local back = P.Art(b, "options_list_hover", "BACKGROUND", true)
+	back:SetAllPoints(b)
+	back:Hide()
+	b.label = K.Text(b, 12, P.gold)
+	b.label:SetPoint("TOPLEFT", b, "TOPLEFT", 10, -5)
+	b.path = K.Text(b, 11, P.off, "RIGHT")
+	b.path:SetPoint("TOPRIGHT", b, "TOPRIGHT", -10, -6)
+	b.desc = K.Text(b, 11, P.gray)
+	b.desc:SetPoint("TOPLEFT", b, "TOPLEFT", 10, -20)
+	_M.SetScript(b, "OnEnter", function() back:Show() end)
+	_M.SetScript(b, "OnLeave", function() back:Hide() end)
+	_M.SetScript(b, "OnHide", function() back:Hide() end)
+	_M.SetScript(b, "OnClick", function()
+		PlaySound("igMainMenuOptionCheckBoxOn")
+		O.Go(b.view, b.option)
+	end)
+	FOUND.rows[i] = b
+	return b
+end
+
+function O.Go(view, option)
+	O.quiet = true
+	window.search:SetText("")
+	window.search:ClearFocus()
+	O.quiet = nil
+	O.Show(view)
+	scroll.To(math.max(0, option.top - 40))
+	option.glow:Show()
+	Motion.Tween(option.glow, "alpha", 1, 0, 2.2, function(t, v) t:SetAlpha(v) end, function(t) t:Hide() end)
+end
+
+local function lower(text) return string.lower(text or "") end
+
 function O.Search(text)
-	text = string.lower(string.gsub(text or "", "^%s*(.-)%s*$", "%1"))
+	if O.quiet then return end
+	text = lower(string.gsub(text or "", "^%s*(.-)%s*$", "%1"))
 	if string.len(text) < 2 then
-		if O.page == FOUND then open(O.before or PAGES[1]) end
+		if O.page == FOUND then O.Show(O.before or VIEWS[1]) end
 		return
 	end
-	if O.page ~= FOUND then O.before = O.page end
-	if not FOUND.frame then buildPage(FOUND) end
-	for _, option in ipairs(FOUND.options) do option.row:Hide() end
-	FOUND.options, FOUND.count = {}, 0
-	for _, page in ipairs(PAGES) do
-		if not page.frame then
-			buildPage(page)
-			page.frame:Hide()
-		end
-		local first = true
-		for _, option in ipairs(page.options) do
-			local words = string.lower((option.label or "") .. " " .. (option.tip or ""))
-			if option.kind ~= "note" and option.kind ~= "section" and string.find(words, text, 1, true) then
-				if first then
-					first = false
-					local head = FOUND.heads[page.id]
-					if not head then
-						head = { kind = "section", text = T[page.id] }
-						buildRow(head, FOUND.frame, 100)
-						FOUND.heads[page.id] = head
-					end
-					FOUND.options[_len(FOUND.options) + 1] = head
-				end
-				FOUND.options[_len(FOUND.options) + 1] = option
-				FOUND.count = FOUND.count + 1
+	if O.page ~= FOUND then O.before = O.view end
+	P.Shut()
+	if not FOUND.frame then FOUND.frame, FOUND.view, FOUND.page, FOUND.options = CreateFrame("Frame", nil, content), FOUND, FOUND, {} end
+	local width, y, n = contentWidth(), 0, 0
+	for _, view in ipairs(VIEWS) do
+		for _, option in ipairs(view.options) do
+			if option.label and option.kind ~= "section" and string.find(lower(option.label .. " " .. (option.tip or "") .. " " .. (option.heading or "")
+				.. " " .. view.page.name), text, 1, true) then
+				n = n + 1
+				local b = result(n)
+				b.view, b.option = view, option
+				b.label:SetText(option.label)
+				b.path:SetText(view.page.name .. (view.page.tabs and " / " .. view.name or "") .. (option.heading and " / " .. option.heading or ""))
+				local tip = option.tip and option.tip ~= "" and K.Wrap(option.tip, 11, width - 20, 1) or ""
+				b.desc:SetText(tip)
+				b:SetWidth(width)
+				b:SetHeight(tip ~= "" and 36 or 24)
+				b:ClearAllPoints()
+				b:SetPoint("TOPLEFT", FOUND.frame, "TOPLEFT", 0, -y)
+				b:Show()
+				y = y + _M.GetHeight(b) + 2
 			end
 		end
 	end
-	open(FOUND)
+	for i = n + 1, _len(FOUND.rows) do FOUND.rows[i]:Hide() end
+	FOUND.count, FOUND.height = n, math.max(1, y)
+	if O.view and O.view ~= FOUND and O.view.frame then O.view.frame:Hide() end
+	O.page, O.view = FOUND, FOUND
+	showTabs(FOUND)
+	content:SetWidth(width)
+	FOUND.frame:SetWidth(width)
+	FOUND.frame:SetHeight(FOUND.height)
+	FOUND.frame:SetPoint("TOPLEFT", content, "TOPLEFT", 0, 0)
+	FOUND.frame:Show()
+	window.heading:SetText(n > 0 and string.format(T.found, n) or T.foundNone)
+	window.defaults:Hide()
+	for _, page in ipairs(PAGES) do page.row.Select(false) end
+	fitScroll(FOUND)
+	scroll.To(0)
 end
 
 local function useDefaults()
-	for _, option in ipairs(O.page.options) do useDefault(option) end
+	for _, option in ipairs(O.view.options) do useDefault(option) end
 	O.Refresh()
 end
 
 -- ------------------------------------------------------------------- The window
 
-local function category(page, y)
-	local b = CreateFrame("Button", nil, window)
-	K.Size(b, N.list, N.item - 2)
-	b:SetPoint("TOPLEFT", window, "TOPLEFT", N.edge, y)
-	b:SetFrameLevel(window:GetFrameLevel() + 6)
-	b.page, b.y = page, y
-	local back = K.Texture(b, "BACKGROUND", "right", C.gold, 0)
-	back:SetTexCoord(1, 0, 0, 1)
-	back:SetAllPoints(b)
-	local icon = K.Texture(b, "ARTWORK", ICON .. page.icon)
-	K.Size(icon, 18)
-	icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-	icon:SetPoint("LEFT", b, "LEFT", 10, 0)
-	local text = K.Text(b, 12, C.white)
-	text:SetPoint("LEFT", b, "LEFT", 36, 0)
-	text:SetText(T[page.id])
-	local over = 0
-	local here = 0
-	local function draw()
-		back:SetVertexColor(1, 0.82, 0, 0.10 * over * (1 - here))
-		text:SetTextColor(K.Mix({ 0.70, 0.70, 0.68 }, here > 0 and C.gold or C.white, math.max(here, over)))
-		icon:SetAlpha(0.65 + 0.35 * math.max(here, over))
-	end
-	b.paint = function(_, p) here = p draw() end
-	K.Hover(b, function(_, p) over = p draw() end)
-	_M.SetScript(b, "OnClick", function()
-		PlaySound("igMainMenuOptionCheckBoxOn")
-		window.search:SetText("")
-		window.search:ClearFocus()
-		O.Select(page.id)
-	end)
-	items[_len(items) + 1] = b
-end
+local SIZE = { 920, 700, 760, 1400, 1000 }        -- width, height, least width, most
 
-local function buildSearch(f)
-	local search = CreateFrame("EditBox", "ForeverUIOptionsSearch", f)
-	f.search = search
-	K.Size(search, 220, K.height)
-	search:SetPoint("TOPRIGHT", f, "TOPRIGHT", -N.edge - 38, -14)
-	search:SetFont(_G["STANDARD_TEXT_FONT"] or "Fonts\\FRIZQT__.TTF", 12)
-	search:SetTextColor(C.white[1], C.white[2], C.white[3])
-	search:SetAutoFocus(false)
-	search:SetMaxLetters(30)
-	search:SetTextInsets(28, 8, 0, 0)
-	K.Panel(search, C.field)
-	local lens = K.Texture(search, "ARTWORK", "search", C.gray)
-	K.Size(lens, 16)
-	lens:SetPoint("LEFT", search, "LEFT", 7, 0)
-	local hint = K.Text(search, 12, C.dim)
-	hint:SetPoint("LEFT", search, "LEFT", 28, 0)
-	hint:SetText(_G["SEARCH"])
-	local writing = false
-	local function paint()
-		if not writing and search:GetText() == "" then hint:Show() else hint:Hide() end
-		Motion.Go(search, "lit", writing and 1 or 0, 0.15, function(s, p)
-			s:SetBackdropBorderColor(K.Mix(C.line, C.gold, p * 0.7))
-			lens:SetVertexColor(K.Mix(C.gray, C.gold, p))
-		end)
-	end
-	_M.SetScript(search, "OnEditFocusGained", function() writing = true paint() end)
-	_M.SetScript(search, "OnEditFocusLost", function() writing = false paint() end)
-	_M.SetScript(search, "OnTextChanged", function(self)
-		paint()
-		if O.page then O.Search(self:GetText()) end
-	end)
-	_M.SetScript(search, "OnEnterPressed", function(self) self:ClearFocus() end)
-	_M.SetScript(search, "OnEscapePressed", function(self)
-		self:SetText("")
-		self:ClearFocus()
-	end)
-end
-
-local function buildFooter(f)
-	local bar = CreateFrame("Frame", nil, f)
-	f.footer = bar
-	bar:SetFrameLevel(f:GetFrameLevel() + 20)
-	K.Size(bar, N.width - N.list - N.edge * 3, 38)
-	K.Panel(bar, { 0.13, 0.11, 0.05, 1 }, C.bronze)
-	bar.text = K.Text(bar, 12, C.gold)
-	bar.text:SetPoint("LEFT", bar, "LEFT", 14, 0)
-	local apply = K.Button(bar, T.apply, nil, "primary", S.Apply)
-	apply:SetPoint("RIGHT", bar, "RIGHT", -8, 0)
-	local discard = K.Button(bar, T.discard, nil, "quiet", function()
-		S.Discard()
-		O.Refresh()
-	end)
-	discard:SetPoint("RIGHT", apply, "LEFT", -8, 0)
-	bar:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -N.edge, 8)
-	bar:SetAlpha(0)
-	bar:Hide()
-	Motion.Go(bar, "up", 0, 0, function() end)
-end
-
--- the page: header, rows, picture
-local function buildPane(f)
-	local x = N.edge * 2 + N.list
-	local tile = CreateFrame("Frame", nil, f)
-	K.Size(tile, 42)
-	tile:SetPoint("TOPLEFT", f, "TOPLEFT", x, -N.top - 8)
-	K.Panel(tile, C.field, C.bronze)
-	f.icon = _M.CreateTexture(tile, nil, "ARTWORK")
-	f.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-	f.icon:SetPoint("TOPLEFT", tile, "TOPLEFT", 3, -3)
-	f.icon:SetPoint("BOTTOMRIGHT", tile, "BOTTOMRIGHT", -3, 3)
-	f.heading = K.Text(f, 18, C.gold)
-	f.heading:SetPoint("TOPLEFT", tile, "TOPRIGHT", 12, -2)
-	f.about = K.Text(f, 12, C.gray)
-	f.about:SetPoint("BOTTOMLEFT", tile, "BOTTOMRIGHT", 12, 3)
-	f.defaults = K.Button(f, T.defaults, nil, "quiet", useDefaults)
-	f.defaults:SetPoint("TOPRIGHT", f, "TOPRIGHT", -N.edge, -N.top - 17)
-
-	local pane = CreateFrame("Frame", nil, f)
-	f.pane = pane
-	pane:SetPoint("TOPLEFT", f, "TOPLEFT", x, -N.top - N.head)
-	pane:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", x, N.bottom + 10)
-	K.Panel(pane)
-	scroll = K.Scroll(pane, "ForeverUIOptionsScroll")
-	scroll:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, -4)
-	scroll:SetPoint("BOTTOMLEFT", pane, "BOTTOMLEFT", 0, 4)
-	content = scroll.child
-	local preview = ForeverUI.Preview.Build(f)
-	preview:SetPoint("TOPRIGHT", f, "TOPRIGHT", -N.edge, -N.top - N.head)
+local function resized()
+	db().optionsSize = { math.floor(_M.GetWidth(window) + 0.5), math.floor(_M.GetHeight(window) + 0.5) }
+	local at = scroll.At()
+	if O.page == FOUND then O.Search(window.search:GetText()) elseif O.view then O.Show(O.view, at) end
+	O.Fit()
 end
 
 local function build()
-	local f = CreateFrame("Frame", "ForeverUIOptions", UIParent)
+	gather()
+	local f = P.Window("ForeverUIOptions", "ForeverUI " .. (GetAddOnMetadata("ForeverUI", "Version") or ""))
 	window = f
 	O.window = f
-	K.Size(f, N.width, N.height)
-	f:SetPoint("CENTER", UIParent, "CENTER", 0, 10)
-	f:SetFrameStrata("DIALOG")
-	f:SetToplevel(true)
-	f:EnableMouse(true)
-	f:EnableMouseWheel(true)
-	_M.SetScript(f, "OnMouseWheel", function() end)
-	f:SetMovable(true)
-	_M.SetClampedToScreen(f, true)
-	f:RegisterForDrag("LeftButton")
-	_M.SetScript(f, "OnDragStart", f.StartMoving)
-	_M.SetScript(f, "OnDragStop", f.StopMovingOrSizing)
-	f:Hide()
-	K.Panel(f, C.window, C.bronze)
-
-	-- the top: what this is, the search, close
-	local band = K.Texture(f, "BORDER", "up", C.gold, 0.07)
-	band:SetTexCoord(0, 1, 1, 0)
-	band:SetHeight(N.top - 1)
-	band:SetPoint("TOPLEFT", f, "TOPLEFT", 1, -1)
-	band:SetPoint("TOPRIGHT", f, "TOPRIGHT", -1, -1)
-	local rule = K.Texture(f, "ARTWORK", nil, C.bronze)
-	rule:SetHeight(1)
-	rule:SetPoint("TOPLEFT", f, "TOPLEFT", 1, -N.top)
-	rule:SetPoint("TOPRIGHT", f, "TOPRIGHT", -1, -N.top)
-	local title = K.Text(f, 20, C.gold)
-	title:SetPoint("LEFT", f, "TOPLEFT", N.edge, -N.top / 2)
-	title:SetText("Forever|cfff2f2eeUI|r")
-	local version = K.Text(f, 11, C.dim)
-	version:SetPoint("BOTTOMLEFT", title, "BOTTOMRIGHT", 10, 2)
-	version:SetText(GetAddOnMetadata("ForeverUI", "Version") or "")
-	local close = K.Icon(f, "close", 18, function() O.Close() end, C.red)
-	close:SetPoint("TOPRIGHT", f, "TOPRIGHT", -N.edge + 4, -13)
-	buildSearch(f)
-
-	local hint = K.Text(f, 11, C.dim)
-	hint:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", N.edge * 2 + N.list, 18)
-	hint:SetText(_G["ForeverUI_OtherTweaks"] and "" or T.moveHint)
+	f:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+	_M.SetScript(f.close, "OnClick", function() O.Close() end)
 
 	-- the list
-	f.mark = CreateFrame("Frame", nil, f)
-	K.Size(f.mark, N.list, N.item - 2)
-	f.mark:SetPoint("TOPLEFT", f, "TOPLEFT", N.edge, -N.top - 30)
-	K.Panel(f.mark, C.tint, C.bronze)
-	local bar = K.Texture(f.mark, "ARTWORK", nil, C.gold)
-	bar:SetWidth(3)
-	bar:SetPoint("TOPLEFT", f.mark, "TOPLEFT", 1, -1)
-	bar:SetPoint("BOTTOMLEFT", f.mark, "BOTTOMLEFT", 1, 1)
-	local shown, y, group = {}, -N.top - 6, nil
-	for _, page in ipairs(PAGES) do
-		if page.group then group = page.group end
-		if page.build or (page.id == "mods" and S.HasMods()) or (page.id ~= "mods" and S.There()) then
-			if group then
-				local head = K.Text(f, 10, C.dim)
-				head:SetPoint("BOTTOMLEFT", f, "TOPLEFT", N.edge + 4, y - N.group + 6)
-				head:SetText(K.Upper(T[group]))
-				y = y - N.group
-				group = nil
-			end
-			category(page, y)
-			y = y - N.item
-			shown[_len(shown) + 1] = page
-			page.place = _len(shown)
+	local list = CreateFrame("Frame", nil, f.inset)
+	list:SetWidth(197)
+	list:SetPoint("TOPLEFT", f.inset, "TOPLEFT", 1, -2)
+	list:SetPoint("BOTTOMLEFT", f.inset, "BOTTOMLEFT", 1, 2)
+	local y = 0
+	for i, group in ipairs(GROUPS) do
+		local banner = P.Banner(list, i - math.floor((i - 1) / 3) * 3, group[1])
+		banner:SetPoint("TOPLEFT", list, "TOPLEFT", 0, -y)
+		y = y + 32
+		for _, page in ipairs(group[2]) do local page = page; local page = page
+			page.row = P.Row(list, page.name, function()
+				O.quiet = true
+				f.search:SetText("")
+				f.search:ClearFocus()
+				O.quiet = nil
+				if O.page ~= page then O.Show(page.view) end
+			end)
+			page.row:SetPoint("TOPLEFT", list, "TOPLEFT", 7, -y)
+			y = y + 20
 		end
+		y = y + 5
 	end
-	PAGES = shown
+	-- the list has no scroll bar of its own
+	local least = y + P.margin.top + P.margin.bottom
+	f:SetMinResize(SIZE[3], least)
+	f:SetMaxResize(SIZE[4], SIZE[5])
+	local saved = db().optionsSize or SIZE
+	f:SetWidth(math.max(SIZE[3], math.min(SIZE[4], saved[1])))
+	f:SetHeight(math.max(least, math.min(SIZE[5], saved[2])))
 
-	buildPane(f)
-	buildFooter(f)
-	S.changed = nil
+	-- the page
+	local body = CreateFrame("Frame", nil, f.inset)
+	f.body = body
+	body:SetPoint("TOPLEFT", list, "TOPRIGHT", 6, 0)
+	body:SetPoint("BOTTOMRIGHT", f.inset, "BOTTOMRIGHT", -4, 2)
+	f.heading = K.Text(body, 20, P.white)
+	f.heading:SetPoint("TOPLEFT", body, "TOPLEFT", 9, -18)
+	local rule = P.Divider(body)
+	rule:SetPoint("TOPLEFT", body, "TOPLEFT", 0, -50)
+	rule:SetPoint("TOPRIGHT", body, "TOPRIGHT", 0, -50)
+	f.line = P.Divider(body)
+	f.line:SetPoint("TOPLEFT", body, "TOPLEFT", 6, -84)
+	f.line:SetPoint("TOPRIGHT", body, "TOPRIGHT", -24, -84)
+	f.defaults = P.Button(body, D["Defaults"], useDefaults, 96)
+	f.defaults:SetPoint("TOPRIGHT", body, "TOPRIGHT", -8, -16)
+	scroll = P.Scroll(body, "ForeverUIOptionsScroll")
+	content = scroll.child
+	f.scroll = scroll
+
+	f.search = P.Search("ForeverUIOptionsSearch", f, 350, D["Search settings..."], function(text)
+		if O.page then O.Search(text) end
+	end)
+	f.search:SetPoint("BOTTOMRIGHT", f.inset, "TOPRIGHT", 0, 9)
+	f.search:SetFrameLevel(f:GetFrameLevel() + 5)
+
+	-- the footer
+	local shut = P.Button(f, _G["CLOSE"], function() O.Close() end, 96)
+	shut:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -20, 14)
+	local left
+	if not _G["ForeverUI_OtherTweaks"] then
+		left = P.Button(f, D["Editor Mode"], edit, 110)
+		left:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 20, 14)
+	end
+	local keys = P.Button(f, D["KeyBind Mode"], bind, 110)
+	if left then keys:SetPoint("LEFT", left, "RIGHT", 6, 0) else keys:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 20, 14) end
+	f.hint = K.Text(f, 10, P.off)
+	f.hint:SetPoint("LEFT", keys, "RIGHT", 14, 0)
+	f.hint:SetText(_G["ForeverUI_OtherTweaks"] and "" or T.moveHint)
+	local wait = CreateFrame("Frame", nil, f)
+	f.footer = wait
+	wait:SetPoint("LEFT", keys, "RIGHT", 14, 0)
+	wait:SetPoint("RIGHT", shut, "LEFT", -14, 0)
+	wait:SetHeight(22)
+	local apply = P.Button(wait, T.apply, S.Apply, 120)
+	apply:SetPoint("RIGHT", wait, "RIGHT", 0, 0)
+	local discard = P.Button(wait, T.discard, function()
+		S.Discard()
+		O.Refresh()
+	end, 90)
+	discard:SetPoint("RIGHT", apply, "LEFT", -6, 0)
+	wait.text = K.Text(wait, 11, { 1, 0.6, 0.1 })
+	wait.text:SetPoint("LEFT", wait, "LEFT", 0, 0)
+	wait.text:SetPoint("RIGHT", discard, "LEFT", -8, 0)
+	wait.text:SetHeight(24)
+	wait:Hide()
+	P.Grip(f, resized)
 
 	table.insert(UISpecialFrames, "ForeverUIOptions")
 	_M.SetScript(f, "OnShow", function()
 		PlaySound("igMainMenuOpen")
-		if O.page then ForeverUI.Preview.Show(O.page.id) end
 		O.Refresh()
 	end)
 	_M.SetScript(f, "OnHide", function()
 		PlaySound("igMainMenuClose")
-		K.CloseList()
-		ForeverUI.Preview.Stop()
+		P.Shut()
+		f:StopMovingOrSizing()
 		if S.There() and S.Pending() > 0 then StaticPopup_Show("FOREVERUI_OPTIONS_APPLY") elseif S.staged then S.Discard() end
 	end)
-	open(PAGES[1])
+	O.Show(VIEWS[1])
 end
 
 -- closed with changes that were not applied
@@ -1172,10 +1390,29 @@ StaticPopupDialogs["FOREVERUI_OPTIONS_RESET"] = {
 	end,
 }
 
+-- Everything as after the first installation, but for the saved layouts and what is only known
+-- about the player's characters
+local KEEP = { layouts = true, owners = true, characters = true, items = true, gold = true }
+function O.Wipe()
+	local config = _G["ShaguTweaks_config"] or {}
+	for key in pairs(config) do config[key] = nil end
+	for key, value in pairs(ForeverUIDB) do
+		if not KEEP[key] then ForeverUIDB[key] = nil end
+	end
+	S.staged = nil
+	ReloadUI()
+end
+
+StaticPopupDialogs["FOREVERUI_OPTIONS_WIPE"] = {
+	text = D["Set all options of ForeverUI back to their defaults? Saved layouts are kept. The interface reloads."],
+	button1 = YES, button2 = NO, timeout = 0, whileDead = 1, hideOnEscape = 1, OnAccept = function() O.Wipe() end,
+}
+
 -- on a very big interface the window itself stays smaller: the way back must be on screen
 function O.Fit()
 	if not window then return end
-	window:SetScale(math.min(1, _M.GetHeight(UIParent) / (_M.GetHeight(window) + 24), _M.GetWidth(UIParent) / (_M.GetWidth(window) + 24)))
+	window:SetScale(math.min((db().optionsScale or 100) / 100, _M.GetHeight(UIParent) / (_M.GetHeight(window) + 16),
+		_M.GetWidth(UIParent) / (_M.GetWidth(window) + 16)))
 end
 
 function O.Open(id)
@@ -1211,12 +1448,13 @@ if GameMenuFrame then
 end
 S.Adopt()
 
--- what was chosen before, once the saved settings are there
+-- what was chosen before, once the client has made its frames
 local watcher = CreateFrame("Frame")
 _M.RegisterEvent(watcher, "PLAYER_ENTERING_WORLD")
 _M.SetScript(watcher, "OnEvent", function()
+	if db().hideHotkeys then O.ApplyKeys() end
 	if S.There() then return end
-	if db().hideMacroNames or db().hideHotkeys then O.ApplyBars() end
+	if db().hideMacroNames then O.ApplyBars() end
 	if db().rangeColor then O.ApplyRange() end
 end)
 end)

@@ -289,7 +289,8 @@ local function plates()
 			d = {}
 			plate.foreverPlate = d
 			local function around(level, file, blend)
-				local t = plate:CreateTexture(nil, level)
+				-- on the bar itself: what lies on the plate is drawn over the bar's fill
+				local t = bar:CreateTexture(nil, level)
 				t:SetTexture(SKIN .. file)
 				t:SetPoint("TOPLEFT", bar, "TOPLEFT", -4, 4)
 				t:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", 4, -4)
@@ -298,7 +299,7 @@ local function plates()
 			end
 			d.back = around("BACKGROUND", "plate-back")
 			d.back:SetVertexColor(1, 0.84, 0.6)
-			d.rim = around("ARTWORK", "plate-rim", "ADD")
+			d.rim = around("OVERLAY", "plate-rim", "ADD")
 			d.rim:Hide()
 			local fill = bar:GetStatusBarTexture()
 			d.fill = fill and fill.GetTexture and fill:GetTexture() or "Interface\\TargetingFrame\\UI-TargetingFrame-BarFill"

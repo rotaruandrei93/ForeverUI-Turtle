@@ -110,13 +110,32 @@ function M.Place()
 		face:SetPoint("CENTER", CharacterMicroButton, "TOP", -1, -34.2)
 	end
 	connection()
+	M.Look()
+end
+
+-- without colors; without the line
+function M.Look()
+	local db = ForeverUIDB or {}
+	for _, b in ipairs(ORDER) do
+		for _, get in ipairs({ "GetNormalTexture", "GetPushedTexture" }) do
+			local t = b and b[get] and b[get](b)
+			if t and t.SetDesaturated then t:SetDesaturated(db.grayMenu and 1 or nil) end
+		end
+	end
+	if face and face.SetDesaturated then face:SetDesaturated(db.grayMenu and 1 or nil) end
+	if line then
+		if db.noLatency then line:Hide() else line:Show() end
+	end
 end
 M.Place()
 
 for _, name in ipairs({ "MainMenuBar_UpdateKeyRing", "UpdateTalentButton" }) do
 	if _G[name] then hooksecurefunc(name, function() M.Place() end) end
 end
-hooksecurefunc("UpdateMicroButtons", function() M.States() end)
+hooksecurefunc("UpdateMicroButtons", function()
+	M.States()
+	if ForeverUIDB and ForeverUIDB.grayMenu then M.Look() end
+end)
 local watcher = CreateFrame("Frame")
 watcher:RegisterEvent("PLAYER_ENTERING_WORLD")
 watcher:SetScript("OnEvent", function() M.Place() end)

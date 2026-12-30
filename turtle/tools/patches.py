@@ -27,7 +27,7 @@ GuildFrame.lua GuildRoster.lua GuildInfo.lua GameMenu.lua Bindings.lua Macros.lu
 DressUp.lua Inspect.lua Merchant.lua Trade.lua Mail.lua Bank.lua AuctionHouse.lua NpcDialog.lua Trainer.lua Taxi.lua Stable.lua
 PvPScoreboard.lua Dialogs.lua TradeSkill.lua ProfessionsBook.lua Loot.lua OptionsTexts.lua ExtrasTexts.lua Tweaks.lua Kit.lua Effects.lua
 Extras.lua MinimapExtras.lua UnitExtras.lua Compact.lua Modern.lua Casting.lua KeyBind.lua AddOnList.lua BagExtras.lua Services.lua Fading.lua Layouts.lua MicroMenu.lua
-Preview.lua Options.lua NewItems.lua Dragons.lua""".split()
+PanelTexts.lua Panel.lua Options.lua NewItems.lua Dragons.lua""".split()
 
 # too many upvalues for Lua 5.0
 INLINE = {"PvPTab.lua"}

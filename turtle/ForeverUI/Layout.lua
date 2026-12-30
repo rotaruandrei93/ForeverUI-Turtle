@@ -218,7 +218,7 @@ SlashCmdList["FOREVERUI"] = function(message)
 	if command == "" or command == "settings" or command == "options" or command == "config" then
 		ForeverUI.Options.Toggle()
 	elseif command == "move" or command == "edit" then
-		ForeverUI.Options.Open("layout")
+		ForeverUI.Mover.Hold(not ForeverUI.Mover.held)
 	elseif command == "reset" then
 		local list = ForeverUI_Movables
 		if argument == "" then

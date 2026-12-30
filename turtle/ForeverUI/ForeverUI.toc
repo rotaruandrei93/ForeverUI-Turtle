@@ -219,7 +219,8 @@ Services.lua
 Fading.lua
 Layouts.lua
 MicroMenu.lua
-Preview.lua
+PanelTexts.lua
+Panel.lua
 Options.lua
 NewItems.lua
 Dragons.lua

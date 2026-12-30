@@ -187,6 +187,17 @@ end
 
 W.Skin()
 
+-- Whoever gives the map another layer gives it to the tooltip on it as well (1.12 passes it on to
+-- the children): areas and marks were drawn over what it says
+do
+	local shown = _M.GetScript(WorldMapTooltip, "OnShow")
+	_M.SetScript(WorldMapTooltip, "OnShow", function(self, ...)
+		if self:GetFrameStrata() ~= "TOOLTIP" then self:SetFrameStrata("TOOLTIP") end
+		_M.Raise(self)
+		if shown then shown(self, _va(arg)) end
+	end)
+end
+
 -- The first time only: open as a window, camelot's way. The client then remembers the choice.
 local watcher = CreateFrame("Frame")
 _M.RegisterEvent(watcher, "PLAYER_LOGIN")

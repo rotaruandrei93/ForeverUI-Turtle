@@ -317,6 +317,20 @@ local function build()
 	help:SetPoint("BOTTOM", banner, "BOTTOM", 0, 9)
 	help:SetText(N.help)
 	banner:SetWidth(math.max(440, help:GetStringWidth() + 40))
+	stage.done = CreateFrame("Button", "ForeverUIMoverDone", stage, "UIPanelButtonTemplate")
+	stage.done:SetFrameLevel(stage:GetFrameLevel() + 60)
+	stage.done:SetWidth(130)
+	stage.done:SetHeight(24)
+	stage.done:SetPoint("TOP", banner, "BOTTOM", 0, -6)
+	stage.done:SetText(_G["DONE"] or "Done")
+	_M.SetScript(stage.done, "OnClick", function() V.Hold(false) end)
+	stage.done:Hide()
+	-- the Esc key puts it away as it does with windows, and that ends it
+	_M.SetScript(stage.done, "OnHide", function() if V.held then V.Hold(false) end end)
+	table.insert(UISpecialFrames, "ForeverUIMoverDone")
+	local fight = CreateFrame("Frame", nil, stage)
+	_M.RegisterEvent(fight, "PLAYER_REGEN_DISABLED")
+	_M.SetScript(fight, "OnEvent", function() if V.held then V.Hold(false) end end)
 end
 
 local function catch(veil, on)
@@ -385,6 +399,18 @@ local function stop()
 	preview(false)
 end
 
+-- On until it is told to end: from the settings, for whoever does not want to hold three keys
+function V.Hold(on)
+	if on and UnitAffectingCombat("player") then
+		UIErrorsFrame:AddMessage(ERR_NOT_IN_COMBAT, 1, 0.1, 0.1, 1)
+		return
+	end
+	V.held = on or nil
+	if on and not V.active then start() elseif not on and V.active then stop() end
+	if not stage then return end
+	if on then stage.done:Show() else stage.done:Hide() end
+end
+
 -- Everything back to its own place and size
 function V.Reset()
 	for _, id in ipairs(list.order) do
@@ -419,7 +445,7 @@ local shift = _G["IsLeftShiftKeyDown"] and function() return _G["IsLeftShiftKeyD
 local control = _G["IsLeftControlKeyDown"] and function() return _G["IsLeftControlKeyDown"]() or _G["IsRightControlKeyDown"]() end or IsControlKeyDown
 local alt = _G["IsLeftAltKeyDown"] and function() return _G["IsLeftAltKeyDown"]() or _G["IsRightAltKeyDown"]() end or IsAltKeyDown
 function V.KeysDown()
-	return shift() and control() and alt() and true or false
+	return V.held or shift() and control() and alt() and true or false
 end
 
 local driver = CreateFrame("Frame")

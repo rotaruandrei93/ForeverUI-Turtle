@@ -18,8 +18,12 @@ local COLOR = {
 }
 local FONT = "Fonts" .. string.char(92) .. "FRIZQT__.TTF"
 
+local fonts = {}
 local function font(fs, size)
-	fs:SetFont(FONT, size)
+	-- as many points bigger or smaller as chosen
+	fs.foreverSize = size
+	fonts[_len(fonts) + 1] = fs
+	fs:SetFont(FONT, size + (ForeverUIDB and ForeverUIDB.trackerFont or 0))
 	fs:SetShadowOffset(1, -1)
 	fs:SetShadowColor(0, 0, 0, 1)
 	fs:SetJustifyH("LEFT")
@@ -65,6 +69,12 @@ ForeverUI.SetAtlas(glow, "ui-questtrackerbutton-red-highlight", true)
 glow:SetAllPoints(shrink)
 glow:SetBlendMode("ADD")
 T.header, T.shrink = header, shrink
+
+function T.Look()
+	if ForeverUIDB and ForeverUIDB.noTrackerHeader then background:Hide() else background:Show() end
+	for _, fs in ipairs(fonts) do fs:SetFont(FONT, fs.foreverSize + (ForeverUIDB and ForeverUIDB.trackerFont or 0)) end
+	if T.Update then T.Update() end
+end
 
 local body = CreateFrame("Frame", nil, frame)
 body:SetWidth(G.width)

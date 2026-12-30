@@ -51,8 +51,9 @@ gossip and quest dialogs, battleground score, macros, key bindings, game menu, m
 
 ## Settings
 
-One window: categories on the left, a search box that finds an option by name, and a preview of what is being changed.
-Most options apply at once; those that need it wait for *Apply and Reload*. A small arrow puts an option back to its default.
+One window, laid out as in DragonUI: categories on the left, tabs, boxes of options, a search box, and a corner to resize it by.
+Most options apply at once; those that need a reload turn orange and wait for *Apply and Reload*. *Defaults* puts a page back.
+*Editor Mode* shows the outlines without holding keys; *Done*, Esc or a fight ends it.
 Sound and video stay in the game's own options.
 
 - All action buttons, on every bar, are 36 pixels wide and 6 apart.

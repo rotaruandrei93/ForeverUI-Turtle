@@ -252,6 +252,26 @@ local MENU = { "CharacterMicroButton", "SpellbookMicroButton", "TalentMicroButto
 	"WorldMapMicroButton", "MainMenuMicroButton", "HelpMicroButton", "ActionBarUpButton", "ActionBarDownButton", "KeyRingButton" }
 local BAGS = { "MainMenuBarBackpackButton", "CharacterBag0Slot", "CharacterBag1Slot", "CharacterBag2Slot", "CharacterBag3Slot" }
 
+-- The client draws both bars 13 high under a frame of 10 and lets the main bar cover the rest. Where
+-- that is not under them (moved, faded, at the highest level) the fill stuck out below the frame.
+local function progress()
+	local exp, rep = _G["MainMenuExpBar"], _G["ReputationWatchStatusBar"]
+	exp:SetHeight(10)
+	local narrow = exp:GetWidth() < 600
+	for i = 0, narrow and 1 or 3 do
+		local t = _G["MainMenuXPBarTexture" .. i]
+		t:ClearAllPoints()
+		if narrow and i == 1 then t:SetPoint("TOPRIGHT", exp, "TOPRIGHT", 0, 0) else t:SetPoint("TOPLEFT", exp, "TOPLEFT", 256 * i, 0) end
+	end
+	if _G["ExhaustionLevelFillBar"] then _G["ExhaustionLevelFillBar"]:SetHeight(10) end
+	if rep:GetHeight() > 10 then rep:SetHeight(10) end
+	local text = _G["ReputationWatchStatusBarText"]
+	text:SetFont(ForeverUI.Kit.FONT or "Fonts\\FRIZQT__.TTF", 11, "OUTLINE")
+	text:ClearAllPoints()
+	text:SetPoint("CENTER", rep, "CENTER", 0, 0)
+end
+hooksecurefunc("ReputationWatchBar_Update", progress)
+
 function E.bars(late)
 	local set = FILES.bars
 	-- first: the stance and pet bars are children of the main bar in the client, but not part of it
@@ -275,6 +295,7 @@ function E.bars(late)
 		ForeverUI.Unseen(_G[name])
 	end
 	if not late then return end
+	progress()
 	for _, name in ipairs(MENU) do bare(_G[name]) end
 	bare(_G["MainMenuBarPerformanceBarFrameButton"])
 	local st, saved = _G["ShaguTweaks"], _G["ShaguTweaks_config"] or {}

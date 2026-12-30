@@ -23,6 +23,18 @@ function F.Get(name) return db().fade and db().fade[name] or "always" end
 
 local function alpha(frame, v) frame:SetAlpha(v) end
 
+-- how clear a hidden and a shown bar are, how long the change takes
+F.standard = { hidden = 0, shown = 1, into = 0.1, out = 0.35 }
+function F.Value(name) return db().fading and db().fading[name] or F.standard[name] end
+function F.SetValue(name, v)
+	db().fading = db().fading or {}
+	db().fading[name] = v ~= F.standard[name] and v or nil
+	for _, bar in ipairs(F.bars) do
+		if _G[bar[1]] then _G[bar[1]].foreverOn = nil end
+	end
+	F.Update()
+end
+
 -- the module "Mouseover Right" hides its bar by itself
 local function taken(frame)
 	local hover = frame.ShaguTweaksMouseoverController
@@ -48,7 +60,8 @@ function F.Update(now)
 			local on = wanted(frame, rule)
 			if on ~= frame.foreverOn then
 				frame.foreverOn = on
-				Motion.Go(frame, "fade", on and 1 or 0, now and 0 or on and 0.12 or 0.35, alpha)
+				-- (a bar that is always there is whole)
+				Motion.Go(frame, "fade", rule == "always" and 1 or F.Value(on and "shown" or "hidden"), now and 0 or F.Value(on and "into" or "out"), alpha)
 			end
 			frame.foreverFaded = rule ~= "always" or nil
 		end

@@ -166,6 +166,7 @@ module.enable = function(self)
   local function ResizeLauncher()
     launcher:SetWidth(layout.launcherSize)
     launcher:SetHeight(layout.launcherSize)
+    if launcher.PaintPlus then launcher.PaintPlus(1, .82, 0) end
   end
   ResizeLauncher()
   local function PositionLauncher()
@@ -182,9 +183,22 @@ module.enable = function(self)
   launcher:SetFrameLevel(Minimap:GetFrameLevel() + 8)
   launcher:RegisterForClicks("LeftButtonUp", "RightButtonUp")
   launcher:SetClampedToScreen(true)
-  launcher:SetNormalFontObject(GameFontNormalSmall)
-  launcher:SetHighlightFontObject(GameFontHighlightSmall)
-  launcher:SetText("+")
+  -- drawn, not written: at some sizes of the interface the client leaves out a text this tight
+  local bars = {}
+  for index = 1, 2 do
+    local bar = launcher:CreateTexture(nil, "OVERLAY")
+    bar:SetTexture("Interface\\Buttons\\WHITE8X8")
+    bar:SetPoint("CENTER", launcher, "CENTER", 0, 0)
+    bars[index] = bar
+  end
+  local function PaintPlus(r, g, b)
+    local long = math.max(6, layout.launcherSize * 0.45)
+    bars[1]:SetWidth(long); bars[1]:SetHeight(2)
+    bars[2]:SetWidth(2); bars[2]:SetHeight(long)
+    bars[1]:SetVertexColor(r, g, b, 1); bars[2]:SetVertexColor(r, g, b, 1)
+  end
+  PaintPlus(1, .82, 0)
+  launcher.PaintPlus = PaintPlus
   Skin(launcher)
 
   local drawer = CreateFrame("Frame", "ShaguTweaksAddonButtonDrawer", launcher)
@@ -551,6 +565,7 @@ module.enable = function(self)
     end
   end)
   launcher:SetScript("OnEnter", function()
+    PaintPlus(1, 1, 1)
     GameTooltip:SetOwner(launcher, "ANCHOR_LEFT")
     GameTooltip:SetText(T["Addon Button Panel"])
     GameTooltip:AddLine(T["Right-click to release or recollect buttons."], 1, 1, 1)
@@ -558,5 +573,5 @@ module.enable = function(self)
     GameTooltip:AddLine(T["Ctrl+Shift+Alt + left-drag to move."], 1, 1, 1)
     GameTooltip:Show()
   end)
-  launcher:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  launcher:SetScript("OnLeave", function() PaintPlus(1, .82, 0); GameTooltip:Hide() end)
 end

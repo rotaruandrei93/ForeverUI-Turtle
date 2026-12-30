@@ -29,6 +29,15 @@ function E.File(style)
 	return FILES[style]
 end
 
+-- above the buttons of the three bars it touches, and what lies on them
+function E.Level()
+	local level = MainMenuBarArtFrame:GetFrameLevel()
+	for _, name in ipairs({ "ActionButton1", "BonusActionButton1", "MultiBarBottomLeftButton1", "MultiBarBottomRightButton12" }) do
+		if _G[name] then level = math.max(level, _G[name]:GetFrameLevel()) end
+	end
+	return level + 6
+end
+
 local sides = {}
 for _, side in ipairs({ "Left", "Right" }) do local side = side; local side = side
 	local client = _G["MainMenuBar" .. side .. "EndCap"]
@@ -65,9 +74,10 @@ end
 function E.Apply()
 	local file = E.File(E.Style())
 	for _, f in ipairs(sides) do
-		-- behind every bar: the client has the rows above the main one on a higher layer anyway
-		f:SetFrameStrata("LOW")
-		f:SetFrameLevel(0)
+		-- over the end of the bar and the first button above it, as in WoW Forever; the page arrows
+		-- lie on the statue (Bars.lua)
+		f:SetFrameStrata(MultiBarBottomLeftButton1:GetFrameStrata())
+		f:SetFrameLevel(E.Level())
 		f:SetWidth(SIZE * E.Scale())
 		f:SetHeight(SIZE * E.Scale())
 		f.place()

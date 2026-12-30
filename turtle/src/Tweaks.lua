@@ -180,47 +180,56 @@ local function gather(st)
 	return by
 end
 
--- Which page of the settings window has which category; the rest are pages of their own
-local PAGE = { general = { "General", "Interface" }, bars = { "Action Bar" }, units = { "Unit Frames" }, minimap = { "Minimap & World Map" },
-	chat = { "Chat & Social" }, playerAuras = { "Player Auras" }, targetAuras = { "Target Auras" }, tooltip = { "Tooltip" },
-	loot = { "Loot & Items" }, merchant = { "Merchant" }, macro = { "Macro" } }
+local taken = {}
+function S.Begin() taken = {} end
 
--- Adds the lines of a page to its list
-function S.Fill(page, list)
+-- One module by its English title: its lines go into the list
+function S.Take(list, title)
 	local st = there()
 	if not st then return end
-	local by = gather(st)
-	local names = PAGE[page]
-	if page == "mods" then
-		-- modules of other addons
-		local known = {}
-		for _, set in pairs(PAGE) do
-			for _, name in ipairs(set) do known[st.T[name]] = true end
-		end
-		names = {}
-		for name in pairs(by) do
-			if not known[name] then names[#names + 1] = name end
-		end
-		table.sort(names)
+	local mod = st.mods[st.T[title]]
+	for _, option in ipairs(not mod and st.errorOptions or {}) do
+		if option.title == st.T[title] then mod = option end
 	end
-	for _, name in ipairs(names or {}) do
-		local mods = by[page == "mods" and name or st.T[name]]
-		local section
-		if page == "mods" then list[#list + 1] = { kind = "section", text = name } end
-		for _, mod in ipairs(mods or {}) do
-			if mod.section and mod.section ~= section and not mod.clientMod then
+	if not mod or fixed(st, mod) or taken[mod] then return end
+	taken[mod] = true
+	lines(mod, list)
+end
+
+-- What nobody took of a category (of one of its parts, if named), under the headings it has
+function S.Rest(list, category, part, plain)
+	local st = there()
+	if not st then return end
+	local section
+	for _, mod in ipairs(gather(st)[st.T[category]] or {}) do
+		if not taken[mod] and not mod.clientMod and (not part or mod.section == st.T[part]) then
+			if not plain and mod.section and mod.section ~= section then
 				section = mod.section
 				list[#list + 1] = { kind = "section", text = section }
 			end
+			taken[mod] = true
 			lines(mod, list)
 		end
 	end
 end
 
-function S.HasMods()
-	local list = {}
-	S.Fill("mods", list)
-	return #list > 0
+local KNOWN = { "General", "Interface", "Action Bar", "Unit Frames", "Minimap & World Map", "Chat & Social", "Player Auras", "Target Auras",
+	"Tooltip", "Loot & Items", "Merchant", "Macro" }
+
+-- modules of other addons, each category under its name
+function S.Others(list)
+	local st = there()
+	if not st then return end
+	local known, names, by = {}, {}, gather(st)
+	for _, name in ipairs(KNOWN) do known[st.T[name]] = true end
+	for name in pairs(by) do
+		if not known[name] then names[#names + 1] = name end
+	end
+	table.sort(names)
+	for _, name in ipairs(names) do
+		list[#list + 1] = { kind = "section", text = name }
+		for _, mod in ipairs(by[name]) do lines(mod, list) end
+	end
 end
 
 -- ------------------------------------------------------------------- Its own window

@@ -13,6 +13,28 @@ B.rows = { { "ActionButton" }, { "BonusActionButton" }, { "MultiBarBottomLeftBut
 	{ "MultiBarRightButton", true }, { "MultiBarLeftButton", true }, { "PetActionButton" }, { "ShapeshiftButton" },
 	{ "ShaguTweaksExtraActionBar6Button" }, { "ShaguTweaksExtraActionBar7Button", true } }
 
+-- The bars that can have fewer buttons, or more than one row: ShaguTweaks_config.BarLook[frame] =
+-- { count, columns }
+B.frames = { MultiBarBottomLeftButton = "MultiBarBottomLeft", MultiBarBottomRightButton = "MultiBarBottomRight",
+	MultiBarRightButton = "MultiBarRight", MultiBarLeftButton = "MultiBarLeft",
+	ShaguTweaksExtraActionBar6Button = "ShaguTweaksExtraActionBar6", ShaguTweaksExtraActionBar7Button = "ShaguTweaksExtraActionBar7" }
+
+-- buttons shown and columns of a row
+function B.Look(row)
+	local look = ((_G["ShaguTweaks_config"] or {}).BarLook or {})[B.frames[row[1]] or ""] or {}
+	return look.count or 12, look.columns or (row[2] and 1 or 12)
+end
+
+function B.SetLook(row, field, value)
+	local config = _G["ShaguTweaks_config"]
+	config.BarLook = config.BarLook or {}
+	local frame = B.frames[row[1]]
+	local look = config.BarLook[frame] or {}
+	look[field] = value
+	config.BarLook[frame] = look
+	B.Apply()
+end
+
 -- a button that is not part of the main bar
 function B.Free(button)
 	local name = button:GetName() or ""
@@ -119,6 +141,24 @@ local function fit(button, i, row)
 			button:SetPoint("LEFT", _G[row[1] .. (i - 1)], "RIGHT", above and NARROW or B.gap, 0)
 		end
 	end
+	if B.frames[row[1]] then
+		local count, columns = B.Look(row)
+		local start, step = _G[row[1] .. 1], B.size + (above and NARROW or B.gap)
+		local column, line = (i - 1) - math.floor((i - 1) / columns) * columns, math.floor((i - 1) / columns)
+		if i > count then
+			-- out of the screen: the client shows its buttons again and again, and a key goes on working
+			button:ClearAllPoints()
+			button:SetPoint("TOPRIGHT", UIParent, "TOPLEFT", -600, 0)
+		elseif i > 1 and columns ~= (row[2] and 1 or 12) then
+			button:ClearAllPoints()
+			-- the bars at the side grow to the left and down, the others to the right and up
+			if row[2] then
+				button:SetPoint("TOPRIGHT", start, "TOPRIGHT", -column * step, -line * step)
+			else
+				button:SetPoint("BOTTOMLEFT", start, "BOTTOMLEFT", column * step, line * step)
+			end
+		end
+	end
 	B.Border(button)
 	whole(button)
 	local free, icon = B.Free(button), _G[button:GetName() .. "Icon"]
@@ -163,7 +203,10 @@ function B.Apply()
 			button:ClearAllPoints()
 			button:SetPoint("CENTER", MainMenuBarArtFrame, "BOTTOMLEFT", -11, y)
 			button:SetHitRectInsets(6, 6, 8, 8)
-			button:SetFrameLevel(math.max(MainMenuBarArtFrame:GetFrameLevel(), MultiBarBottomRightButton1:GetFrameLevel()) + 4)
+			-- over the statue
+			button:SetFrameStrata(MultiBarBottomLeftButton1:GetFrameStrata())
+			button:SetFrameLevel(math.max(MainMenuBarArtFrame:GetFrameLevel(), ActionButton1:GetFrameLevel(), BonusActionButton1:GetFrameLevel(),
+				MultiBarBottomLeftButton1:GetFrameLevel(), MultiBarBottomRightButton12:GetFrameLevel()) + 8)
 		end
 		MainMenuBarPageNumber:SetParent(ActionBarUpButton)
 		MainMenuBarPageNumber:ClearAllPoints()

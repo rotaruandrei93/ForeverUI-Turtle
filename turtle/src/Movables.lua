@@ -130,7 +130,10 @@ local function bar(name, label, prefix, count, o)
 			local p, n = prefix, count
 			if name == "MainMenuBar" and BonusActionBarFrame:IsVisible() then p = "BonusActionButton" end
 			if name == "ShapeshiftBarFrame" then n = GetNumShapeshiftForms() end
-			return { _G[p .. 1], _G[p .. n] }
+			if not ForeverUI.Bars or not ForeverUI.Bars.frames[p] then return { _G[p .. 1], _G[p .. n] } end
+			local all = {}
+			for i = 1, ForeverUI.Bars.Look({ p, o.upright }) do all[i] = _G[p .. i] end
+			return all
 		end
 	end
 	o.shown = o.shown or function()
@@ -144,12 +147,12 @@ local T = _G["ShaguTweaks"] and ShaguTweaks.T
 local function reduced() return T and C[T["Reduced Action Bar Size"]] == 1 end
 
 bar("MainMenuBar", N.mainBar, "ActionButton", 12)
-bar("MultiBarBottomLeft", N.bottomLeft, "MultiBarBottomLeftButton", 12)
-bar("MultiBarBottomRight", N.bottomRight, "MultiBarBottomRightButton", 12)
-bar("MultiBarRight", N.right, "MultiBarRightButton", 12)
-bar("MultiBarLeft", N.right2, "MultiBarLeftButton", 12)
-bar("PetActionBarFrame", N.pet, "PetActionButton", 10)
-bar("ShapeshiftBarFrame", N.stance, "ShapeshiftButton", 10)
+bar("MultiBarBottomLeft", N.bottomLeft, "MultiBarBottomLeftButton", 12, { sizes = true })
+bar("MultiBarBottomRight", N.bottomRight, "MultiBarBottomRightButton", 12, { sizes = true })
+bar("MultiBarRight", N.right, "MultiBarRightButton", 12, { sizes = true, upright = true })
+bar("MultiBarLeft", N.right2, "MultiBarLeftButton", 12, { sizes = true, upright = true })
+bar("PetActionBarFrame", N.pet, "PetActionButton", 10, { sizes = true })
+bar("ShapeshiftBarFrame", N.stance, "ShapeshiftButton", 10, { sizes = true })
 -- part of the main bar's art unless that is reduced
 bar("MainMenuExpBar", N.experience, nil, nil, { usable = reduced })
 bar("ReputationWatchBar", N.reputation, nil, nil, { usable = reduced })
@@ -175,8 +178,8 @@ hold(MinimapCluster, "MoveUnitframes", "MinimapCluster", N.minimap, {
 -- frames of the modules, once those have made them
 local function late()
 	T = _G["ShaguTweaks"] and ShaguTweaks.T
-	bar("ShaguTweaksExtraActionBar6", N.bar6, "ShaguTweaksExtraActionBar6Button", 12)
-	bar("ShaguTweaksExtraActionBar7", N.bar7, "ShaguTweaksExtraActionBar7Button", 12)
+	bar("ShaguTweaksExtraActionBar6", N.bar6, "ShaguTweaksExtraActionBar6Button", 12, { sizes = true })
+	bar("ShaguTweaksExtraActionBar7", N.bar7, "ShaguTweaksExtraActionBar7Button", 12, { sizes = true, upright = true })
 	local focus = _G["ShaguTweaksFocusFrame"]
 	if focus then
 		hold(focus, "MoveUnitframes", "ShaguTweaksFocusFrame", N.focus, { sizes = true,
