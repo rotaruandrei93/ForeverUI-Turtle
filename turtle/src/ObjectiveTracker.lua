@@ -186,6 +186,7 @@ local function createLine(b, n)
 	color(l.dash, COLOR.normal)
 	l.dash:SetText("-")
 	ForeverUI.SetAtlas(l.mark, "ui-questtracker-tracker-check", true)
+	l.mark.foreverKeep = true
 	l.mark:SetWidth(G.check)
 	l.mark:SetHeight(G.check)
 	b.lines[n] = l
@@ -294,6 +295,7 @@ function T.Update()
 		header:Show()
 		if collapsed then body:Hide() else body:Show() end
 	end
+	shrink.up.foreverKeep = true
 	ForeverUI.SetAtlas(shrink.up, collapsed and "ui-questtrackerbutton-expand-all" or "ui-questtrackerbutton-collapse-all", true)
 end
 

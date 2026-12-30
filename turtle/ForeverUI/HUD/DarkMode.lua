@@ -1,0 +1,214 @@
+ForeverUI_File(function() setfenv(1, ForeverUI_Env)
+-- Dark mode: the metal and the grounds of the windows, bars and frames in a dark grey, or in any color.
+-- Icons, texts, portraits and the bars themselves keep theirs. It applies at once and goes back at once.
+-- An idea of DragonUI's darkmode.lua.
+
+local ForeverUI = ForeverUI or {}
+_G.ForeverUI = ForeverUI
+
+local R, X, D = ForeverUI.More, ForeverUI.Extras, ForeverUI.PanelTexts
+local K = {}
+ForeverUI.DarkMode = K
+
+-- ------------------------------------------------------------------- What is frame and not picture
+
+local SKIN = {}
+for name in string.gmatch([[bar bar-keys button button-free slot frame frame-elite frame-rare frame-big frame-big-elite frame-big-rare gryphon wyvern
+	level maxlevel minimap minimap-rounded minimap-square modern-player modern-target modern-elite modern-rare modern-party modern-pet modern-tot modern-name
+	party pet tot pill plate-edge plate-rim reputation compact-rim compact-gold compact-goldwinged compact-silverwinged pageup-up pageup-down pageup-disabled
+	pagedown-up pagedown-down pagedown-disabled tracking cast swing-frame resource-rim bag-ground dial]], "%S+") do SKIN[name] = true end
+-- whole folders, or files that begin so
+local ART = { "framegeneral\\", "dialogframe\\uiframe", "tooltips\\", "optionsframe\\", "characterframe\\char-paperdoll", "containerframe\\bagsitem", "containerframe\\bags",
+	"questframe\\questlogframe", "questframe\\questtracker", "bankframe\\", "common\\commoninsideframe", "common\\commonframedivider", "common\\commondropdown",
+	"common\\commonsidetab", "common\\commonbuttonlist", "common\\ui-goldborder", "common\\bluemenu-goldborder", "common\\commongraybutton", "common\\commonsearch",
+	"common\\common-button-square-gray", "common\\commoncoinbox", "common\\commoncurrencybox", "hud\\uiactionbar", "hud\\uiminimap", "hud\\uiexperiencebar",
+	"hud\\uipartyframe", "paperdollinfoframe\\paperdollinfopart", "unknown\\" }
+-- the bronze that the module of ShaguTweaks gives to the client's own art
+local BRONZE = { { 0.95, 0.68, 0.35 }, { 1, 0.71, 0.34 }, { 0.8, 0.63, 0.62 } }
+
+local known = {}
+local function frameArt(path)
+	if known[path] ~= nil then return known[path] end
+	local low = string.lower(path)
+	local yes = false
+	local _, from = string.find(low, "addons\\foreverui\\art\\", 1, true)
+	if from then
+		local rest = string.gsub(string.sub(low, from + 1), "%.%a+$", "")
+		if string.sub(rest, 1, 5) == "skin\\" then
+			yes = SKIN[string.sub(rest, 6)] or false
+		else
+			for _, start in ipairs(ART) do
+				if string.sub(rest, 1, string.len(start)) == start then yes = true end
+			end
+		end
+	end
+	known[path] = yes
+	return yes
+end
+local function near(r, g, b, c) return math.abs(r - c[1]) + math.abs(g - c[2]) + math.abs(b - c[3]) < 0.03 end
+local function bronze(r, g, b)
+	for _, c in ipairs(BRONZE) do
+		if near(r, g, b, c) then return true end
+	end
+	return false
+end
+
+-- ------------------------------------------------------------------- One texture, one edge
+
+local on = false
+local tone = { 1, 1, 1 }
+local mine, edges = {}, {}      -- texture -> what it was; frame -> the color of its edge
+
+local function mix(c)
+	-- what was only tinted bronze is grey metal below
+	if bronze(c[1], c[2], c[3]) then return tone[1], tone[2], tone[3] end
+	return c[1] * tone[1], c[2] * tone[2], c[3] * tone[3]
+end
+local function put(t, rec, r, g, b)
+	rec.busy = true
+	t:SetVertexColor(r, g, b, t:GetAlpha())
+	rec.busy = nil
+	rec.set = { r, g, b }
+end
+local function release(t, rec)
+	if rec.own then t.SetVertexColor = nil end
+	rec.busy = true
+	t:SetVertexColor(rec.base[1], rec.base[2], rec.base[3], t:GetAlpha())
+	if t.SetDesaturated then _M.SetDesaturated(t, nil) end
+	mine[t] = nil
+end
+-- Some textures get their color anew all the time: those are told once what to make of it
+local function guard(t, rec)
+	if rec.own or rawget(t, "SetVertexColor") then return end
+	rec.own = true
+	local set = t.SetVertexColor
+	t.SetVertexColor = function(self, r, g, b, a)
+		if not rec.busy and mine[self] == rec then
+			rec.base = { r, g, b }
+			r, g, b = mix(rec.base)
+			rec.set = { r, g, b }
+		end
+		set(self, r, g, b, a or 1)
+	end
+end
+
+local function texture(t)
+	if t.foreverKeep then return end
+	local rec, path = mine[t], t:GetTexture()
+	local r, g, b = t:GetVertexColor()
+	if not r then return end
+	local kept = rec and near(r, g, b, rec.set)
+	if rec and kept and rec.path == path then return end
+	local wanted = path and frameArt(path) and not (t.GetBlendMode and t:GetBlendMode() == "ADD")
+	if rec and kept and not wanted then return release(t, rec) end
+	if not kept then
+		if not wanted and not (path and bronze(r, g, b) and not string.find(string.lower(path), "portrait", 1, true)) then
+			-- it has become something else, and has its own color already
+			if rec then
+				if rec.own then t.SetVertexColor = nil end
+				if t.SetDesaturated then _M.SetDesaturated(t, nil) end
+				mine[t] = nil
+			end
+			return
+		end
+		if rec then guard(t, rec) end
+		rec = rec or {}
+		rec.base = { r, g, b }
+	end
+	rec.path = path
+	mine[t] = rec
+	if t.SetDesaturated then _M.SetDesaturated(t, 1) end
+	put(t, rec, mix(rec.base))
+end
+local function edge(f)
+	if not f.GetBackdropBorderColor or not f:GetBackdrop() then return end
+	local r, g, b, a = f:GetBackdropBorderColor()
+	if not r or edges[f] and near(r, g, b, edges[f].set) or not bronze(r, g, b) then return end
+	edges[f] = { base = { r, g, b, a }, set = { tone[1], tone[2], tone[3] } }
+	f:SetBackdropBorderColor(tone[1], tone[2], tone[3], a or 1)
+end
+
+-- ------------------------------------------------------------------- All of them, a few each time
+
+local queue = {}
+local function look(f, all)
+	if not all and not f:IsVisible() then return end
+	edge(f)
+	local fill = f.GetStatusBarTexture and _M.GetStatusBarTexture(f)
+	for _, r in ipairs({ _M.GetRegions(f) }) do
+		if r ~= fill and r:GetObjectType() == "Texture" then texture(r) end
+	end
+	for _, get in ipairs({ "GetNormalTexture", "GetPushedTexture" }) do
+		local r = f[get] and f[get](f)
+		if type(r) == "table" and r.GetTexture then texture(r) end
+	end
+	for _, c in ipairs({ f:GetChildren() }) do queue[_len(queue) + 1] = c end
+end
+local first, rest = true, 0
+local walker = CreateFrame("Frame")
+walker:Hide()
+_M.SetScript(walker, "OnUpdate", function(self, elapsed)
+	if _len(queue) == 0 then
+		rest = rest - elapsed
+		if rest > 0 then return end
+		rest = 0.5
+		if self.begun then first = false end
+		self.begun = true
+		for _, f in ipairs({ UIParent, WorldFrame, WorldMapFrame }) do queue[_len(queue) + 1] = f end
+	end
+	for i = 1, first and 120 or 30 do
+		local f = table.remove(queue)
+		if not f then return end
+		look(f, first)
+	end
+end)
+-- a window that opens is dark from its first picture on
+hooksecurefunc("ShowUIPanel", function(f)
+	if not on or not f then return end
+	local later = queue
+	queue = { f }
+	while _len(queue) > 0 do look(table.remove(queue), true) end
+	queue = later
+end)
+
+local function apply(key)
+	local want = R.Get("dark") and true or false
+	if not want and not on then return end
+	local v, c = 1 - R.Get("darkStrength") / 100 * 0.85, R.Get("darkColor")
+	tone = { v * c[1], v * c[2], v * c[3] }
+	if want then
+		for t, rec in pairs(mine) do put(t, rec, mix(rec.base)) end
+		for f, e in pairs(edges) do
+			e.set = { tone[1], tone[2], tone[3] }
+			f:SetBackdropBorderColor(tone[1], tone[2], tone[3], e.base[4] or 1)
+		end
+		if not on then
+			first, walker.begun, rest, queue = true, nil, 0, {}
+		end
+		on = true
+		walker:Show()
+	else
+		on = false
+		walker:Hide()
+		queue = {}
+		local list = {}
+		for t, rec in pairs(mine) do list[_len(list) + 1] = { t, rec } end
+		for _, l in ipairs(list) do release(l[1], l[2]) end
+		for f, e in pairs(edges) do f:SetBackdropBorderColor(e.base[1], e.base[2], e.base[3], e.base[4] or 1) end
+		edges = {}
+	end
+end
+K.Apply = apply
+function K.Count()
+	local n = 0
+	for _ in pairs(mine) do n = n + 1 end
+	return n
+end
+
+local function dark() return R.Get("dark") end
+R.Add("general", D["Dark Mode"], apply, {
+	{ "check", "dark", D["Dark Mode"], D["Windows, bars and frames in dark grey instead of bronze. Icons and texts keep their colors."], false },
+	{ "slider", "darkStrength", D["Darkness"], nil, 55, 0, 100, 5, "%", usable = dark },
+	{ "color", "darkColor", D["Tint Color"], D["White is plain grey."], { 1, 1, 1 }, usable = dark },
+})
+end)

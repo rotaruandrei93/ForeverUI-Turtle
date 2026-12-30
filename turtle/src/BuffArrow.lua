@@ -19,6 +19,7 @@ b:Hide()
 local art, light = b:CreateTexture(nil, "ARTWORK"), b:CreateTexture(nil, "HIGHLIGHT")
 for _, t in ipairs({ art, light }) do
 	t:SetTexture(ENTRY[1])
+	t.foreverKeep = true
 	t:SetWidth(11)
 	t:SetHeight(17)
 	t:SetPoint("CENTER", b, "CENTER", 0, 0)

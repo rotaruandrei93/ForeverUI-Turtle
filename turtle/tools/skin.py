@@ -619,6 +619,61 @@ def pill(border):
     return im.convert("RGBa").resize((64, 32), Image.LANCZOS).convert("RGBA")
 
 
+def map_ring(kind):
+    """a white ring to be tinted and turned, 256 x 256; nothing of it reaches the corners"""
+    import math, random
+    k, n = 4, 256
+    im = Image.new("L", (n * k, n * k), 0)
+    d = ImageDraw.Draw(im)
+    c = n * k / 2
+
+    def at(r, a):
+        return c + r * k * math.cos(a), c + r * k * math.sin(a)
+
+    def circle(r, w, v):
+        d.ellipse((c - r * k, c - r * k, c + r * k, c + r * k), outline=v, width=int(w * k))
+    if kind == "line":
+        circle(122, 2, 230)
+        circle(112, 1, 150)
+        for i in range(48):
+            a = i * math.pi / 24
+            d.line((at(113, a), at(121 if i % 4 else 116, a)), fill=200, width=k)
+    elif kind == "runes":
+        circle(124, 1.6, 220)
+        circle(100, 1.6, 220)
+        rnd = random.Random(7)
+        for i in range(20):
+            a = i * math.pi / 10
+            grid = [(103 + 6 * y, a + (x - 1) * 0.055) for y in range(4) for x in range(3)]
+            # a stave, and two or three strokes from it
+            x = rnd.choice((0, 1, 2))
+            strokes = [(x, 9 + x)] + [(x + 3 * rnd.randrange(4), rnd.choice([j for j in range(12) if j % 3 != x])) for _ in range(rnd.choice((2, 3)))]
+            for p, q in strokes:
+                d.line((at(*grid[p]), at(*grid[q])), fill=255, width=int(1.7 * k))
+    elif kind == "rays":
+        for i in range(36):
+            a = i * math.pi / 18
+            top = (126, 112, 118)[i % 3]
+            d.polygon([at(88, a - 0.06), at(top, a + 0.03), at(88, a + 0.06)], fill=(230, 150, 190)[i % 3])
+    elif kind == "leaves":
+        circle(107, 1.8, 200)
+        for i in range(28):
+            a, side = i * math.pi / 14, 1 if i % 2 else -1
+            pts = []
+            for s in range(13):
+                u = s / 12
+                pts.append(at(107 + side * 16 * u, a + 0.10 * u + 0.055 * math.sin(math.pi * u)))
+            for s in range(12, -1, -1):
+                u = s / 12
+                pts.append(at(107 + side * 16 * u, a + 0.10 * u - 0.055 * math.sin(math.pi * u)))
+            d.polygon(pts, fill=235)
+    sharp = im.resize((n, n), Image.LANCZOS)
+    glow = sharp.filter(ImageFilter.GaussianBlur(3.5)).point(lambda v: min(255, int(v * 1.1)))
+    alpha = ImageChops.lighter(sharp, glow)
+    white = Image.new("L", (n, n), 255)
+    return Image.merge("RGBA", (white, white, white, alpha))
+
+
 def make(src, out, dst):
     A = Atlas(src, out)
     files = {
@@ -697,6 +752,8 @@ def make(src, out, dst):
             files["micro-%s-%s" % (name, state)] = micro(A, icon, state)
     files["bag-lock"], files["bag-unlock"] = lock(A, True), lock(A, False)
     files["bag-ground"] = bag_ground(A)
+    for ring in ("runes", "line", "rays", "leaves"):
+        files["ring-" + ring] = map_ring(ring)
     files["bubble"], files["bubble-tail"] = bubble(), bubble_tail()
     files["micro-hover"] = micro(A, None, "up")
     for state in ("up", "down"):

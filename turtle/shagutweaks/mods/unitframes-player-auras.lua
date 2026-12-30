@@ -65,6 +65,8 @@ PlayerAuras.AddSettings({
     description = T["Adds icons to the right instead of the left. Drag the groups away from the minimap first."] },
   { field = "inline", section = WEAPONS, title = T["Player Weapon Enchants in Buff Row"], enabled = true,
     description = T["Shows weapon enchants at the start of the buffs instead of in their own group."] },
+  { field = "soonest", section = BUFFS, title = T["Player Buffs Soonest First"],
+    description = T["Puts the buffs that end soonest first. Those without an end come last."] },
 }, {
   { field = "timerSize", title = T["Player Auras Countdown Size"], min = 6, max = 20, default = 10,
     description = T["Sets the font size of the countdown text."] },
@@ -72,10 +74,14 @@ PlayerAuras.AddSettings({
     description = T["Turns the countdown red at this many seconds left."] },
   { field = "spacing", title = T["Player Auras Icon Spacing"], min = 0, max = 20, default = 5,
     description = T["Sets the gap between icons and rows."] },
+  { field = "rowSpacing", title = T["Player Auras Extra Row Spacing"], min = 0, max = 30, default = 0,
+    description = T["Adds to the gap between rows only."] },
   { field = "buffSize", section = BUFFS, title = T["Player Buffs Size"], min = 16, max = 50, default = 30,
     description = T["Sets the size of buffs."] },
   { field = "buffsPerRow", section = BUFFS, title = T["Player Buffs per Row"], min = 1, max = MAX_BUFFS, default = 8,
     description = T["Sets the icons in each row of buffs. 1 makes a column."] },
+  { field = "buffRows", section = BUFFS, title = T["Player Buffs Max Rows"], min = 0, max = 8, default = 0,
+    description = T["Shows no more rows of buffs than this. 0 shows all."] },
   { field = "debuffSize", section = DEBUFFS, title = T["Player Debuffs Size"], min = 16, max = 50, default = 30,
     description = T["Sets the size of debuffs."] },
   { field = "debuffsPerRow", section = DEBUFFS, title = T["Player Debuffs per Row"], min = 1, max = MAX_DEBUFFS, default = 8,
@@ -358,7 +364,7 @@ end
 
 local function GetStep(size)
   local text = settings.timers and not settings.inside and settings.timerSize + 2 or 0
-  return size + settings.spacing, size + settings.spacing + text
+  return size + settings.spacing, size + settings.spacing + settings.rowSpacing + text
 end
 
 local function SizeButton(button, size)
@@ -413,8 +419,22 @@ local function PlaceGroup(group, x, y)
 end
 
 local cells = {}
+local ranked = {}
+local function EndsSooner(a, b)
+  local x, y = a.expiration or 0, b.expiration or 0
+  if x == y then return (a.index or 0) < (b.index or 0) end
+  if x == 0 or y == 0 then return y == 0 end
+  return x < y
+end
 local function AddCells(group)
-  for index = 1, group.count do table.insert(cells, group.buttons[index]) end
+  if group ~= buffs or not settings.soonest then
+    for index = 1, group.count do table.insert(cells, group.buttons[index]) end
+    return
+  end
+  for index = table.getn(ranked), 1, -1 do table.remove(ranked, index) end
+  for index = 1, group.count do table.insert(ranked, group.buttons[index]) end
+  table.sort(ranked, EndsSooner)
+  for _, button in ipairs(ranked) do table.insert(cells, button) end
 end
 
 local function IsInline(group)
@@ -463,6 +483,13 @@ local function LayoutGroups()
     group.frame:SetHeight(size)
     local count = table.getn(cells)
     local perRow = group.perRowField and settings[group.perRowField] or group.max
+    if group == buffs and settings.buffRows > 0 then
+      while count > perRow * settings.buffRows do
+        cells[count]:Hide()
+        table.remove(cells, count)
+        count = count - 1
+      end
+    end
     local rows, across, down = PlayerAuras.LayoutCells(group.frame, cells, size,
       perRow)
     local saved = positions[group.key]
@@ -670,6 +697,8 @@ local function UpdateAuras()
 end
 
 local function UpdateChangedAuras()
+  -- a buff cast anew changes its place
+  if settings.soonest then return end
   local now = GetTime()
   for id in pairs(changedIDs) do
     local button = buttonsByID[id]

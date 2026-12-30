@@ -71,6 +71,13 @@ Sound and video stay in the game's own options.
   cast on key press, bars that fade, cheapest items in full bags, automatic repair, joining friends or guild mates.
 - *Nameplates*: size, texts, names only for friends, own debuffs, power bars, totem and quest icons (most of it needs ClassicAPI).
 - *Enhancements > Windows*: every window is dragged by its title and returns to its place once closed; turned off, it stays where it was dragged.
+- *General > Dark Mode*: windows, bars and frames in dark grey or any color, at once and without a reload.
+- *Nameplates*: colors by threat for damage or tank, threat in percent on the target (needs TWThreat or ShaguDPS), combo points,
+  lists of debuffs to show, hide or highlight.
+- *Bags*: headings that fold up instead of tabs, a filter by quality (both in one window), slots the sorting leaves alone (Ctrl + Alt +
+  click), sorting to the other end. The search in the key bindings window also finds keys ("shift-f").
+- *Minimap > Decoration*: turning rings, size of the player's arrow. *Panels > Character*: average item level and repair cost.
+- *Auras > Player*: buffs that end soonest first, a most of rows, more room between rows.
 - *Bags > One Window*: all bags in one window, with tabs. Bags are moved by dragging their frame. *Panels > World Map > Map Pins*: flight points, inns, dungeons, raids and
   graveyards of the old zones (Turtle's own zones have none). *Profiles*: all settings under a name, for all characters.
 - The swing bars understand [SP_SwingTimer](https://github.com/MarcelineVQ/SP_SwingTimer) macros without that addon: `st_timer`, `st_timerMax`, `st_timerOff`, `st_timerRange`, `SP_ST_InRange()` and `/st`.

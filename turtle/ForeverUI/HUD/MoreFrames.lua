@@ -380,4 +380,87 @@ R.Add("panels/character", D["Character"], worn, {
 	{ "check", "slotLevel", D["Item Level on Slots"], nil, false, usable = function() return levels ~= nil end },
 	{ "check", "slotWear", D["Durability on Slots"], D["In percent, on what is damaged."], true, usable = function() return wear ~= nil end },
 })
+
+-- Under the statistics: the middle of the item levels, and what the smith would ask
+
+local foot, asker
+local function repairs()
+	asker = asker or CreateFrame("GameTooltip", "ForeverUIRepairReader", nil, "GameTooltipTemplate")
+	local sum = 0
+	for _, slot in ipairs(SLOTS) do
+		local button = _G["Character" .. slot .. "Slot"]
+		if button then
+			asker:SetOwner(WorldFrame, "ANCHOR_NONE")
+			asker:ClearLines()
+			local _, _, cost = _G["ForeverUIRepairReader"]:SetInventoryItem("player", button:GetID())
+			sum = sum + (tonumber(cost) or 0)
+		end
+	end
+	return sum
+end
+-- a weapon for both hands counts twice, as in later clients
+local function average()
+	local sum, count = 0, 0
+	for _, slot in ipairs(SLOTS) do
+		local button = _G["Character" .. slot .. "Slot"]
+		if button and slot ~= "Shirt" and slot ~= "Tabard" and slot ~= "Ranged" then
+			local link = GetInventoryItemLink("player", button:GetID())
+			local level = link and levels(link) or 0
+			if slot == "SecondaryHand" and not link then
+				local main = GetInventoryItemLink("player", 16)
+				local _, _, _, _, _, _, _, _, place = GetItemInfo(main or "")
+				if main and place == "INVTYPE_2HWEAPON" then level = levels(main) or 0 end
+			end
+			sum, count = sum + level, count + 1
+		end
+	end
+	return count > 0 and sum / count or 0
+end
+local function under()
+	local pane, stats = _G["ForeverUICharacterRightPane"], _G["CharacterAttributesFrame"]
+	if not pane or not stats then return end
+	if not foot then
+		foot = CreateFrame("Frame", "ForeverUICharacterFoot", stats)
+		foot:SetFrameLevel(pane:GetFrameLevel() + 4)
+		foot:SetHeight(26)
+		foot:SetPoint("BOTTOMLEFT", pane, "BOTTOMLEFT", 20, 7)
+		foot:SetPoint("BOTTOMRIGHT", pane, "BOTTOMRIGHT", -20, 7)
+		foot.lines = {}
+		for i = 1, 2 do
+			local l = { _M.CreateFontString(foot, nil, "ARTWORK", "GameFontNormalSmall"), _M.CreateFontString(foot, nil, "ARTWORK", "GameFontHighlightSmall") }
+			l[1]:SetPoint("BOTTOMLEFT", foot, "BOTTOMLEFT", 0, (2 - i) * 13)
+			l[2]:SetPoint("BOTTOMRIGHT", foot, "BOTTOMRIGHT", 0, (2 - i) * 13)
+			foot.lines[i] = l
+		end
+		_M.SetScript(foot, "OnShow", under)
+	end
+	local list = {}
+	local middle = Get("averageLevel") and levels and average() or 0
+	if middle > 0 then list[_len(list) + 1] = { D["Item Level"], string.format("%.1f", middle) } end
+	if Get("repairCost") then
+		local cost = repairs()
+		list[_len(list) + 1] = { D["Repair Cost"], cost > 0 and X.Money(cost) or "0" }
+	end
+	for i = 1, 2 do
+		-- one alone stands on the lower line
+		local l, now = foot.lines[i], list[i - (2 - _len(list))]
+		l[1]:SetText(now and now[1] .. ":" or "")
+		l[2]:SetText(now and now[2] or "")
+	end
+end
+X.Late(function()
+	local f = CreateFrame("Frame", nil, CharacterFrame)
+	local function now()
+		if CharacterFrame:IsVisible() then under() end
+	end
+	_M.SetScript(f, "OnShow", now)
+	_M.SetScript(f, "OnEvent", now)
+	_M.RegisterEvent(f, "UNIT_INVENTORY_CHANGED")
+	_M.RegisterEvent(f, "UPDATE_INVENTORY_ALERTS")
+	_M.RegisterEvent(f, "PLAYER_MONEY")
+end)
+R.Add("panels/character", D["Character"], function(key) if key then under() end end, {
+	{ "check", "averageLevel", D["Average Item Level"], D["Under the statistics."], true, usable = function() return levels ~= nil end },
+	{ "check", "repairCost", D["Repair Cost"], D["Under the statistics: what a merchant asks for all you wear."], true },
+})
 end)

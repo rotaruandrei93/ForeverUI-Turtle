@@ -30,6 +30,7 @@ dial:SetFrameLevel(Minimap:GetFrameLevel() + 6)
 dial:EnableMouse(true)
 dial.icon = _M.CreateTexture(dial, nil, "ARTWORK")
 dial.icon:SetPoint("CENTER", dial, "CENTER", 0, 0)
+dial.icon.foreverKeep = true
 dial.ring = _M.CreateTexture(dial, nil, "OVERLAY")
 X.Cell(dial.ring, "dial", 256, 128, 1, 85, 1, 85)
 dial.ring:SetAllPoints(dial)

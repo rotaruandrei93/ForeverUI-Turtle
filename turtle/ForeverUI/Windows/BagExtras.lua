@@ -158,6 +158,7 @@ local function paint(button, bag, slot)
 	tint(button, bag, slot)
 	local place = cheap[bag .. ":" .. slot]
 	coin(button, place and tostring(place) or nil)
+	if ForeverUI.SortLocks then ForeverUI.SortLocks.Mark(button, bag, slot) end
 end
 function G.Paint()
 	G.Triage()

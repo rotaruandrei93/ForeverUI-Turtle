@@ -81,9 +81,13 @@ local function collect()
 		if not special(bag) then
 			for slot = 1, (GetContainerNumSlots(bag) or 0) do
 				local _, _, isLocked = GetContainerItemInfo(bag, slot)
-				table.insert(cells, { bag = bag, slot = slot, object = readCell(bag, slot), busy = isLocked and true or false })
+				if not (ForeverUI.SortLocks and ForeverUI.SortLocks.Held(bag, slot)) then table.insert(cells, { bag = bag, slot = slot, object = readCell(bag, slot), busy = isLocked and true or false }) end
 			end
 		end
+	end
+	if ForeverUI.SortLocks and ForeverUI.SortLocks.Reversed() then
+		local n = _len(cells)
+		for i = 1, math.floor(n / 2) do cells[i], cells[n + 1 - i] = cells[n + 1 - i], cells[i] end
 	end
 	return cells
 end

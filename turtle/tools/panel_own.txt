@@ -281,3 +281,59 @@ Whisper to|Chuchoté à|Flüstern an|Susurro a|Шёпот для
 Hide Buffs|Masquer les améliorations|Stärkungszauber verbergen|Ocultar beneficios|Скрыть положительные эффекты
 Arrow to Hide Buffs|Flèche pour masquer les améliorations|Pfeil zum Verbergen der Stärkungszauber|Flecha para ocultar los beneficios|Стрелка, скрывающая положительные эффекты
 At the beginning of your buffs: a click puts them away, another brings them back. Debuffs always stay.|Au début de vos améliorations : un clic les range, un autre les ramène. Les affaiblissements restent toujours.|Am Anfang Eurer Stärkungszauber: Ein Klick räumt sie weg, ein weiterer holt sie zurück. Schwächungszauber bleiben immer.|Al principio de tus beneficios: un clic los guarda y otro los devuelve. Los perjuicios siempre se quedan.|В начале ваших положительных эффектов: щелчок убирает их, ещё один возвращает. Отрицательные остаются всегда.
+Dark Mode|Mode sombre|Dunkler Modus|Modo oscuro|Тёмный режим
+Windows, bars and frames in dark grey instead of bronze. Icons and texts keep their colors.|Fenêtres, barres et cadres en gris foncé au lieu de bronze. Icônes et textes gardent leurs couleurs.|Fenster, Leisten und Rahmen in Dunkelgrau statt Bronze. Symbole und Texte behalten ihre Farben.|Ventanas, barras y marcos en gris oscuro en vez de bronce. Iconos y textos conservan sus colores.|Окна, панели и рамки тёмно-серые вместо бронзовых. Значки и тексты сохраняют цвета.
+Darkness|Obscurité|Dunkelheit|Oscuridad|Затемнение
+Tint Color|Couleur de teinte|Tönungsfarbe|Color del tinte|Цвет оттенка
+White is plain grey.|Le blanc donne un simple gris.|Weiß ergibt reines Grau.|El blanco da gris puro.|Белый даёт простой серый.
+Ctrl + Alt + Click|Ctrl + Alt + clic|Strg + Alt + Klick|Ctrl + Alt + clic|Ctrl + Alt + щелчок
+Alt + Click|Alt + clic|Alt + Klick|Alt + clic|Alt + щелчок
+Alt + click a slot: sorting leaves it alone|Alt + clic sur un emplacement : le tri n'y touche pas|Alt + Klick auf einen Platz: Das Sortieren lässt ihn in Ruhe|Alt + clic en una casilla: el orden no la toca|Alt + щелчок по ячейке: сортировка её не тронет
+Ctrl + Alt + click a slot: sorting leaves it alone|Ctrl + Alt + clic sur un emplacement : le tri n'y touche pas|Strg + Alt + Klick auf einen Platz: Das Sortieren lässt ihn in Ruhe|Ctrl + Alt + clic en una casilla: el orden no la toca|Ctrl + Alt + щелчок по ячейке: сортировка её не тронет
+Bag Sort|Tri des sacs|Taschen sortieren|Ordenar bolsas|Сортировка сумок
+Lock a Slot|Verrouiller un emplacement|Platz sperren|Bloquear una casilla|Закрепить ячейку
+Sorting leaves locked slots alone. Click a slot this way to lock it, and again to free it.|Le tri ne touche pas aux emplacements verrouillés. Cliquez ainsi pour verrouiller, et encore pour libérer.|Das Sortieren lässt gesperrte Plätze in Ruhe. So geklickt wird ein Platz gesperrt, noch einmal gibt ihn frei.|El orden no toca las casillas bloqueadas. Haz clic así para bloquear, y otra vez para liberar.|Сортировка не трогает закреплённые ячейки. Такой щелчок закрепляет ячейку, ещё один освобождает.
+Sort to the Other End|Trier vers l'autre bout|Ans andere Ende sortieren|Ordenar hacia el otro extremo|Сортировать с другого конца
+The free slots come first, the items last.|Les emplacements libres d'abord, les objets à la fin.|Die freien Plätze zuerst, die Gegenstände am Ende.|Primero las casillas libres, los objetos al final.|Сначала свободные ячейки, предметы в конце.
+Free All Slots|Libérer tous les emplacements|Alle Plätze freigeben|Liberar todas las casillas|Освободить все ячейки
+Average Item Level|Niveau d'objet moyen|Durchschnittliche Gegenstandsstufe|Nivel de objeto medio|Средний уровень предметов
+Item Level|Niveau d'objet|Gegenstandsstufe|Nivel de objeto|Уровень предметов
+Under the statistics.|Sous les statistiques.|Unter den Werten.|Bajo las estadísticas.|Под характеристиками.
+Repair Cost|Coût des réparations|Reparaturkosten|Coste de reparación|Стоимость ремонта
+Under the statistics: what a merchant asks for all you wear.|Sous les statistiques : ce que demande un marchand pour tout ce que vous portez.|Unter den Werten: was ein Händler für alles Angelegte verlangt.|Bajo las estadísticas: lo que pide un mercader por todo lo que llevas.|Под характеристиками: сколько торговец возьмёт за всё надетое.
+Decoration|Décoration|Verzierung|Decoración|Украшение
+Rings|Anneaux|Ringe|Anillos|Кольца
+Glowing rings around the round minimap.|Anneaux lumineux autour de la minicarte ronde.|Leuchtende Ringe um die runde Minikarte.|Anillos luminosos alrededor del minimapa redondo.|Светящиеся кольца вокруг круглой миникарты.
+Runes|Runes|Runen|Runas|Руны
+Sun|Soleil|Sonne|Sol|Солнце
+Nature|Nature|Natur|Naturaleza|Природа
+Shadow|Ombre|Schatten|Sombra|Тьма
+Turning|En rotation|Drehend|Girando|Вращение
+Size|Taille|Größe|Tamaño|Размер
+Player Arrow Size|Taille de la flèche du joueur|Größe des Spielerpfeils|Tamaño de la flecha del jugador|Размер стрелки игрока
+Color by Threat|Couleur selon la menace|Farbe nach Bedrohung|Color según la amenaza|Цвет по угрозе
+In combat. Damage or healer: red when an enemy attacks you. Tank: green while it attacks you, orange when it turns to another.|En combat. Dégâts ou soigneur : rouge quand un ennemi vous attaque. Tank : vert tant qu'il vous attaque, orange quand il se tourne vers un autre.|Im Kampf. Schaden oder Heiler: Rot, wenn ein Feind Euch angreift. Tank: Grün, solange er Euch angreift, Orange, wenn er sich einem anderen zuwendet.|En combate. Daño o sanador: rojo cuando un enemigo te ataca. Tanque: verde mientras te ataca, naranja cuando se vuelve hacia otro.|В бою. Урон или лекарь: красный, если враг атакует вас. Танк: зелёный, пока атакует вас, оранжевый, если переключился на другого.
+Damage or Healer|Dégâts ou soigneur|Schaden oder Heiler|Daño o sanador|Урон или лекарь
+Tank|Tank|Tank|Tanque|Танк
+Show Threat Percentage|Afficher le pourcentage de menace|Bedrohung in Prozent zeigen|Mostrar el porcentaje de amenaza|Показывать процент угрозы
+Beside the bar of your target. Needs TWThreat or ShaguDPS, in a group.|À côté de la barre de votre cible. Demande TWThreat ou ShaguDPS, en groupe.|Neben der Leiste Eures Ziels. Braucht TWThreat oder ShaguDPS, in einer Gruppe.|Junto a la barra de tu objetivo. Necesita TWThreat o ShaguDPS, en grupo.|Рядом с полосой цели. Нужен TWThreat или ShaguDPS, в группе.
+Show Combo Points|Afficher les points de combo|Combopunkte zeigen|Mostrar los puntos de combo|Показывать очки серии
+On the bar of your target.|Sur la barre de votre cible.|Auf der Leiste Eures Ziels.|En la barra de tu objetivo.|На полосе вашей цели.
+Combo Point Size|Taille des points de combo|Größe der Combopunkte|Tamaño de los puntos de combo|Размер очков серии
+Names of debuffs, separated by commas.|Noms d'affaiblissements, séparés par des virgules.|Namen von Schwächungszaubern, durch Kommas getrennt.|Nombres de perjuicios, separados por comas.|Названия отрицательных эффектов через запятую.
+Highlight Size|Taille en évidence|Größe hervorgehoben|Tamaño destacado|Размер выделенных
+Of the highlighted debuffs.|Des affaiblissements en évidence.|Der hervorgehobenen Schwächungszauber.|De los perjuicios destacados.|Выделенных отрицательных эффектов.
+Which Debuffs|Quels affaiblissements|Welche Schwächungszauber|Qué perjuicios|Какие эффекты
+Only Those on the List|Seulement ceux de la liste|Nur die auf der Liste|Solo los de la lista|Только из списка
+All but Those on the List|Tous sauf ceux de la liste|Alle außer denen auf der Liste|Todos menos los de la lista|Все, кроме списка
+Debuff List|Liste d'affaiblissements|Liste der Schwächungszauber|Lista de perjuicios|Список эффектов
+Highlighted Debuffs|Affaiblissements en évidence|Hervorgehobene Schwächungszauber|Perjuicios destacados|Выделенные эффекты
+Larger than the others, and always shown.|Plus grands que les autres, et toujours affichés.|Größer als die anderen und immer zu sehen.|Más grandes que los demás y siempre visibles.|Крупнее остальных и всегда видны.
+Consumables|Consommables|Verbrauchbares|Consumibles|Расходуемые
+Miscellaneous|Divers|Verschiedenes|Varios|Разное
+Junk|Camelote|Plunder|Basura|Хлам
+Free Slots|Emplacements libres|Freie Plätze|Casillas libres|Свободные ячейки
+Sections|Sections|Abschnitte|Secciones|Разделы
+Items under headings: quest, equipment, consumables... A click on a heading folds it up.|Objets sous des titres : quête, équipement, consommables... Un clic sur un titre le replie.|Gegenstände unter Überschriften: Quest, Ausrüstung, Verbrauchbares... Ein Klick auf eine Überschrift klappt sie zu.|Objetos bajo títulos: misión, equipo, consumibles... Un clic en un título lo pliega.|Предметы под заголовками: задания, снаряжение, расходуемые... Щелчок по заголовку сворачивает его.
+Quality Filter Row|Filtre par qualité|Filter nach Qualität|Filtro por calidad|Фильтр по качеству
+Five colors above the slots: a click shows only the items of that quality.|Cinq couleurs au-dessus des emplacements : un clic ne montre que les objets de cette qualité.|Fünf Farben über den Plätzen: Ein Klick zeigt nur die Gegenstände dieser Qualität.|Cinco colores sobre las casillas: un clic muestra solo los objetos de esa calidad.|Пять цветов над ячейками: щелчок показывает только предметы этого качества.

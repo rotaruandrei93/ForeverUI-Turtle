@@ -237,3 +237,39 @@ function B.PressCast()
 	if native() then SetCVar(CVAR, db().pressCast and "1" or "0") end
 end
 X.Late(function() if db().pressCast then B.PressCast() end end)
+
+-- ------------------------------------------------------------------- The search of the key bindings window
+-- Turtle's looks for the names of the commands; here also for the keys on them: "shift-f", "f5", "mouse"
+
+local function searchKeys()
+	local old = _G["KeyBindingFrame_Search"]
+	if not old or B.searches then return end
+	B.searches = true
+	_G["KeyBindingFrame_Search"] = function()
+		local update, text, find, length = _G["KeyBindingFrame_Update"], _G["GetBindingText"], _G["strfind"], _G["strlen"]
+		_G["KeyBindingFrame_Update"] = function() end
+		_G["GetBindingText"] = function(command, prefix)
+			local one, two = GetBindingKey(command)
+			local all = text(command, prefix) or command
+			for _, key in ipairs({ one or false, two or false }) do
+				if key then all = all .. "\n" .. key .. "\n" .. (text(key, "KEY_") or "") end
+			end
+			return all
+		end
+		-- the dash is a dash, not a pattern
+		_G["strfind"] = function(a, b) return string.find(a, b, 1, true) end
+		-- the names of keys are short
+		_G["strlen"] = function(s)
+			local n = string.len(s)
+			return n == 2 and 3 or n
+		end
+		local ok, message = pcall(old)
+		_G["KeyBindingFrame_Update"], _G["GetBindingText"], _G["strfind"], _G["strlen"] = update, text, find, length
+		update()
+		if not ok then geterrorhandler()(message) end
+	end
+end
+searchKeys()
+local loaded = CreateFrame("Frame")
+loaded:RegisterEvent("ADDON_LOADED")
+loaded:SetScript("OnEvent", searchKeys)

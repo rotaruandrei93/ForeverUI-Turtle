@@ -209,19 +209,51 @@ local function aura(d, i)
 	return b
 end
 
+-- names the player wrote down, by commas -> name -> true
+local lists = {}
+local function listed(key)
+	local text = Get(key) or ""
+	local l = lists[key]
+	if not l or l.text ~= text then
+		l = { text = text, names = {} }
+		for name in string.gmatch(text, "[^,;]+") do
+			name = string.lower(string.gsub(string.gsub(name, "^%s+", ""), "%s+$", ""))
+			if name ~= "" then l.names[name] = true end
+		end
+		lists[key] = l
+	end
+	return l.names
+end
+
 local function auras(d, plate, unit, enemy, target)
 	local shown = 0
 	if Get("plateAuras") and enemy and (target or not Get("plateAurasTarget")) then
 		local size, most, now = S(Get("plateAuraSize")), Get("plateAuraCount"), GetTime()
 		local filter = Get("plateAurasMine") and "HARMFUL|PLAYER" or "HARMFUL"
+		local mode, names, strong = Get("plateAuraMode"), listed("plateAuraList"), listed("plateAuraStrong")
+		-- the highlighted ones first
+		local found, rest = {}, {}
 		for i = 1, 16 do
-			if shown >= most then break end
 			local a = _G["C_UnitAuras"].GetAuraDataByIndex(unit, i, filter)
 			if not a then break end
+			local name = string.lower(a.name or "")
+			if strong[name] then
+				found[_len(found) + 1] = { a, true }
+			elseif mode == "all" or mode == "only" and names[name] or mode == "without" and not names[name] then
+				rest[_len(rest) + 1] = { a }
+			end
+		end
+		for _, r in ipairs(rest) do found[_len(found) + 1] = r end
+		local wide = 0
+		for _, entry in ipairs(found) do
+			if shown >= most then break end
+			local a, own = entry[1], entry[2] and size * Get("plateAuraStrongSize") / 100 or size
 			shown = shown + 1
 			local b = aura(d, shown)
-			b:SetWidth(size)
-			b:SetHeight(size)
+			b:SetWidth(own)
+			b:SetHeight(own)
+			b.at = wide + own / 2
+			wide = wide + own + 2
 			_M.SetTexture(b.art, a.icon)
 			local color = _G["DebuffTypeColor"][a.dispelName or "none"] or _G["DebuffTypeColor"]["none"]
 			if Get("plateAuraColors") then b.edge:SetVertexColor(color.r, color.g, color.b) else b.edge:SetVertexColor(0, 0, 0) end
@@ -235,7 +267,7 @@ local function auras(d, plate, unit, enemy, target)
 		for i = 1, shown do
 			local b = d.icons[i]
 			b:ClearAllPoints()
-			b:SetPoint("BOTTOM", plate.name, "TOP", (i - (shown + 1) / 2) * (size + 2), target and not X.DB().noPlateMark and 20 or 3)
+			b:SetPoint("BOTTOM", plate.name, "TOP", b.at - (wide - 2) / 2, target and not X.DB().noPlateMark and 20 or 3)
 		end
 	end
 	for i = shown + 1, _len(d.icons) do d.icons[i]:Hide() end
@@ -250,6 +282,75 @@ end
 local function number(v)
 	if v >= 1000000 then return string.format("%.1fm", v / 1000000) elseif v >= 10000 then return string.format("%.1fk", v / 1000) end
 	return tostring(v)
+end
+
+-- ------------------------------------------------------------------- Threat
+-- Whom an enemy attacks is known of every plate. How near one is to it is only known where something
+-- counts it: the client extension, or a threat meter for the target alone.
+
+local meter
+local function share(unit, target)
+	local detailed = _G["UnitDetailedThreatSituation"]
+	if detailed then
+		local _, _, percent = detailed("player", unit)
+		if percent then return percent end
+	end
+	if not target then return nil end
+	if meter == nil then
+		local dps = _G["ShaguDPS"]
+		local source = dps and dps.threat and dps.threat.Register and dps.threat
+		meter = source and {} or false
+		if source then source:Register(function(percent) meter.now = percent end) end
+	end
+	if meter and meter.now then return meter.now end
+	local twt = _G["TWT"]
+	local mine = twt and type(twt.threats) == "table" and twt.threats[UnitName("player")]
+	return type(mine) == "table" and tonumber(mine.perc) or nil
+end
+local THREAT = { mine = { 1, 0.1, 0.1 }, near = { 1, 0.5, 0 }, held = { 0.15, 0.75, 0.55 }, lost = { 1, 0.5, 0 } }
+local function threat(unit, target)
+	local way, numbers = Get("plateThreat"), Get("plateThreatText")
+	if way == "none" and not numbers or not UnitAffectingCombat("player") or not UnitAffectingCombat(unit) then return nil end
+	local whom = unit .. "target"
+	if not UnitExists(whom) then return nil end
+	local me, percent = UnitIsUnit(whom, "player") and true or false, share(unit, target)
+	local color
+	if way == "tank" then
+		color = me and THREAT.held or THREAT.lost
+	elseif way == "damage" then
+		color = me and THREAT.mine or percent and percent >= 80 and THREAT.near or nil
+	end
+	return color, numbers and percent, me
+end
+
+-- five dots on the lower edge of the target's bar
+local function combo(d, bar, on)
+	local count = on and GetComboPoints() or 0
+	if count > 0 and not d.combo then
+		d.combo = {}
+		for i = 1, 5 do
+			local back, dot = _M.CreateTexture(d.over, nil, "ARTWORK"), _M.CreateTexture(d.over, nil, "OVERLAY")
+			ForeverUI.SetAtlas(back, "uf-roguecp-bg-dis", true)
+			ForeverUI.SetAtlas(dot, "uf-roguecp-icon-red", true)
+			dot:SetPoint("CENTER", back, "CENTER", 0, 0)
+			d.combo[i] = { back, dot }
+		end
+	end
+	if not d.combo then return end
+	local size = S(Get("plateComboSize"))
+	for i, p in ipairs(d.combo) do
+		if count > 0 and d.comboSize ~= size then
+			p[1]:SetWidth(size)
+			p[1]:SetHeight(size)
+			p[2]:SetWidth(size * 0.8)
+			p[2]:SetHeight(size * 0.8)
+			p[1]:ClearAllPoints()
+			p[1]:SetPoint("CENTER", bar, "BOTTOM", (i - 3) * size * 1.15, 0)
+		end
+		X.Shown(p[1], count > 0)
+		X.Shown(p[2], i <= count)
+	end
+	if count > 0 then d.comboSize = size end
 end
 
 local function refresh(plate, unit)
@@ -285,9 +386,13 @@ local function refresh(plate, unit)
 	local m = d.color
 	if not (m and math.abs(r - m[1]) + math.abs(g - m[2]) + math.abs(b - m[3]) < 0.02) then d.game, d.color = { r, g, b }, nil end
 	local color
+	local danger, percent, aimed
+	if enemy and not player and not bare then danger, percent, aimed = threat(unit, target) end
 	local raid = GetRaidTargetIndex and GetRaidTargetIndex(unit)
 	if raid and Get("plateRaidColor") then
 		color = MARKS[raid]
+	elseif danger then
+		color = danger
 	elseif player and enemy and Get("plateEnemyClass") or player and not enemy and Get("plateFriendClass") then
 		if class then color = { X.ClassColor(class) } end
 	elseif not enemy and R.Any(player and "platePlayerColor" or "plateNPCColor") then
@@ -362,6 +467,19 @@ local function refresh(plate, unit)
 		d.health:SetText(style == "percent" and percent or not real and percent or style == "both" and number(now) .. "  " .. percent or number(now))
 	end
 	X.Shown(d.health, show)
+
+	if percent then
+		if not d.threat then
+			d.threat = text(d.over, S(9))
+		end
+		d.threat:ClearAllPoints()
+		d.threat:SetPoint("RIGHT", bar, "LEFT", target and Get("plateArrows") and -S(18) - 8 or -5, 0)
+		d.threat:SetText(math.floor(percent + 0.5) .. "%")
+		local c = aimed and THREAT.mine or percent >= 80 and THREAT.near or nil
+		d.threat:SetTextColor(c and c[1] or 1, c and c[2] or 0.85, c and c[3] or 0.1)
+	end
+	if d.threat then X.Shown(d.threat, percent) end
+	combo(d, bar, target and enemy and not bare and Get("plateCombo"))
 
 	-- mana, rage, energy
 	local power = Get("platePower") and not bare and (player or not Get("platePowerPlayers")) and (UnitManaMax(unit) or 0) > 0
@@ -478,6 +596,11 @@ R.Add("nameplates", D["Target & Threat"], everything, {
 	{ "check", "plateRim", D["Target Selection Border"], nil, true },
 	{ "check", "plateHover", D["Mouseover Highlight"], nil, true },
 	{ "check", "plateOnly", D["Only Show Target Nameplate"], D["While you have a target, the plates of other enemies are hidden."], false },
+	{ "choice", "plateThreat", D["Color by Threat"], D["In combat. Damage or healer: red when an enemy attacks you. Tank: green while it attacks you, orange when it turns to another."], "none",
+		{ { "none", D["Off"] }, { "damage", D["Damage or Healer"] }, { "tank", D["Tank"] } } },
+	{ "check", "plateThreatText", D["Show Threat Percentage"], D["Beside the bar of your target. Needs TWThreat or ShaguDPS, in a group."], false },
+	{ "check", "plateCombo", D["Show Combo Points"], D["On the bar of your target."], true },
+	{ "slider", "plateComboSize", D["Combo Point Size"], nil, 11, 6, 20, 1, usable = function() return Get("plateCombo") end },
 })
 R.Add("nameplates", D["Bars"], everything, {
 	{ "check", "platePower", D["Show Power Bar"], nil, false },
@@ -489,6 +612,36 @@ R.Add("nameplates", D["Bars"], everything, {
 	{ "slider", "plateCastFont", D["Spell Name Font Size"], nil, 8, 6, 16, 1, usable = function() return not X.DB().noPlateCast end },
 })
 local function wantsAuras() return Get("plateAuras") end
+
+-- names, by commas, in a box
+local asked
+local function store(text)
+	R.Set(asked, text)
+	everything()
+end
+StaticPopupDialogs["FOREVERUI_PLATE_NAMES"] = {
+	text = "%s\n" .. D["Names of debuffs, separated by commas."], button1 = ACCEPT, button2 = CANCEL, hasEditBox = 1, hasWideEditBox = 1, maxLetters = 255,
+	timeout = 0, whileDead = 1, hideOnEscape = 1,
+	OnShow = function()
+		local box = _G[_G["this"]:GetName() .. "WideEditBox"]
+		box:SetText(Get(asked) or "")
+		box:SetFocus()
+	end,
+	OnAccept = function() store(_G[_G["this"]:GetParent():GetName() .. "WideEditBox"]:GetText()) end,
+	EditBoxOnEnterPressed = function()
+		store(_G["this"]:GetText())
+		_G["this"]:GetParent():Hide()
+	end,
+	EditBoxOnEscapePressed = function() _G["this"]:GetParent():Hide() end,
+}
+local function ask(key, title)
+	return function()
+		asked = key
+		StaticPopup_Hide("FOREVERUI_PLATE_NAMES")
+		StaticPopup_Show("FOREVERUI_PLATE_NAMES", title)
+	end
+end
+R.defaults.plateAuraList, R.defaults.plateAuraStrong = "", ""
 R.Add("nameplates", D["Auras"], everything, {
 	{ "check", "plateAuras", D["Show Debuffs"], D["A row of them over the nameplates of enemies."], false },
 	{ "check", "plateAurasMine", D["Only My Debuffs"], D["Only show debuffs you applied yourself."], true, usable = wantsAuras },
@@ -497,6 +650,10 @@ R.Add("nameplates", D["Auras"], everything, {
 	{ "check", "plateAuraColors", D["Colored Aura Borders"], nil, true, usable = wantsAuras },
 	{ "slider", "plateAuraSize", D["Aura Icon Size"], nil, 20, 10, 42, 1, usable = wantsAuras },
 	{ "slider", "plateAuraCount", D["Max Aura Icons"], nil, 5, 1, 9, 1, usable = wantsAuras },
+	{ "slider", "plateAuraStrongSize", D["Highlight Size"], D["Of the highlighted debuffs."], 140, 100, 200, 10, "%", usable = wantsAuras },
+	{ "choice", "plateAuraMode", D["Which Debuffs"], nil, "all", { { "all", D["All"] }, { "only", D["Only Those on the List"] }, { "without", D["All but Those on the List"] } }, usable = wantsAuras },
+	{ "button", ask("plateAuraList", D["Debuff List"]), D["Debuff List"], nil, usable = wantsAuras },
+	{ "button", ask("plateAuraStrong", D["Highlighted Debuffs"]), D["Highlighted Debuffs"], D["Larger than the others, and always shown."], usable = wantsAuras },
 }, function() return _G["C_UnitAuras"] and _G["C_UnitAuras"].GetAuraDataByIndex and true or false end)
 R.Add("nameplates", D["Icons"], everything, {
 	{ "slider", "plateRaidSize", D["Marker Size"], D["Of the raid markers."], 32, 12, 48, 2 },
