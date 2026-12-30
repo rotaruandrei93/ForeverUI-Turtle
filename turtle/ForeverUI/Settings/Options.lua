@@ -343,11 +343,10 @@ local function bind() ForeverUI.KeyBind.Start() end
 local function general(list)
 	section(list, D["About"])
 	add(list, { kind = "note", text = "|cffffd100ForeverUI|r |cffffffff" .. (GetAddOnMetadata("ForeverUI", "Version") or "") .. "|r" })
-	add(list, { kind = "note", text = D["The look of WoW Forever for the 1.12 client of Turtle WoW, with the options of ShaguTweaks and DragonUI in one addon."] })
+	add(list, { kind = "note", text = D["ForeverUI brings the interface of WoW Forever to Turtle WoW. It gives the whole game one look: action bars, unit frames, nameplates, minimap, bags, chat, quest tracker and every window."] })
+	add(list, { kind = "note", text = D["Everything can be moved and resized, and each part can be set up or switched off here. Other addons are dressed in the same look."] })
 	add(list, { kind = "note", text = string.format("|cffffd100/fui|r  %s      |cffffd100/fui move|r  %s      |cffffd100/kb|r  %s",
 		D["open these settings"], D["move the interface"], D["bind keys"]) })
-	add(list, { kind = "note", text = D["Built on ForeverUI by Adrestie, ShaguTweaks by Shagu and Dusk, and DragonUI by NeticSoul and EvilTactician."] })
-	add(list, { kind = "note", text = "github.com/rotaruandrei93/ForeverUI-Turtle" })
 	section(list, D["UI Scale"])
 	add(list, { kind = "slider", label = T.scale, tip = T.scaleTip, min = ForeverUI.Scale.min, max = ForeverUI.Scale.max,
 		step = ForeverUI.Scale.step, format = percentText, release = true,

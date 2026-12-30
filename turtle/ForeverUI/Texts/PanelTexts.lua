@@ -496,11 +496,11 @@ TEXTS.frFR = {
 	["The check switches the addon itself on or off. Forever Look only changes how its windows look: each addon has its own switch."] = "La case active ou désactive l'addon lui-même. Look Forever ne change que l'apparence de ses fenêtres : chaque addon a son propre réglage.",
 	["Keep All Bars the Same Size"] = "Garder toutes les barres à la même taille",
 	["The bottom, side, stance, pet and extra bars always have buttons as large as those of the main bar. Their own size sliders are then off."] = "Les barres du bas, latérales, de posture, de familier et supplémentaires ont toujours des boutons aussi grands que ceux de la barre principale. Leurs propres curseurs de taille sont alors désactivés.",
-	["The look of WoW Forever for the 1.12 client of Turtle WoW, with the options of ShaguTweaks and DragonUI in one addon."] = "L'apparence de WoW Forever pour le client 1.12 de Turtle WoW, avec les options de ShaguTweaks et de DragonUI en un seul addon.",
-	["Built on ForeverUI by Adrestie, ShaguTweaks by Shagu and Dusk, and DragonUI by NeticSoul and EvilTactician."] = "Basé sur ForeverUI d'Adrestie, ShaguTweaks de Shagu et Dusk, et DragonUI de NeticSoul et EvilTactician.",
 	["open these settings"] = "ouvrir ces réglages",
 	["move the interface"] = "déplacer l'interface",
 	["bind keys"] = "attribuer les touches",
+	["ForeverUI brings the interface of WoW Forever to Turtle WoW. It gives the whole game one look: action bars, unit frames, nameplates, minimap, bags, chat, quest tracker and every window."] = "ForeverUI apporte l'interface de WoW Forever à Turtle WoW. Il donne une seule apparence à tout le jeu : barres d'action, cadres d'unités, barres de nom, minicarte, sacs, discussion, suivi des quêtes et toutes les fenêtres.",
+	["Everything can be moved and resized, and each part can be set up or switched off here. Other addons are dressed in the same look."] = "Tout peut être déplacé et redimensionné, et chaque partie se règle ou se désactive ici. Les autres addons reçoivent la même apparence.",
 }
 TEXTS.deDE = {
 	["Core"] = "Grundlagen",
@@ -996,11 +996,11 @@ TEXTS.deDE = {
 	["The check switches the addon itself on or off. Forever Look only changes how its windows look: each addon has its own switch."] = "Das Häkchen schaltet das Addon selbst ein oder aus. Forever-Look ändert nur das Aussehen seiner Fenster: Jedes Addon hat seinen eigenen Schalter.",
 	["Keep All Bars the Same Size"] = "Alle Leisten gleich groß halten",
 	["The bottom, side, stance, pet and extra bars always have buttons as large as those of the main bar. Their own size sliders are then off."] = "Untere, seitliche, Haltungs-, Begleiter- und Zusatzleisten haben immer so große Tasten wie die Hauptleiste. Ihre eigenen Größenregler sind dann aus.",
-	["The look of WoW Forever for the 1.12 client of Turtle WoW, with the options of ShaguTweaks and DragonUI in one addon."] = "Das Aussehen von WoW Forever für den 1.12-Client von Turtle WoW, mit den Optionen von ShaguTweaks und DragonUI in einem Addon.",
-	["Built on ForeverUI by Adrestie, ShaguTweaks by Shagu and Dusk, and DragonUI by NeticSoul and EvilTactician."] = "Beruht auf ForeverUI von Adrestie, ShaguTweaks von Shagu und Dusk sowie DragonUI von NeticSoul und EvilTactician.",
 	["open these settings"] = "diese Einstellungen öffnen",
 	["move the interface"] = "die Oberfläche verschieben",
 	["bind keys"] = "Tasten belegen",
+	["ForeverUI brings the interface of WoW Forever to Turtle WoW. It gives the whole game one look: action bars, unit frames, nameplates, minimap, bags, chat, quest tracker and every window."] = "ForeverUI bringt die Oberfläche von WoW Forever zu Turtle WoW. Es gibt dem ganzen Spiel ein einheitliches Aussehen: Aktionsleisten, Einheitenfenster, Namensplaketten, Minikarte, Taschen, Chat, Questverfolgung und alle Fenster.",
+	["Everything can be moved and resized, and each part can be set up or switched off here. Other addons are dressed in the same look."] = "Alles lässt sich verschieben und in der Größe ändern, und jeder Teil lässt sich hier einstellen oder abschalten. Andere Addons erhalten dasselbe Aussehen.",
 }
 TEXTS.esES = {
 	["Core"] = "Principal",
@@ -1498,11 +1498,11 @@ TEXTS.esES = {
 	["The check switches the addon itself on or off. Forever Look only changes how its windows look: each addon has its own switch."] = "La casilla activa o desactiva el propio addon. Aspecto Forever solo cambia el aspecto de sus ventanas: cada addon tiene su propio interruptor.",
 	["Keep All Bars the Same Size"] = "Mantener todas las barras del mismo tamaño",
 	["The bottom, side, stance, pet and extra bars always have buttons as large as those of the main bar. Their own size sliders are then off."] = "Las barras inferiores, laterales, de actitud, de mascota y adicionales tienen siempre botones tan grandes como los de la principal. Sus propios controles de tamaño quedan desactivados.",
-	["The look of WoW Forever for the 1.12 client of Turtle WoW, with the options of ShaguTweaks and DragonUI in one addon."] = "El aspecto de WoW Forever para el cliente 1.12 de Turtle WoW, con las opciones de ShaguTweaks y DragonUI en un solo addon.",
-	["Built on ForeverUI by Adrestie, ShaguTweaks by Shagu and Dusk, and DragonUI by NeticSoul and EvilTactician."] = "Basado en ForeverUI de Adrestie, ShaguTweaks de Shagu y Dusk, y DragonUI de NeticSoul y EvilTactician.",
 	["open these settings"] = "abrir estos ajustes",
 	["move the interface"] = "mover la interfaz",
 	["bind keys"] = "asignar teclas",
+	["ForeverUI brings the interface of WoW Forever to Turtle WoW. It gives the whole game one look: action bars, unit frames, nameplates, minimap, bags, chat, quest tracker and every window."] = "ForeverUI lleva la interfaz de WoW Forever a Turtle WoW. Da un solo aspecto a todo el juego: barras de acción, marcos de unidad, placas de nombre, minimapa, bolsas, chat, seguimiento de misiones y todas las ventanas.",
+	["Everything can be moved and resized, and each part can be set up or switched off here. Other addons are dressed in the same look."] = "Todo se puede mover y cambiar de tamaño, y cada parte se ajusta o se desactiva aquí. Otros addons reciben el mismo aspecto.",
 }
 TEXTS.ruRU = {
 	["Core"] = "Основное",
@@ -2003,11 +2003,11 @@ TEXTS.ruRU = {
 	["The check switches the addon itself on or off. Forever Look only changes how its windows look: each addon has its own switch."] = "Флажок включает или выключает сам аддон. «Вид Forever» меняет только вид его окон: у каждого аддона свой переключатель.",
 	["Keep All Bars the Same Size"] = "Держать все панели одного размера",
 	["The bottom, side, stance, pet and extra bars always have buttons as large as those of the main bar. Their own size sliders are then off."] = "Нижние, боковые панели, панели стоек, питомца и дополнительные всегда имеют такие же кнопки, как основная. Их собственные ползунки размера при этом отключены.",
-	["The look of WoW Forever for the 1.12 client of Turtle WoW, with the options of ShaguTweaks and DragonUI in one addon."] = "Вид WoW Forever для клиента 1.12 Turtle WoW, с настройками ShaguTweaks и DragonUI в одном аддоне.",
-	["Built on ForeverUI by Adrestie, ShaguTweaks by Shagu and Dusk, and DragonUI by NeticSoul and EvilTactician."] = "На основе ForeverUI от Adrestie, ShaguTweaks от Shagu и Dusk и DragonUI от NeticSoul и EvilTactician.",
 	["open these settings"] = "открыть эти настройки",
 	["move the interface"] = "переместить интерфейс",
 	["bind keys"] = "назначить клавиши",
+	["ForeverUI brings the interface of WoW Forever to Turtle WoW. It gives the whole game one look: action bars, unit frames, nameplates, minimap, bags, chat, quest tracker and every window."] = "ForeverUI переносит интерфейс WoW Forever в Turtle WoW. Он придаёт всей игре единый вид: панели команд, рамки, индикаторы здоровья, миникарта, сумки, чат, список заданий и все окна.",
+	["Everything can be moved and resized, and each part can be set up or switched off here. Other addons are dressed in the same look."] = "Всё можно перемещать и менять в размере, а каждую часть — настроить или отключить здесь. Другие аддоны получают такой же вид.",
 }
 
 local own = TEXTS[GetLocale()] or {}
