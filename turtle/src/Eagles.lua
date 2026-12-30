@@ -74,7 +74,35 @@ end
 
 -- The client gives a bar another level when it is moved, shown or changes its parent: the statues
 -- come over it again, and the page arrows over them.
+local BARS = { "MainMenuBar", "MultiBarBottomLeft", "MultiBarBottomRight", "MultiBarLeft", "MultiBarRight", "BonusActionBarFrame",
+	"ShapeshiftBarFrame", "PetActionBarFrame", "ForeverUIMenuPanel", "ForeverUIBagPanel" }
+local BUTTONS = { ActionButton = 12, MultiBarBottomLeftButton = 12, MultiBarBottomRightButton = 12, MultiBarLeftButton = 12, MultiBarRightButton = 12,
+	BonusActionButton = 12, ShapeshiftButton = 10, PetActionButton = 10 }
+local function low(name)
+	local f = _G[name]
+	if f and f:GetFrameStrata() ~= "LOW" then f:SetFrameStrata("LOW") end
+end
+-- given to another frame, a bar takes that one's layer and then lay over the bags and windows
+local function under()
+	for _, name in ipairs(BARS) do low(name) end
+	for name, count in pairs(BUTTONS) do
+		for i = 1, count do low(name .. i) end
+	end
+	low("MainMenuBarOverlayFrame")
+	-- the bar of a stance or form lies on the main bar, buttons, cooldowns and all
+	local level = ActionButton1:GetFrameLevel()
+	if BonusActionBarFrame:GetFrameLevel() < level + 4 then BonusActionBarFrame:SetFrameLevel(level + 4) end
+	for i = 1, 12 do
+		local b = _G["BonusActionButton" .. i]
+		if b:GetFrameLevel() < level + 6 then b:SetFrameLevel(level + 6) end
+	end
+	-- the numbers of the experience bar
+	local words = MainMenuBarOverlayFrame
+	if words and words:GetFrameLevel() < level + 9 then words:SetFrameLevel(level + 9) end
+end
+
 function E.Level()
+	under()
 	local strata, level = MultiBarBottomLeftButton1:GetFrameStrata(), above()
 	for _, f in ipairs(sides) do
 		if f:GetFrameStrata() ~= strata then f:SetFrameStrata(strata) end

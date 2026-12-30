@@ -81,11 +81,12 @@ local function wire()
 	end
 end
 -- ------------------------------------------------------------------- Size
--- Some windows of the newer clients are drawn for a larger screen than others: those of friends,
--- guild, guild bank and quests came out much smaller than the character's. On top of that, everyone can choose. The three
--- that WindowStack fits to the screen take the size from there.
-local BASE = { FriendsFrame = 1.25, GuildBankFrame = 1.25, QuestLogFrame = 1.25, QuestFrame = 1.25, GossipFrame = 1.25 }
-local SIZED = { "FriendsFrame", "CharacterFrame", "InspectFrame", "TradeSkillFrame", "GuildBankFrame" }
+-- The windows drawn for WoW Forever's large screens are a fifth smaller than the rest of the
+-- interface; those as narrow as the client's own, and what other addons open, keep its size.
+-- On top of that, everyone can choose. The three that WindowStack fits to the screen take the size from there.
+local LARGE = 0.8
+local BASE = { CharacterFrame = LARGE, InspectFrame = LARGE, TradeSkillFrame = LARGE, AuctionFrame = LARGE, BankFrame = LARGE }
+local SIZED = { "FriendsFrame", "CharacterFrame", "InspectFrame", "TradeSkillFrame", "GuildBankFrame", "LFTFrame" }
 for _, name in ipairs(waiting) do SIZED[#SIZED + 1] = name end
 local sized = {}
 local function resize(name)
@@ -95,7 +96,7 @@ local function resize(name)
 		local info = UIPanelWindows and UIPanelWindows[name]
 		sized[name] = { f:GetScale() * (BASE[name] or 1), type(info) == "table" and (info.width or f:GetWidth()) or nil }
 		-- the client keeps this much room for it beside another window
-		if sized[name][2] and BASE[name] then info.width = sized[name][2] * BASE[name] + 16 end
+		if sized[name][2] and BASE[name] then info.width = sized[name][2] * BASE[name] + (BASE[name] > 1 and 16 or 0) end
 	end
 	local k = sized[name][1] * R.Get("windowSize") / 100
 	-- never higher than the screen
@@ -104,10 +105,51 @@ local function resize(name)
 end
 local function resizeAll()
 	for _, name in ipairs(SIZED) do resize(name) end
-	ForeverUI.WindowStack.size = R.Get("windowSize") / 100
+	ForeverUI.WindowStack.size = LARGE * R.Get("windowSize") / 100
 	ForeverUI.WindowStack.refit()
+	ForeverUI.BagsScale(LARGE * R.Get("windowSize") / 100)
+	local map = ForeverUI.WorldMap
+	if map and map.window and map.window:IsShown() then WorldMapFrame:SetScale(LARGE * R.Get("windowSize") / 100) end
 end
 ForeverUI.WindowSize = resizeAll
+
+-- The client keeps the width it measured for a text when the size of its window changes, and then
+-- cuts off or wraps the last letters. Written again, a text is measured again.
+local function rewrite(frame, depth)
+	local kind = frame:GetObjectType()
+	if kind == "EditBox" or kind == "SimpleHTML" or kind == "MessageFrame" or kind == "ScrollingMessageFrame" then return end
+	local label = kind == "Button" and frame.GetFontString and frame:GetFontString()
+	for _, r in ipairs({ frame:GetRegions() }) do
+		if r:GetObjectType() == "FontString" then
+			local text = r:GetText()
+			if text and text ~= "" then
+				r:SetText("")
+				r:SetText(text)
+			end
+			-- the label in the middle of a button has the whole button, and a little more
+			if label and r == label and r:GetNumPoints() <= 1 and (r:GetPoint(1) or "CENTER") == "CENTER" then
+				r:SetWidth(math.max(frame:GetWidth(), (r:GetStringWidth() or 0) + 12))
+			end
+		end
+	end
+	if depth > 0 then
+		for _, child in ipairs({ frame:GetChildren() }) do rewrite(child, depth - 1) end
+	end
+end
+local LETTERS = { "SpellBookFrame", "ForeverUITalentFrame", "ForeverUIProfessionsBook" }
+for _, name in ipairs(SIZED) do LETTERS[#LETTERS + 1] = name end
+local function letters()
+	for _, name in ipairs(LETTERS) do
+		local f = _G[name]
+		if f and f:IsVisible() then
+			local k = f:GetEffectiveScale()
+			if math.abs((f.foreverLetters or 0) - k) > 0.0001 then
+				f.foreverLetters = k
+				rewrite(f, 12)
+			end
+		end
+	end
+end
 
 -- the client places its windows anew whenever one opens or closes
 if type(UpdateUIPanelPositions) == "function" then
@@ -120,6 +162,7 @@ local watcher = CreateFrame("Frame", nil, UIParent)
 watcher:SetScript("OnUpdate", function(self, elapsed)
 	local places = X.DB().positions
 	if waiting[1] then wire() end
+	letters()
 	-- those that are only loaded when they are needed
 	for _, name in ipairs(SIZED) do
 		if not sized[name] and _G[name] then resize(name) end

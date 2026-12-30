@@ -488,20 +488,33 @@ def status(frame):
     return Image.merge("RGBA", (white, white, white, soft))
 
 
-def lock(shut):
-    """the square button that holds the bags in their place: a gold padlock on black"""
+def lock(A, shut):
+    """the button that holds the bags in their place: a gold padlock on the red ground of the close button"""
     from PIL import ImageDraw
-    im = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.rectangle((4, 4, 123, 123), fill=(8, 6, 5, 255), outline=(228, 172, 58, 255), width=7)
-    lift = 0 if shut else -4
-    left = 40 if shut else 62
-    d.rectangle((left, 24 + lift, left + 48, 62), outline=(247, 236, 150, 255), width=11)
-    if not shut:
-        d.rectangle((left + 37, 44, left + 48, 62), fill=(8, 6, 5, 255))
-    d.rectangle((28, 58, 100, 104), fill=(250, 200, 62, 255), outline=(206, 128, 38, 255), width=6)
-    d.rectangle((59, 70, 69, 90), fill=(40, 24, 8, 255))
-    return im.resize((32, 32), Image.LANCZOS)
+    im = A("redbutton-exit").convert("RGBA").resize((128, 128), Image.LANCZOS)
+    # the cross goes: every row takes the red of its ends
+    px = im.load()
+    for y in range(24, 104):
+        a, b = px[23, y], px[104, y]
+        for x in range(24, 104):
+            px[x, y] = tuple((a[c] * (104 - x) + b[c] * (x - 23)) // 81 for c in range(4))
+    big = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+    d = ImageDraw.Draw(big)
+    gold, dark, light = (255, 206, 40, 255), (48, 12, 4, 255), (255, 236, 130, 255)
+    at = 256 if shut else 322
+    for color, width, wide in ((dark, 60, 14), (gold, 32, 0)):
+        top = 112 if shut else 92
+        d.arc((at - 72 - wide, top - wide, at + 72 + wide, top + 144 + wide), 180, 360, fill=color, width=width)
+        for x, foot in ((at - 72, 270), (at + 72, 270 if shut else 214)):
+            left = x - wide if x < at else x - 32 - wide
+            d.rectangle((left, top + 70, left + 32 + 2 * wide, foot + (wide if foot < 270 else 0)), fill=color)
+    d.rounded_rectangle((136, 230, 376, 408), 26, fill=dark)
+    d.rounded_rectangle((150, 244, 362, 394), 16, fill=gold)
+    d.rectangle((160, 252, 352, 266), fill=light)
+    d.ellipse((234, 284, 278, 328), fill=dark)
+    d.rectangle((246, 312, 266, 362), fill=dark)
+    im.alpha_composite(big.resize((128, 128), Image.LANCZOS))
+    return im.convert("RGBa").resize((64, 64), Image.LANCZOS).convert("RGBA")
 
 
 def bag_ground(A):
@@ -660,7 +673,7 @@ def make(src, out, dst):
                        ("professions", "professions"), ("honor", "legacy"), ("groupfinder", "groupfinder")):
         for state in ("up", "down", "disabled"):
             files["micro-%s-%s" % (name, state)] = micro(A, icon, state)
-    files["bag-lock"], files["bag-unlock"] = lock(True), lock(False)
+    files["bag-lock"], files["bag-unlock"] = lock(A, True), lock(A, False)
     files["bag-ground"] = bag_ground(A)
     files["bubble"], files["bubble-tail"] = bubble(), bubble_tail()
     files["micro-hover"] = micro(A, None, "up")

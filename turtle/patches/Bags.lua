@@ -335,3 +335,13 @@ local function layoutBags()
 	R.bottomEdge = math.max(corner > 0 and corner + 8 or 85, 60)
 	local bags = openBags()
 >>>>
+<<<<
+ForeverUI.BagsStack = layoutBags
+====
+ForeverUI.BagsStack = layoutBags
+function ForeverUI.BagsScale(scale)
+	if R.scale == scale then return end
+	R.scale = scale
+	layoutBags()
+end
+>>>>

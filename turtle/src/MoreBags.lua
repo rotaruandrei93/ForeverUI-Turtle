@@ -123,6 +123,25 @@ function B.Pile(list, scale, x, y, top, gap)
 		if f.foreverBox then boxes[#boxes + 1] = f.foreverBox end
 	end
 	local bottom, wide = y, 0
+	-- A bag that was dragged to where the window of the backpack now lies (the key ring, while that
+	-- was closed) goes beside it, or both would show through each other
+	local main
+	for _, f in ipairs(placed) do
+		if key(f) == "one" then main = f end
+	end
+	if main then
+		local m = main.foreverBox or { W - x - main:GetWidth(), y, W - x, y + main:GetHeight() }
+		for _, f in ipairs(placed) do
+			local b = f.foreverBox
+			if f ~= main and b and b[1] < m[3] and b[3] > m[1] and b[2] < m[4] and b[4] > m[2] then
+				f.foreverBox = nil
+				list[#list + 1] = f
+				for i, other in ipairs(boxes) do
+					if other == b then table.remove(boxes, i) break end
+				end
+			end
+		end
+	end
 	for _, f in ipairs(list) do
 		local w, h = f:GetWidth(), f:GetHeight()
 		for try = 1, 30 do
@@ -243,9 +262,11 @@ end
 function B.Lock(main)
 	if not lock then
 		lock = CreateFrame("Button", "ForeverUIBagLock", UIParent)
-		lock:SetWidth(19)
-		lock:SetHeight(19)
-		lock:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+		lock:SetWidth(24)
+		lock:SetHeight(24)
+		local shine = ForeverUI.AtlasEntry("redbutton-highlight")
+		lock:SetHighlightTexture(shine[1], "ADD")
+		if lock:GetHighlightTexture() then ForeverUI.SetAtlas(lock:GetHighlightTexture(), "redbutton-highlight", true) end
 		lock:SetScript("OnClick", function(self)
 			PlaySound("igMainMenuOptionCheckBoxOn")
 			X.DB().bagLock = not X.DB().bagLock or nil
@@ -259,7 +280,8 @@ function B.Lock(main)
 	lock:SetParent(main)
 	lock:SetFrameLevel(main:GetFrameLevel() + 5)
 	lock:ClearAllPoints()
-	lock:SetPoint("TOPRIGHT", main, "TOPRIGHT", -26, -2)
+	-- as large as the cross, close beside it
+	lock:SetPoint("TOPRIGHT", main, "TOPRIGHT", -22, 0)
 	lock:Show()
 end
 

@@ -92,6 +92,8 @@ end
 -- Lays the window out after the client has switched to its small mode
 function W.Minimized()
 	local f = WorldMapFrame
+	-- as small as the other large windows (Homes.lua)
+	f:SetScale(0.8 * (ForeverUI.More.Get("windowSize") or 100) / 100)
 	f:SetWidth(N.width)
 	f:SetHeight(N.height)
 	for i = 1, 8 do
@@ -120,6 +122,7 @@ function W.Minimized()
 end
 
 function W.Maximized()
+	WorldMapFrame:SetScale(1)
 	W.window:Hide()
 	WorldMapFrameTitle:SetAlpha(1)
 	place(WorldMapContinentDropDown, "TOP", WorldMapPositioningGuide, "TOP", -150, -38)

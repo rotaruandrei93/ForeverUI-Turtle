@@ -602,6 +602,7 @@ local function build(frame)
 	Gu.totals = _M.CreateFontString(frame, nil, "ARTWORK", "GameFontNormalSmall")
 	Gu.totals:SetPoint("TOPRIGHT", f, "TOPRIGHT", P.totalsRight, P.totalsY)
 	Gu.totals:SetJustifyH("RIGHT")
+	Gu.totals:SetWidth(320)
 
 	-- Show offline checkbox (ShowOfflineButton), top left of the list.
 	local outside = S.createCheckbox(frame, "ForeverUIGuildShowOffline", txt("SHOW_OFFLINE_MEMBERS"))

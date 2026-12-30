@@ -387,7 +387,42 @@ LIST["Outfitter"] = function()
 	open:SetFrameLevel(_G["CharacterFrame"]:GetFrameLevel() + 25)
 	-- beside our character window and its tabs
 	f:ClearAllPoints()
-	f:SetPoint("TOPLEFT", _G["CharacterFrame"], "TOPRIGHT", 46, 0)
+	-- (our sheet is a fifth smaller than the windows of other addons)
+	f:SetScale(1.25)
+	f:SetPoint("TOPLEFT", _G["CharacterFrame"], "TOPRIGHT", 46 / 1.25, 0)
+	-- its rows stood against our edge
+	local first = _G["OutfitterItem0"]
+	local point, other, otherPoint, x, y = _M.GetPoint(first, 1)
+	first:SetPoint(point, other, otherPoint, (x or 0) + 6, y or 0)
+	for i = 0, 13 do
+		local row = _G["OutfitterItem" .. i]
+		local box, expand, name = _G["OutfitterItem" .. i .. "OutfitSelected"], _G["OutfitterItem" .. i .. "CategoryExpand"], _G["OutfitterItem" .. i .. "OutfitName"]
+		if row and box then
+			box:SetWidth(17)
+			box:SetHeight(17)
+			box:ClearAllPoints()
+			box:SetPoint("LEFT", row, "LEFT", 6, 0)
+		end
+		if row and expand then
+			expand:ClearAllPoints()
+			expand:SetPoint("LEFT", row, "LEFT", 5, 0)
+		end
+		if name and row then
+			name:ClearAllPoints()
+			name:SetPoint("LEFT", row, "LEFT", 27, 0)
+			name:SetWidth(168)
+			name:SetJustifyV("MIDDLE")
+		end
+		local thing = _G["OutfitterItem" .. i .. "CategoryName"]
+		if thing and row then
+			thing:ClearAllPoints()
+			thing:SetPoint("LEFT", row, "LEFT", 27, 0)
+			thing:SetJustifyV("MIDDLE")
+		end
+	end
+	-- the name of the outfit on the screen lay over every window
+	local plate = _G["OutfitterCurrentOutfit"]
+	if plate then plate:SetFrameStrata("LOW") end
 	for _, name in ipairs({ "OutfitterNameOutfitDialog", "OutfitterRebuildOutfitDialog" }) do
 		if _G[name] then Sk.Try(_G[name]) end
 	end

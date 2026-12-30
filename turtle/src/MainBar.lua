@@ -43,7 +43,7 @@ local function place(p)
 		return
 	end
 	f:SetParent(UIParent)
-	f:SetFrameStrata("MEDIUM")
+	f:SetFrameStrata("LOW")
 	f:SetFrameLevel(2)
 	f:SetScale((sizes[id] or 1) * ForeverUI.Scale.Bars())
 	if places[id] then

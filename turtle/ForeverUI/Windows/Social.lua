@@ -139,6 +139,8 @@ local function buildFrame(f)
 	f.title = _M.CreateFontString(banner, nil, "OVERLAY", "GameFontNormal")
 	-- the middle of the window, not of the room between the portrait and the close button
 	f.title:SetPoint("TOP", banner, "TOP", -(G.titleX1 + G.titleX2) / 2, G.titleTextY)
+	-- wide enough whatever the size of the window
+	f.title:SetWidth(260)
 	f.banner = banner
 
 	-- Close button: clicks the client's (SecureTemplates "click" action), whose HideParentPanel
@@ -917,6 +919,8 @@ function S.createCheckbox(parent, name, text)
 	c.text = _M.CreateFontString(c, nil, "ARTWORK", "GameFontHighlightSmall")
 	c.text:SetPoint("LEFT", c, "RIGHT", 2, 1)
 	c.text:SetText(text or "")
+	c.text:SetJustifyH("LEFT")
+	c.text:SetWidth((c.text:GetStringWidth() or 0) + 12)
 	return c
 end
 

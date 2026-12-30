@@ -1220,6 +1220,11 @@ local function layoutBags()
 	end
 end
 ForeverUI.BagsStack = layoutBags
+function ForeverUI.BagsScale(scale)
+	if R.scale == scale then return end
+	R.scale = scale
+	layoutBags()
+end
 
 -- 3.3.5 resizes its bag frames at times the hooks do not all cover. One pass on the next
 -- frame re-measures and re-applies the size if it moved. Only hooks request it, never

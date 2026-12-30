@@ -41,3 +41,9 @@ local P = {
 ====
 	title:SetPoint("TOP", skin, "TOP", 0, -5.5)
 >>>>
+<<<<
+	Gu.totals:SetJustifyH("RIGHT")
+====
+	Gu.totals:SetJustifyH("RIGHT")
+	Gu.totals:SetWidth(320)
+>>>>

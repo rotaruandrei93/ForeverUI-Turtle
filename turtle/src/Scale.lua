@@ -30,14 +30,37 @@ function Z.Bars()
 	return math.min(1, 1.035 * 768 / lines()) * (db and db.bars or Z.standard) / (Z.Base() * Z.Get())
 end
 
+-- places kept in units of the interface stay where they are on the screen when it changes size
+local function moved(db, k)
+	for _, p in pairs(db.positions or {}) do
+		if type(p) == "table" and tonumber(p.x) and tonumber(p.y) then p.x, p.y = p.x * k, p.y * k end
+	end
+	for _, p in pairs(db.bagPlaces or {}) do
+		if type(p) == "table" and tonumber(p[1]) and tonumber(p[2]) then p[1], p[2] = p[1] * k, p[2] * k end
+	end
+end
+
 -- Up to 3.4 100 % was a ninth larger: what was chosen then keeps its size
 local function adopt()
 	local db = ForeverUIDB
 	if not db then return end
 	-- up to 3.9-turtle.8 one size was for all
+	-- In 3.9-turtle.9 and .10 the whole interface had to be made smaller to get smaller windows. These
+	-- are now a fifth smaller by themselves (Homes.lua): 80 % then is 100 % now
+	if db.sizeBase == 3 then
+		if db.size and db.size < Z.standard then
+			local old = db.size
+			db.size = math.floor(old / 0.8 / Z.step + 0.5) * Z.step
+			moved(db, old / db.size)
+			if db.size == Z.standard then db.size = nil end
+		elseif db.more and (db.more.windowSize or 100) < 100 then
+			db.more.windowSize = math.min(160, math.floor(db.more.windowSize / 0.8 / Z.step + 0.5) * Z.step)
+		end
+		db.sizeBase = 4
+	end
 	if (db.sizeBase or 0) < 3 and not db.bars then db.bars = db.size and (db.sizeBase and db.size or db.size / 0.9) or nil end
 	local old = db.sizeBase
-	db.sizeBase = 3
+	db.sizeBase = 4
 	if db.size and not old then db.size = math.max(Z.min, math.min(Z.max, math.floor(db.size / 0.9 / Z.step + 0.5) * Z.step)) end
 end
 

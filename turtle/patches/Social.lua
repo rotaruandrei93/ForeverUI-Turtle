@@ -129,6 +129,8 @@ for panelName, panelTab in pairs({ ShowFriendsPanel = 1, ShowIgnorePanel = 2 }) 
 ====
 	-- the middle of the window, not of the room between the portrait and the close button
 	f.title:SetPoint("TOP", banner, "TOP", -(G.titleX1 + G.titleX2) / 2, G.titleTextY)
+	-- wide enough whatever the size of the window
+	f.title:SetWidth(260)
 >>>>
 <<<<
 	return _G[key] or key
@@ -145,4 +147,11 @@ for panelName, panelTab in pairs({ ShowFriendsPanel = 1, ShowIgnorePanel = 2 }) 
 	a.title:SetPoint("TOP", a, "TOP", 0, -6)
 ====
 	a.title:SetPoint("TOP", a, "TOP", 0, -5.5)
+>>>>
+<<<<
+	c.text:SetText(text or "")
+====
+	c.text:SetText(text or "")
+	c.text:SetJustifyH("LEFT")
+	c.text:SetWidth((c.text:GetStringWidth() or 0) + 12)
 >>>>
