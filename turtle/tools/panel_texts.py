@@ -35,11 +35,6 @@ OWN = {
    "Diese Module ändern die ganze Oberfläche; die meisten starten nach einem Neuladen.",
    "Estos módulos cambian toda la interfaz; la mayoría empieza tras recargar.",
    "Эти модули меняют весь интерфейс; большинство включается после перезагрузки."),
- "Version %s. The look of this window follows DragonUI (NeticSoul, MIT). Type /fui to open it, /fui move to move things, /kb to bind keys.": (
-   "Version %s. L'apparence de cette fenêtre suit DragonUI (NeticSoul, MIT). /fui l'ouvre, /fui move déplace les éléments, /kb attribue les touches.",
-   "Version %s. Das Aussehen dieses Fensters folgt DragonUI (NeticSoul, MIT). /fui öffnet es, /fui move verschiebt Elemente, /kb belegt Tasten.",
-   "Versión %s. El aspecto de esta ventana sigue a DragonUI (NeticSoul, MIT). /fui la abre, /fui move mueve elementos, /kb asigna teclas.",
-   "Версия %s. Вид окна — по DragonUI (NeticSoul, MIT). /fui открывает его, /fui move перемещает элементы, /kb назначает клавиши."),
  "Latency on the Cast Bar": ("Latence sur la barre d'incantation", "Latenz auf der Zauberleiste", "Latencia en la barra de lanzamiento", "Задержка на полосе заклинаний"),
  "A red end as long as your delay: a new spell can be started there.": (
    "Un bout rouge de la longueur de votre latence : un nouveau sort peut y être lancé.", "Ein rotes Ende so lang wie Ihre Verzögerung: Dort kann schon der nächste Zauber beginnen.",
