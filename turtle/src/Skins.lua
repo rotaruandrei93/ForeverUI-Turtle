@@ -409,6 +409,35 @@ LIST["AtlasLoot"] = function()
 	Sk.Try(_G["AtlasLootDefaultFrame"])
 	Sk.Try(_G["AtlasLootOptionsFrame"])
 	Sk.Inside(_G["AtlasLootItemsFrame"])
+	-- its ten bookmarks are chat tabs painted black, the empty ones half as strong: over our ground
+	-- only their edges showed. A plate for those that hold something, nothing for the others.
+	for i = 0, 10 do
+		local b = _G[i == 0 and "AtlasLootDefaultFrameFloatingBookmarkButton" or "AtlasLootDefaultFrameBookmark" .. i]
+		if b and b.SetActive then
+			local name = b:GetName()
+			for _, piece in ipairs({ "Left", "Middle", "Right" }) do
+				if _G[name .. piece] then _G[name .. piece]:Hide() end
+			end
+			-- on the tab itself, below its text; the tab's picture starts 13 below its top
+			local plate = P.Slices(b, "common-dropdown-textholder-c60", { 16, 19, 12, 14 }, "BACKGROUND", { 6, 6, -6, 8 })
+			local light = b:GetHighlightTexture()
+			if light then
+				light:SetTexture(1, 0.82, 0, 0.22)
+				light:ClearAllPoints()
+				light:SetPoint("TOPLEFT", b, "TOPLEFT", 3, -14)
+				light:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -3, 2)
+				-- AtlasLoot sets it anew whenever it opens
+				function light.SetPoint() end
+			end
+			function b.SetActive(self, active)
+				self.isActive = active
+				for _, t in ipairs(plate) do
+					if active then t:Show() else t:Hide() end
+				end
+			end
+			b:SetActive(b.isActive)
+		end
+	end
 end
 
 LIST["_LazyPig"] = function()

@@ -82,9 +82,10 @@ local classHex = {}
 local function ColorPlayerLink(link, payload, name, label, bracketed, suffix)
   local class = GetUnitData(name)
   local classColor = class and class ~= UNKNOWN and RAID_CLASS_COLORS[class]
-  if not classColor and string.find(label, "|c", 1, true) then return link .. suffix end
-  local color = classHex[class] or "|cffaaaaaa"
-  if classColor and not classHex[class] then
+  -- not met yet: the name stays in the colour of its channel
+  if not classColor then return link .. suffix end
+  local color = classHex[class]
+  if not color then
     color = rgbhex(classColor)
     classHex[class] = color
   end

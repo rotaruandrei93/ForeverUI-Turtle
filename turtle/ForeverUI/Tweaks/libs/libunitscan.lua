@@ -574,6 +574,9 @@ libunitscan:RegisterEvent("PLAYER_LOGOUT")
 libunitscan:RegisterEvent("FRIENDLIST_UPDATE")
 libunitscan:RegisterEvent("GUILD_ROSTER_UPDATE")
 libunitscan:RegisterEvent("GROUP_ROSTER_UPDATE")
+-- the client's own names for it, when ClassicAPI is not there to send the one above
+libunitscan:RegisterEvent("PARTY_MEMBERS_CHANGED")
+libunitscan:RegisterEvent("RAID_ROSTER_UPDATE")
 libunitscan:RegisterEvent("PLAYER_TARGET_CHANGED")
 libunitscan:RegisterEvent("WHO_LIST_UPDATE")
 libunitscan:RegisterEvent("UPDATE_MOUSEOVER_UNIT")
@@ -588,6 +591,7 @@ libunitscan:SetScript("OnEvent", function()
   local event = event
   local chatEvent, _, chatSender = API.GetCurrentChatEvent()
   if chatEvent then event = chatEvent end
+  if event == "PARTY_MEMBERS_CHANGED" or event == "RAID_ROSTER_UPDATE" then event = "GROUP_ROSTER_UPDATE" end
   if event == "PLAYER_LOGOUT" then
     -- SavedVariables are written after this event. Re-run the migration here so
     -- even a legacy addon path that recreated ShaguTweaks_cache.players during
@@ -608,6 +612,8 @@ libunitscan:SetScript("OnEvent", function()
     if not prunedThisSession then
       prunedThisSession = true
       PrunePlayers(realmdb)
+      -- the classes of the guild, without waiting for its window to be opened
+      if IsInGuild and IsInGuild() and GuildRoster then GuildRoster() end
     end
 
     -- update own character details

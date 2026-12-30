@@ -279,6 +279,10 @@ function T.Updated(f)
 	if not label then label = f.apply:GetText() end
 	f.apply:SetText(T.plan and D["Save Build"] or label)
 	f.builds.plan.SetLabel(T.plan and D["My Talents"] or D["Plan"])
+	-- while planning, the large button in the middle saves: no second one beside it
+	if T.plan then f.builds.save:Hide() else f.builds.save:Show() end
+	f.builds.plan:ClearAllPoints()
+	f.builds.plan:SetPoint("LEFT", f, "TOPLEFT", T.plan and 230 or 330, -692)
 	f.foreverSkin.title:SetText(T.plan and TALENTS .. " - " .. D["Plan"] or TALENTS)
 end
 end)

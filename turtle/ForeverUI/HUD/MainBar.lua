@@ -287,10 +287,11 @@ end
 
 -- Every bar with buttons as large as the main bar's. Those that hang on it grow with it already.
 -- only: change nothing, say whether there is something to change
+local FOLLOW = { "MultiBarBottomLeft", "MultiBarBottomRight", "MultiBarLeft", "MultiBarRight", "ShapeshiftBarFrame", "PetActionBarFrame",
+	"ShaguTweaksExtraActionBar6", "ShaguTweaksExtraActionBar7" }
 local function same(only)
 	local size, other = sizes.MainMenuBar or 1, false
-	for _, id in ipairs({ "MultiBarBottomLeft", "MultiBarBottomRight", "MultiBarLeft", "MultiBarRight", "ShapeshiftBarFrame", "PetActionBarFrame",
-		"ShaguTweaksExtraActionBar6", "ShaguTweaksExtraActionBar7" }) do
+	for _, id in ipairs(FOLLOW) do
 		local element = ForeverUI_Movables.byID[id]
 		if element and element.scale then
 			local parent = element.frame:GetParent()
@@ -301,11 +302,26 @@ local function same(only)
 			end
 		end
 	end
-	if only == true then return other end
-	ForeverUI_Settle()
-	if ForeverUI.Options and ForeverUI.Options.Refresh then ForeverUI.Options.Refresh() end
+	return other
 end
-P.SameSize = same
+-- With "sameSize" they stay so: every change of a size ends in ForeverUI_Settle
+local busy, stale
+local function keep()
+	if busy or not R.Get("sameSize") or not same(true) then return end
+	busy = true
+	same()
+	ForeverUI_Settle()
+	busy, stale = nil, true
+end
+hooksecurefunc("ForeverUI_Settle", keep)
+-- whether a bar's size is the main bar's business
+function P.Follows(id)
+	if not R.Get("sameSize") then return false end
+	for _, one in ipairs(FOLLOW) do
+		if one == id then return true end
+	end
+	return false
+end
 
 -- ------------------------------------------------------------------- Two ready ones
 
@@ -348,10 +364,13 @@ local function differs(centered)
 	end
 end
 
-R.Add("actionbars/layout", D["Main Bar"], P.Apply, {
+R.Add("actionbars/layout", D["Main Bar"], function()
+	P.Apply()
+	keep()
+end, {
 	{ "button", preset(true), D["Centered, as in WoW Forever"], D["Twelve buttons in the middle without stone ground or statues, experience and reputation under them, the menu and the bags in the corner."], usable = differs(true) },
 	{ "button", preset(false), D["One Long Bar"], D["Buttons, menu and bags in one bar on its stone ground, with the statues at its ends. Every bar goes back to its place."], usable = differs(false) },
-	{ "button", function() same() end, D["All Bars as Large as the Main Bar"], D["Only the size: the other bars get buttons as large as those of the main bar. Grey when they already are."], usable = function() return same(true) end },
+	{ "check", "sameSize", D["Keep All Bars the Same Size"], D["The bottom, side, stance, pet and extra bars always have buttons as large as those of the main bar. Their own size sliders are then off."], false },
 	{ "check", "apart", D["Menu and Bags on Their Own"], D["The main bar is only its twelve buttons, in the middle. The menu and the bags are panels of their own: hold Ctrl+Shift+Alt to move and resize each of them."], false },
 	{ "check", "below", D["Experience Under the Buttons"], D["The experience and reputation bars lie under the buttons of the main bar, not over them."], false },
 	{ "check", "menuPanel", D["Show the Menu Panel"], D["Only while the menu and the bags are on their own."], true },
@@ -365,6 +384,11 @@ ForeverUI.Extras.Every(0.4, function()
 			layer(p.frame, ART:GetFrameStrata(), ART:GetFrameLevel() + 1)
 			M.Place()
 		end
+	end
+	-- their sliders show the new sizes
+	if stale then
+		stale = nil
+		if ForeverUI.Options and ForeverUI.Options.Refresh then ForeverUI.Options.Refresh() end
 	end
 	ForeverUI.Eagles.Level()
 	-- the client slides the pet bar to a place it counts for the long bar

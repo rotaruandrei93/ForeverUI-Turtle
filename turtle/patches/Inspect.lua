@@ -145,3 +145,69 @@ end
 ====
 	hooksecurefunc("ToggleInspect", I.UpdateTabs)
 >>>>
+<<<<
+	model = { x = 52, y = -66, l = 231, h = 320, arrowsY = -2, arrowsGap = 4 },
+====
+	-- The client fits the figure to the height of its frame, half of which stays empty: ours goes
+	-- from under the title bar to below the weapons, so that it is as large as on the character sheet
+	model = { x = 4, y = -22, l = 328, h = 410, top = 44, arrowsY = -68, arrowsGap = 4 },
+>>>>
+<<<<
+	place(left, "TOP", model, "TOP", -half, M.arrowsY)
+	place(right, "TOP", model, "TOP", half, M.arrowsY)
+====
+	place(left, "TOP", p, "TOP", -half, M.arrowsY)
+	place(right, "TOP", p, "TOP", half, M.arrowsY)
+	-- the title bar above stays free for the mouse
+	model:SetHitRectInsets(0, 0, M.top, 0)
+>>>>
+<<<<
+	-- race background under the model (page regions), then the black veil
+	local F = N.background
+....
+	I.background, I.veil = background, veil
+====
+	-- the scenery of the race over the whole page, as on the character sheet (CharacterFrame.lua):
+	-- four pieces under the model, and the shade over them
+	local background = {}
+	for i, c in ipairs({ { 0.171875, 1, 0.0392156862745098, 1 }, { 0, 0.296875, 0.0392156862745098, 1 },
+		{ 0.171875, 1, 0, 0.62 }, { 0, 0.296875, 0, 0.62 } }) do
+		local t = p:CreateTexture(nil, "BORDER")
+		t:SetTexCoord(c[1], c[2], c[3], c[4])
+		background[i] = t
+	end
+	local EDGE, FOOT = -80, 116
+	background[1]:SetPoint("TOPLEFT", inset, "TOPLEFT", 2, -2)
+	background[1]:SetPoint("BOTTOMRIGHT", inset, "BOTTOMRIGHT", EDGE, FOOT)
+	background[2]:SetPoint("TOPLEFT", inset, "TOPRIGHT", EDGE, -2)
+	background[2]:SetPoint("BOTTOMRIGHT", inset, "BOTTOMRIGHT", -2, FOOT)
+	background[3]:SetPoint("TOPLEFT", inset, "BOTTOMLEFT", 2, FOOT)
+	background[3]:SetPoint("BOTTOMRIGHT", inset, "BOTTOMRIGHT", EDGE, 2)
+	background[4]:SetPoint("TOPLEFT", inset, "BOTTOMRIGHT", EDGE, FOOT)
+	background[4]:SetPoint("BOTTOMRIGHT", inset, "BOTTOMRIGHT", -2, 2)
+	local veil = p:CreateTexture(nil, "ARTWORK")
+	ForeverUI.SetAtlas(veil, "ui-character-info-racebg-overlay", true)
+	veil:SetPoint("TOPLEFT", inset, "TOPLEFT", 2, -2)
+	veil:SetPoint("BOTTOMRIGHT", inset, "BOTTOMRIGHT", -2, 2)
+	I.background, I.veil = background, veil
+>>>>
+<<<<
+	I.frame = c
+====
+	I.frame = c
+	-- no frame inside the scenery: the sheet has none
+	for _, t in pairs(c) do t:Hide() end
+>>>>
+<<<<
+	for i, t in ipairs(I.background) do t:SetTexture(file .. i) end
+====
+	for i, t in ipairs(I.background) do
+		t:SetTexture(file .. i)
+		-- a race without scenery of its own
+		if not t:GetTexture() then
+			t:SetTexture("Interface\\DressUpFrame\\DressUpBackground-" .. (faction == "Horde" and "Orc" or "Human") .. i)
+		end
+	end
+	local _, race = UnitRace(unit)
+	I.veil:SetAlpha(({ HUMAN = 1, DWARF = 0.93, GNOME = 0.93, NIGHTELF = 0.5, TROLL = 0.85, ORC = 0.75, SCOURGE = 0.2 })[string.upper(race or "")] or 0.85)
+>>>>

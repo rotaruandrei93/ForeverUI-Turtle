@@ -64,38 +64,12 @@ end
 
 local chatLinkColor, chatLinkColorEnabled, chatLinkLevel
 
+-- ForeverUI: the sender's name is coloured here as well. It was left to ClassicAPI,
+-- whose own colours are off or absent for many, so only names inside messages had one.
 local function FormatChatLink(link, payload, name, label, bracketed, suffix, original, nextPosition, color)
-  local decorated = color and nextPosition > color and chatLinkColor(link, payload, name, label, bracketed, suffix) or link .. suffix
+  local decorated = color and chatLinkColor(link, payload, name, label, bracketed, suffix) or link .. suffix
   local level = chatLinkLevel and chatLinkLevel(name, original, nextPosition)
   return level and decorated .. level or decorated
-end
-
--- Match the original chat body as a suffix so the sender header can keep
--- ClassicAPI's color even when the body links to the sender again.
-local function ChatBodyStart(text)
-  local api = ShaguTweaks.API
-  local _, body, sender
-  if api and api.GetCurrentChatEvent then _, body, sender = api.GetCurrentChatEvent() end
-  if sender and type(body) == "string" and body ~= "" then
-    local ending = string.len(text)
-    local length = string.len(body)
-    while ending > length do
-      local first = ending - length + 1
-      if string.sub(text, first, ending) == body then return first end
-      if string.sub(text, ending - 1, ending) ~= "|r" then break end
-      ending = ending - 2
-    end
-  end
-
-  -- Restored history has no active chat event. Recognize the standard
-  -- player link followed by the chat header delimiter.
-  local _, linkEnd = string.find(text, "|Hplayer:[^|]+|h.-|h")
-  if not linkEnd then return end
-  local _, boundary = string.find(text, "^[|r%]%s]*:%s", linkEnd + 1)
-  if not boundary then
-    _, boundary = string.find(text, "^[|r%]%s]* |c%x%x%x%x%x%x%x%x%d+|r:%s", linkEnd + 1)
-  end
-  if boundary then return boundary + 1 end
 end
 
 function ShaguTweaks.InstallChatPlayerLinkHook()
@@ -107,11 +81,6 @@ function ShaguTweaks.InstallChatPlayerLinkHook()
       local function AddMessage(self, text, a1, a2, a3, a4, a5)
         if not _G.Prat then
           local color = chatLinkColorEnabled and chatLinkColorEnabled()
-          if color and type(text) == "string" and string.find(text, "|Hplayer:", 1, true) then
-            color = ChatBodyStart(text)
-          else
-            color = nil
-          end
           if color or chatLinkLevel then text = ShaguTweaks.FormatChatPlayerLinks(text, FormatChatLink, color) end
         end
         return addMessage(self, text, a1, a2, a3, a4, a5)

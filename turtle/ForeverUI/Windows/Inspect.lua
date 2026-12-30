@@ -27,7 +27,9 @@ local N = {
 	tabs = { x = 1, y = -30, l = 64, h = 384, side = 55, gap = -2, icon = 50, iconX = -3, crop = 0.03125 },
 	level = { y = -35, l = 220 },
 	talents = { l = 102, h = 20, y = -39, minLevel = 10 },
-	model = { x = 52, y = -66, l = 231, h = 320, arrowsY = -2, arrowsGap = 4 },
+	-- The client fits the figure to the height of its frame, half of which stays empty: ours goes
+	-- from under the title bar to below the weapons, so that it is as large as on the character sheet
+	model = { x = 4, y = -22, l = 328, h = 410, top = 44, arrowsY = -68, arrowsGap = 4 },
 	background = { l = 212, h = 245, right = 19, down = 128, veil = 52,
 		uLeft = { 0.171875, 1 }, uRight = { 0, 0.296875 }, vTop = 0.0392156862745098 },
 	edges = { corner = 7, rule = 5, x = 46, xRight = -47, y = -4, yBottom = 31 },
@@ -177,35 +179,33 @@ local function skinCharacter(inset)
 	model:SetHeight(M.h)
 	local left, right = InspectModelFrameRotateLeftButton, InspectModelFrameRotateRightButton
 	local half = _M.GetWidth(left) / 2 + M.arrowsGap / 2
-	place(left, "TOP", model, "TOP", -half, M.arrowsY)
-	place(right, "TOP", model, "TOP", half, M.arrowsY)
+	place(left, "TOP", p, "TOP", -half, M.arrowsY)
+	place(right, "TOP", p, "TOP", half, M.arrowsY)
+	-- the title bar above stays free for the mouse
+	model:SetHitRectInsets(0, 0, M.top, 0)
 	ForeverUI.RotateWithMouse(model)
-	-- race background under the model (page regions), then the black veil
-	local F = N.background
+	-- the scenery of the race over the whole page, as on the character sheet (CharacterFrame.lua):
+	-- four pieces under the model, and the shade over them
 	local background = {}
-	local function piece(u, v1, v2, l, h)
-		local t = _M.CreateTexture(p, nil, "BACKGROUND")
-		t:SetTexCoord(u[1], u[2], v1, v2)
-		t:SetWidth(l)
-		t:SetHeight(h)
-		_M.SetDesaturated(t, true)
-		background[_len(background) + 1] = t
-		return t
+	for i, c in ipairs({ { 0.171875, 1, 0.0392156862745098, 1 }, { 0, 0.296875, 0.0392156862745098, 1 },
+		{ 0.171875, 1, 0, 0.62 }, { 0, 0.296875, 0, 0.62 } }) do
+		local t = _M.CreateTexture(p, nil, "BORDER")
+		t:SetTexCoord(c[1], c[2], c[3], c[4])
+		background[i] = t
 	end
-	-- bottom pieces are cut at the inset bottom (109 of 128); whole, they leave the window
-	local visibleBottom = (N.window[2] - N.inset[4]) - (-M.y + F.h)
-	local topLeft = piece(F.uLeft, F.vTop, 1, F.l, F.h)
-	topLeft:SetPoint("TOPLEFT", model, "TOPLEFT", 0, 0)
-	local topRight = piece(F.uRight, F.vTop, 1, F.right, F.h)
-	topRight:SetPoint("TOPLEFT", topLeft, "TOPRIGHT", 0, 0)
-	local bottomLeft = piece(F.uLeft, 0, visibleBottom / F.down, F.l, visibleBottom)
-	bottomLeft:SetPoint("TOPLEFT", topLeft, "BOTTOMLEFT", 0, 0)
-	local bottomRight = piece(F.uRight, 0, visibleBottom / F.down, F.right, visibleBottom)
-	bottomRight:SetPoint("TOPLEFT", topLeft, "BOTTOMRIGHT", 0, 0)
-	local veil = _M.CreateTexture(p, nil, "BORDER")
-	_M.SetTexture(veil, 0, 0, 0, 1)
-	veil:SetPoint("TOPLEFT", topLeft, "TOPLEFT", 0, 0)
-	veil:SetPoint("BOTTOMRIGHT", topRight, "BOTTOMRIGHT", 0, -(F.down - F.veil))
+	local EDGE, FOOT = -80, 116
+	background[1]:SetPoint("TOPLEFT", inset, "TOPLEFT", 2, -2)
+	background[1]:SetPoint("BOTTOMRIGHT", inset, "BOTTOMRIGHT", EDGE, FOOT)
+	background[2]:SetPoint("TOPLEFT", inset, "TOPRIGHT", EDGE, -2)
+	background[2]:SetPoint("BOTTOMRIGHT", inset, "BOTTOMRIGHT", -2, FOOT)
+	background[3]:SetPoint("TOPLEFT", inset, "BOTTOMLEFT", 2, FOOT)
+	background[3]:SetPoint("BOTTOMRIGHT", inset, "BOTTOMRIGHT", EDGE, 2)
+	background[4]:SetPoint("TOPLEFT", inset, "BOTTOMRIGHT", EDGE, FOOT)
+	background[4]:SetPoint("BOTTOMRIGHT", inset, "BOTTOMRIGHT", -2, 2)
+	local veil = _M.CreateTexture(p, nil, "ARTWORK")
+	ForeverUI.SetAtlas(veil, "ui-character-info-racebg-overlay", true)
+	veil:SetPoint("TOPLEFT", inset, "TOPLEFT", 2, -2)
+	veil:SetPoint("BOTTOMRIGHT", inset, "BOTTOMRIGHT", -2, 2)
 	I.background, I.veil = background, veil
 	-- Char-Paperdoll frame above the model. camelot's second bottom rule (BorderBottom2) is not
 	-- drawn: it doubles the frame's bottom rule 3 px higher.
@@ -238,6 +238,8 @@ local function skinCharacter(inset)
 	down:SetHeight(B.rule)
 	c.left, c.right, c.top, c.down = g, d, h, down
 	I.frame = c
+	-- no frame inside the scenery: the sheet has none
+	for _, t in pairs(c) do t:Hide() end
 	-- slots above the frame (camelot: frameLevel 100), so the bottom rule does not cross
 	-- the weapons
 	local function skinRaised(name)
@@ -620,7 +622,15 @@ function I.Update()
 	_M.SetTexture(o[2].icon, TABS .. "Inv_SideTab_Honor_" .. faction .. "_c60")
 	for i = 3, 4 do _M.SetTexture(o[i].icon, I.ICONS[i]) end
 	local file = backgroundPath(unit)
-	for i, t in ipairs(I.background) do _M.SetTexture(t, file .. i) end
+	for i, t in ipairs(I.background) do
+		_M.SetTexture(t, file .. i)
+		-- a race without scenery of its own
+		if not t:GetTexture() then
+			_M.SetTexture(t, "Interface\\DressUpFrame\\DressUpBackground-" .. (faction == "Horde" and "Orc" or "Human") .. i)
+		end
+	end
+	local _, race = UnitRace(unit)
+	I.veil:SetAlpha(({ HUMAN = 1, DWARF = 0.93, GNOME = 0.93, NIGHTELF = 0.5, TROLL = 0.85, ORC = 0.75, SCOURGE = 0.2 })[string.upper(race or "")] or 0.85)
 	I.UpdateTabs()
 end
 

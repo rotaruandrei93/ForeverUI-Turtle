@@ -329,7 +329,8 @@ local function size(list, id, label)
 	if not element or not element.scale then return end
 	add(list, { kind = "slider", label = label or element.label, min = 50, max = 200, step = 5, format = percentText,
 		get = function() return element.scale.get() * 100 end,
-		set = function(v) element.scale.set(v / 100) end, default = 100 })
+		set = function(v) element.scale.set(v / 100) end, default = 100,
+		usable = function() return not (ForeverUI.MainBar and ForeverUI.MainBar.Follows(id)) end })
 end
 
 local function edit()
