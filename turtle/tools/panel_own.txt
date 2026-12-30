@@ -20,3 +20,62 @@ Name in the Middle|Nom au milieu|Name in der Mitte|Nombre en el centro|Назв�
 Name and Time|Nom et durée|Name und Zeit|Nombre y tiempo|Название и время
 Show Total Time|Afficher la durée totale|Gesamtzeit anzeigen|Mostrar tiempo total|Показывать полное время
 Hide Cast Bar|Masquer la barre d'incantation|Zauberleiste ausblenden|Ocultar la barra de lanzamiento|Скрыть полосу заклинаний
+Opacity of all other nameplates while you have a target.|Opacité des autres barres de vie quand vous avez une cible.|Deckkraft aller anderen Namensplaketten, solange Sie ein Ziel haben.|Opacidad de las demás placas cuando tienes un objetivo.|Непрозрачность остальных полосок, пока есть цель.
+Opacity Behind Walls|Opacité derrière un mur|Deckkraft hinter Wänden|Opacidad tras las paredes|Непрозрачность за стенами
+Of nameplates whose unit you cannot see.|Des unités que vous ne voyez pas.|Bei Einheiten, die Sie nicht sehen können.|De las unidades que no ves.|Для существ, которых вы не видите.
+Distance|Distance|Entfernung|Distancia|Дальность
+How far away nameplates are shown, in yards.|Jusqu'à quelle distance les barres sont affichées, en mètres.|Bis zu welcher Entfernung Plaketten gezeigt werden, in Metern.|Hasta qué distancia se muestran las placas, en metros.|На каком расстоянии видны полоски, в метрах.
+Enemy Pets|Familiers ennemis|Feindliche Begleiter|Mascotas enemigas|Питомцы врагов
+Enemy Totems|Totems ennemis|Feindliche Totems|Tótems enemigos|Тотемы врагов
+Stack Overlapping Plates|Empiler les barres|Plaketten stapeln|Apilar las placas|Располагать полоски друг над другом
+Nameplates of enemies move up instead of lying on each other.|Les barres des ennemis montent au lieu de se superposer.|Plaketten von Feinden rücken nach oben, statt übereinander zu liegen.|Las placas enemigas suben en vez de solaparse.|Полоски врагов поднимаются, а не накладываются.
+Stacking Distance|Écart d'empilement|Stapelabstand|Distancia de apilado|Расстояние между полосками
+White|Blanc|Weiß|Blanco|Белый
+Like the Bar|Comme la barre|Wie der Balken|Como la barra|Как полоса
+Number|Nombre|Zahl|Número|Число
+Number and Percent|Nombre et pourcentage|Zahl und Prozent|Número y porcentaje|Число и проценты
+A + after the level of elites, an r after that of rare ones.|Un + après le niveau des élites, un r après celui des rares.|Ein + hinter der Stufe von Elitegegnern, ein r bei seltenen.|Un + tras el nivel de los élites, una r tras el de los raros.|Знак + после уровня элиты, r — у редких.
+Only the name, without a health bar.|Seulement le nom, sans barre de vie.|Nur der Name, ohne Lebensbalken.|Solo el nombre, sin barra de salud.|Только имя, без полосы здоровья.
+While you have a target, the plates of other enemies are hidden.|Quand vous avez une cible, les autres ennemis n'ont pas de barre.|Mit einem Ziel sind die Plaketten anderer Feinde verborgen.|Con un objetivo, se ocultan las placas de los demás enemigos.|Пока есть цель, полоски других врагов скрыты.
+Players Only|Joueurs seulement|Nur Spieler|Solo jugadores|Только игроки
+Power Bar Height|Hauteur de la barre de ressource|Höhe der Ressourcenleiste|Altura de la barra de recurso|Высота полосы ресурса
+Cast Bars on All Plates|Incantations sur toutes les barres|Zauberleisten auf allen Plaketten|Lanzamientos en todas las placas|Заклинания на всех полосках
+Not only on that of your target.|Pas seulement sur celle de votre cible.|Nicht nur auf der Ihres Ziels.|No solo en la de tu objetivo.|Не только у вашей цели.
+A row of them over the nameplates of enemies.|Une rangée au-dessus des barres ennemies.|Eine Reihe über den Plaketten von Feinden.|Una fila sobre las placas enemigas.|Ряд над полосками врагов.
+Only on the Target|Seulement sur la cible|Nur auf dem Ziel|Solo en el objetivo|Только на цели
+Marker Size|Taille des marqueurs|Größe der Markierung|Tamaño del marcador|Размер метки
+Of the raid markers.|Des marqueurs de raid.|Der Schlachtzugssymbole.|De los marcadores de banda.|Меток рейда.
+On what your quests ask you to kill.|Sur ce que vos quêtes demandent de tuer.|Auf allem, was Ihre Quests zu töten verlangen.|Sobre lo que tus misiones piden matar.|Над теми, кого нужно убить по заданиям.
+The golden glow around the frame in inns and cities.|La lueur dorée autour du cadre dans les auberges et les villes.|Der goldene Schein um den Rahmen in Gasthäusern und Städten.|El brillo dorado del marco en posadas y ciudades.|Золотое свечение рамки в тавернах и городах.
+The red glow around the frame in combat.|La lueur rouge autour du cadre en combat.|Der rote Schein um den Rahmen im Kampf.|El brillo rojo del marco en combate.|Красное свечение рамки в бою.
+Druid|Druide|Druide|Druida|Друид
+Mana in Animal Forms|Mana en forme animale|Mana in Tiergestalt|Maná en forma animal|Мана в облике зверя
+A second bar with your mana while the first one shows rage or energy.|Une seconde barre avec votre mana quand la première montre la rage ou l'énergie.|Ein zweiter Balken mit Ihrem Mana, während der erste Wut oder Energie zeigt.|Una segunda barra con tu maná mientras la primera muestra ira o energía.|Вторая полоса с маной, пока первая показывает ярость или энергию.
+The colored ground behind the name.|Le fond coloré derrière le nom.|Der farbige Grund hinter dem Namen.|El fondo de color tras el nombre.|Цветной фон за именем.
+Dragons around the portrait of elite and rare targets.|Des dragons autour du portrait des cibles élites et rares.|Drachen um das Porträt von Elite- und seltenen Zielen.|Dragones en el retrato de objetivos élite y raros.|Драконы вокруг портрета элитных и редких целей.
+Power Colors|Couleurs des ressources|Farben der Ressourcen|Colores de los recursos|Цвета ресурсов
+Of a hunter's pet.|Du familier d'un chasseur.|Des Begleiters eines Jägers.|De la mascota de un cazador.|Питомца охотника.
+Side by Side|Côte à côte|Nebeneinander|Uno al lado del otro|В ряд
+Members in a row instead of a column. One you have moved stays where it is.|Les membres en ligne au lieu d'une colonne. Un cadre que vous avez déplacé reste où il est.|Mitglieder in einer Reihe statt untereinander. Verschobene Rahmen bleiben, wo sie sind.|Miembros en fila en vez de en columna. Los que hayas movido se quedan donde están.|Участники в ряд, а не в столбик. Перемещённые рамки остаются на месте.
+Fade Out in Combat|Estomper en combat|Im Kampf ausblenden|Atenuar en combate|Скрывать в бою
+Opacity When Faded|Opacité une fois estompé|Deckkraft im ausgeblendeten Zustand|Opacidad al atenuar|Непрозрачность в скрытом виде
+The map picture itself stays; its frame, buttons and texts fade.|L'image de la carte reste ; son cadre, ses boutons et ses textes s'estompent.|Das Kartenbild selbst bleibt; Rahmen, Knöpfe und Texte verblassen.|La imagen del mapa se queda; su marco, botones y textos se atenúan.|Сама карта остаётся; рамка, кнопки и надписи исчезают.
+Show Zone Name|Afficher le nom de la zone|Zonennamen anzeigen|Mostrar el nombre de la zona|Показывать название зоны
+Tooltip Scale|Échelle des infobulles|Größe der Tooltips|Escala de las descripciones|Масштаб подсказок
+Color the tooltip border by class (players).|Colore la bordure de l'infobulle selon la classe (joueurs).|Färbt den Tooltip-Rahmen nach Klasse (Spieler).|Colorea el borde según la clase (jugadores).|Цвет рамки подсказки по классу (игроки).
+The bar under the tooltip of a unit.|La barre sous l'infobulle d'une unité.|Der Balken unter dem Tooltip einer Einheit.|La barra bajo la descripción de una unidad.|Полоса под подсказкой существа.
+Flash Strength|Intensité du clignotement|Stärke des Blinkens|Intensidad del destello|Сила мигания
+Banner Scale|Échelle de la bannière|Größe des Banners|Escala del estandarte|Масштаб баннера
+Green Items|Objets verts|Grüne Gegenstände|Objetos verdes|Зелёные предметы
+What to do when the group rolls for one that does not bind when picked up.|Que faire quand le groupe jette les dés pour un objet non lié quand ramassé.|Was geschieht, wenn um einen gewürfelt wird, der nicht beim Aufheben gebunden wird.|Qué hacer cuando el grupo tira dados por uno que no se liga al recogerlo.|Что делать при розыгрыше предмета, не привязывающегося при получении.
+Ask Me|Me demander|Mich fragen|Preguntarme|Спрашивать
+Item Level on Slots|Niveau d'objet sur les emplacements|Gegenstandsstufe auf den Plätzen|Nivel de objeto en las ranuras|Уровень предметов на ячейках
+Durability on Slots|Durabilité sur les emplacements|Haltbarkeit auf den Plätzen|Durabilidad en las ranuras|Прочность на ячейках
+In percent, on what is damaged.|En pourcentage, sur ce qui est abîmé.|In Prozent, auf Beschädigtem.|En porcentaje, sobre lo dañado.|В процентах, на повреждённом.
+All settings and places under a name, for all your characters.|Tous les réglages et emplacements sous un nom, pour tous vos personnages.|Alle Einstellungen und Plätze unter einem Namen, für alle Ihre Charaktere.|Todos los ajustes y posiciones con un nombre, para todos tus personajes.|Все настройки и места под одним именем, для всех персонажей.
+Save as Profile|Enregistrer comme profil|Als Profil speichern|Guardar como perfil|Сохранить как профиль
+Keeps the settings you have now under a name.|Garde vos réglages actuels sous un nom.|Speichert die jetzigen Einstellungen unter einem Namen.|Guarda los ajustes actuales con un nombre.|Сохраняет текущие настройки под именем.
+Use the Chosen Profile|Utiliser le profil choisi|Gewähltes Profil verwenden|Usar el perfil elegido|Применить выбранный профиль
+The interface reloads.|L'interface se recharge.|Die Oberfläche lädt neu.|La interfaz se recarga.|Интерфейс перезагрузится.
+Name of the profile:|Nom du profil :|Name des Profils:|Nombre del perfil:|Название профиля:
+Use the profile %s? Settings that are in no profile are lost. The interface reloads.|Utiliser le profil %s ? Les réglages qui ne sont dans aucun profil sont perdus. L'interface se recharge.|Das Profil %s verwenden? Einstellungen, die in keinem Profil sind, gehen verloren. Die Oberfläche lädt neu.|¿Usar el perfil %s? Los ajustes que no estén en ningún perfil se pierden. La interfaz se recarga.|Применить профиль %s? Настройки, не сохранённые в профиле, пропадут. Интерфейс перезагрузится.

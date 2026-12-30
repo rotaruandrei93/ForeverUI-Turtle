@@ -302,8 +302,16 @@ local function plates()
 		plate = plate or _G["this"]
 		if not plate.healthbar or not plate.name then return end
 		local d = plate.foreverTarget
-		local target = UnitExists("target") and plate:GetAlpha() > 0.99 and plate.name:GetText() == UnitName("target")
-		if not target then
+		local more, unit = ForeverUI.More, ForeverUI.MorePlates and ForeverUI.MorePlates.unit[plate]
+		local target
+		if unit then
+			target = UnitIsUnit(unit, "target")
+		else
+			target = UnitExists("target") and plate:GetAlpha() > 0.99 and plate.name:GetText() == UnitName("target")
+			unit = "target"
+		end
+		local all = unit ~= "target" and more.Get("plateCastAll") and not db().noPlateCast
+		if not target and not (all and API.GetCastInfo and (API.GetCastInfo(unit) or API.GetChannelInfo and API.GetChannelInfo(unit))) then
 			if d and d.on then
 				d.on = nil
 				d.mark:Hide()
@@ -313,7 +321,7 @@ local function plates()
 		end
 		d = d or dressPlate(plate)
 		d.on = true
-		if db().noPlateMark then
+		if db().noPlateMark or not target then
 			d.mark:Hide()
 		else
 			if UnitCanAttack("player", "target") then
@@ -325,9 +333,9 @@ local function plates()
 		end
 		local name, texture, from, to, channel, _
 		if not db().noPlateCast and API.GetCastInfo then
-			name, _, _, texture, from, to = API.GetCastInfo("target")
+			name, _, _, texture, from, to = API.GetCastInfo(unit)
 			if not name and API.GetChannelInfo then
-				name, _, _, texture, from, to = API.GetChannelInfo("target")
+				name, _, _, texture, from, to = API.GetChannelInfo(unit)
 				channel = name
 			end
 		end
@@ -339,6 +347,19 @@ local function plates()
 		d.bar:SetStatusBarTexture(SKIN .. (channel and "cast-channel" or "cast-standard"))
 		d.bar:SetMinMaxValues(0, to - from)
 		d.bar:SetValue(math.max(0, math.min(to - from, channel and to - now or now - from)))
+		if unit ~= "target" then
+			d.bar:SetHeight(more.Get("plateCastHeight"))
+			d.bar.icon:SetWidth(more.Get("plateCastHeight") + 4)
+			d.bar.icon:SetHeight(more.Get("plateCastHeight") + 4)
+			d.bar.text:SetFont(K.FONT, more.Get("plateCastFont"))
+			if not more.Get("plateCastName") then name = "" end
+			local below = plate.foreverMore and plate.foreverMore.below or 0
+			if d.below ~= below then
+				d.below = below
+				d.bar:SetPoint("TOPLEFT", plate.healthbar, "BOTTOMLEFT", 0, -5 - below)
+				d.bar:SetPoint("TOPRIGHT", plate.healthbar, "BOTTOMRIGHT", 0, -5 - below)
+			end
+		end
 		d.bar.text:SetText(name)
 		_M.SetTexture(d.bar.icon, texture)
 		d.bar:Show()

@@ -425,6 +425,17 @@ local function enhancements(list)
 end
 
 local function profiles(list)
+	local P = ForeverUI.Profiles
+	local some = function() return P.Chosen() ~= nil end
+	section(list, D["Switch or Create Profile"])
+	add(list, { kind = "menu", label = D["Select Profile"], tip = D["All settings and places under a name, for all your characters."], usable = some, fill = function()
+		local lines = {}
+		for _, name in ipairs(P.Names()) do lines[_len(lines) + 1] = { text = name, value = name } end
+		return lines, P.Chosen()
+	end, pick = function(name) P.chosen = name end })
+	button(list, D["Save as Profile"], D["Keeps the settings you have now under a name."], function() StaticPopup_Show("FOREVERUI_PROFILE_SAVE") end)
+	button(list, D["Use the Chosen Profile"], D["The interface reloads."], function() if some() then StaticPopup_Show("FOREVERUI_PROFILE_LOAD", P.Chosen()) end end, some)
+	button(list, D["Delete Profile"], nil, function() if some() then StaticPopup_Show("FOREVERUI_PROFILE_DELETE", P.Chosen()) end end, some)
 	section(list, D["Reset"])
 	button(list, D["Reset Positions"], T.resetTip, function() StaticPopup_Show("FOREVERUI_OPTIONS_RESET") end)
 	button(list, D["Reset All Settings"], nil, function() StaticPopup_Show("FOREVERUI_OPTIONS_WIPE") end)
@@ -1472,7 +1483,7 @@ StaticPopupDialogs["FOREVERUI_OPTIONS_RESET"] = {
 
 -- Everything as after the first installation, but for the saved layouts and what is only known
 -- about the player's characters
-local KEEP = { layouts = true, owners = true, characters = true, items = true, gold = true }
+local KEEP = ForeverUI.Profiles.KEEP
 function O.Wipe()
 	local config = _G["ShaguTweaks_config"] or {}
 	for key in pairs(config) do config[key] = nil end

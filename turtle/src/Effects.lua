@@ -118,6 +118,13 @@ local function comboPoints()
 		p.slash:SetAlpha(0)
 		points[i] = p
 	end
+	-- on the other side of the portrait, for the player's frame
+	function FX.ComboSide(left)
+		for i, p in ipairs(points) do
+			local angle = math.rad(FIRST + STEP * (i - 1))
+			p:SetPoint("CENTER", f, "CENTER", RADIUS * math.cos(angle) * (left and -1 or 1), RADIUS * math.sin(angle))
+		end
+	end
 	local function gain(p, v)
 		-- the last cell of the sheet is empty
 		cell(p.slash, "uf-roguecp-slash-red", 6, 3, math.min(16, math.floor(v * 17)))
@@ -343,7 +350,11 @@ local function plates()
 		plate = plate or _G["this"]
 		local d = plate.foreverPlate
 		if not d or not d.on then return end
-		local state = plate.glow:IsShown() and 2 or UnitExists("target") and plate:GetAlpha() > 0.99 and 1 or 0
+		local more, unit = ForeverUI.More, ForeverUI.MorePlates and ForeverUI.MorePlates.unit[plate]
+		local target
+		if unit then target = UnitIsUnit(unit, "target") else target = UnitExists("target") and plate:GetAlpha() > 0.99 end
+		local state = plate.glow:IsShown() and (not more or more.Get("plateHover") ~= false) and 2
+			or target and (not more or more.Get("plateRim") ~= false) and 1 or 0
 		if state == d.state then return end
 		d.state = state
 		if state == 0 then d.rim:Hide() return end

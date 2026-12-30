@@ -1,0 +1,478 @@
+-- What DragonUI's nameplates can do beside their look: colors, texts, names alone for friends, own
+-- debuffs, totems, quests. The plates stay those of the game. Which unit a plate belongs to is known
+-- through ClassicAPI (nameplate1, nameplate2, ...); without it only the game's own part is there.
+
+local ForeverUI = ForeverUI or {}
+_G.ForeverUI = ForeverUI
+
+local R, X, D, K, FX = ForeverUI.More, ForeverUI.Extras, ForeverUI.PanelTexts, ForeverUI.Kit, ForeverUI.Effects
+local Get = R.Get
+local API = _G["C_NamePlate"]
+local G = { unit = {} }        -- plate -> its unit
+ForeverUI.MorePlates = G
+
+-- ------------------------------------------------------------------- The game's own settings
+-- those of ClassicAPI; each is only offered where the client knows it
+
+local function plain(kind, cvar, label, tip, default, min, max, step, unit, times)
+	return { kind, cvar, label, tip, default, min, max, step, unit, cvar = cvar, times = times }
+end
+R.Add("nameplates", D["Behavior"], nil, {
+	plain("slider", "nameplateNotSelectedAlpha", D["Background Plates Opacity"], D["Opacity of all other nameplates while you have a target."], 50, 0, 100, 5, "%", 100),
+	plain("slider", "nameplateOccludedAlphaMult", D["Opacity Behind Walls"], D["Of nameplates whose unit you cannot see."], 100, 0, 100, 5, "%", 100),
+	plain("slider", "nameplateMaxDistance", D["Distance"], D["How far away nameplates are shown, in yards."], 41, 10, 80, 1),
+	plain("check", "nameplateShowFriendlyPlayers", D["Friendly Players"], nil, true),
+	plain("check", "nameplateShowFriendlyNpcs", D["Friendly NPCs"], nil, true),
+	plain("check", "nameplateShowEnemyPets", D["Enemy Pets"], nil, true),
+	plain("check", "nameplateShowEnemyTotems", D["Enemy Totems"], nil, true),
+	plain("check", "nameplateStackingTypes", D["Stack Overlapping Plates"], D["Nameplates of enemies move up instead of lying on each other."], false),
+	plain("slider", "nameplateOverlapV", D["Stacking Distance"], nil, 110, 50, 200, 5, "%", 100),
+})
+
+if not FX.Plates or not (API and API.GetNamePlateForUnit) then return end
+
+-- ------------------------------------------------------------------- Size
+-- The game draws every plate, and takes its clicks, in one size. It keeps it until it is closed, so what
+-- it was before has to be remembered.
+
+local function near(a, b) return a and b and math.abs(a - b) < 0.6 end
+local function sizes()
+	if not API.SetNamePlateSize or not API.GetNamePlateSize then return end
+	local db = X.DB()
+	local w, h = API.GetNamePlateSize()
+	if not w or w <= 0 then return end
+	local mine = db.plateSet
+	if not (mine and near(w, mine[1]) and near(h, mine[2]) and db.plateBase) then db.plateBase = { w, h } end
+	local W, H = db.plateBase[1] * Get("plateWidth") / 100, db.plateBase[2] * Get("plateHeight") / 100
+	if near(W, w) and near(H, h) then return end
+	API.SetNamePlateSize(W, H)
+	W, H = API.GetNamePlateSize()
+	db.plateSet = { W, H }
+end
+R.Add("nameplates", D["Layout"], sizes, {
+	{ "slider", "plateWidth", D["Bar Width"], nil, 100, 60, 200, 5, "%" },
+	{ "slider", "plateHeight", D["Bar Height"], nil, 100, 60, 200, 5, "%" },
+}, function() return API.SetNamePlateSize ~= nil end)
+
+-- ------------------------------------------------------------------- What is known about a unit
+
+local tokens = {}
+for i = 1, 60 do tokens[i] = "nameplate" .. i end
+
+-- The line under the name of an NPC, its trade, is only in its tooltip
+local reader, titles
+local function title(unit, name)
+	titles = titles or {}
+	if titles[name] ~= nil then return titles[name] end
+	if not reader then
+		reader = CreateFrame("GameTooltip", "ForeverUIPlateReader", nil, "GameTooltipTemplate")
+		reader:SetOwner(WorldFrame, "ANCHOR_NONE")
+	end
+	reader:SetOwner(WorldFrame, "ANCHOR_NONE")
+	reader:ClearLines()
+	reader:SetUnit(unit)
+	local line = _G["ForeverUIPlateReaderTextLeft2"]
+	local text = reader:NumLines() >= 3 and line and line:GetText() or nil
+	-- the line of the level comes second where there is none
+	if text and (string.find(text, "%d") or string.find(text, "??", 1, true)) then text = nil end
+	titles[name] = text or false
+	return titles[name]
+end
+
+-- spells whose names and icons are those of the totems
+local TOTEMS = { 3599, 8071, 2484, 8075, 5730, 1535, 8190, 8227, 8181, 8184, 10595, 5394, 5675, 16190, 8166, 8170, 8143, 8512, 8177, 15107, 8835, 25908, 6495 }
+local totems
+local function totem(name)
+	if not totems then
+		totems = {}
+		local S = _G["C_Spell"] or {}
+		for _, id in ipairs(TOTEMS) do
+			local spell = S.GetSpellName and S.GetSpellName(id)
+			if spell then totems[spell] = S.GetSpellTexture and S.GetSpellTexture(id) end
+		end
+	end
+	for spell, icon in pairs(totems) do
+		if string.find(name, spell, 1, true) == 1 then return icon end
+	end
+end
+
+-- names the unfinished objectives of the log speak of
+local wanted = {}
+local function objectives()
+	wanted = {}
+	for q = 1, GetNumQuestLogEntries() do
+		local _, _, _, header = GetQuestLogTitle(q)
+		if not header then
+			for i = 1, GetNumQuestLeaderBoards(q) or 0 do
+				local text, kind, finished = GetQuestLogLeaderBoard(i, q)
+				if text and kind == "monster" and not finished then wanted[#wanted + 1] = text end
+			end
+		end
+	end
+end
+local log = CreateFrame("Frame")
+log:RegisterEvent("QUEST_LOG_UPDATE")
+log:RegisterEvent("PLAYER_ENTERING_WORLD")
+log:SetScript("OnEvent", objectives)
+local function sought(name)
+	for _, text in ipairs(wanted) do
+		if string.find(text, name, 1, true) == 1 then return true end
+	end
+end
+
+-- ------------------------------------------------------------------- What is added to a plate
+
+local WHITE8 = "Interface\\Buttons\\WHITE8X8"
+local MARKS = { { 1, 0.92, 0 }, { 0.98, 0.57, 0 }, { 0.83, 0.22, 0.9 }, { 0.04, 0.95, 0 }, { 0.7, 0.82, 0.875 }, { 0, 0.71, 1 }, { 1, 0.24, 0.168 }, { 0.98, 0.98, 0.98 } }
+
+local function text(parent, size)
+	local fs = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	fs:SetFont(K.FONT, size, "OUTLINE")
+	return fs
+end
+
+local function build(plate)
+	local d = { icons = {} }
+	plate.foreverMore = d
+	-- over the bar and its frame
+	local over = CreateFrame("Frame", nil, plate)
+	d.over = over
+	over:SetAllPoints(plate.healthbar)
+	over:SetFrameLevel(plate.healthbar:GetFrameLevel() + 2)
+	d.health = text(over, 9)
+	d.health:SetPoint("CENTER", plate.healthbar, "CENTER", 0, 0)
+	d.second = text(over, 9)
+	d.second:SetPoint("TOP", plate.name, "BOTTOM", 0, -1)
+	d.left, d.right = over:CreateTexture(nil, "OVERLAY"), over:CreateTexture(nil, "OVERLAY")
+	ForeverUI.SetAtlas(d.left, "common-icon-forwardarrow", true)
+	ForeverUI.SetAtlas(d.right, "common-icon-backarrow", true)
+	d.left:SetPoint("RIGHT", plate.healthbar, "LEFT", -5, 0)
+	d.right:SetPoint("LEFT", plate.healthbar, "RIGHT", 22, 0)
+	d.icon = over:CreateTexture(nil, "OVERLAY")
+	d.icon:SetPoint("BOTTOM", plate.name, "TOP", 0, 3)
+	d.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+	d.quest = over:CreateTexture(nil, "OVERLAY")
+	d.quest:SetTexture("Interface\\GossipFrame\\AvailableQuestIcon")
+	d.quest:SetPoint("RIGHT", plate.name, "LEFT", -2, 0)
+	d.power = CreateFrame("StatusBar", nil, plate)
+	d.power:SetStatusBarTexture(X.SKIN .. "fill")
+	d.power:SetPoint("TOPLEFT", plate.healthbar, "BOTTOMLEFT", 0, -2)
+	d.power:SetPoint("TOPRIGHT", plate.healthbar, "BOTTOMRIGHT", 0, -2)
+	local back = d.power:CreateTexture(nil, "BACKGROUND")
+	back:SetTexture(WHITE8)
+	back:SetVertexColor(0, 0, 0, 0.65)
+	back:SetPoint("TOPLEFT", d.power, "TOPLEFT", -1, 1)
+	back:SetPoint("BOTTOMRIGHT", d.power, "BOTTOMRIGHT", 1, -1)
+	for _, part in ipairs({ d.left, d.right, d.icon, d.quest, d.power, d.health, d.second }) do part:Hide() end
+	d.raid = { plate.raidicon and plate.raidicon:GetWidth() or 0 }
+	return d
+end
+
+local function aura(d, i)
+	local b = d.icons[i]
+	if b then return b end
+	b = CreateFrame("Frame", nil, d.over)
+	b.edge = b:CreateTexture(nil, "BACKGROUND")
+	b.edge:SetTexture(WHITE8)
+	b.edge:SetAllPoints(b)
+	b.art = b:CreateTexture(nil, "ARTWORK")
+	b.art:SetPoint("TOPLEFT", b, "TOPLEFT", 1, -1)
+	b.art:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -1, 1)
+	b.art:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+	b.time = text(b, 9)
+	b.time:SetPoint("CENTER", b, "CENTER", 0, 0)
+	b.count = text(b, 8)
+	b.count:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", 2, -2)
+	d.icons[i] = b
+	return b
+end
+
+local function auras(d, plate, unit, enemy, target)
+	local shown = 0
+	if Get("plateAuras") and enemy and (target or not Get("plateAurasTarget")) then
+		local size, most, now = Get("plateAuraSize"), Get("plateAuraCount"), GetTime()
+		local filter = Get("plateAurasMine") and "HARMFUL|PLAYER" or "HARMFUL"
+		for i = 1, 16 do
+			if shown >= most then break end
+			local a = _G["C_UnitAuras"].GetAuraDataByIndex(unit, i, filter)
+			if not a then break end
+			shown = shown + 1
+			local b = aura(d, shown)
+			b:SetWidth(size)
+			b:SetHeight(size)
+			b.art:SetTexture(a.icon)
+			local color = _G["DebuffTypeColor"][a.dispelName or "none"] or _G["DebuffTypeColor"]["none"]
+			if Get("plateAuraColors") then b.edge:SetVertexColor(color.r, color.g, color.b) else b.edge:SetVertexColor(0, 0, 0) end
+			local left = (a.expirationTime or 0) - now
+			local timed = Get("plateAuraTime") and left > 0
+			b.time:SetText(timed and (left >= 60 and math.ceil(left / 60) .. "m" or math.ceil(left)) or "")
+			b.time:SetTextColor(1, left < 4 and 0.3 or 1, left < 4 and 0.3 or 1)
+			b.count:SetText((a.applications or 0) > 1 and a.applications or "")
+			b:Show()
+		end
+		for i = 1, shown do
+			local b = d.icons[i]
+			b:ClearAllPoints()
+			b:SetPoint("BOTTOM", plate.name, "TOP", (i - (shown + 1) / 2) * (size + 2), target and not X.DB().noPlateMark and 20 or 3)
+		end
+	end
+	for i = shown + 1, #d.icons do d.icons[i]:Hide() end
+	return shown > 0
+end
+
+-- a part of the plate itself put away; the game shows and colors some of them again by itself
+local function away(region, off)
+	if region then region:SetAlpha(off and 0 or 1) end
+end
+
+local function number(v)
+	if v >= 1000000 then return string.format("%.1fm", v / 1000000) elseif v >= 10000 then return string.format("%.1fk", v / 1000) end
+	return tostring(v)
+end
+
+local function refresh(plate, unit)
+	local d = plate.foreverMore or build(plate)
+	local bar, name = plate.healthbar, UnitName(unit) or plate.name:GetText() or ""
+	local enemy, player, target = UnitCanAttack("player", unit), UnitIsPlayer(unit), UnitIsUnit(unit, "target")
+	local _, class = UnitClass(unit)
+	local dressed = plate.foreverPlate and plate.foreverPlate.on
+
+	-- names alone
+	local headline = not enemy and (player and Get("headPlayers") or not player and Get("headNPCs")) and not (target and Get("headTarget"))
+	local totemIcon = Get("plateTotems") and not player and totem(name)
+	local only = Get("plateOnly") and UnitExists("target") and not target and enemy
+	local bare = headline or only or totemIcon and Get("plateTotemsOnly")
+	if bare or d.bare then
+		d.bare = bare
+		away(bar, bare)
+		if not dressed then away(plate.border, bare) end
+	end
+	local hidden = only or totemIcon and Get("plateTotemsOnly")
+	if hidden or d.hidden then
+		d.hidden = hidden
+		away(plate.name, hidden)
+	end
+	local nolevel = bare or not Get("plateLevel")
+	if nolevel or d.nolevel then
+		d.nolevel = nolevel
+		away(plate.level, nolevel)
+	end
+
+	-- the bar's color: what the game gave it is kept, to go back to it
+	local r, g, b = bar:GetStatusBarColor()
+	local m = d.color
+	if not (m and math.abs(r - m[1]) + math.abs(g - m[2]) + math.abs(b - m[3]) < 0.02) then d.game, d.color = { r, g, b }, nil end
+	local color
+	local raid = GetRaidTargetIndex and GetRaidTargetIndex(unit)
+	if raid and Get("plateRaidColor") then
+		color = MARKS[raid]
+	elseif player and enemy and Get("plateEnemyClass") or player and not enemy and Get("plateFriendClass") then
+		if class then color = { X.ClassColor(class) } end
+	elseif not enemy and R.Any(player and "platePlayerColor" or "plateNPCColor") then
+		color = Get(player and "platePlayerColor" or "plateNPCColor")
+	end
+	if color then
+		if not d.color or d.color ~= color then bar:SetStatusBarColor(color[1], color[2], color[3]) end
+		d.color = color
+	elseif d.color then
+		bar:SetStatusBarColor(d.game[1], d.game[2], d.game[3])
+		d.color = nil
+	end
+
+	-- the name
+	local mode = Get("plateNameColor")
+	local tint
+	if headline and class and player and Get("headClass") then
+		tint = { X.ClassColor(class) }
+	elseif headline and not player then
+		tint = Get("headColor")
+	elseif mode == "reaction" then
+		tint = d.color or d.game
+	elseif mode == "class" and player and class then
+		tint = { X.ClassColor(class) }
+	end
+	if tint then
+		d.tinted = true
+		plate.name:SetTextColor(tint[1], tint[2], tint[3])
+	elseif d.tinted then
+		d.tinted = nil
+		plate.name:SetTextColor(1, 1, 1)
+	end
+	local size = Get("plateNameSize")
+	if (R.Any("plateNameSize") or d.sized) and d.sized ~= size then
+		d.sized = size
+		plate.name:SetFont(K.FONT, size)
+	end
+
+	-- elite and rare, by the level
+	local rank = Get("plateElite") and not bare and UnitClassification(unit)
+	local sign = rank and (rank == "elite" or rank == "worldboss") and "+" or rank and string.find(rank, "rare") and "r" or nil
+	if sign then
+		local level = UnitLevel(unit) or 0
+		if level > 0 then plate.level:SetText(level .. sign) end
+	end
+
+	-- a second line under a name alone
+	local second
+	if headline then
+		if player then
+			local guild = Get("headGuild") and GetGuildInfo(unit)
+			second = guild and "<" .. guild .. ">"
+		elseif Get("headTitle") then
+			local job = title(unit, name)
+			second = job and "<" .. job .. ">"
+		end
+	end
+	if second then d.second:SetText(second) end
+	X.Shown(d.second, second)
+
+	-- health
+	local style, now, most = Get("plateHealth"), UnitHealth(unit) or 0, UnitHealthMax(unit) or 0
+	local show = style ~= "none" and most > 0 and not bare
+	if show then
+		local percent = math.ceil(now / most * 100) .. "%"
+		-- of strangers the game only tells the share
+		local real = most ~= 100
+		d.health:SetText(style == "percent" and percent or not real and percent or style == "both" and number(now) .. "  " .. percent or number(now))
+	end
+	X.Shown(d.health, show)
+
+	-- mana, rage, energy
+	local power = Get("platePower") and not bare and (player or not Get("platePowerPlayers")) and (UnitManaMax(unit) or 0) > 0
+	if power then
+		local c = _G["ManaBarColor"][UnitPowerType(unit) or 0] or _G["ManaBarColor"][0]
+		d.power:SetHeight(Get("platePowerHeight"))
+		d.power:SetMinMaxValues(0, UnitManaMax(unit))
+		d.power:SetValue(UnitMana(unit) or 0)
+		d.power:SetStatusBarColor(c.r, c.g, c.b)
+	end
+	X.Shown(d.power, power)
+	d.below = power and Get("platePowerHeight") + 3 or 0
+
+	-- the target
+	local arrows = target and Get("plateArrows") and not bare
+	for _, t in ipairs({ d.left, d.right }) do
+		t:SetWidth(18)
+		t:SetHeight(18)
+		X.Shown(t, arrows)
+	end
+	local dim = Get("plateDim") and UnitExists("target") and not target and not bare
+	if dim and not d.dim then
+		d.dim = d.over:CreateTexture(nil, "OVERLAY")
+		d.dim:SetTexture(WHITE8)
+		d.dim:SetVertexColor(0, 0, 0, 0.45)
+		d.dim:SetAllPoints(bar)
+	end
+	if d.dim then X.Shown(d.dim, dim) end
+
+	-- icons
+	if totemIcon then
+		d.icon:SetTexture(totemIcon)
+		d.icon:SetWidth(Get("plateTotemSize"))
+		d.icon:SetHeight(Get("plateTotemSize"))
+	end
+	X.Shown(d.icon, totemIcon)
+	local quest = Get("plateQuest") and not player and not bare and sought(name)
+	if quest then
+		d.quest:SetWidth(Get("plateQuestSize"))
+		d.quest:SetHeight(Get("plateQuestSize"))
+	end
+	X.Shown(d.quest, quest)
+	if plate.raidicon and (R.Any("plateRaidSize") or d.raidSized) then
+		d.raidSized = true
+		plate.raidicon:SetWidth(Get("plateRaidSize"))
+		plate.raidicon:SetHeight(Get("plateRaidSize"))
+	end
+	auras(d, plate, unit, enemy and not bare, target)
+end
+
+local function everything()
+	local seen = {}
+	for i = 1, 60 do
+		local unit = tokens[i]
+		if UnitExists(unit) then
+			local plate = API.GetNamePlateForUnit(unit)
+			if plate and plate.healthbar and plate.name and plate.level then
+				seen[plate] = unit
+				G.unit[plate] = unit
+				refresh(plate, unit)
+			end
+		end
+	end
+	for plate in pairs(G.unit) do
+		if not seen[plate] then G.unit[plate] = nil end
+	end
+end
+G.Refresh = everything
+
+X.Late(function()
+	local failed
+	X.Every(0.1, function()
+		if failed then return end
+		-- one error, not ten a second
+		local ok, message = pcall(everything)
+		if not ok then
+			failed = true
+			geterrorhandler()("ForeverUI, nameplates: " .. tostring(message))
+		end
+	end)
+end)
+
+-- ------------------------------------------------------------------- Options
+
+R.Add("nameplates", D["Name & Health"], everything, {
+	{ "slider", "plateNameSize", D["Font Size"], nil, 12, 8, 20, 1 },
+	{ "choice", "plateNameColor", D["Name Text Color"], nil, "game", { { "game", D["White"] }, { "reaction", D["Like the Bar"] }, { "class", D["Class Colors"] } } },
+	{ "choice", "plateHealth", D["Health Text"], nil, "none", { { "none", D["None"] }, { "percent", D["Percent"] }, { "current", D["Number"] }, { "both", D["Number and Percent"] } } },
+	{ "check", "plateLevel", D["Show Level Always"], nil, true },
+	{ "check", "plateElite", D["Show Elite Icon"], D["A + after the level of elites, an r after that of rare ones."], true },
+	{ "check", "plateEnemyClass", D["Enemy Player Class Colors"], D["Use class colors for enemy player nameplates."], false },
+	{ "check", "plateFriendClass", D["Friendly Class Colors"], nil, false },
+	{ "color", "platePlayerColor", D["Friendly Player Color"], nil, { 0, 0, 1 } },
+	{ "color", "plateNPCColor", D["Friendly NPC Color"], nil, { 0, 1, 0 } },
+})
+local function headed() return Get("headPlayers") or Get("headNPCs") end
+R.Add("nameplates", D["Headline Mode"], everything, {
+	{ "check", "headPlayers", D["All Friendly Players"], D["Only the name, without a health bar."], false },
+	{ "check", "headNPCs", D["Headline Mode for NPCs"], D["Apply headline mode to friendly NPCs."], false },
+	{ "check", "headClass", D["Show Class Colors"], D["Show friendly player names in their class color."], true, usable = headed },
+	{ "check", "headGuild", D["Show Guild Name"], D["Show the player's guild name below their name."], true, usable = headed },
+	{ "check", "headTitle", D["Show NPC Title"], nil, true, usable = headed },
+	{ "check", "headTarget", D["Show Full Plate on Target"], nil, true, usable = headed },
+	{ "color", "headColor", D["Name Text Color"], nil, { 0.4, 1, 0.4 }, usable = headed },
+})
+R.Add("nameplates", D["Target & Threat"], everything, {
+	{ "check", "plateArrows", D["Show Target Arrows"], D["Left/right arrows on the targeted nameplate."], false },
+	{ "check", "plateDim", D["Dim Non-Target Plates"], nil, false },
+	{ "check", "plateRim", D["Target Selection Border"], nil, true },
+	{ "check", "plateHover", D["Mouseover Highlight"], nil, true },
+	{ "check", "plateOnly", D["Only Show Target Nameplate"], D["While you have a target, the plates of other enemies are hidden."], false },
+})
+R.Add("nameplates", D["Bars"], everything, {
+	{ "check", "platePower", D["Show Power Bar"], nil, false },
+	{ "check", "platePowerPlayers", D["Players Only"], nil, true, usable = function() return Get("platePower") end },
+	{ "slider", "platePowerHeight", D["Power Bar Height"], nil, 4, 2, 12, 1, usable = function() return Get("platePower") end },
+	{ "check", "plateCastAll", D["Cast Bars on All Plates"], D["Not only on that of your target."], true, usable = function() return not X.DB().noPlateCast end },
+	{ "slider", "plateCastHeight", D["Cast Bar Height"], nil, 8, 3, 20, 1, usable = function() return not X.DB().noPlateCast end },
+	{ "check", "plateCastName", D["Show Spell Name"], D["Show the spell name text on the cast bar."], true, usable = function() return not X.DB().noPlateCast end },
+	{ "slider", "plateCastFont", D["Spell Name Font Size"], nil, 8, 6, 16, 1, usable = function() return not X.DB().noPlateCast end },
+})
+local function wantsAuras() return Get("plateAuras") end
+R.Add("nameplates", D["Auras"], everything, {
+	{ "check", "plateAuras", D["Show Debuffs"], D["A row of them over the nameplates of enemies."], false },
+	{ "check", "plateAurasMine", D["Only My Debuffs"], D["Only show debuffs you applied yourself."], true, usable = wantsAuras },
+	{ "check", "plateAurasTarget", D["Only on the Target"], nil, false, usable = wantsAuras },
+	{ "check", "plateAuraTime", D["Show Cooldown Text"], D["Time left on each icon."], true, usable = wantsAuras },
+	{ "check", "plateAuraColors", D["Colored Aura Borders"], nil, true, usable = wantsAuras },
+	{ "slider", "plateAuraSize", D["Aura Icon Size"], nil, 20, 10, 42, 1, usable = wantsAuras },
+	{ "slider", "plateAuraCount", D["Max Aura Icons"], nil, 5, 1, 9, 1, usable = wantsAuras },
+}, function() return _G["C_UnitAuras"] and _G["C_UnitAuras"].GetAuraDataByIndex and true or false end)
+R.Add("nameplates", D["Icons"], everything, {
+	{ "slider", "plateRaidSize", D["Marker Size"], D["Of the raid markers."], 32, 12, 48, 2 },
+	{ "check", "plateRaidColor", D["Color Health Bar by Raid Marker"], nil, false },
+	{ "check", "plateQuest", D["Show Quest Icons"], D["On what your quests ask you to kill."], true },
+	{ "slider", "plateQuestSize", D["Icon Size"], nil, 14, 8, 32, 1, usable = function() return Get("plateQuest") end },
+	{ "check", "plateTotems", D["Show Totem Icons"], nil, false },
+	{ "check", "plateTotemsOnly", D["Totem Icon Only"], D["Hide the totem's nameplate entirely and show only its icon."], false, usable = function() return Get("plateTotems") end },
+	{ "slider", "plateTotemSize", D["Icon Size"], nil, 24, 12, 60, 2, usable = function() return Get("plateTotems") end },
+})
