@@ -11,7 +11,6 @@ local R, B, D, N = ForeverUI.More, ForeverUI.Bars, ForeverUI.PanelTexts, Forever
 local M = ForeverUI.MicroMenu
 local C = ShaguTweaks_config
 local ART = MainMenuBarArtFrame
-local BAR = "Interface\\AddOns\\ForeverUI\\art\\skin\\bar"
 
 local P = {}
 ForeverUI.MainBar = P
@@ -89,6 +88,10 @@ local function place(p)
 	if R.Get(p.option) == false then f:Hide() else f:Show() end
 end
 
+local grounds = {}
+function P.Art()
+	for _, t in ipairs(grounds) do _M.SetTexture(t, ForeverUI.Skin.Art("bar")) end
+end
 for _, p in ipairs(panels) do local p = p; local p = p
 	local f = p.frame
 	-- the ground of its part of the bar
@@ -99,7 +102,8 @@ for _, p in ipairs(panels) do local p = p; local p = p
 		local a, b = math.max(p.from, (i - 1) * 256), math.min(p.to, i * 256)
 		if a < b then
 			local t = _M.CreateTexture(f.art, nil, "BACKGROUND")
-			_M.SetTexture(t, BAR)
+			_M.SetTexture(t, ForeverUI.Skin.Art("bar"))
+			grounds[_len(grounds) + 1] = t
 			t:SetTexCoord(a / 256 - i + 1, b / 256 - i + 1, ROWS[i][1], ROWS[i][2])
 			t:SetWidth(b - a)
 			t:SetHeight(43)

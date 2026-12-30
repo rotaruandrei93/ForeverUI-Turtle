@@ -25,6 +25,8 @@ function E.Scale() return saved.scale or 1 end
 -- file of a style, nil for hidden
 function E.File(style)
 	if style == "faction" then style = UnitFactionGroup("player") == "Horde" and "vulture" or "eagle" end
+	-- a theme has one pair for both
+	if FILES[style] and ForeverUI.Skin and ForeverUI.Skin.Has and ForeverUI.Skin.Has("gryphon") then return ForeverUI.Skin.Art("gryphon") end
 	return FILES[style]
 end
 

@@ -597,6 +597,8 @@ TEXTS.frFR = {
 	["All Bars"] = "Toutes les barres",
 	["Flowing"] = "En mouvement",
 	["The edge travels slowly around the bars."] = "Le bord se déplace lentement autour des barres.",
+	["Theme"] = "Thème",
+	["The art of the action bars, statues, minimap and cast bars, and of the classic unit frames."] = "L'apparence des barres d'action, des statues, de la minicarte, des barres d'incantation et des cadres d'unités classiques.",
 }
 TEXTS.deDE = {
 	["Core"] = "Grundlagen",
@@ -1194,6 +1196,8 @@ TEXTS.deDE = {
 	["All Bars"] = "Alle Leisten",
 	["Flowing"] = "Fließend",
 	["The edge travels slowly around the bars."] = "Der Rand wandert langsam um die Leisten.",
+	["Theme"] = "Thema",
+	["The art of the action bars, statues, minimap and cast bars, and of the classic unit frames."] = "Das Aussehen der Aktionsleisten, Statuen, Minikarte und Zauberleisten sowie der klassischen Einheitenfenster.",
 }
 TEXTS.esES = {
 	["Core"] = "Principal",
@@ -1793,6 +1797,8 @@ TEXTS.esES = {
 	["All Bars"] = "Todas las barras",
 	["Flowing"] = "En movimiento",
 	["The edge travels slowly around the bars."] = "El borde se desplaza despacio alrededor de las barras.",
+	["Theme"] = "Tema",
+	["The art of the action bars, statues, minimap and cast bars, and of the classic unit frames."] = "El aspecto de las barras de acción, las estatuas, el minimapa, las barras de lanzamiento y los marcos de unidad clásicos.",
 }
 TEXTS.ruRU = {
 	["Core"] = "Основное",
@@ -2395,6 +2401,8 @@ TEXTS.ruRU = {
 	["All Bars"] = "Все панели",
 	["Flowing"] = "В движении",
 	["The edge travels slowly around the bars."] = "Кромка медленно движется вокруг панелей.",
+	["Theme"] = "Тема",
+	["The art of the action bars, statues, minimap and cast bars, and of the classic unit frames."] = "Вид панелей действий, статуй, миникарты, полос заклинаний и классических рамок персонажей.",
 }
 
 local own = TEXTS[GetLocale()] or {}

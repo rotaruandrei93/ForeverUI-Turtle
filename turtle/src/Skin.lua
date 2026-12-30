@@ -9,6 +9,20 @@ local Bars = ForeverUI.Bars
 
 local ART = "Interface\\AddOns\\ForeverUI\\art\\skin\\"
 
+-- Another art for the same places, from an addon beside this one (tools/theme.py): what it has is
+-- taken from there, the rest is ours
+local theme
+local function art(name)
+	if theme and theme.files[name] then return "Interface\\AddOns\\ForeverUI_Themes\\" .. theme.key .. "\\" .. name end
+	return ART .. name
+end
+local function choose()
+	local key = ((ForeverUIDB or {}).more or {}).theme
+	theme = key and (_G["ForeverUI_Themes"] or {})[key] or nil
+	if theme then theme.key = key end
+end
+choose()
+
 -- ------------------------------------------------------------------- Which file for which
 
 local FILES = {
@@ -80,7 +94,7 @@ local function find(set, path, texture)
 	if modern and set == FILES.units and MODERN[set[path]] then
 		return ART .. (texture and texture == _G["PlayerFrameTexture"] and "modern-player" or MODERN[set[path]])
 	end
-	return set[path] and ART .. set[path] or nil
+	return set[path] and art(set[path]) or nil
 end
 
 -- The art has its colors: the Bronze palette is not laid over it
@@ -91,6 +105,7 @@ local function paint(texture)
 end
 
 local dressed, filled = {}, {}
+local pictures, buttons = {}, {}      -- all that change with the theme
 
 -- From now on this texture shows the art whenever it is given the client's file
 local function dress(texture, set)
@@ -101,6 +116,7 @@ local function dress(texture, set)
 	local path = texture:GetTexture()
 	if not find(set, path) then return end
 	texture.foreverSkin = true
+	pictures[#pictures + 1] = texture
 	local old = texture.SetTexture
 	if set == FILES.units then dressed[#dressed + 1] = texture end
 	texture.SetTexture = function(self, a, b, c, d)
@@ -121,6 +137,8 @@ local STATES = { "Normal", "Pushed", "Disabled" }
 local function dressButton(button, set)
 	if button.foreverSkin or not button.SetNormalTexture then return end
 	button.foreverSkin = true
+	local given = {}
+	buttons[#buttons + 1] = { button, given }
 	for _, state in ipairs(STATES) do
 		local name = state
 		local set1, get1 = button["Set" .. name .. "Texture"], button["Get" .. name .. "Texture"]
@@ -128,6 +146,7 @@ local function dressButton(button, set)
 			local own = get1(button)
 			local path = own and own.GetTexture and own:GetTexture()
 			button["Set" .. name .. "Texture"] = function(self, a)
+				given[name] = a
 				set1(self, find(set, a) or a)
 			end
 			if find(set, path) then button["Set" .. name .. "Texture"](button, path) end
@@ -218,6 +237,25 @@ function ForeverUI.Skin.Modern(on)
 			end
 		end
 	end
+end
+
+-- a picture of ours, or the theme's in its place
+ForeverUI.Skin.Art = art
+function ForeverUI.Skin.Has(name) return theme and theme.files[name] or false end
+-- The theme that is chosen now, at once
+function ForeverUI.Skin.Theme()
+	local was = theme
+	choose()
+	if theme == was then return end
+	for _, texture in ipairs(pictures) do
+		if texture.foreverPath then texture:SetTexture(texture.foreverPath) end
+	end
+	for _, b in ipairs(buttons) do
+		for name, file in pairs(b[2]) do b[1]["Set" .. name .. "Texture"](b[1], file) end
+	end
+	ForeverUI.MainBar.Art()
+	ForeverUI.Eagles.Apply()
+	Bars.Apply()
 end
 
 function ForeverUI.Skin.MainButtons(alone)
@@ -432,7 +470,7 @@ function E.rounds()
 		for _, region in ipairs({ button:GetRegions() }) do
 			local path = region:GetObjectType() == "Texture" and region:GetTexture()
 			if type(path) == "string" and (string.find(string.lower(path), "trackingborder", 1, true)
-				or string.lower(path) == string.lower(ART .. "tracking")) then ForeverUI.Unseen(region) end
+				or string.lower(path) == string.lower(art("tracking"))) then ForeverUI.Unseen(region) end
 		end
 	end
 	local function coin(button, icon, size)
