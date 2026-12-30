@@ -106,9 +106,22 @@ local WIDE = { "MainMenuBar", "MainMenuExpBar", "MainMenuBarMaxLevelBar", "Reput
 local PIECES = { "MainMenuBarTexture", "MainMenuMaxLevelBar" }
 local was
 
+-- Where the client has what rest() placed: it only counts the height of these anew, so those of the
+-- half bar stayed on once the long bar was back
+local function home()
+	for _, h in ipairs({ { MultiBarBottomLeft, "BOTTOMLEFT", ActionButton1, "TOPLEFT", 0, 17 }, { MultiBarBottomRight, "LEFT", MultiBarBottomLeft, "RIGHT", 10, 0 },
+		{ ShapeshiftBarFrame, "BOTTOMLEFT", MainMenuBar, "TOPLEFT", 30, 0 }, { PetActionBarFrame, "TOPLEFT", MainMenuBar, "BOTTOMLEFT", 40, 112 },
+		{ MainMenuExpBar, "TOP", MainMenuBar, "TOP", 0, 0 }, { ReputationWatchBar, "BOTTOM", MainMenuBar, "TOP", 0, -3 },
+		{ CastingBarFrame, "BOTTOM", UIParent, "BOTTOM", 0, 55 } }) do
+		h[1]:ClearAllPoints()
+		h[1]:SetPoint(h[2], h[3], h[4], h[5], h[6])
+	end
+end
+
 local function shape()
 	local on = Apart()
 	if was == on then return end
+	if was and not on then home() end
 	was = on
 	for _, name in ipairs(WIDE) do
 		_G[name]:SetWidth(on and 512 or 1024)
@@ -276,6 +289,8 @@ local function preset(centered)
 		P.Apply()
 		ForeverUI.MainBarGround("barGround")
 		ForeverUI_Settle()
+		-- the checks under the two buttons
+		if ForeverUI.Options and ForeverUI.Options.Refresh then ForeverUI.Options.Refresh() end
 	end
 end
 
