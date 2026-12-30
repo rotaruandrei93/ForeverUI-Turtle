@@ -33,7 +33,7 @@ end
 -- A texture of the client that is never to be seen. 1.12 has one alpha for a texture, and whoever
 -- colors it (Dark UI, the client itself) without naming one makes it whole again.
 function ForeverUI.Unseen(texture)
-	if not texture or texture.foreverUnseen then return end
+	if not texture or texture.foreverUnseen or not (texture.SetVertexColor and texture.SetAlpha) then return end
 	texture.foreverUnseen = true
 	local color, alpha = texture.SetVertexColor, texture.SetAlpha
 	texture.SetVertexColor = function(self, r, g, b) color(self, r, g, b, 0) end
@@ -55,10 +55,21 @@ local function ground(button)
 	t:SetHeight(B.size)
 	t:SetPoint("CENTER", under, "CENTER", 0, 0)
 end
+
+-- The textures of a button's border. A name can belong to something else (another addon's frame, or
+-- nothing of use): only what can be colored counts.
+local function rims(button)
+	local name, found = button:GetName(), {}
+	for _, border in ipairs({ _G[name .. "NormalTexture2"] or false, _G[name .. "NormalTexture"] or false,
+		button.GetNormalTexture and button:GetNormalTexture() or false }) do
+		if type(border) == "table" and border.SetVertexColor and border.SetWidth then found[_len(found) + 1] = border end
+	end
+	return found
+end
+
 local function whole(button)
-	local name = button:GetName()
-	for _, border in ipairs({ _G[name .. "NormalTexture"] or false, _G[name .. "NormalTexture2"] or false }) do
-		if border and not border.foreverWhole then
+	for _, border in ipairs(rims(button)) do
+		if not border.foreverWhole then
 			border.foreverWhole = true
 			local color = border.SetVertexColor
 			border.SetVertexColor = function(self, r, g, b) color(self, r, g, b, 1) end
@@ -69,7 +80,7 @@ end
 
 -- the border file is 66 wide on 36 pixels
 function B.Border(button)
-	local texture = _G[button:GetName() .. "NormalTexture2"] or _G[button:GetName() .. "NormalTexture"]
+	local texture = rims(button)[1]
 	if not texture then return end
 	local size = B.size * 66 / 36
 	texture:SetWidth(size)
@@ -134,7 +145,14 @@ local function fit(button, i, row)
 end
 
 function B.Apply()
-	B.Each(fit)
+	-- one button that is not as expected must not keep the others from their place
+	B.Each(function(button, i, row)
+		local ok, message = pcall(fit, button, i, row)
+		if not ok and not button.foreverOdd then
+			button.foreverOdd = true
+			geterrorhandler()("ForeverUI, " .. (button:GetName() or "?") .. ": " .. tostring(message))
+		end
+	end)
 	-- the page arrows and their number: beside the first button, on the statue
 	if ActionBarUpButton then
 		for button, y in pairs({ [ActionBarUpButton] = 34, [ActionBarDownButton] = 17 }) do

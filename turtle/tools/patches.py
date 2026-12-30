@@ -3,7 +3,7 @@
 TOC = """## Interface: 11200
 ## Title: ForeverUI
 ## Notes: One modern interface with all of ShaguTweaks' options, for 1.12 (Turtle WoW). /fui: settings, Ctrl+Shift+Alt: move
-## Version: 3.4-turtle.1
+## Version: 3.4-turtle.2
 ## OptionalDeps: !!!ClassicAPI, BetterCharacterStats, EqMaps, Questline, ShaguDPS, ShaguTweaks
 ## SavedVariables: ForeverUIDB, ShaguTweaks_player_cache, ShaguTweaks_social_cache
 ## SavedVariablesPerCharacter: ShaguTweaks_config, ShaguTweaks_cache
