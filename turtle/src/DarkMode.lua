@@ -128,6 +128,13 @@ local function texture(t)
 	if t.SetDesaturated then t:SetDesaturated(1) end
 	put(t, rec, mix(rec.base))
 end
+-- one that has just been given its art and that art's own colors (Skin.lua)
+function K.Now(t)
+	if not on then return end
+	if mine[t] then mine[t].path = nil end
+	other[t] = nil
+	texture(t)
+end
 local function edge(f)
 	if not f.GetBackdropBorderColor or not f:GetBackdrop() then return end
 	local r, g, b, a = f:GetBackdropBorderColor()
@@ -165,11 +172,17 @@ local function look(f, all)
 	end
 	for _, c in ipairs({ f:GetChildren() }) do push(c) end
 end
--- one window with all that is in it, before the others
-local function whole(f)
+local function roots()
+	for _, f in ipairs({ UIParent, WorldFrame, WorldMapFrame }) do push(f) end
+	-- windows of addons that hang on nothing
+	for _, f in ipairs(ForeverUI.Skins.loose or {}) do push(f) end
+end
+-- one window with all that is in it, before the others; without one, the whole interface
+local function whole(f, seen)
 	local later, high = queue, height
-	queue, height = { f }, 1
-	while height > 0 do look(pop(), true) end
+	queue, height = {}, 0
+	if f then push(f) else roots() end
+	while height > 0 do look(pop(), not seen) end
 	queue, height = later, high
 end
 -- windows that have just opened: with the next picture, when they are complete
@@ -180,7 +193,14 @@ function K.Soon(f)
 	soon[f] = true
 end
 
-local first, rest = true, 0
+-- After login or a reload all is dark before the first picture. What still changes in the next moments
+-- (settings and other addons that come a little later) is looked for in these pictures and seconds.
+local PICTURES, MOMENTS = 5, { 0.15, 0.3, 0.5, 0.8, 1.2, 2, 3 }
+local picture, moment, since, rest = 0, 1, 0, 0
+local function begin()
+	picture, moment, since, rest, queue, height = 0, 1, 0, 0, {}, 0
+	whole()
+end
 local walker = CreateFrame("Frame")
 walker:Hide()
 walker:SetScript("OnUpdate", function(self, elapsed)
@@ -189,25 +209,29 @@ walker:SetScript("OnUpdate", function(self, elapsed)
 		soon = nil
 		for f in pairs(list) do whole(f) end
 	end
-	-- once all is dark there is little to do
-	if not first then
-		self.wait = (self.wait or 0) - elapsed
-		if self.wait > 0 then return end
-		self.wait = 0.05
+	if moment then
+		picture, since = picture + 1, since + elapsed
+		local due = since >= MOMENTS[moment]
+		if picture <= PICTURES or due then whole(nil, true) end
+		while moment and since >= MOMENTS[moment] do
+			moment = moment + 1
+			if not MOMENTS[moment] then moment = nil end
+		end
+		return
 	end
+	-- from then on there is little to do: a few each time
+	self.wait = (self.wait or 0) - elapsed
+	if self.wait > 0 then return end
+	self.wait = 0.05
 	if height == 0 then
-		rest = rest - (first and elapsed or 0.05)
+		rest = rest - 0.05
 		if rest > 0 then return end
 		rest = 0.5
-		if self.begun then first = false end
-		self.begun = true
-		for _, f in ipairs({ UIParent, WorldFrame, WorldMapFrame }) do push(f) end
-		-- windows of addons that hang on nothing
-		for _, f in ipairs(ForeverUI.Skins.loose or {}) do push(f) end
+		roots()
 	end
-	for i = 1, first and 120 or 24 do
+	for i = 1, 24 do
 		if height == 0 then return end
-		look(pop(), first)
+		look(pop())
 	end
 end)
 -- a window that opens is dark from its first picture on
@@ -238,11 +262,11 @@ local function apply(key)
 			e.set = { r, g, b }
 			f:SetBackdropBorderColor(r, g, b, e.base[4] or 1)
 		end
-		if not on then
-			first, walker.begun, rest, queue, height = true, nil, 0, {}, 0
-		end
-		on = true
 		for t in pairs(other) do other[t] = nil end
+		-- (a slider that is drawn changes only what is dark already)
+		local all = not on or not key
+		on = true
+		if all then begin() end
 		walker:Show()
 	else
 		on = false
@@ -256,6 +280,13 @@ local function apply(key)
 	end
 end
 K.Apply = apply
+-- behind the loading screen; the settings call it once more when they are all in place
+local early = CreateFrame("Frame")
+early:RegisterEvent("PLAYER_ENTERING_WORLD")
+early:SetScript("OnEvent", function(self)
+	self:UnregisterEvent("PLAYER_ENTERING_WORLD")
+	apply()
+end)
 function K.Count()
 	local n = 0
 	for _ in pairs(mine) do n = n + 1 end

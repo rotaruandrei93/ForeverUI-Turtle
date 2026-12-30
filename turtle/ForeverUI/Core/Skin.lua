@@ -88,6 +88,7 @@ end
 local function paint(texture)
 	_M.SetDesaturated(texture, nil)
 	texture:SetVertexColor(1, 1, 1)
+	if ForeverUI.DarkMode then ForeverUI.DarkMode.Now(texture) end
 end
 
 local dressed, filled = {}, {}
