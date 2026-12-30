@@ -10,8 +10,12 @@ ForeverUI.Extras = X
 X.SKIN = "Interface\\AddOns\\ForeverUI\\art\\skin\\"
 
 function X.DB()
-	ForeverUIDB = ForeverUIDB or {}
-	return ForeverUIDB
+	local db = ForeverUIDB
+	if not db then
+		db = {}
+		ForeverUIDB = db
+	end
+	return db
 end
 
 -- Runs fn once the player is in the world and the modules and movable elements are in place
@@ -39,17 +43,44 @@ start:SetScript("OnEvent", function(self)
 	end)
 end)
 
--- fn(seconds since the last time), so often, while the frame given back is shown
+-- fn(seconds since the last time), so often, while what is given back is shown.
+-- One frame looks after all of them, and only when the next is due: most pictures cost one comparison.
+local clocks, now, due = {}, 0, 0
+local ticker = CreateFrame("Frame")
+ticker:SetScript("OnUpdate", function(self, elapsed)
+	now = now + (elapsed or 0)
+	if now < due then return end
+	local nearest = now + 60
+	for _, c in ipairs(clocks) do
+		if c.on then
+			if now >= c.at then
+				local passed = now - c.last
+				c.last, c.at = now, now + c.seconds
+				-- one that fails must not hold up the others
+				local ok, message = pcall(c.fn, passed)
+				if not ok then geterrorhandler()(message) end
+			end
+			if c.on and c.at < nearest then nearest = c.at end
+		end
+	end
+	-- (one of them may have started another)
+	due = ticker.again and now or nearest
+	ticker.again = nil
+end)
+local Clock = {}
+Clock.__index = Clock
+function Clock:Show()
+	if self.on then return end
+	self.on, self.last, self.at = true, now, now + self.seconds
+	due, ticker.again = math.min(due, self.at), true
+end
+function Clock:Hide() self.on = false end
+function Clock:IsShown() return self.on end
 function X.Every(seconds, fn)
-	local f, passed = CreateFrame("Frame"), 0
-	f:SetScript("OnUpdate", function(self, elapsed)
-		passed = passed + (elapsed or 0)
-		if passed < seconds then return end
-		local d = passed
-		passed = 0
-		fn(d)
-	end)
-	return f
+	local c = setmetatable({ seconds = seconds, fn = fn }, Clock)
+	table.insert(clocks, c)
+	c:Show()
+	return c
 end
 
 function X.Shown(frame, on)

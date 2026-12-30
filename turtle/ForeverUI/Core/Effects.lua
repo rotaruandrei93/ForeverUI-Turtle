@@ -323,7 +323,7 @@ local function plates()
 			d.name = { plate.name:GetFont() }
 			d.level = { plate.level:GetFont() }
 		end
-		d.on, d.state, d.value = on, nil, nil
+		d.on, d.state, d.value, d.wait = on, nil, nil, 0
 		plate.border:SetAlpha(on and 0 or 1)
 		plate.glow:SetAlpha(on and 0 or 1)
 		bar:SetStatusBarTexture(on and SKIN .. "fill" or d.fill)
@@ -381,9 +381,14 @@ local function plates()
 		plate = plate or _G["this"]
 		local d = plate.foreverPlate
 		if not d or not d.on then return end
+		-- the health at once, the rest a few times a second
 		local bar = plate.healthbar
+		local value = bar:GetValue() or 0
+		d.wait = (d.wait or 0) - (_G["arg1"] or 0.05)
+		if value == d.value and d.wait > 0 then return end
+		d.wait = 0.06
 		local low, high = bar:GetMinMaxValues()
-		local value, width = bar:GetValue() or 0, _M.GetWidth(bar)
+		local width = _M.GetWidth(bar)
 		if value ~= d.value or high ~= d.high or width ~= d.width then
 			d.value, d.high, d.width = value, high, width
 			local gone = high and high > low and width * (1 - (value - low) / (high - low)) or 0

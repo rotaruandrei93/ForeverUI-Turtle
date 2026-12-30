@@ -535,16 +535,22 @@ local function refresh(plate, unit)
 	auras(d, plate, unit, enemy and not bare, target)
 end
 
-everything = function()
-	local seen = {}
+-- some: the target and new ones, and of the others every second one, in turns
+local seen, turn = {}, 0
+everything = function(some)
+	for plate in pairs(seen) do seen[plate] = nil end
+	turn = 1 - turn
+	local n = 0
 	for i = 1, 60 do
 		local unit = tokens[i]
 		if UnitExists(unit) then
 			local plate = API.GetNamePlateForUnit(unit)
 			if plate and plate.healthbar and plate.name and plate.level then
+				local new = G.unit[plate] ~= unit
 				seen[plate] = unit
 				G.unit[plate] = unit
-				refresh(plate, unit)
+				n = n + 1
+				if some ~= true or new or _mod(n, 2) == turn or UnitIsUnit(unit, "target") then refresh(plate, unit) end
 			end
 		end
 	end
@@ -559,7 +565,7 @@ X.Late(function()
 	X.Every(0.1, function()
 		if failed then return end
 		-- one error, not ten a second
-		local ok, message = pcall(everything)
+		local ok, message = pcall(everything, true)
 		if not ok then
 			failed = true
 			geterrorhandler()("ForeverUI, nameplates: " .. tostring(message))

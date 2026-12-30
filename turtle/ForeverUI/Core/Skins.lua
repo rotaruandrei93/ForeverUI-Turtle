@@ -211,8 +211,15 @@ end
 
 -- o.top: how far the title bar stands above the addon's frame; o.title: its title, taken over;
 -- o.close: its close button; o.sides: how far ours goes beyond the others (left, right, bottom)
+-- those without a parent, which are not found from the interface downwards (DarkMode.lua)
+Sk.loose = {}
+local function known(frame)
+	if frame.GetParent and not frame:GetParent() then Sk.loose[_len(Sk.loose) + 1] = frame end
+	if ForeverUI.DarkMode then ForeverUI.DarkMode.Soon(frame) end
+end
 function Sk.Window(frame, o)
 	if frame.foreverWindow then return frame.foreverWindow end
+	known(frame)
 	o = o or {}
 	local sides = o.sides or { 0, 0, 0 }
 	local host = CreateFrame("Frame", nil, frame)
@@ -244,6 +251,7 @@ end
 -- a small one, without a title
 function Sk.Dialog(frame, sides)
 	if frame.foreverWindow then return end
+	known(frame)
 	frame:SetBackdrop(nil)
 	local host = CreateFrame("Frame", nil, frame)
 	host:SetFrameLevel(frame:GetFrameLevel())
@@ -258,6 +266,7 @@ end
 -- a dark plate with a thin edge: meters and lists
 function Sk.Plate(frame, alpha)
 	if not frame or frame.foreverWindow then return end
+	known(frame)
 	frame:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", tile = true, tileSize = 16,
 		edgeSize = 12, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
 	frame:SetBackdropColor(0.03, 0.03, 0.03, alpha or 0.85)

@@ -170,7 +170,13 @@ if type(UpdateUIPanelPositions) == "function" then
 end
 
 local watcher = CreateFrame("Frame", nil, UIParent)
+hooksecurefunc("ShowUIPanel", function() watcher.wait = 1 end)
 _M.SetScript(watcher, "OnUpdate", function(self, elapsed)
+	-- a window that opens is seen to at once, the rest ten times a second
+	self.wait = (self.wait or 0) + elapsed
+	self.passed = (self.passed or 0) + elapsed
+	if self.wait < 0.1 then return end
+	elapsed, self.wait, self.passed = self.passed, 0, 0
 	local places = X.DB().positions
 	if waiting[1] then wire() end
 	letters()

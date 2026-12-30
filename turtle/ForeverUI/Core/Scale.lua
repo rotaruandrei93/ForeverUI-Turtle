@@ -16,13 +16,18 @@ Z.LONGEST = 1240
 local LOWEST, HIGHEST = 0.64, 1   -- what the client's own setting takes
 local raw = _G["GetCVar"]
 
+local known, count
 local function lines()
-	local height = tonumber(string.match(GetCVar("gxResolution") or "", "%d+x(%d+)"))
+	-- asked many times a second: the text is only taken apart when it is another
+	local now = raw("gxResolution") or ""
+	if now == known then return count end
+	local height = tonumber(string.match(now, "%d+x(%d+)"))
 	if not height and GetScreenResolutions then
 		local all = { GetScreenResolutions() }
 		height = tonumber(string.match(all[GetCurrentResolution() or 0] or "", "%d+x(%d+)"))
 	end
-	return height and height > 0 and height or 1080
+	known, count = now, height and height > 0 and height or 1080
+	return count
 end
 
 -- the client's scale that is 100 %; never more than 1, small screens have no room for it
@@ -182,7 +187,7 @@ _M.SetScript(watcher, "OnEvent", function(self)
 end)
 _M.SetScript(watcher, "OnUpdate", function(self, elapsed)
 	self.wait = (self.wait or 0) + elapsed
-	if self.wait < 0.2 or not self.ready then return end
+	if self.wait < 0.5 or not self.ready then return end
 	self.wait = 0
 	local percent = chosen()
 	if percent then Z.Set(percent) end

@@ -8,7 +8,7 @@ Each version is tested in a simulator (Turtle's own interface files running in L
 ## Install
 
 1. Close the game.
-2. Copy the `ForeverUI` folder into `Interface\AddOns\` of the game folder, so that `Interface\AddOns\ForeverUI\ForeverUI.toc` exists.
+2. Delete an older `ForeverUI` folder first (pictures that are no longer used would stay). Copy the `ForeverUI` folder into `Interface\AddOns\` of the game folder, so that `Interface\AddOns\ForeverUI\ForeverUI.toc` exists.
 3. Start the game, tick **ForeverUI** in the AddOns list.
 
 Turn off other addons that replace the same things (pfUI, Bartender, bag or unit frame addons).
@@ -71,7 +71,8 @@ Sound and video stay in the game's own options.
   cast on key press, bars that fade, cheapest items in full bags, automatic repair, joining friends or guild mates.
 - *Nameplates*: size, texts, names only for friends, own debuffs, power bars, totem and quest icons (most of it needs ClassicAPI).
 - *Enhancements > Windows*: every window is dragged by its title and returns to its place once closed; turned off, it stays where it was dragged.
-- *General > Dark Mode*: windows, bars and frames in dark grey or any color, at once and without a reload.
+- *General > Dark Mode*: windows, bars and frames in dark grey or any color, at once and without a reload. Micro buttons and the windows of the addons with our look follow.
+- *General > Setup Window* or `/fui setup`: bars, colors, frames, bags and size on one page. It opens by itself at the very first login.
 - *Nameplates*: colors by threat for damage or tank, threat in percent on the target (needs TWThreat or ShaguDPS), combo points,
   lists of debuffs to show, hide or highlight.
 - *Bags*: headings that fold up instead of tabs, a filter by quality (both in one window), slots the sorting leaves alone (Ctrl + Alt +

@@ -98,9 +98,12 @@ def main():
             files.append(place(name))
     open(os.path.join(OUT, "ForeverUI.toc"), "w", newline="\r\n").write(patches.TOC + "\n".join(files) + "\n")
     print(f"{len(files)} files, {bad} patches failed")
+    import trim
     if "--art" in sys.argv:
         import art
         art.main(ROOT, OUT)
+    else:
+        print("atlas: %d entries, %d in use" % trim.trim(OUT))
     return bad
 
 

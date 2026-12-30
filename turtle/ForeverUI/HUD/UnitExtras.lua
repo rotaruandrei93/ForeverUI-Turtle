@@ -302,6 +302,12 @@ local function plates()
 		plate = plate or _G["this"]
 		if not plate.healthbar or not plate.name then return end
 		local d = plate.foreverTarget
+		-- one without a bar of ours is only looked at now and then
+		if not d or not d.on then
+			plate.foreverWait = (plate.foreverWait or 0) - (_G["arg1"] or 0.1)
+			if plate.foreverWait > 0 then return end
+			plate.foreverWait = 0.1
+		end
 		local more, unit = ForeverUI.More, ForeverUI.MorePlates and ForeverUI.MorePlates.unit[plate]
 		local target
 		if unit then

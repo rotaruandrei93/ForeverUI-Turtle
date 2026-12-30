@@ -8,6 +8,8 @@ _G.ForeverUI = ForeverUI
 ForeverUIDB = ForeverUIDB or {}
 ShaguTweaks_config = ShaguTweaks_config or {}
 local C, D = ShaguTweaks_config, ForeverUIDB
+-- nothing saved, not even by another character: the first login ever (Welcome.lua)
+if not next(D) and not next(C) then D.welcome = "due" end
 if ForeverUI_OtherTweaks then return end
 
 local T = _G["ShaguTweaks"] and ShaguTweaks.T

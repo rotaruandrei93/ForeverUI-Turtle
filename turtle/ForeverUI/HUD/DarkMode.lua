@@ -15,7 +15,7 @@ ForeverUI.DarkMode = K
 local SKIN = {}
 for name in string.gmatch([[bar bar-keys button button-free slot frame frame-elite frame-rare frame-big frame-big-elite frame-big-rare gryphon wyvern
 	level maxlevel minimap minimap-rounded minimap-square modern-player modern-target modern-elite modern-rare modern-party modern-pet modern-tot modern-name
-	party pet tot pill plate-edge plate-rim reputation compact-rim compact-gold compact-goldwinged compact-silverwinged pageup-up pageup-down pageup-disabled
+	party pet tot pill plate-edge plate-rim reputation compact-rim compact-gold compact-goldwinged compact-silverwinged micro-rim pageup-up pageup-down pageup-disabled
 	pagedown-up pagedown-down pagedown-disabled tracking cast swing-frame resource-rim bag-ground dial]], "%S+") do SKIN[name] = true end
 -- whole folders, or files that begin so
 local ART = { "framegeneral\\", "dialogframe\\uiframe", "tooltips\\", "optionsframe\\", "characterframe\\char-paperdoll", "containerframe\\bagsitem", "containerframe\\bags",
@@ -24,7 +24,9 @@ local ART = { "framegeneral\\", "dialogframe\\uiframe", "tooltips\\", "optionsfr
 	"common\\common-button-square-gray", "common\\commoncoinbox", "common\\commoncurrencybox", "hud\\uiactionbar", "hud\\uiminimap", "hud\\uiexperiencebar",
 	"hud\\uipartyframe", "paperdollinfoframe\\paperdollinfopart", "unknown\\" }
 -- the bronze that the module of ShaguTweaks gives to the client's own art
-local BRONZE = { { 0.95, 0.68, 0.35 }, { 1, 0.71, 0.34 }, { 0.8, 0.63, 0.62 } }
+local BRONZE = { { 0.95, 0.68, 0.35 }, { 1, 0.71, 0.34 }, { 0.8, 0.63, 0.62 },
+	-- and that of our own thin edges, around the windows of other addons too (Skins.lua, Panel.lua, Kit.lua)
+	{ 0.62, 0.52, 0.32 }, { 0.42, 0.33, 0.22 }, { 0.46, 0.36, 0.14 }, { 0.35, 0.3, 0.22 } }
 
 local known = {}
 local function frameArt(path)
@@ -57,11 +59,16 @@ end
 
 local on = false
 local tone = { 1, 1, 1 }
+-- textures that were looked at and are none of ours -> the picture they had then
+local other = setmetatable({}, { __mode = "k" })
 local mine, edges = {}, {}      -- texture -> what it was; frame -> the color of its edge
 
 local function mix(c)
 	-- what was only tinted bronze is grey metal below
-	if bronze(c[1], c[2], c[3]) then return tone[1], tone[2], tone[3] end
+	if bronze(c[1], c[2], c[3]) then
+		local k = c[1]
+		return tone[1] * k, tone[2] * k, tone[3] * k
+	end
 	return c[1] * tone[1], c[2] * tone[2], c[3] * tone[3]
 end
 local function put(t, rec, r, g, b)
@@ -95,6 +102,7 @@ end
 local function texture(t)
 	if t.foreverKeep then return end
 	local rec, path = mine[t], t:GetTexture()
+	if not rec and (not path or other[t] == path) then return end
 	local r, g, b = t:GetVertexColor()
 	if not r then return end
 	local kept = rec and near(r, g, b, rec.set)
@@ -109,6 +117,7 @@ local function texture(t)
 				if t.SetDesaturated then _M.SetDesaturated(t, nil) end
 				mine[t] = nil
 			end
+			other[t] = path
 			return
 		end
 		if rec then guard(t, rec) end
@@ -124,13 +133,26 @@ local function edge(f)
 	if not f.GetBackdropBorderColor or not f:GetBackdrop() then return end
 	local r, g, b, a = f:GetBackdropBorderColor()
 	if not r or edges[f] and near(r, g, b, edges[f].set) or not bronze(r, g, b) then return end
-	edges[f] = { base = { r, g, b, a }, set = { tone[1], tone[2], tone[3] } }
-	f:SetBackdropBorderColor(tone[1], tone[2], tone[3], a or 1)
+	local base = { r, g, b, a }
+	r, g, b = mix(base)
+	edges[f] = { base = base, set = { r, g, b } }
+	f:SetBackdropBorderColor(r, g, b, a or 1)
 end
 
 -- ------------------------------------------------------------------- All of them, a few each time
 
-local queue = {}
+-- (a stack with its height beside it: # counts all of it anew each time)
+local queue, height = {}, 0
+local function push(f)
+	height = height + 1
+	queue[height] = f
+end
+local function pop()
+	local f = queue[height]
+	queue[height] = nil
+	height = height - 1
+	return f
+end
 local function look(f, all)
 	if not all and not f:IsVisible() then return end
 	edge(f)
@@ -142,55 +164,91 @@ local function look(f, all)
 		local r = f[get] and f[get](f)
 		if type(r) == "table" and r.GetTexture then texture(r) end
 	end
-	for _, c in ipairs({ f:GetChildren() }) do queue[_len(queue) + 1] = c end
+	for _, c in ipairs({ f:GetChildren() }) do push(c) end
 end
+-- one window with all that is in it, before the others
+local function whole(f)
+	local later, high = queue, height
+	queue, height = { f }, 1
+	while height > 0 do look(pop(), true) end
+	queue, height = later, high
+end
+-- windows that have just opened: with the next picture, when they are complete
+local soon
+function K.Soon(f)
+	if not on or not f then return end
+	soon = soon or {}
+	soon[f] = true
+end
+
 local first, rest = true, 0
 local walker = CreateFrame("Frame")
 walker:Hide()
 _M.SetScript(walker, "OnUpdate", function(self, elapsed)
-	if _len(queue) == 0 then
-		rest = rest - elapsed
+	if soon then
+		local list = soon
+		soon = nil
+		for f in pairs(list) do whole(f) end
+	end
+	-- once all is dark there is little to do
+	if not first then
+		self.wait = (self.wait or 0) - elapsed
+		if self.wait > 0 then return end
+		self.wait = 0.05
+	end
+	if height == 0 then
+		rest = rest - (first and elapsed or 0.05)
 		if rest > 0 then return end
 		rest = 0.5
 		if self.begun then first = false end
 		self.begun = true
-		for _, f in ipairs({ UIParent, WorldFrame, WorldMapFrame }) do queue[_len(queue) + 1] = f end
+		for _, f in ipairs({ UIParent, WorldFrame, WorldMapFrame }) do push(f) end
+		-- windows of addons that hang on nothing
+		for _, f in ipairs(ForeverUI.Skins.loose or {}) do push(f) end
 	end
-	for i = 1, first and 120 or 30 do
-		local f = table.remove(queue)
-		if not f then return end
-		look(f, first)
+	for i = 1, first and 120 or 24 do
+		if height == 0 then return end
+		look(pop(), first)
 	end
 end)
 -- a window that opens is dark from its first picture on
 hooksecurefunc("ShowUIPanel", function(f)
-	if not on or not f then return end
-	local later = queue
-	queue = { f }
-	while _len(queue) > 0 do look(table.remove(queue), true) end
-	queue = later
+	if on and f then whole(f) end
 end)
+local function bags()
+	if not on then return end
+	for i = 1, NUM_CONTAINER_FRAMES or 12 do
+		local f = _G["ContainerFrame" .. i]
+		if f and f:IsVisible() then K.Soon(f) end
+	end
+end
+for _, name in ipairs({ "OpenAllBags", "OpenBackpack", "ToggleBackpack", "OpenBag", "ToggleBag", "ToggleKeyRing" }) do
+	if type(_G[name]) == "function" then hooksecurefunc(name, bags) end
+end
 
 local function apply(key)
 	local want = R.Get("dark") and true or false
 	if not want and not on then return end
 	local v, c = 1 - R.Get("darkStrength") / 100 * 0.85, R.Get("darkColor")
 	tone = { v * c[1], v * c[2], v * c[3] }
+	ForeverUI.MicroMenu.Rims(want)
 	if want then
 		for t, rec in pairs(mine) do put(t, rec, mix(rec.base)) end
 		for f, e in pairs(edges) do
-			e.set = { tone[1], tone[2], tone[3] }
-			f:SetBackdropBorderColor(tone[1], tone[2], tone[3], e.base[4] or 1)
+			local r, g, b = mix(e.base)
+			e.set = { r, g, b }
+			f:SetBackdropBorderColor(r, g, b, e.base[4] or 1)
 		end
 		if not on then
-			first, walker.begun, rest, queue = true, nil, 0, {}
+			first, walker.begun, rest, queue, height = true, nil, 0, {}, 0
 		end
 		on = true
+		for t in pairs(other) do other[t] = nil end
 		walker:Show()
 	else
 		on = false
 		walker:Hide()
-		queue = {}
+		queue, height = {}, 0
 		local list = {}
 		for t, rec in pairs(mine) do list[_len(list) + 1] = { t, rec } end
 		for _, l in ipairs(list) do release(l[1], l[2]) end

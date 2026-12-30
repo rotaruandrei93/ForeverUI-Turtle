@@ -362,6 +362,17 @@ def micro(A, icon, state):
     return im
 
 
+def micro_rim(A):
+    """the metal around a micro button, without its ground and picture"""
+    im = micro(A, None, "up")
+    a = im.getchannel("A")
+    inner = a.point(lambda v: 255 if v > 200 else 0)
+    n = round(2.6 * im.width / 32) * 2 + 1
+    inner = inner.filter(ImageFilter.MinFilter(n)).filter(ImageFilter.GaussianBlur(im.width / 64))
+    im.putalpha(ImageChops.subtract(a, inner))
+    return im
+
+
 def globe(A):
     side = 96
     sea = A.file("taxiframe/taximap1-classic").convert("RGBA")
@@ -674,8 +685,7 @@ def map_ring(kind):
     return Image.merge("RGBA", (white, white, white, alpha))
 
 
-def make(src, out, dst):
-    A = Atlas(src, out)
+def make(A, dst):
     files = {
         "frame": big_frame(A),
         "frame-elite": big_frame(A, ("ui-hud-unitframe-target-portraiton-boss-gold-c60", -46, -50.5)),
@@ -755,6 +765,7 @@ def make(src, out, dst):
     for ring in ("runes", "line", "rays", "leaves"):
         files["ring-" + ring] = map_ring(ring)
     files["bubble"], files["bubble-tail"] = bubble(), bubble_tail()
+    files["micro-rim"] = micro_rim(A)
     files["micro-hover"] = micro(A, None, "up")
     for state in ("up", "down"):
         files["micro-keyring-" + state] = micro(A, "keyring", state)
@@ -773,4 +784,4 @@ def make(src, out, dst):
 if __name__ == "__main__":
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     out = os.path.join(root, "turtle", "ForeverUI")
-    print(len(make(os.path.join(root, "data", "art", "interface", "foreverui"), out, os.path.join(out, "art"))), "files")
+    print(len(make(Atlas(os.path.join(root, "data", "art", "interface", "foreverui"), out), os.path.join(out, "art"))), "files")

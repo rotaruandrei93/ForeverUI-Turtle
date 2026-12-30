@@ -89,7 +89,8 @@ end
 local MARGIN = { side = 17, top = 64, bottom = 42 }
 P.margin = MARGIN
 
-function P.Window(name, title)
+-- plain: the inner box without the line between list and page
+function P.Window(name, title, plain)
 	local f = CreateFrame("Frame", name, UIParent)
 	f:SetFrameStrata("DIALOG")
 	f:SetToplevel(true)
@@ -113,7 +114,13 @@ function P.Window(name, title)
 	local inset = CreateFrame("Frame", nil, f)
 	inset:SetPoint("TOPLEFT", f, "TOPLEFT", MARGIN.side, -MARGIN.top)
 	inset:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -MARGIN.side, MARGIN.bottom)
-	P.Slices(inset, "options_innerframe", { 212, 40, 88, 168 })
+	if plain then
+		inset:SetBackdrop({ bgFile = PLAIN, edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 14, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
+		inset:SetBackdropColor(0.05, 0.045, 0.04, 0.75)
+		inset:SetBackdropBorderColor(0.62, 0.52, 0.32)
+	else
+		P.Slices(inset, "options_innerframe", { 212, 40, 88, 168 })
+	end
 	f.inset = inset
 	return f
 end

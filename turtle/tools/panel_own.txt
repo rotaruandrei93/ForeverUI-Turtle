@@ -337,3 +337,27 @@ Sections|Sections|Abschnitte|Secciones|Разделы
 Items under headings: quest, equipment, consumables... A click on a heading folds it up.|Objets sous des titres : quête, équipement, consommables... Un clic sur un titre le replie.|Gegenstände unter Überschriften: Quest, Ausrüstung, Verbrauchbares... Ein Klick auf eine Überschrift klappt sie zu.|Objetos bajo títulos: misión, equipo, consumibles... Un clic en un título lo pliega.|Предметы под заголовками: задания, снаряжение, расходуемые... Щелчок по заголовку сворачивает его.
 Quality Filter Row|Filtre par qualité|Filter nach Qualität|Filtro por calidad|Фильтр по качеству
 Five colors above the slots: a click shows only the items of that quality.|Cinq couleurs au-dessus des emplacements : un clic ne montre que les objets de cette qualité.|Fünf Farben über den Plätzen: Ein Klick zeigt nur die Gegenstände dieser Qualität.|Cinco colores sobre las casillas: un clic muestra solo los objetos de esa calidad.|Пять цветов над ячейками: щелчок показывает только предметы этого качества.
+Colors|Couleurs|Farben|Colores|Цвета
+Bronze|Bronze|Bronze|Bronce|Бронза
+Dark|Sombre|Dunkel|Oscuro|Тёмный
+The metal of WoW Forever.|Le métal de WoW Forever.|Das Metall von WoW Forever.|El metal de WoW Forever.|Металл WoW Forever.
+Dark grey metal.|Métal gris foncé.|Dunkelgraues Metall.|Metal gris oscuro.|Тёмно-серый металл.
+Centered|Centré|Mittig|Centrado|По центру
+Buttons, menu and bags together, with the statues.|Boutons, menu et sacs ensemble, avec les statues.|Tasten, Menü und Taschen zusammen, mit den Statuen.|Botones, menú y bolsas juntos, con las estatuas.|Кнопки, меню и сумки вместе, со статуями.
+Only the buttons in the middle, menu and bags in the corner.|Seulement les boutons au milieu, menu et sacs dans le coin.|Nur die Tasten in der Mitte, Menü und Taschen in der Ecke.|Solo los botones en el centro, menú y bolsas en la esquina.|Только кнопки в середине, меню и сумки в углу.
+Classic|Classique|Klassisch|Clásico|Классический
+Modern|Moderne|Modern|Moderno|Современный
+Compact|Compact|Kompakt|Compacto|Компактный
+Portrait and bars, as in WoW Forever.|Portrait et barres, comme dans WoW Forever.|Porträt und Leisten, wie in WoW Forever.|Retrato y barras, como en WoW Forever.|Портрет и полосы, как в WoW Forever.
+Larger bars, the name above them.|Barres plus grandes, le nom au-dessus.|Größere Leisten, der Name darüber.|Barras más grandes, el nombre encima.|Полосы крупнее, имя над ними.
+Bars alone, without portrait.|Seulement les barres, sans portrait.|Nur Leisten, ohne Porträt.|Solo barras, sin retrato.|Только полосы, без портрета.
+Separate Bags|Sacs séparés|Einzelne Taschen|Bolsas separadas|Отдельные сумки
+A window for each bag.|Une fenêtre par sac.|Ein Fenster für jede Tasche.|Una ventana para cada bolsa.|Окно для каждой сумки.
+All bags together.|Tous les sacs ensemble.|Alle Taschen zusammen.|Todas las bolsas juntas.|Все сумки вместе.
+Welcome! How should it look?|Bienvenue ! Quel aspect voulez-vous ?|Willkommen! Wie soll es aussehen?|¡Bienvenido! ¿Qué aspecto quieres?|Добро пожаловать! Как это должно выглядеть?
+Interface|Interface|Oberfläche|Interfaz|Интерфейс
+Again at any time: /fui setup|De nouveau à tout moment : /fui setup|Jederzeit wieder: /fui setup|De nuevo en cualquier momento: /fui setup|В любое время снова: /fui setup
+Done|Terminé|Fertig|Listo|Готово
+All Settings|Tous les réglages|Alle Einstellungen|Todos los ajustes|Все настройки
+Setup Window|Fenêtre de configuration|Einrichtungsfenster|Ventana de configuración|Окно настройки
+Bars, colors, frames, bags and size on one page, as at the first login.|Barres, couleurs, cadres, sacs et taille sur une page, comme à la première connexion.|Leisten, Farben, Rahmen, Taschen und Größe auf einer Seite, wie beim ersten Einloggen.|Barras, colores, marcos, bolsas y tamaño en una página, como en la primera conexión.|Панели, цвета, рамки, сумки и размер на одной странице, как при первом входе.

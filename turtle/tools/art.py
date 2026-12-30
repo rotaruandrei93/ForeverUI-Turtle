@@ -9,6 +9,7 @@ BLP2 most of the 3.3.5 files use, and nothing above 1024 px. So:
 Only the files the built Lua names are written.
 """
 import io, os, re, struct
+import trim
 from multiprocessing import Pool
 from PIL import Image
 
@@ -124,18 +125,17 @@ def health_fills(src, dst):
 def main(root, out):
     src = os.path.join(root, "data", "art", "interface", "foreverui")
     dst = os.path.join(out, "art")
+    import skin
+    # (skin.py draws from entries the addon itself does not ask for)
+    atlas = skin.Atlas(src, out)
+    print("atlas: %d entries, %d in use" % trim.trim(out))
     names = referenced(out)
-    used = os.path.join(root, "turtle", "tools", "art_used.txt")
-    keep = set(open(used).read().split("\n")) if os.path.exists(used) else None
     total, kinds, have, jobs = 0, {}, set(), []
     for d, _, files in os.walk(src):
         for f in files:
             rel = os.path.relpath(os.path.join(d, f), src)
             key = rel.lower()[:-4]
-            if keep is not None:
-                if key not in keep:
-                    continue
-            elif not any(key == n or (n.endswith(("/", "_", "-")) or n == os.path.dirname(key)) and key.startswith(n) for n in names):
+            if not any(key == n or (n.endswith(("/", "_", "-")) or n == os.path.dirname(key)) and key.startswith(n) for n in names):
                 continue
             jobs.append((os.path.join(d, f), os.path.join(dst, rel[:-4])))
     with Pool() as pool:
@@ -145,8 +145,7 @@ def main(root, out):
             kinds[kind] = kinds.get(kind, 0) + 1
     have |= status_icons(dst)
     have |= health_fills(src, dst)
-    import skin
-    have |= skin.make(src, out, dst)
+    have |= skin.make(atlas, dst)
     import kit
     have |= kit.make(os.path.join(dst, "ui"))
     for d, _, files in os.walk(dst):

@@ -352,6 +352,8 @@ local function preset(centered)
 	end
 end
 
+P.Preset = preset
+
 -- whether a ready one would change anything: its button is grey when it is what one has
 local function differs(centered)
 	return function()

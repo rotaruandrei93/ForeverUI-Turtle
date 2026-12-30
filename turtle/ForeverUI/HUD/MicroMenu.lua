@@ -103,6 +103,24 @@ if KeyRingButton then
 	end
 end
 
+-- the metal alone, laid over that of the picture: dark mode colors it (DarkMode.lua)
+function M.Rims(on)
+	local list = { KeyRingButton or false }
+	for _, b in ipairs(ORDER) do list[_len(list) + 1] = b end
+	for _, b in ipairs(list) do
+		if b then
+			if on and not b.foreverRim then
+				b.foreverRim = _M.CreateTexture(b, nil, "OVERLAY")
+				_M.SetTexture(b.foreverRim, SKIN .. "rim")
+				b.foreverRim:SetAllPoints(b)
+			end
+			if b.foreverRim then
+				if on then b.foreverRim:Show() else b.foreverRim:Hide() end
+			end
+		end
+	end
+end
+
 -- key of the option, name
 M.buttons = {}
 for i, key in ipairs({ "Character", "Professions", "Spellbook", "Talents", "Honor", "Quests", "Socials", "Finder", "Map", "Main", "Help" }) do

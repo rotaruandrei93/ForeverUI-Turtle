@@ -17,11 +17,14 @@ local R = { pages = {}, defaults = {} }
 ForeverUI.More = R
 
 local X = ForeverUI.Extras
+local defaults = R.defaults
 
 function R.Get(key)
-	local more = X.DB().more
-	local v = more and more[key]
-	if v == nil then return R.defaults[key] end
+	local db = ForeverUIDB
+	local more = db and db.more
+	local v
+	if more then v = more[key] end
+	if v == nil then return defaults[key] end
 	return v
 end
 
@@ -30,6 +33,20 @@ function R.Set(key, v)
 	db.more = db.more or {}
 	if v == R.defaults[key] then v = nil end
 	db.more[key] = v
+end
+
+-- a value changed elsewhere than on its own page: with all that follows from it
+function R.Change(key, v)
+	if R.Get(key) == v then return end
+	R.Set(key, v)
+	for _, groups in pairs(R.pages) do
+		for _, group in ipairs(groups) do
+			for _, o in ipairs(group.list) do
+				if o[1] ~= "button" and o[2] == key and group.after then group.after(key, v) end
+			end
+		end
+	end
+	if ForeverUI.Options and ForeverUI.Options.Refresh then ForeverUI.Options.Refresh() end
 end
 
 -- was anything of these chosen
