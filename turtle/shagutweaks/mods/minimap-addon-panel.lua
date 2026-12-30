@@ -22,7 +22,8 @@ local excluded = {
   MinimapZoneTextButton = true, GameTimeFrame = true, ForeverUIDial = true, QueueStatusMinimapButton = true,
   MiniMapInstanceDifficulty = true, GuildInstanceDifficulty = true,
 }
-local extraButtons = { "OutfitterMinimapButton", "TrinketMenu_IconFrame", "AtlasCFMButtonFrame", "VCB_BF_MINIMAP_FRAME" }
+-- LFTMinimapButton: Turtle's Group Finder
+local extraButtons = { "LFTMinimapButton", "OutfitterMinimapButton", "TrinketMenu_IconFrame", "AtlasCFMButtonFrame", "VCB_BF_MINIMAP_FRAME" }
 local VISIBLE_ROWS, ROW_HEIGHT, LABEL_WIDTH, PADDING = 8, 21, 180, 8
 local docks = {
   { label = T["Left"], point = "TOPRIGHT", relative = "TOPLEFT", x = -4, y = 0, vertical = true },
@@ -84,18 +85,30 @@ local function FindAddonListCommand()
   end
 end
 
+-- Turtle's button may have been dragged anywhere: released, it goes to its place by the minimap
+local function SendFinderHome(button)
+  if button.SetUserPlaced and button:IsMovable() then button:SetUserPlaced(false) end
+  button:SetParent(Minimap)
+  button:ClearAllPoints()
+  button:SetPoint("LEFT", Minimap, "LEFT", -22, -14)
+end
+
 local function SuspendScripts(state, frame)
   for _, script in ipairs(placementScripts) do
+    -- the eye of the Group Finder moves in its OnUpdate
+    if script ~= "OnUpdate" or frame ~= _G.LFTMinimapButton then
     local ok, handler = pcall(frame.GetScript, frame, script)
     if ok and handler then
       table.insert(state.scripts, { frame, script, handler })
       frame:SetScript(script, nil)
+    end
     end
   end
 end
 
 local function Collect(entry, drawer)
   local root, button = entry.root, entry.button
+  if root == _G.LFTMinimapButton then SendFinderHome(root) end
   local buttonScale = button ~= root and button:GetScale() or 1
   local state = { parent = root:GetParent(), scale = root:GetScale(), alpha = root:GetAlpha(),
     strata = root:GetFrameStrata(), level = root:GetFrameLevel(), points = {}, scripts = {},
@@ -475,6 +488,16 @@ module.enable = function(self)
       if drawer:IsShown() then Layout() end
       if settings:IsShown() then RefreshSettings() end
     end
+  end
+
+  -- Ctrl + right-click puts Turtle's button back to the minimap: here that means back into the panel
+  local finder = _G.LFTMinimapButton
+  local finderUp = finder and finder:GetScript("OnMouseUp")
+  if finderUp then
+    finder:SetScript("OnMouseUp", function()
+      if byFrame[finder] and byFrame[finder].state and arg1 == "RightButton" and IsControlKeyDown() then return end
+      finderUp()
+    end)
   end
 
   local queued

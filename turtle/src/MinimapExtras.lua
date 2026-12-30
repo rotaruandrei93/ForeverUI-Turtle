@@ -55,6 +55,22 @@ dial:SetScript("OnEnter", function(self)
 end)
 dial:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
+-- the client has a dial too: one of the two is enough
+local theirs = _G["GameTimeFrame"]
+function M.Client()
+	if not theirs then return end
+	if not db().noDial then
+		if theirs:IsShown() then
+			M.hid = true
+			theirs:Hide()
+		end
+	elseif M.hid then
+		M.hid = nil
+		theirs:Show()
+	end
+end
+if theirs then hooksecurefunc(theirs, "Show", function() M.Client() end) end
+
 function M.Place()
 	local k = (Minimap:GetWidth() or 140) / MAP
 	local border = square()
@@ -66,6 +82,7 @@ function M.Place()
 	dial:ClearAllPoints()
 	dial:SetPoint("CENTER", Minimap, "CENTER", at[1] * k, at[2] * k)
 	X.Shown(dial, not db().noDial)
+	M.Client()
 	tell()
 end
 

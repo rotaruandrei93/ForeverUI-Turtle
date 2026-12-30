@@ -221,7 +221,6 @@ local function veilFor(element)
 	veil.text = _M.CreateFontString(veil, nil, "OVERLAY", "GameFontHighlightSmall")
 	veil.text:SetPoint("CENTER", veil, "CENTER", 0, 0)
 	_M.RegisterForClicks(veil, "LeftButtonUp", "RightButtonUp")
-	veil:EnableMouseWheel(true)
 	_M.SetScript(veil, "OnMouseDown", function(self, button)
 		if button == "LeftButton" then startDrag(self) end
 	end)
@@ -254,6 +253,7 @@ local function veilFor(element)
 	end)
 	if element.resize then
 		local grip = CreateFrame("Button", nil, veil)
+		veil.grip = grip
 		grip:SetWidth(14)
 		grip:SetHeight(14)
 		grip:SetPoint("BOTTOMRIGHT", veil, "BOTTOMRIGHT", 0, 0)
@@ -291,7 +291,9 @@ local function build()
 			t:SetPoint("RIGHT", stage, "RIGHT", 0, at)
 		end
 	end
-	-- from the middle of the screen outwards
+	-- from the middle of the screen outwards, enough for the smallest size of the interface too
+	local more = ForeverUI.Scale.Get() / ForeverUI.Scale.min
+	W, H = W * more, H * more
 	for i = -math.floor(W / 2 / GRID), math.floor(W / 2 / GRID) do rule(true, i * GRID, i == 0) end
 	for i = -math.floor(H / 2 / GRID), math.floor(H / 2 / GRID) do rule(false, i * GRID, i == 0) end
 	for i = 1, 2 do
@@ -319,6 +321,14 @@ local function build()
 	banner:SetWidth(math.max(440, help:GetStringWidth() + 40))
 end
 
+local function catch(veil, on)
+	if veil.catches == on then return end
+	veil.catches = on
+	veil:EnableMouse(on)
+	veil:EnableMouseWheel(on)
+	if veil.grip then veil.grip:EnableMouse(on) end
+end
+
 local function refresh()
 	for _, id in ipairs(list.order) do
 		local element = list.byID[id]
@@ -326,9 +336,11 @@ local function refresh()
 		if there then
 			local veil = veilFor(element)
 			veil:Show()
+			catch(veil, true)
 			follow(veil)
 			paint(veil)
 		elseif veils[id] and not (drag and drag.element == element) then
+			catch(veils[id], false)
 			veils[id]:Hide()
 		end
 	end
@@ -359,12 +371,18 @@ local function stop()
 	-- out of the way of the mouse at once, seen a moment longer
 	for _, veil in pairs(veils) do
 		veil.over = nil
-		veil:EnableMouse(false)
+		catch(veil, false)
 	end
 	Motion.Fade(stage, 0, 0.12, function()
 		if V.active then return end
 		stage:Hide()
-		for _, veil in pairs(veils) do veil:EnableMouse(true) end
+		-- 1.12 lets a hidden frame that is told to take the mouse take it: they stay deaf, and out of
+		-- the picture, until they are shown again
+		for _, veil in pairs(veils) do
+			veil:Hide()
+			veil:ClearAllPoints()
+			veil:SetPoint("BOTTOMRIGHT", UIParent, "TOPLEFT", -100, 100)
+		end
 	end)
 	preview(false)
 end
@@ -375,6 +393,15 @@ function V.Reset()
 		local element = list.byID[id]
 		if element.moved() then element.reset() end
 		if element.scale and element.scale.get() ~= 1 then element.scale.set(1) end
+	end
+	-- Turtle's dungeon button can be dragged off the minimap with Ctrl alone
+	local eye = _G["LFTMinimapButton"]
+	-- (in the addon panel it already has its place)
+	if eye and (eye:GetParent() == UIParent or eye:GetParent() == Minimap) then
+		if eye:IsMovable() then eye:SetUserPlaced(false) end
+		eye:SetParent(Minimap)
+		eye:ClearAllPoints()
+		eye:SetPoint("LEFT", Minimap, "LEFT", -22, -14)
 	end
 	if V.active then refresh() end
 end

@@ -36,7 +36,7 @@ for _, side in ipairs({ "Left", "Right" }) do local side = side
 	f.art = f:CreateTexture(nil, "OVERLAY")
 	f.art:SetAllPoints(f)
 	if side == "Right" then f.art:SetTexCoord(1, 0, 0, 1) end
-	client:SetAlpha(0)
+	ForeverUI.Unseen(client)
 	local key = string.lower(side)
 	f.place = function()
 		f:ClearAllPoints()

@@ -305,7 +305,6 @@ local function rolls()
 	apply()
 	ForeverUI_Movable("lootrolls", { label = N.rolls, frame = first,
 		shown = function() return true end,
-		parts = function() return list end,
 		moved = function() return saved[look] ~= nil end,
 		move = function(left, top, bottom)
 			saved[look] = { x = left * unit(first), y = bottom * unit(first) }
@@ -342,6 +341,79 @@ local function adopt()
 	end
 end
 
+-- ------------------------------------------------------------------- Another size of the interface
+-- Places are kept from the lower left corner of the screen, in its units. With another size or
+-- resolution the screen has more or fewer of them: what sat at an edge has to stay at that edge, and
+-- what sat around the middle around the middle. PositionScreen = { width, height } they are made for.
+
+-- which part of the added length lies before something from a to b on a screen of this length
+local function share(a, b, length, wide)
+	if wide then return 0.5 end
+	if a < 100 and a <= length - b then return 0 end
+	if length - b < 100 then return 1 end
+	if math.abs((a + b) / 2 - length / 2) < length / 6 then return 0.5 end
+	return (a + b) / 2 < length / 2 and 0 or 1
+end
+
+-- what belongs to the main bar, which is in the middle and wider than a third of the screen
+local MIDDLE = {}
+for _, id in ipairs({ "MainMenuBar", "MultiBarBottomLeft", "MultiBarBottomRight", "ShapeshiftBarFrame", "PetActionBarFrame",
+	"MainMenuExpBar", "ReputationWatchBar", "eagleleft", "eagleright", "castbar", "ForeverUIGCD" }) do MIDDLE[id] = true end
+
+local function shift(element, dx, dy, old)
+	local frame = type(element.frame) == "function" and element.frame() or element.frame
+	if not frame or not frame:GetLeft() or not frame:GetTop() then return end
+	-- only those that hang on that corner: others follow the screen by themselves
+	local _, relative, corner = _M.GetPoint(frame, 1)
+	if corner ~= "BOTTOMLEFT" or not (relative == UIParent or relative == "UIParent" or relative == nil) then return end
+	local k = unit(frame)
+	local left, right, bottom, top = frame:GetLeft() * k, frame:GetRight() * k, frame:GetBottom() * k, frame:GetTop() * k
+	local bar = MIDDLE[element.id] and math.abs((left + right) / 2 - old[1] / 2) < 620
+	local x, y = share(left, right, old[1], bar) * dx, share(bottom, top, old[2]) * dy
+	if x ~= 0 or y ~= 0 then element.move((left + x) / k, (top + y) / k, (bottom + y) / k) end
+end
+
+-- Up to 3.2 the size could change without the places: rows over the main bar that are only out of
+-- line with it go back to where they belong
+local function straighten()
+	local all = ForeverUI_Movables.byID
+	if not all.MainMenuBar or all.MainMenuBar.moved() then return end
+	for _, name in ipairs({ "MultiBarBottomLeft", "MultiBarBottomRight", "ShapeshiftBarFrame", "PetActionBarFrame" }) do
+		local element = all[name]
+		if element and element.moved() then
+			local frame = element.frame
+			local left, top, bottom = frame:GetLeft(), frame:GetTop(), frame:GetBottom()
+			element.reset()
+			if left and top and bottom and (not frame:GetTop() or math.abs(frame:GetTop() - top) > 14) then element.move(left, top, bottom) end
+		end
+	end
+end
+
+local fitter = CreateFrame("Frame")
+fitter:Hide()
+_M.SetScript(fitter, "OnUpdate", function(self, elapsed)
+	self.wait = self.wait - elapsed
+	if self.wait > 0 then return end
+	self:Hide()
+	local W, H = _M.GetWidth(UIParent), _M.GetHeight(UIParent)
+	local first = not C.PositionScreen
+	local old = C.PositionScreen or ForeverUI.Scale.before or { W, H }
+	C.PositionScreen = { W, H }
+	if math.abs(W - old[1]) > 1 or math.abs(H - old[2]) > 1 then
+		for _, id in ipairs(ForeverUI_Movables.order) do
+			local element = ForeverUI_Movables.byID[id]
+			if element.moved() then shift(element, W - old[1], H - old[2], old) end
+		end
+	end
+	if first then straighten() end
+end)
+local entered
+function ForeverUI.Refit()
+	if not entered then return end
+	fitter.wait = 0
+	fitter:Show()
+end
+
 local watcher = CreateFrame("Frame")
 _M.RegisterEvent(watcher, "PLAYER_ENTERING_WORLD")
 _M.SetScript(watcher, "OnEvent", function(self)
@@ -356,6 +428,10 @@ _M.SetScript(watcher, "OnEvent", function(self)
 		end
 		for _, apply in ipairs(applies) do apply() end
 		relayout()
+		-- once the modules have placed theirs too
+		entered = true
+		fitter.wait = 0.2
+		fitter:Show()
 	end)
 end)
 end)

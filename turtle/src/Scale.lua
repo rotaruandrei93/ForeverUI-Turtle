@@ -1,47 +1,63 @@
--- Size of the whole interface: the client's own UI scale (options: "Use UI Scale", 0.64 to 1).
--- 1.12 draws every screen at the same share of its height, so on a big one all is huge: the first
--- time, the scale is lowered to suit the screen. After that only the player changes it.
+-- Size of the whole interface, in percent of the size that suits the screen. 1.12 draws every screen
+-- at the same share of its height, so on a big one all is huge; and its own option "Use UI Scale"
+-- only goes from 0.64 to 1. Here 100 % is 1.15 screen pixels per unit, whatever the screen.
 
 local ForeverUI = ForeverUI or {}
 _G.ForeverUI = ForeverUI
 
-local L = ForeverUI.L
-local Z = { min = 64, max = 100, step = 2 }
+local Z = { min = 50, max = 200, step = 5, standard = 100 }
 ForeverUI.Scale = Z
 
--- percent
+local LOWEST, HIGHEST = 0.64, 1   -- what the client's own setting takes
+
+local function lines()
+	local height = tonumber(string.match(GetCVar("gxResolution") or "", "%d+x(%d+)"))
+	if not height and GetScreenResolutions then
+		local all = { GetScreenResolutions() }
+		height = tonumber(string.match(all[GetCurrentResolution() or 0] or "", "%d+x(%d+)"))
+	end
+	return height and height > 0 and height or 1080
+end
+
+-- the client's scale that is 100 %; never more than 1, small screens have no room for it
+function Z.Base() return math.min(1, 1.15 * 768 / lines()) end
+
 function Z.Get()
-	return math.floor(UIParent:GetScale() * 100 + 0.5)
+	return ForeverUIDB and ForeverUIDB.size or Z.standard
+end
+
+function Z.Apply()
+	local scale = Z.Base() * Z.Get() / 100
+	-- the screen as it was at the login: what places of earlier versions belong to
+	Z.before = Z.before or { UIParent:GetWidth(), UIParent:GetHeight() }
+	if math.abs(UIParent:GetScale() - scale) < 0.002 then return end
+	SetCVar("useUiScale", "1")
+	SetCVar("uiscale", string.format("%.4f", math.max(LOWEST, math.min(HIGHEST, scale))))
+	-- after the setting, which the client answers with a scale of its own
+	UIParent:SetScale(scale)
+	if UIParent_ManageFramePositions then UIParent_ManageFramePositions() end
+	if ForeverUI.Refit then ForeverUI.Refit() end
+	if ForeverUI.Options and ForeverUI.Options.Fit then ForeverUI.Options.Fit() end
 end
 
 function Z.Set(percent)
-	percent = math.max(Z.min, math.min(Z.max, math.floor(percent + 0.5)))
-	SetCVar("useUiScale", "1")
-	SetCVar("uiscale", tostring(percent / 100))
-	UIParent:SetScale(percent / 100)
 	ForeverUIDB = ForeverUIDB or {}
-	ForeverUIDB.scaleChosen = true
-	if UIParent_ManageFramePositions then UIParent_ManageFramePositions() end
-	return percent
+	ForeverUIDB.size = math.max(Z.min, math.min(Z.max, math.floor(percent + 0.5)))
+	Z.Apply()
+	return ForeverUIDB.size
 end
 
--- 1.15 screen pixels per unit, as far as the client goes: 82% at 1080 lines, 64% from 1440
-function Z.Suited()
-	local height = tonumber(string.match(GetCVar("gxResolution") or "", "%d+x(%d+)"))
-	if not height or height <= 0 then return Z.max end
-	return math.max(Z.min, math.min(Z.max, math.floor(115 * 768 / height + 0.5)))
-end
-
+-- The client goes back to its own setting after its video options and a change of resolution
 local watcher = CreateFrame("Frame")
+watcher:RegisterEvent("VARIABLES_LOADED")
 watcher:RegisterEvent("PLAYER_ENTERING_WORLD")
 watcher:SetScript("OnEvent", function(self)
-	self:UnregisterEvent("PLAYER_ENTERING_WORLD")
-	ForeverUIDB = ForeverUIDB or {}
-	if ForeverUIDB.scaleChosen then return end
-	local suited = Z.Suited()
-	if suited < Z.Get() then
-		Z.Set(suited)
-		ForeverUI.Layout.Say(string.format(L.SCALE_FIRST, suited))
-	end
-	ForeverUIDB.scaleChosen = true
+	self.ready = true
+	Z.Apply()
+end)
+watcher:SetScript("OnUpdate", function(self, elapsed)
+	self.wait = (self.wait or 0) + elapsed
+	if self.wait < 0.5 or not self.ready then return end
+	self.wait = 0
+	Z.Apply()
 end)

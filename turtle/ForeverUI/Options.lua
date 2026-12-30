@@ -301,7 +301,7 @@ local PAGES = {
 	{ group = "groupInterface", id = "general", icon = "INV_Misc_Gear_01", build = function(list)
 		add(list, { kind = "slider", label = T.scale, tip = T.scaleTip, min = ForeverUI.Scale.min, max = ForeverUI.Scale.max,
 			step = ForeverUI.Scale.step, format = percentText, release = true,
-			get = ForeverUI.Scale.Get, set = ForeverUI.Scale.Set, default = ForeverUI.Scale.Suited })
+			get = ForeverUI.Scale.Get, set = ForeverUI.Scale.Set, default = ForeverUI.Scale.standard })
 		check(list, "motion", hiddenGet("noMotion"), hiddenSet("noMotion"), true)
 		check(list, "levelUp", hiddenGet("noLevelUp"), hiddenSet("noLevelUp", function()
 			local FX = ForeverUI.Effects
@@ -1170,8 +1170,15 @@ StaticPopupDialogs["FOREVERUI_OPTIONS_RESET"] = {
 	end,
 }
 
+-- on a very big interface the window itself stays smaller: the way back must be on screen
+function O.Fit()
+	if not window then return end
+	window:SetScale(math.min(1, _M.GetHeight(UIParent) / (_M.GetHeight(window) + 24), _M.GetWidth(UIParent) / (_M.GetWidth(window) + 24)))
+end
+
 function O.Open(id)
 	if not window then build() end
+	O.Fit()
 	if id then O.Select(id) end
 	if window:IsShown() and not O.closing then return end
 	O.closing = nil

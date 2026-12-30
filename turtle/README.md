@@ -15,8 +15,8 @@ Turn off other addons that replace the same things (pfUI, Bartender, bag or unit
 After an update, close the game completely before starting it again: it finds new image files only then.
 
 *Esc > ForeverUI Settings*, `/fui` or `/st` opens the settings. **Hold Ctrl + Shift + Alt to move anything on screen.**
-The first time, the size of the whole interface is lowered to suit a large screen (it sets the client's own *UI Scale* option).
-Change it in the settings, or with `/fui scale 64` to `/fui scale 100`.
+*Interface Size* 100 % suits every screen, whatever the client's own *UI Scale* says; 50 to 200 % can be chosen, and what was moved keeps its place.
+Change it in the settings, or with `/fui scale 50` to `/fui scale 200`.
 To uninstall, delete the folder. Settings are in `WTF\Account\<account>\SavedVariables\ForeverUI.lua` and, for each character,
 in its own `SavedVariables\ForeverUI.lua`.
 

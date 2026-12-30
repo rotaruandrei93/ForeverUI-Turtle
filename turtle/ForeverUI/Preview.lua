@@ -96,7 +96,8 @@ function Scenes.general(area)
 	return { refresh = function()
 		local percent = ForeverUI.Scale.Get()
 		text:SetText(percent .. "%")
-		Motion.Go(screen, "size", percent / 100, 0.3, function(_, k)
+		-- 200 % still fits the little screen
+		Motion.Go(screen, "size", percent / 100 * 0.7, 0.3, function(_, k)
 			for _, b in ipairs(parts) do
 				local p = b.p
 				K.Size(b, p[4] * k, p[5] * k)

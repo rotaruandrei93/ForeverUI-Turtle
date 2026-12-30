@@ -230,6 +230,14 @@ def button_border(A):
     return im
 
 
+def slot_ground(A):
+    """the inside of a slot, 37 units on the whole file"""
+    im = canvas(32, 32)
+    put(im, Image.new("RGBA", (8, 8), (14, 10, 7, 255)), 1, 1, 30, 30)
+    put(im, A("ui-hud-actionbar-iconframe-slot-c60-2x"), 0, 0, 32, 32)
+    return im
+
+
 def micro(A, icon, state):
     im = canvas(32, 64)
     if state == "down":
@@ -412,6 +420,7 @@ def make(src, out, dst):
         "reputation": rep_file(A),
         "maxlevel": max_level(A),
         "button": button_border(A),
+        "slot": slot_ground(A),
         "gryphon": end_cap(A, "ui-hud-actionbar-gryphon-left-c60-2x"),
         "wyvern": end_cap(A, "ui-hud-actionbar-wyvern-left-c60-2x"),
         "keyring-up": keyring(A, False),

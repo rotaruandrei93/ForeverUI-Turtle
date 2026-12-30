@@ -226,7 +226,7 @@ function E.bars(late)
 	-- the ledges behind the stance and pet buttons: camelot has none
 	for _, name in ipairs({ "ShapeshiftBarLeft", "ShapeshiftBarMiddle", "ShapeshiftBarRight", "SlidingActionBarTexture0",
 			"SlidingActionBarTexture1" }) do
-		if _G[name] then _G[name]:SetAlpha(0) end
+		ForeverUI.Unseen(_G[name])
 	end
 	if not late then return end
 	for _, name in ipairs(MENU) do bare(_G[name]) end
@@ -248,7 +248,7 @@ function E.rounds()
 		for _, region in ipairs({ button:GetRegions() }) do
 			local path = region:GetObjectType() == "Texture" and region:GetTexture()
 			if type(path) == "string" and (string.find(string.lower(path), "trackingborder", 1, true)
-				or string.lower(path) == string.lower(ART .. "tracking")) then region:SetAlpha(0) end
+				or string.lower(path) == string.lower(ART .. "tracking")) then ForeverUI.Unseen(region) end
 		end
 	end
 	local function coin(button, icon, size)
@@ -309,7 +309,7 @@ local function gameOptions()
 	f.foreverFrame = true
 	for _, name in ipairs({ "TopLeft", "TopRight", "Top", "BottomLeft", "BottomRight", "Bottom" }) do
 		local t = _G["OptionsFrame" .. name]
-		if t then t:SetAlpha(0) end
+		ForeverUI.Unseen(t)
 	end
 	Tpl.DialogFrame(f)
 	-- the image reached to the edges of the window, our frame takes a little of it
@@ -338,7 +338,7 @@ local function gameOptions()
 	end
 	for _, name in ipairs({ "Top", "Middle", "Bottom" }) do
 		local t = _G["OptionsFrameCategoryListScrollFrameScrollBar" .. name]
-		if t then t:SetAlpha(0) end
+		ForeverUI.Unseen(t)
 	end
 end
 
