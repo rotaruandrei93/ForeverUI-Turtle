@@ -253,6 +253,26 @@ local ADDONS = {
 	{ name = "BetterCharacterStats", text = "bcs" },
 	{ name = "Questline", text = "questline", open = say("QUESTLINE") },
 }
+-- those whose windows Skins.lua, MailAddons.lua, MoreBars.lua and SwingExtras.lua look after. One that
+-- comes under several folder names has them all.
+local DRESSED = {
+	{ name = "AtlasLoot", tip = D["Its loot window."], open = say("ATLASLOOT") },
+	{ name = "Outfitter", tip = D["Its window beside the character sheet."], open = function()
+		if not CharacterFrame:IsShown() then ToggleCharacter("PaperDollFrame") end
+		if _G["OutfitterFrame"] then _G["OutfitterFrame"]:Show() end
+	end },
+	{ name = "TurtleMail", tip = D["Its pages and attachments in the mail window."] },
+	{ name = "Postal", folders = { "Postal", "Postal-Returned", "Postal Returned" }, tip = D["Its pages and attachments in the mail window."] },
+	{ name = "TrinketMenu", tip = D["Its buttons and its settings window."], open = function() if _G["TrinketMenu_OptFrame"] then _G["TrinketMenu_OptFrame"]:Show() end end },
+	{ name = "LazyPig", folders = { "_LazyPig", "LazyPig" }, tip = D["Its settings window."], open = say("LAZYPIG") },
+	{ name = "SuperCleveRoidMacros", folders = { "SuperCleveRoidMacros", "CleveRoidMacros", "SuperCleveRoidMacros-master", "SuperCleveRoidMacros-main" },
+		tip = D["Its macros show icon, count, cooldown and range on every action button."] },
+	{ name = "SP_SwingTimer", tip = D["Not needed: /st and its macros work with ForeverUI's own swing bars. Switch it off to use those."] },
+	{ name = "TWThreat", tip = D["Threat meter."] },
+	{ name = "KLHThreatMeter", tip = D["Threat meter."] },
+	{ name = "SW_Stats", tip = D["Damage meter."] },
+	{ name = "SuperMacro", tip = D["Its macro window."] },
+}
 
 -- installed, enabled, why it cannot load
 local function addonState(name)
@@ -401,6 +421,34 @@ local function enhancements(list)
 	button(list, T.lowHealthTest, T.lowHealthTestTip, U.TestLowHealth)
 	section(list, D["Personal Resource Display"])
 	takes(list, { "Personal Resource Display", "Personal Resource Display Class Color" })
+	for _, key in ipairs({ "Health", "Power" }) do local key = key;
+		for _, way in ipairs({ "Width", "Height" }) do local way = way; local key, way = key, way
+			local function frame() return _G["ShaguTweaksResource" .. key] end
+			add(list, { kind = "slider", label = (key == "Health" and D["Health Bar"] or D["Power Bar"]) .. ": " .. D[way],
+				min = way == "Width" and 64 or 18, max = way == "Width" and 600 or 80, step = 1,
+				usable = function() return frame() ~= nil end,
+				get = function() return frame() and math.floor(frame()["Get" .. way](frame()) + 0.5) or (way == "Width" and 127 or 18) end,
+				set = function(v)
+					local f = frame()
+					if not f then return end
+					local w, h = _M.GetWidth(f), _M.GetHeight(f)
+					if way == "Width" then
+						-- it grows to both sides
+						local left, top = f:GetLeft() - (v - w) / 2, f:GetTop()
+						ForeverUI_Movables.byID["resource" .. key].move(left, top)
+						w = v
+					else
+						-- the power bar right under it makes room
+						local under = _G["ShaguTweaksResourcePower"]
+						if key == "Health" and under and math.abs(f:GetBottom() - under:GetTop()) < 8 then
+							ForeverUI_Movables.byID.resourcePower.move(under:GetLeft(), under:GetTop() - (v - h))
+						end
+						h = v
+					end
+					ForeverUI_Movables.byID["resource" .. key].resize(w, h)
+				end })
+		end
+	end
 	takes(list, { "Totem Timers" })
 	section(list, D["Level-Up"])
 	local FX = ForeverUI.Effects
@@ -661,6 +709,12 @@ local function questtracker(list)
 			db().trackerFont = v ~= 12 and v - 12 or nil
 			tracker.Look()
 		end, default = 12 })
+	add(list, { kind = "slider", label = D["Custom Height"], tip = D["Quests that do not fit are reached with the mouse wheel. 0: as high as needed."], min = 0, max = 700, step = 20,
+		get = function() return db().trackerHeight or 0 end,
+		set = function(v)
+			db().trackerHeight = v > 0 and math.max(100, v) or nil
+			tracker.Update()
+		end, default = 0 })
 	add(list, { kind = "check", label = D["Show Header Background"], get = hiddenGet("noTrackerHeader"), set = hiddenSet("noTrackerHeader", tracker.Look),
 		default = true })
 	check(list, "questColors", hiddenGet("noQuestColors"), hiddenSet("noQuestColors", function() tracker.Update() end), true)
@@ -725,6 +779,8 @@ local PANELS = {
 		clients(list, { "LOOT_AT_WINDOW_CURSOR_TEXT" })
 		list[_len(list) + 1] = { kind = "rest", category = "Loot & Items", plain = true }
 	end },
+	{ id = "spellbook", name = D["Spellbook"], build = function(list) section(list, D["Spellbook"]) end },
+	{ id = "mounts", name = D["Pets & Mounts"], build = function(list) section(list, D["Pets & Mounts"]) end },
 }
 
 local function controls(list)
@@ -747,6 +803,20 @@ local function addons(list)
 	section(list, T.addons)
 	add(list, { kind = "note", text = T.addonsNote })
 	for _, a in ipairs(ADDONS) do add(list, { kind = "addon", addon = a, label = a.name, tip = T[a.text] }) end
+	section(list, D["In ForeverUI's Look"])
+	add(list, { kind = "note", text = D["Windows of any other addon that use the game's standard frame are dressed as well."] })
+	-- those that are there first
+	for _, wanted in ipairs({ true, false }) do
+		for _, a in ipairs(DRESSED) do
+			local folder
+			for _, name in ipairs(a.folders or { a.name }) do
+				if not folder and addonState(name) then folder = name end
+			end
+			if (folder ~= nil) == wanted then
+				add(list, { kind = "addon", addon = { name = folder or a.name, open = a.open }, label = a.name, tip = a.tip })
+			end
+		end
+	end
 end
 
 -- the list at the left, as DragonUI has it, and one group of the game's own options

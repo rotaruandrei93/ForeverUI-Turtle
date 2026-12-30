@@ -423,3 +423,11 @@ end
 	-- the middle of the window, not of the room between the portrait and the close button
 	title:SetPoint("TOP", banner, "TOP", -(G.titleX1 + G.titleX2) / 2, -4.5)
 >>>>
+<<<<
+-- Out of combat: lay out each category, publish it to the controller, then show the current
+====
+-- for the ranks of one spell (SpellRanks.lua)
+S.smallButtons = ensureSmallButtons
+
+-- Out of combat: lay out each category, publish it to the controller, then show the current
+>>>>

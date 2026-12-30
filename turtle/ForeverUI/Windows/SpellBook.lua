@@ -1464,6 +1464,9 @@ local function ensureSmallButtons(n)
 	end
 end
 
+-- for the ranks of one spell (SpellRanks.lua)
+S.smallButtons = ensureSmallButtons
+
 -- Out of combat: lay out each category, publish it to the controller, then show the current
 -- state.
 function S.update()

@@ -475,7 +475,7 @@ local function all()
 	end
 end
 
-R.Add("enhancements", D["Other AddOns"], nil, {
+R.Add("addons", D["In ForeverUI's Look"], nil, {
 	{ "check", "skinAddons", D["Forever Look for Other AddOns"], D["Windows of AtlasLoot, Outfitter, TurtleMail, Postal, TrinketMenu, LazyPig and others. Takes effect after /reload."], true },
 })
 

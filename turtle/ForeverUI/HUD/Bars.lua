@@ -42,6 +42,12 @@ function B.Free(button)
 	return not (string.find(name, "^ActionButton") or string.find(name, "^BonusActionButton"))
 end
 
+-- one that has no stone ground behind it: all but the main bar's, and those too once it is put away
+function B.Alone(button)
+	local more = (ForeverUIDB or {}).more
+	return B.Free(button) or more and more.barGround == false or false
+end
+
 -- the main bar without the menu and the bags (MainBar.lua)
 function B.Apart()
 	local more = (ForeverUIDB or {}).more
@@ -139,6 +145,11 @@ local function fit(button, i, row)
 		if stance then x = x - (x == 6.5 and 8 or 22) end
 		button:SetPoint("BOTTOMLEFT", button:GetParent(), "BOTTOMLEFT", x, stance and 3 or 0)
 	end
+	-- the bar of a stance begins one pixel beside the one it takes the place of
+	if row[1] == "BonusActionButton" and i == 1 then
+		button:ClearAllPoints()
+		button:SetPoint("CENTER", ActionButton1, "CENTER", 0, 0)
+	end
 	button:SetWidth(B.size)
 	button:SetHeight(B.size)
 	local count, columns, gap = 12, nil, nil
@@ -179,8 +190,9 @@ local function fit(button, i, row)
 		icon:SetTexCoord(0.06, 0.94, 0.06, 0.94)
 		icon:ClearAllPoints()
 		icon:SetPoint("CENTER", button, "CENTER", 0, 0)
-		icon:SetWidth(free and B.size - 3 or B.size)
-		icon:SetHeight(free and B.size - 3 or B.size)
+		local side = B.Alone(button) and B.size - 3 or B.size
+		icon:SetWidth(side)
+		icon:SetHeight(side)
 	end
 	local name = button:GetName()
 	local cooldown, model = _G[name .. "Cooldown"], _G["ActionButton1Cooldown"]

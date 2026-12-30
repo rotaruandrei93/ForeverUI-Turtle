@@ -71,4 +71,7 @@
   <Binding name="STBAR7BUTTON12" runOnUp="true">
     if ShaguTweaks and ShaguTweaks.ExtraActionButton then ShaguTweaks.ExtraActionButton(7, 12, keystate) end
   </Binding>
+  <Binding name="FOREVERUIMOUNTS" header="FOREVERUIWINDOWS">
+    if ForeverUI_ToggleMounts then ForeverUI_ToggleMounts() end
+  </Binding>
 </Bindings>

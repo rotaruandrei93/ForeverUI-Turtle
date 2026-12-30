@@ -43,16 +43,20 @@ end
 local pending = { {}, {}, {} }
 T.pending = pending
 local trees = {}
+-- planning a build with all the points of level 60: what is learned does not count (TalentBuilds.lua)
+local MOST = 51
+
 local tiers = 7
 
 local function read()
 	tiers = 7
 	for tab = 1, 3 do
 		local name, icon, spent, file = GetTalentTabInfo(tab)
-		local tree = { name = name, icon = icon, learned = spent or 0, spent = spent or 0, file = file, talents = {}, at = {} }
+		local tree = { name = name, icon = icon, learned = T.plan and 0 or spent or 0, spent = T.plan and 0 or spent or 0, file = file, talents = {}, at = {} }
 		for i = 1, name and GetNumTalents(tab) or 0 do
 			local n, texture, tier, column, rank, max = GetTalentInfo(tab, i)
 			if n then
+				if T.plan then rank = 0 end
 				local add = math.min(pending[tab][i] or 0, max - rank)
 				pending[tab][i] = add > 0 and add or nil
 				local t = { tab = tab, index = i, name = n, icon = texture, tier = tier, column = column,
@@ -83,7 +87,8 @@ local function clicked()
 	return n
 end
 
-local function left() return (UnitCharacterPoints("player") or 0) - clicked() end
+local function left() return (T.plan and MOST or UnitCharacterPoints("player") or 0) - clicked() end
+T.Left = left
 
 local function met(t)
 	for _, source in ipairs(t.needs) do
@@ -120,6 +125,12 @@ local function settle()
 		end
 	until not fallen
 end
+
+function T.Trees()
+	read()
+	return trees
+end
+T.Settle = settle
 
 -- ------------------------------------------------------------ Learning
 -- One point after the other: the server has to know one before it takes what stands on it
@@ -178,6 +189,10 @@ end)
 
 function T.Apply()
 	if clicked() == 0 or learner:IsShown() then return end
+	if T.plan then
+		T.SavePlan()
+		return
+	end
 	learner.now = nil
 	learner:Show()
 	T.Update()
@@ -415,6 +430,7 @@ function T.Update()
 	local any = clicked() > 0
 	if any and not learner:IsShown() then f.apply:Enable() else f.apply:Disable() end
 	if any and not learner:IsShown() then f.undo:Show() else f.undo:Hide() end
+	if T.Updated then T.Updated(f) end
 end
 
 -- ------------------------------------------------------------ The window
@@ -602,6 +618,7 @@ local function build()
 	f.page.nodes, f.page.lines, f.page.heads = {}, { used = 0 }, { used = 0 }
 	f.search = searchBox(f)
 	buttons(f)
+	if T.Built then T.Built(f) end
 	UIPanelWindows["ForeverUITalentFrame"] = { area = "center", pushable = 0, whileDead = 1 }
 	_M.SetScript(f, "OnShow", function()
 		if SetButtonPulse then SetButtonPulse(TalentMicroButton, 0, 1) end

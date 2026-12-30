@@ -163,7 +163,9 @@ local function createBlock(n)
 	b:SetScript("OnLeave", function(self) paint(self, false) end)
 	b:SetScript("OnClick", function(self, button)
 		PlaySound("igMainMenuOptionCheckBoxOn")
-		if button == "RightButton" then
+		if self.recipe then
+			T.RecipeClick(self.recipe, button)
+		elseif button == "RightButton" then
 			openMenu(self.quest)
 		elseif IsShiftKeyDown() then
 			untrack(self.quest)
@@ -195,6 +197,9 @@ local function height(fs)
 	return math.max(12, fs:GetHeight() or 12)
 end
 
+-- the first quest shown, when a chosen height leaves no room for all of them
+local first = 1
+
 function T.Update()
 	QuestWatchFrame:Hide()
 	-- Questline's list is in use
@@ -203,28 +208,37 @@ function T.Update()
 		body:Hide()
 		return
 	end
-	local shown = 0
+	local shown, seen, cut = 0, 0, false
+	local recipes = T.Recipes and T.Recipes() or {}
+	local limit = ForeverUIDB and ForeverUIDB.trackerHeight
+	if not limit then first = 1 end
 	local y = G.firstY
 	local collapsed = settings().collapsed
-	for i = 1, GetNumQuestWatches() or 0 do
-		local index = GetQuestIndexForWatch(i)
-		local count = index and GetNumQuestLeaderBoards(index) or 0
-		if index and count > 0 then
+	local quests = GetNumQuestWatches() or 0
+	for i = 1, quests + #recipes do
+		-- the recipes stand under the quests
+		local recipe = recipes[i - quests]
+		local index = recipe and recipe.name or not recipe and GetQuestIndexForWatch(i)
+		local count = recipe and #recipe.lines or index and GetNumQuestLeaderBoards(index) or 0
+		if index and count > 0 then seen = seen + 1 end
+		if index and count > 0 and seen >= first and not cut then
 			shown = shown + 1
 			local b = blocks[shown] or createBlock(shown)
-			b.quest = index
-			local name, level = GetQuestLogTitle(index)
+			b.quest, b.recipe = index, recipe and recipe.name or nil
+			local name, level
+			if recipe then name = recipe.title else name, level = GetQuestLogTitle(index) end
 			b.level = level
 			b.title:SetText(name or "")
 			local h = height(b.title)
 			local used, done = 0, 0
 			local texts = {}
 			for j = 1, count do
-				local text, _, finished = GetQuestLogLeaderBoard(j, index)
+				local text, finished, _
+				if recipe then text, finished = recipe.lines[j][1], recipe.lines[j][2] else text, _, finished = GetQuestLogLeaderBoard(j, index) end
 				texts[j] = { text or "", finished }
 				if finished then done = done + 1 end
 			end
-			if done == count then texts = { { L.OBJECTIVETRACKER_READY, false } } end
+			if done == count and not recipe then texts = { { L.OBJECTIVETRACKER_READY, false } } end
 			for j, t in ipairs(texts) do
 				used = j
 				local l = b.lines[j] or createLine(b, j)
@@ -258,9 +272,21 @@ function T.Update()
 			b.paint(b, false)
 			b:Show()
 			y = y - h + G.gapY
+			-- the first one always stays, however long
+			if limit and shown > 1 and G.headerH - y + G.gapY > limit then
+				cut = true
+				shown = shown - 1
+			end
 		end
 	end
 	for i = shown + 1, #blocks do blocks[i]:Hide() end
+	if shown == 0 and first > 1 then
+		first = 1
+		return T.Update()
+	end
+	T.cut = cut
+	frame:SetHeight(limit or G.minHeight)
+	frame:EnableMouseWheel(limit and not collapsed and (cut or first > 1) and true or false)
 	if shown == 0 then
 		header:Hide()
 		body:Hide()
@@ -270,6 +296,14 @@ function T.Update()
 	end
 	ForeverUI.SetAtlas(shrink.up, collapsed and "ui-questtrackerbutton-expand-all" or "ui-questtrackerbutton-collapse-all", true)
 end
+
+frame:SetScript("OnMouseWheel", function(self, delta)
+	local to = delta > 0 and math.max(1, first - 1) or T.cut and first + 1 or first
+	if to ~= first then
+		first = to
+		T.Update()
+	end
+end)
 
 shrink:SetScript("OnClick", function()
 	PlaySound("igMainMenuOptionCheckBoxOn")

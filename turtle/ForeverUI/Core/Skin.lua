@@ -66,6 +66,10 @@ end
 FILES.free = {}
 for file, art in pairs(FILES.bars) do FILES.free[file] = art == "button" and "button-free" or art end
 
+-- and those of the main bar one or the other
+FILES.main = {}
+for file, art in pairs(FILES.bars) do FILES.main[file] = art end
+
 -- the other look of the unit frames (Modern.lua)
 local MODERN = { frame = "modern-target", ["frame-elite"] = "modern-elite", ["frame-rare"] = "modern-rare",
 	pet = "modern-pet", tot = "modern-tot", party = "modern-party" }
@@ -216,6 +220,20 @@ function ForeverUI.Skin.Modern(on)
 	end
 end
 
+function ForeverUI.Skin.MainButtons(alone)
+	local art = alone and "button-free" or "button"
+	local slot = "interface\\buttons\\ui-quickslot"
+	if FILES.main[slot] == art then return end
+	FILES.main[slot], FILES.main[slot .. "2"] = art, art
+	for _, prefix in ipairs({ "ActionButton", "BonusActionButton" }) do
+		for i = 1, 12 do
+			local t = _G[prefix .. i]:GetNormalTexture()
+			if t and t.foreverPath then _M.SetTexture(t, t.foreverPath) else _G[prefix .. i]:SetNormalTexture("Interface\\Buttons\\UI-Quickslot2") end
+		end
+	end
+	Bars.Apply()
+end
+
 -- ------------------------------------------------------------------- The elements
 
 local E = {}
@@ -256,6 +274,50 @@ local BAGS = { "MainMenuBarBackpackButton", "CharacterBag0Slot", "CharacterBag1S
 
 -- The client draws both bars 13 high under a frame of 10 and lets the main bar cover the rest. Where
 -- that is not under them (moved, faded, at the highest level) the fill stuck out below the frame.
+-- On the half bar both have a plain frame of their own, as wide as the buttons: the client's art is
+-- lost when it is made thin. Its lines are as fine as the screen allows, at any size.
+local function plain(bar, on)
+	local f = bar.foreverFrame
+	if not on then
+		if f then f:Hide() end
+		return
+	end
+	if not f then
+		f = CreateFrame("Frame", nil, bar)
+		f:SetAllPoints(bar)
+		bar.foreverFrame = f
+		f.lines = {}
+		for i = 1, 13 do
+			local t = _M.CreateTexture(f, nil, "OVERLAY")
+			_M.SetTexture(t, "Interface\\Buttons\\WHITE8X8")
+			if i > 4 then t:SetVertexColor(0, 0, 0, 0.55) else t:SetVertexColor(0.42, 0.33, 0.2, 1) end
+			f.lines[i] = t
+		end
+	end
+	f:SetFrameLevel(bar:GetFrameLevel() + 2)
+	local thick = 1.3 / math.max(0.3, _M.GetEffectiveScale(bar))
+	local l, w, h = f.lines, _M.GetWidth(bar), _M.GetHeight(bar)
+	for i = 1, 4 do l[i]:ClearAllPoints() end
+	l[1]:SetPoint("BOTTOMLEFT", f, "TOPLEFT", -thick, 0)
+	l[2]:SetPoint("TOPLEFT", f, "BOTTOMLEFT", -thick, 0)
+	l[3]:SetPoint("TOPRIGHT", f, "TOPLEFT", 0, 0)
+	l[4]:SetPoint("TOPLEFT", f, "TOPRIGHT", 0, 0)
+	for i = 1, 2 do
+		l[i]:SetWidth(w + 2 * thick)
+		l[i]:SetHeight(thick)
+		l[i + 2]:SetWidth(thick)
+		l[i + 2]:SetHeight(h)
+	end
+	-- the ten parts
+	for i = 1, 9 do
+		l[i + 4]:ClearAllPoints()
+		l[i + 4]:SetWidth(thick)
+		l[i + 4]:SetHeight(h)
+		l[i + 4]:SetPoint("CENTER", f, "LEFT", w * i / 10, 0)
+	end
+	f:Show()
+end
+
 local function progress()
 	local exp, rep = _G["MainMenuExpBar"], _G["ReputationWatchStatusBar"]
 	local more = ForeverUI.More
@@ -298,6 +360,14 @@ local function progress()
 	elseif _M.GetHeight(rep) > 10 then
 		rep:SetHeight(10)
 	end
+	local apart = more and Bars.Apart() or false
+	plain(exp, apart)
+	plain(rep, apart)
+	if more then
+		for i = 0, 3 do
+			for _, piece in ipairs({ "MainMenuXPBarTexture", "ReputationXPBarTexture", "ReputationWatchBarTexture" }) do more.Hide(_G[piece .. i], apart) end
+		end
+	end
 	local text = _G["ReputationWatchStatusBarText"]
 	text:SetFont(ForeverUI.Kit.FONT or "Fonts\\FRIZQT__.TTF", 11, "OUTLINE")
 	text:ClearAllPoints()
@@ -310,7 +380,7 @@ function E.bars(late)
 	local set = FILES.bars
 	-- first: the stance and pet bars are children of the main bar in the client, but not part of it
 	Bars.Each(function(button)
-		local own = Bars.Free(button) and FILES.free or set
+		local own = Bars.Free(button) and FILES.free or FILES.main
 		dressButton(button, own)
 		each(button, own, 0)
 		if not late then return end

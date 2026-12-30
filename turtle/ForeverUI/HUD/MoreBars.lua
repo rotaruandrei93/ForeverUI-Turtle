@@ -36,7 +36,7 @@ local function hideCount(fs, away)
 	if fs then fs:SetAlpha(away and 0 or 1) end
 end
 
-local ground = { "MainMenuBarTexture0", "MainMenuBarTexture1", "MainMenuBarTexture2", "MainMenuBarTexture3" }
+local ground = { "BonusActionBarTexture0", "BonusActionBarTexture1", "MainMenuBarTexture0", "MainMenuBarTexture1", "MainMenuBarTexture2", "MainMenuBarTexture3" }
 
 local function buttons()
 	local keys, names = R.Any("keySize"), R.Any("nameSize", "nameColor")
@@ -70,6 +70,8 @@ local function buttons()
 	end)
 	for _, name in ipairs(ground) do R.Hide(_G[name], not Get("barGround")) end
 	for i = 0, 3 do R.Hide(_G["MainMenuMaxLevelBar" .. i], not Get("barGround")) end
+	-- without the ground its buttons are those of the other bars
+	ForeverUI.Skin.MainButtons(not Get("barGround"))
 	local pages = Get("pageNumbers")
 	for _, f in ipairs({ ActionBarUpButton, ActionBarDownButton }) do
 		f:SetAlpha(pages and 1 or 0)

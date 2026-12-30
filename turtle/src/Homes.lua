@@ -18,6 +18,7 @@ local WINDOWS = {
 	sheet = { open = function() return shown("CharacterFrame") end },
 	inspection = { open = function() return shown("InspectFrame") end },
 	talents = { open = function() return shown("ForeverUITalentFrame") end },
+	mounts = { open = function() return shown("ForeverUIMounts") end },
 	spellbook = { open = function() return shown("SpellBookFrame") end },
 	professions = { wait = 0.5, open = function() return shown("ForeverUIProfessionsBook") or shown("TradeSkillFrame") end },
 	social = { open = function() return shown("FriendsFrame") end, home = function()
@@ -136,7 +137,7 @@ local function rewrite(frame, depth)
 		for _, child in ipairs({ frame:GetChildren() }) do rewrite(child, depth - 1) end
 	end
 end
-local LETTERS = { "SpellBookFrame", "ForeverUITalentFrame", "ForeverUIProfessionsBook" }
+local LETTERS = { "SpellBookFrame", "ForeverUITalentFrame", "ForeverUIProfessionsBook", "ForeverUIMounts" }
 for _, name in ipairs(SIZED) do LETTERS[#LETTERS + 1] = name end
 local function letters()
 	for _, name in ipairs(LETTERS) do

@@ -101,6 +101,7 @@ MainMenuBarBackpackButton:SetPoint("BOTTOMRIGHT", M.bags, "BOTTOMRIGHT", -6, 2)
 
 -- ------------------------------------------------------------------- The bar
 
+local BUTTONS = 12 * B.size + 11 * B.gap
 local WIDE = { "MainMenuBar", "MainMenuExpBar", "MainMenuBarMaxLevelBar", "ReputationWatchBar", "ReputationWatchStatusBar" }
 local PIECES = { "MainMenuBarTexture", "MainMenuMaxLevelBar" }
 local was
@@ -123,7 +124,9 @@ local function shape()
 	if was and not on then home() end
 	was = on
 	for _, name in ipairs(WIDE) do
-		_G[name]:SetWidth(on and 512 or 1024)
+		-- the two bars are as wide as the twelve buttons
+		local bar = name ~= "MainMenuBar" and name ~= "MainMenuBarMaxLevelBar"
+		_G[name]:SetWidth(on and (bar and BUTTONS or 512) or 1024)
 		_G[name].foreverWide = nil
 	end
 	for _, piece in ipairs(PIECES) do
@@ -171,13 +174,14 @@ local function rest()
 		for _, f in ipairs({ rep or false, exp or false }) do
 			if f then
 				f:ClearAllPoints()
-				f:SetPoint("TOP", under, "BOTTOM", 0, under == MainMenuBar and -1 or -4)
+				-- (the buttons are one pixel right of the middle of their bar)
+				f:SetPoint("TOP", under, "BOTTOM", under == MainMenuBar and 1 or 0, under == MainMenuBar and -1 or -5)
 				under = f
 			end
 		end
 	elseif rep then
 		rep:ClearAllPoints()
-		if exp then rep:SetPoint("BOTTOM", exp, "TOP", 0, 0) else rep:SetPoint("TOP", MainMenuBar, "TOP", 0, 0) end
+		if exp then rep:SetPoint("BOTTOM", exp, "TOP", 0, 3) else rep:SetPoint("TOP", MainMenuBar, "TOP", 1, 0) end
 		top, over = rep, 3
 	elseif exp then
 		top, over = exp, 3
@@ -278,6 +282,8 @@ local function preset(centered)
 		for _, id in ipairs({ "eagleleft", "eagleright" }) do
 			if ForeverUI_IsMoved(id) then ForeverUI_Movables.byID[id].reset() end
 		end
+		-- as wide and high as they come
+		for _, key in ipairs({ "repWidth", "repHeight", "expWidth", "expHeight" }) do R.Set(key, R.defaults[key]) end
 		R.Set("apart", centered)
 		R.Set("below", centered)
 		R.Set("barGround", not centered)
