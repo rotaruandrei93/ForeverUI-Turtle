@@ -75,10 +75,17 @@ function Sk.Cross(b)
 	end
 end
 
+-- the grey button of the client's questions, as our red one
+function Sk.Button(b)
+	if b.foreverDressed then return end
+	b.foreverDressed = true
+	Tpl.PanelButton(b)
+end
+
 function Sk.Box(b)
 	if b.foreverDressed then return end
 	b.foreverDressed = true
-	Sk.Strip(b, "common-input-border", "ui-chatinputborder")
+	Sk.Strip(b, "common-input-border", "ui-chatinputborder", "filterborder")
 	b:SetBackdrop(nil)
 	S.skinInput(b)
 end
@@ -170,10 +177,11 @@ function Sk.Inside(frame, depth)
 			if has(normal(child), "ui-checkbox-up") then Sk.Check(child) end
 		elseif kind == "Button" then
 			if has(normal(child), "ui-panel-minimizebutton-up") then Sk.Cross(child)
+			elseif has(normal(child), "ui-dialogbox-button-up") then Sk.Button(child)
 			elseif name and _G[name .. "LeftDisabled"] then Sk.Tab(child) end
 		elseif kind == "EditBox" then
 			for _, t in ipairs(textures(child)) do
-				if has(t, "common-input-border") then
+				if has(t, "common-input-border") or has(t, "ui-classtrainer-filterborder") then
 					Sk.Box(child)
 					break
 				end
@@ -189,6 +197,8 @@ end
 
 -- ------------------------------------------------------------------- Windows
 
+-- windows whose title we show ourselves: it can change while they are open
+local titled = {}
 local function follow(own, title)
 	local text = title.GetText and title:GetText()
 	if text and text ~= "" and own.said ~= text then
@@ -218,6 +228,7 @@ function Sk.Window(frame, o)
 		follow(host.metal.title, o.title)
 		local own, title = host.metal.title, o.title
 		host:SetScript("OnShow", function() follow(own, title) end)
+		titled[#titled + 1] = { host = host, own = own, title = title }
 	end
 	if o.close then
 		o.close.foreverDressed = true
@@ -229,12 +240,14 @@ function Sk.Window(frame, o)
 end
 
 -- a small one, without a title
-function Sk.Dialog(frame)
+function Sk.Dialog(frame, sides)
 	if frame.foreverWindow then return end
 	frame:SetBackdrop(nil)
 	local host = CreateFrame("Frame", nil, frame)
 	host:SetFrameLevel(frame:GetFrameLevel())
-	host:SetAllPoints(frame)
+	sides = sides or { 0, 0, 0 }
+	host:SetPoint("TOPLEFT", frame, "TOPLEFT", -sides[1], 0)
+	host:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", sides[2], -sides[3])
 	host:EnableMouse(false)
 	Tpl.DialogFrame(host)
 	frame.foreverWindow = host
@@ -250,10 +263,33 @@ function Sk.Plate(frame, alpha)
 	frame.foreverWindow = frame
 end
 
+-- the inner boxes of a window: their edge in the colour of our frames
+function Sk.Edges(frame, depth)
+	for _, child in ipairs({ frame:GetChildren() }) do
+		local b = child:GetObjectType() ~= "Slider" and child.GetBackdrop and child:GetBackdrop()
+		local file = type(b) == "table" and type(b.edgeFile) == "string" and string.lower(b.edgeFile) or ""
+		if string.find(file, "ui-tooltip-border", 1, true) or string.find(file, "ui-sliderbar-border", 1, true) then
+			child:SetBackdropBorderColor(0.62, 0.52, 0.32)
+			child:SetBackdropColor(0.03, 0.03, 0.03, 0.6)
+		end
+		if (depth or 4) > 1 then Sk.Edges(child, (depth or 4) - 1) end
+	end
+end
+
+-- dressed when it is opened for the first time: an addon can have a hundred windows
+function Sk.Opened(frame, fn)
+	local function once()
+		if frame.foreverOpened then return end
+		frame.foreverOpened = true
+		if SKTEST then fn(frame) else pcall(fn, frame) end
+	end
+	if frame:IsShown() then once() else frame:HookScript("OnShow", once) end
+end
+
 -- the band of the quest tracker over a title
 function Sk.Band(frame, over)
 	if not frame or frame.foreverBand then return end
-	local band = frame:CreateTexture(nil, "ARTWORK")
+	local band = frame:CreateTexture(nil, "BORDER")
 	ForeverUI.SetAtlas(band, "ui-questtracker-primary-objective-header", true)
 	band:SetAllPoints(over or frame)
 	frame.foreverBand = band
@@ -304,6 +340,41 @@ local function ours(name)
 	return false
 end
 
+-- ------------------------------------------------------------------- Which addons
+-- Every addon with a look has its own switch; those without one share "skinAddons". The frames of
+-- an addon are known by how their names begin.
+R.defaults.skinAddons = true
+local OWNERS = { AtlasLoot = "^AtlasLoot", Outfitter = "^Outfitter", LazyPig = "^LazyPig", TrinketMenu = "^TrinketMenu", TWThreat = "^TWT", KLHThreatMeter = "^KLHTM",
+	SW_Stats = "^SW_", SuperMacro = "^SuperMacro", WIM = "^WIM_", DPSMate = "^DPSMate", MyRolePlay = "^mrp", TurtleRP = "^TurtleRP", NoteIt = "^NoteInput",
+	FlightMap = "^FlightMap" }
+-- its folder, "_LazyPig", or its name
+local function known(name) return (string.gsub(name, "^_", "")) end
+function Sk.Looks(name)
+	return R.Get("look_" .. known(name)) ~= false
+end
+function Sk.SetLooks(name, on)
+	local v
+	if not on then v = false end
+	R.Set("look_" .. known(name), v)
+end
+-- what was in force when the windows were dressed
+local started = {}
+function Sk.Waiting(name)
+	if started[name] == nil then return false end
+	return started[name] ~= Sk.Looks(name)
+end
+function Sk.Started(names)
+	for _, name in ipairs(names) do started[name] = Sk.Looks(name) end
+end
+local function allowed(frame)
+	local name = frame.GetName and frame:GetName()
+	if not name then return false end
+	for addon, start in pairs(OWNERS) do
+		if string.find(name, start) then return Sk.Looks(addon) end
+	end
+	return R.Get("skinAddons") and true or false
+end
+
 -- one frame: dressed when it stands in the client's dialog border
 function Sk.Try(frame)
 	if frame.foreverWindow or frame.foreverTried or frame.foreverKeep or not frame.GetBackdrop then return end
@@ -311,6 +382,13 @@ function Sk.Try(frame)
 	if not name or ours(name) then return end
 	if not string.find(edge(frame), "ui-dialogbox", 1, true) then return end
 	frame.foreverTried = true
+	-- only an edge, around something that lies below it: a ground of ours would hide that
+	local ground = frame:GetBackdrop().bgFile
+	if type(ground) ~= "string" or ground == "" then
+		frame:SetBackdrop({ edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 14, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
+		frame:SetBackdropBorderColor(0.62, 0.52, 0.32)
+		return
+	end
 	local header = headerOf(frame)
 	if header then
 		local title = titleOf(frame, header)
@@ -371,6 +449,21 @@ LIST["TrinketMenu"] = function()
 	end
 end
 
+-- where it stands: in either look, as our character sheet is another than the client's
+local function outfitterPlace()
+	local f, open, sheet = _G["OutfitterFrame"], _G["OutfitterButton"], _G["CharacterFrame"]
+	if not f then return end
+	-- its button in the strip above the statistics
+	if open then
+		open:ClearAllPoints()
+		open:SetPoint("TOPRIGHT", sheet, "TOPRIGHT", -4, -30)
+		open:SetFrameLevel(sheet:GetFrameLevel() + 25)
+	end
+	-- beside our character window and its tabs (our sheet is a fifth smaller than the windows of other addons)
+	f:ClearAllPoints()
+	f:SetScale(1.25)
+	f:SetPoint("TOPLEFT", sheet, "TOPRIGHT", 46 / 1.25, 0)
+end
 LIST["Outfitter"] = function()
 	local f = _G["OutfitterFrame"]
 	Sk.Strip(f, "outfitterframe-")
@@ -379,16 +472,6 @@ LIST["Outfitter"] = function()
 	Sk.Inside(f)
 	local trench = _G["OutfitterMainFrameScrollbarTrench"]
 	if trench then Sk.Strip(trench) end
-	-- its button in the strip above the statistics
-	local open = _G["OutfitterButton"]
-	open:ClearAllPoints()
-	open:SetPoint("TOPRIGHT", _G["CharacterFrame"], "TOPRIGHT", -4, -30)
-	open:SetFrameLevel(_G["CharacterFrame"]:GetFrameLevel() + 25)
-	-- beside our character window and its tabs
-	f:ClearAllPoints()
-	-- (our sheet is a fifth smaller than the windows of other addons)
-	f:SetScale(1.25)
-	f:SetPoint("TOPLEFT", _G["CharacterFrame"], "TOPRIGHT", 46 / 1.25, 0)
 	-- its rows stood against our edge
 	local first = _G["OutfitterItem0"]
 	local point, other, otherPoint, x, y = first:GetPoint(1)
@@ -419,6 +502,22 @@ LIST["Outfitter"] = function()
 			thing:SetJustifyV("MIDDLE")
 		end
 	end
+	-- its tabs are as wide as the client makes them for their words, too wide for this window: here a
+	-- third of it each, held at both ends so that nothing makes them wider again
+	for i = 1, 3 do
+		local tab = _G["OutfitterFrameTab" .. i]
+		if tab then
+			tab:ClearAllPoints()
+			tab:SetPoint("TOPLEFT", f, "BOTTOMLEFT", 84 * (i - 1) - 6, 1)
+			tab:SetPoint("TOPRIGHT", f, "BOTTOMLEFT", 84 * i + 8, 1)
+		end
+	end
+	local new = _G["OutfitterNewButton"]
+	if new then
+		new:SetHeight(19)
+		new:ClearAllPoints()
+		new:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -13, 10)
+	end
 	-- the name of the outfit on the screen lay over every window
 	local plate = _G["OutfitterCurrentOutfit"]
 	if plate then plate:SetFrameStrata("LOW") end
@@ -427,29 +526,298 @@ LIST["Outfitter"] = function()
 	end
 end
 
--- damage and threat meters
-local function meter(frame, title, away)
-	if not frame then return end
-	for _, name in ipairs(away or {}) do hide(_G[name]) end
-	Sk.Plate(frame)
-	if title then Sk.Band(title) end
-end
-LIST["TWThreat"] = function()
-	meter(_G["TWTMain"], nil, { "TWTMainTitleBG", "TWTMainBarsBG" })
-	if _G["TWTMainTitle"] and _G["TWTMainTitle"].CreateTexture then Sk.Band(_G["TWTMainTitle"]) end
-end
-LIST["KLHThreatMeter"] = function()
-	meter(_G["KLHTM_Frame"], nil, { "KLHTM_RaidFrameLine", "KLHTM_RaidFrameBottomLine", "KLHTM_SelfFrameLine", "KLHTM_SelfFrameBottomLine" })
-	local gui = _G["KLHTM_Gui"]
-	if type(gui) == "table" and gui.title and gui.title.back then gui.title.back:Hide() end
-end
-LIST["SW_Stats"] = function()
-	for i = 1, 10 do
-		if _G["SW_BarFrame" .. i] then Sk.Plate(_G["SW_BarFrame" .. i]) end
+-- windows that stand in the 384 x 512 art of the client: what is empty around that art
+local SHEET = { -12, -34, -72 }
+
+-- all of these that exist
+local function each(names, fn)
+	for name in string.gfind(names, "%S+") do
+		if _G[name] then fn(_G[name]) end
 	end
 end
+-- every frame whose name begins so
+local function named_like(start, fn)
+	local next = _G["EnumerateFrames"]
+	local frame = next and next()
+	while frame do
+		local name = frame.GetName and frame:GetName()
+		if name and string.find(name, start) then fn(frame, name) end
+		frame = next(frame)
+	end
+end
+local function icon(b)
+	local st = _G["ShaguTweaks"]
+	if b and st and st.StyleActionButton then pcall(st.StyleActionButton, b, b:GetNormalTexture(), true) end
+end
+
+-- damage and threat meters. The plate is their own backdrop, not a frame of ours: they set the
+-- levels of what stands in them
+LIST["TWThreat"] = function()
+	local f = _G["TWTMain"]
+	each("TWTMainTitleBG TWTMainBarsBG", hide)
+	Sk.Plate(f)
+	Sk.Band(f, _G["TWTMainTitleBG"])
+	each("TWTMainCloseButton TWTMainTankModeWindowCloseButton", Sk.Cross)
+	local tank = _G["TWTMainTankModeWindow"]
+	if tank then
+		hide(_G["TWTMainTankModeWindowTitleBG"])
+		Sk.Plate(tank)
+		Sk.Band(tank, _G["TWTMainTankModeWindowTitleBG"])
+	end
+	local set = _G["TWTMainSettings"]
+	hide(_G["TWTMainSettingsTitleBG"])
+	Sk.Window(set, { title = _G["TWTMainSettingsTitle"], close = _G["TWTMainSettingsCloseButton"] })
+	for i = 1, 3 do
+		if _G["TWTMainSettingsTab" .. i] then _G["TWTMainSettingsTab" .. i]:SetBackdrop(nil) end
+	end
+	Sk.Inside(set)
+end
+
+LIST["KLHThreatMeter"] = function()
+	each("KLHTM_TitleFrameBackground KLHTM_RaidFrameLine KLHTM_RaidFrameBottomLine KLHTM_SelfFrameLine KLHTM_SelfFrameBottomLine", hide)
+	Sk.Plate(_G["KLHTM_Frame"])
+	Sk.Band(_G["KLHTM_TitleFrame"])
+	local set = _G["KLHTM_OptionsFrame"]
+	if set then
+		each("KLHTM_OptionsFrameTitleBackground", hide)
+		Sk.Plate(set, 0.94)
+		if _G["KLHTM_OptionsFrameTitle"] then Sk.Band(_G["KLHTM_OptionsFrameTitle"]) end
+		Sk.Inside(set)
+	end
+end
+
+LIST["SW_Stats"] = function()
+	for _, title in ipairs(_G["SW_Registerd_BF_Titles"] or {}) do
+		local bar = _G[title]
+		local f = bar and bar:GetParent()
+		if f and f ~= UIParent then
+			if _G[title .. "_Texture"] then hide(_G[title .. "_Texture"]) end
+			Sk.Plate(f, f == _G["SW_BarFrame1"] and 0.85 or 0.94)
+			Sk.Band(bar)
+			Sk.Inside(f)
+		end
+	end
+end
+
+-- its meters are made and painted by one function, also later: ours goes after it
+local function dpsmate()
+	local set = _G["DPSMateSettings"]
+	for _, window in pairs(set and set["windows"] or {}) do
+		local name = "DPSMate_" .. (window["name"] or "")
+		local edge, head, title, ground = _G[name .. "_Border"], _G[name .. "_Head"], _G[name .. "_Head_Background"], _G[name .. "_ScrollFrame_Background"]
+		if edge and head and title and ground then
+			edge:SetBackdropBorderColor(0.62, 0.52, 0.32)
+			for _, t in ipairs({ title, ground }) do
+				t:SetTexture(0.03, 0.03, 0.03)
+				t:SetVertexColor(1, 1, 1)
+				t:SetAlpha(0.85)
+			end
+			Sk.Band(head)
+		end
+	end
+end
+local function report(f)
+	local name = f:GetName()
+	Sk.Window(f, { title = _G[name .. "_Title"], close = _G[name .. "_CloseButton"] or _G[name .. "_Close"] })
+	-- its other buttons stood in what is the title bar now
+	local mode = _G[name .. "_SwitchMode"]
+	if mode then
+		mode:ClearAllPoints()
+		mode:SetPoint("TOPRIGHT", f, "TOPRIGHT", -14, -28)
+	end
+	Sk.Inside(f)
+	Sk.Edges(f)
+end
+LIST["DPSMate"] = function()
+	local M = _G["DPSMate"]
+	local make = M.InitializeFrames
+	M.InitializeFrames = function(self)
+		make(self)
+		pcall(dpsmate)
+	end
+	dpsmate()
+	Sk.Opened(_G["DPSMate_ConfigMenu"], report)
+	named_like("^DPSMate_Details", function(f, name)
+		if _G[name .. "_Title"] and _G[name .. "_CloseButton"] and f.GetBackdrop and f:GetBackdrop() then Sk.Opened(f, report) end
+	end)
+end
+
 LIST["SuperMacro"] = function()
-	if _G["SuperMacroFrame"] then Sk.Inside(_G["SuperMacroFrame"]) end
+	local f = _G["SuperMacroFrame"]
+	hide(_G["SuperMacroFramePortrait"])
+	_G["SuperMacroFrameMainBackground"]:SetBackdrop(nil)
+	Sk.Window(f, { top = -3, title = _G["SuperMacroFrameTitle"], close = _G["SuperMacroFrameCloseButton"], sides = { -3, -32, -72 } })
+	Sk.Inside(f)
+	Sk.Edges(f)
+	local choose = _G["SuperMacroPopupFrame"]
+	if choose then
+		Sk.Strip(choose, "macropopup")
+		Sk.Dialog(choose, { -4, 4, 12 })
+		if _G["SuperMacroPopupScrollFrame"] then Sk.Strip(_G["SuperMacroPopupScrollFrame"], "scrollbar") end
+		Sk.Inside(choose)
+	end
+	local set = _G["SuperMacroOptionsFrame"]
+	if set then
+		Sk.Strip(set, "macroframe-icon", "ui-spellbookpanel")
+		Sk.Window(set, { top = -12, title = _G["SuperMacroOptionsTitleText"], close = _G["SuperMacroOptionsCloseButton"], sides = SHEET })
+		Sk.Inside(set)
+	end
+end
+
+-- a conversation: the name in the title bar, the class in the corner, a box to write in
+local function conversation(f)
+	if f.foreverWindow then return end
+	local name = f:GetName()
+	local host = Sk.Window(f, { title = _G[name .. "From"], close = _G[name .. "ExitButton"] })
+	local class = _G[name .. "ClassIcon"]
+	if class then
+		class:SetAlpha(0)
+		local own, said = host.metal.container:CreateTexture(nil, "OVERLAY"), nil
+		own:SetWidth(44)
+		own:SetHeight(44)
+		own:SetPoint("TOPLEFT", f, "TOPLEFT", -10, 11)
+		host.metal.container:SetScript("OnUpdate", function()
+			local file = class:GetTexture()
+			if file ~= said then
+				said = file
+				own:SetTexture(file)
+			end
+		end)
+	end
+	local history = _G[name .. "HistoryButton"]
+	if history then
+		history:SetFrameLevel(host:GetFrameLevel() + 12)
+		history:SetWidth(16)
+		history:SetHeight(16)
+		history:ClearAllPoints()
+		history:SetPoint("RIGHT", _G[name .. "ExitButton"], "LEFT", -2, 0)
+	end
+	local write = _G[name .. "MsgBox"]
+	if write then
+		local box = CreateFrame("Frame", nil, f)
+		box:SetFrameLevel(math.max(0, write:GetFrameLevel() - 1))
+		box:SetPoint("TOPLEFT", write, "TOPLEFT", -10, -2)
+		box:SetPoint("BOTTOMRIGHT", write, "BOTTOMRIGHT", 2, 6)
+		box:EnableMouse(false)
+		Sk.Plate(box, 0.6)
+	end
+	for i = 1, 5 do icon(_G[name .. "ShortcutFrameButton" .. i]) end
+	local sure = _G[name .. "IgnoreConfirm"]
+	if sure then Sk.Plate(sure, 0.97) end
+end
+LIST["WIM"] = function()
+	local shown = _G["WIM_WindowOnShow"]
+	if shown then
+		_G["WIM_WindowOnShow"] = function()
+			local f = _G["this"]
+			shown()
+			if f and f.GetName and _G[(f:GetName() or "") .. "MsgBox"] then pcall(conversation, f) end
+		end
+	end
+	named_like("^WIM_msgFrame", function(f, name)
+		if _G[name .. "MsgBox"] then conversation(f) end
+	end)
+	each("WIM_Options WIM_HistoryFrame WIM_Help WIM_Options_AliasWindow WIM_Options_FilterWindow", function(f)
+		Sk.Try(f)
+		Sk.Edges(f, 6)
+	end)
+	each("WIM_Icon_ToolTip WIM_ConversationMenu WIM_ToggleWindow", function(f)
+		Sk.Plate(f, 0.94)
+		Sk.Inside(f)
+	end)
+	local copy = _G["WIM_urlCopy"]
+	if copy then
+		Sk.Strip(copy)
+		Sk.Window(copy, { top = 4, title = _G["WIM_urlCopyTitleBar"], close = _G["WIM_urlCopyExitButton"], sides = { 0, 20, 26 } })
+	end
+end
+
+LIST["MyRolePlay"] = function()
+	local f, sheet = _G["mrpUniversalFrame"], _G["CharacterFrame"]
+	Sk.Strip(f)
+	Sk.Window(f, { top = 28, title = "MyRolePlay", sides = { -12, -34, -46 } })
+	-- beside our character sheet, in the size of the other addons' windows there
+	f:SetScale(1.25)
+	f:ClearAllPoints()
+	f:SetPoint("TOPLEFT", sheet, "TOPRIGHT", 46 / 1.25 - 12, -28)
+	local page = _G["mrpCharacterFrame"]
+	if page then
+		page:ClearAllPoints()
+		page:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 0)
+	end
+	-- its headers were made for a wider window: the word alone is enough
+	each("mrpIdentityFrameTitle mrpAppearanceFrameTitle mrpLoreFrameTitle", hide)
+	Sk.Inside(f)
+	-- its button lay over the name of the character
+	local open = _G["mrpUniversalFrameToggle"]
+	if open then
+		Sk.Button(open)
+		open:SetWidth(88)
+		open:SetHeight(18)
+		open:SetText("MyRolePlay")
+		open:ClearAllPoints()
+		open:SetPoint("TOPRIGHT", sheet, "TOPRIGHT", -36, -31)
+		open:SetFrameLevel(sheet:GetFrameLevel() + 25)
+	end
+	each("CharacterSheet1Portrait mrpCharacterSheet1PortraitFrameBorder mrpCharacterSheet1VersionHeader", hide)
+	each("mrpCharacterSheet1Main mrpEnterInformation", Sk.Try)
+end
+
+LIST["NoteIt"] = function()
+	local f = _G["NoteInputFrame"]
+	Sk.Strip(f)
+	Sk.Window(f, { top = -12, title = _G["NoteInputTitleText"], close = _G["NoteInputFrameCloseButton"], sides = { -10, -32, -30 } })
+	Sk.Inside(f)
+	Sk.Edges(f)
+end
+
+LIST["TurtleRP"] = function()
+	local f = _G["TurtleRP_AdminSB"]
+	if f then
+		Sk.Strip(f, "wizardturtle", "ui-spellbookpanel")
+		Sk.Window(f, { top = -12, title = _G["TurtleRP_AdminSB_TitleText"], close = _G["TurtleRP_AdminSB_SpellBookCloseButton"], sides = SHEET })
+		Sk.Inside(f)
+	end
+	f = _G["TurtleRP_DirectoryFrame"]
+	if f then
+		Sk.Strip(f, "wizardturtle", "ui-classtrainer-", "whoframe-bot")
+		Sk.Window(f, { top = -12, title = _G["TurtleRP_DirectoryFrame_TitleText"], close = _G["TurtleRP_DirectoryFrame_CloseButton"], sides = SHEET })
+		Sk.Inside(f)
+	end
+end
+
+LIST["FlightMap"] = function()
+	if _G["FlightMapOptionsFrame"] then Sk.Try(_G["FlightMapOptionsFrame"]) end
+	-- the time of the flight, as a plain bar of ours
+	local bar = _G["FlightMapTimesFrame"]
+	if bar then
+		each("FlightMapTimesBorder FlightMapTimesFlash", function(t) t:SetTexture(nil) end)
+		local rim = CreateFrame("Frame", nil, bar)
+		rim:SetPoint("TOPLEFT", bar, "TOPLEFT", -4, 4)
+		rim:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", 4, -4)
+		rim:SetBackdrop({ edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 12, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
+		rim:SetBackdropBorderColor(0.62, 0.52, 0.32)
+	end
+end
+
+-- crafty's bar under the profession window has no name; it sets the levels of what is in it, so
+-- the plate is its own backdrop. What is searched there is searched in our list as well.
+local function crafty(f)
+	if f.foreverWindow or not (f.SearchBox and f.MaterialsButton and f.LinkButton) then return end
+	Sk.Plate(f, 0.94)
+	Sk.Box(f.SearchBox)
+	f.SearchBox:HookScript("OnTextChanged", function()
+		local ours, trade = _G["ForeverUITradeSkillSearchBox"], _G["TradeSkillFrame"]
+		if ours and trade and trade:IsShown() and ours:GetText() ~= f.SearchBox:GetText() then ours:SetText(f.SearchBox:GetText()) end
+	end)
+end
+LIST["crafty"] = function()
+	local next = _G["EnumerateFrames"]
+	local frame = next and next()
+	while frame do
+		if type(frame.SearchBox) == "table" then crafty(frame) end
+		frame = next(frame)
+	end
 end
 
 -- ------------------------------------------------------------------- When
@@ -457,7 +825,7 @@ end
 local done = {}
 local function named()
 	for name, fn in pairs(LIST) do
-		if not done[name] and IsAddOnLoaded(name) then
+		if not done[name] and IsAddOnLoaded(name) and Sk.Looks(name) then
 			done[name] = true
 			-- another version of an addon can lack what is named here
 			if SKTEST then fn() else pcall(fn) end
@@ -469,17 +837,13 @@ local function all()
 	if not next then return end
 	local frame = next()
 	while frame do
-		if frame.GetBackdrop then pcall(Sk.Try, frame) end
+		if frame.GetBackdrop and allowed(frame) then pcall(Sk.Try, frame) end
 		frame = next(frame)
 	end
 end
 
-R.Add("addons", D["In ForeverUI's Look"], nil, {
-	{ "check", "skinAddons", D["Forever Look for Other AddOns"], D["Windows of AtlasLoot, Outfitter, TurtleMail, Postal, TrinketMenu, LazyPig and others. Takes effect after /reload."], true },
-})
-
 X.Late(function()
-	if not R.Get("skinAddons") then return end
+	if IsAddOnLoaded("Outfitter") then pcall(outfitterPlace) end
 	named()
 	all()
 	-- what an addon makes later, as soon as it is on the screen
@@ -498,7 +862,9 @@ X.Late(function()
 		local list = fresh
 		fresh = {}
 		self:Hide()
-		for _, f in ipairs(list) do pcall(Sk.Try, f) end
+		for _, f in ipairs(list) do
+			if allowed(f) then pcall(Sk.Try, f) end
+		end
 	end)
 	local loader = CreateFrame("Frame")
 	loader:RegisterEvent("ADDON_LOADED")
@@ -509,6 +875,10 @@ X.Late(function()
 	X.Every(0.1, function()
 		for i = 1, #tabs do
 			if tabs[i]:IsVisible() then followTab(tabs[i]) end
+		end
+		for i = 1, #titled do
+			local t = titled[i]
+			if t.host:IsVisible() then follow(t.own, t.title) end
 		end
 	end)
 end)

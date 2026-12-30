@@ -1,7 +1,7 @@
 ## Interface: 11200
 ## Title: ForeverUI
 ## Notes: One modern interface with all of ShaguTweaks' options, for 1.12 (Turtle WoW). /fui: settings, Ctrl+Shift+Alt: move
-## Version: 3.9-turtle.15
+## Version: 3.9-turtle.16
 ## OptionalDeps: !!!ClassicAPI, BetterCharacterStats, Questline, ShaguDPS, ShaguTweaks
 ## SavedVariables: ForeverUIDB, ShaguTweaks_player_cache, ShaguTweaks_social_cache
 ## SavedVariablesPerCharacter: ShaguTweaks_config, ShaguTweaks_cache
@@ -100,7 +100,6 @@ Tweaks\mods\skip-gossip.lua
 Tweaks\mods\actionbar-right-center.lua
 Tweaks\mods\actionbar-reagents.lua
 Tweaks\mods\actionbar-pet-mana.lua
-Tweaks\mods\actionbar-float.lua
 Tweaks\mods\actionbar-mouseover-common.lua
 Tweaks\mods\actionbar-mouseover-bar-right.lua
 Tweaks\mods\actionbar-mouseover-bar-right2.lua
@@ -234,6 +233,7 @@ Windows\MapPins.lua
 Windows\MoreBags.lua
 Core\Homes.lua
 Core\Skins.lua
+Settings\GameOptions.lua
 Windows\MailAddons.lua
 Core\Profiles.lua
 Windows\SpellRanks.lua

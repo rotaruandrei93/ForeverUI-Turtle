@@ -176,7 +176,6 @@ Names match the in-game options list. Modules marked *(off)* are disabled until 
 - Mouseover Right *(off)*
 - Mouseover Right 2 *(off)*
 - Center Vertical Actionbar *(off)*
-- Floating Actionbar *(off)*
 
 ### Unit Frames
 

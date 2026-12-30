@@ -74,6 +74,9 @@ for _, title in ipairs({ "Reduced Action Bar Size", "Reduced Actionbar Size" }) 
 	end
 	C[T[title]] = nil
 end
+-- the floating bar of ShaguTweaks took the stone ground away for good and put the reputation bar back
+-- over the buttons, whatever the layout: "Main Bar Background" does it, both ways
+C[T["Floating Actionbar"]] = nil
 for _, title in ipairs({ "Show Micro Buttons", "Show Bags" }) do C[T[title]] = nil end
 for _, title in ipairs({ "Movable Unit Frames", "Movable Loot Frames", "Moveable Loot Frames" }) do C[T[title]] = nil end
 for _, title in ipairs({ "Forever Action Bars", "Forever Unit Frames", "Forever Minimap", "Forever Cast Bars", "Forever Bags" }) do

@@ -146,8 +146,8 @@ local function turtleMail()
 end
 
 X.Late(function()
-	if not ForeverUI.More.Get("skinAddons") or not C or not MailFrame.foreverSkin then return end
-	if _G["PostalFrame"] then postal() end
-	if _G["TurtleMailLogFrame"] then turtleMail() end
+	if not C or not MailFrame.foreverSkin then return end
+	if _G["PostalFrame"] and Sk.Looks("Postal") then postal() end
+	if _G["TurtleMailLogFrame"] and Sk.Looks("TurtleMail") then turtleMail() end
 end)
 end)

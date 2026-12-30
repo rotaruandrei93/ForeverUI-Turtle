@@ -264,13 +264,20 @@ local DRESSED = {
 	{ name = "Postal", folders = { "Postal", "Postal-Returned", "Postal Returned" }, tip = D["Its pages and attachments in the mail window."] },
 	{ name = "TrinketMenu", tip = D["Its buttons and its settings window."], open = function() if _G["TrinketMenu_OptFrame"] then _G["TrinketMenu_OptFrame"]:Show() end end },
 	{ name = "LazyPig", folders = { "_LazyPig", "LazyPig" }, tip = D["Its settings window."], open = say("LAZYPIG") },
-	{ name = "SuperCleveRoidMacros", folders = { "SuperCleveRoidMacros", "CleveRoidMacros", "SuperCleveRoidMacros-master", "SuperCleveRoidMacros-main" },
+	{ name = "SuperCleveRoidMacros", folders = { "SuperCleveRoidMacros", "CleveRoidMacros", "SuperCleveRoidMacros-master", "SuperCleveRoidMacros-main" }, plain = true,
 		tip = D["Its macros show icon, count, cooldown and range on every action button."] },
-	{ name = "SP_SwingTimer", tip = D["Not needed: /st and its macros work with ForeverUI's own swing bars. Switch it off to use those."] },
+	{ name = "SP_SwingTimer", plain = true, tip = D["Not needed: /st and its macros work with ForeverUI's own swing bars. Switch it off to use those."] },
 	{ name = "TWThreat", tip = D["Threat meter."] },
 	{ name = "KLHThreatMeter", tip = D["Threat meter."] },
 	{ name = "SW_Stats", tip = D["Damage meter."] },
-	{ name = "SuperMacro", tip = D["Its macro window."] },
+	{ name = "SuperMacro", tip = D["Its macro window."], open = function() if _G["SuperMacroFrame"] then _G["SuperMacroFrame"]:Show() end end },
+	{ name = "WIM", tip = D["Its conversations, history and settings."], open = function() if _G["WIM_Options"] then _G["WIM_Options"]:Show() end end },
+	{ name = "DPSMate", tip = D["Damage meter."], open = function() if _G["DPSMate_ConfigMenu"] then _G["DPSMate_ConfigMenu"]:Show() end end },
+	{ name = "crafty", tip = D["Its search bar under the profession window. What is typed there is searched in ForeverUI's list too."] },
+	{ name = "MyRolePlay", tip = D["Its window beside the character sheet."] },
+	{ name = "TurtleRP", tip = D["Its profile and directory windows."] },
+	{ name = "NoteIt", tip = D["Its note window."] },
+	{ name = "FlightMap", tip = D["Its flight time bar and settings window."] },
 }
 
 -- installed, enabled, why it cannot load
@@ -800,22 +807,33 @@ end
 
 local function addons(list)
 	section(list, T.addons)
-	add(list, { kind = "note", text = T.addonsNote })
-	for _, a in ipairs(ADDONS) do add(list, { kind = "addon", addon = a, label = a.name, tip = T[a.text] }) end
-	section(list, D["In ForeverUI's Look"])
-	add(list, { kind = "note", text = D["Windows of any other addon that use the game's standard frame are dressed as well."] })
-	-- those that are there first
-	for _, wanted in ipairs({ true, false }) do
-		for _, a in ipairs(DRESSED) do
-			local folder
-			for _, name in ipairs(a.folders or { a.name }) do
-				if not folder and addonState(name) then folder = name end
-			end
-			if (folder ~= nil) == wanted then
-				add(list, { kind = "addon", addon = { name = folder or a.name, open = a.open }, label = a.name, tip = a.tip })
-			end
-		end
+	add(list, { kind = "note", text = D["The check switches the addon itself on or off. Forever Look only changes how its windows look: each addon has its own switch."] })
+	-- one list: what comes with the game, then what is installed, then the rest, each by name
+	local rows = {}
+	for _, a in ipairs(ADDONS) do
+		if a.dll then add(list, { kind = "addon", addon = a, label = a.name, tip = T[a.text] }) else rows[#rows + 1] = { a = a, tip = T[a.text], folder = a.name, there = addonState(a.name) } end
 	end
+	for _, a in ipairs(DRESSED) do
+		local folder
+		for _, name in ipairs(a.folders or { a.name }) do
+			if not folder and addonState(name) then folder = name end
+		end
+		rows[#rows + 1] = { a = a, tip = a.tip, folder = folder or a.name, there = folder ~= nil, look = not a.plain and a.name or nil }
+	end
+	table.sort(rows, function(x, y)
+		if x.there ~= y.there then return x.there end
+		return string.lower(x.a.name) < string.lower(y.a.name)
+	end)
+	for _, r in ipairs(rows) do
+		add(list, { kind = "addon", addon = { name = r.folder, open = r.a.open, look = r.look }, label = r.a.name, tip = r.tip })
+	end
+	add(list, { kind = "check", label = D["Forever Look for All Other AddOns"], tip = D["Windows of addons not named here, when they use the game's standard frame. Takes effect after /reload."],
+		get = function() return ForeverUI.More.Get("skinAddons") end, set = function(on) ForeverUI.More.Set("skinAddons", on and true or false) end, default = true })
+end
+do
+	local names = {}
+	for _, a in ipairs(DRESSED) do names[#names + 1] = a.name end
+	ForeverUI.Extras.Late(function() ForeverUI.Skins.Started(names) end)
 end
 
 -- the list at the left, as DragonUI has it, and one group of the game's own options
@@ -1094,7 +1112,8 @@ function BUILD.addon(cell, option)
 			if on then EnableAddOn(a.name) else DisableAddOn(a.name) end
 			option.show()
 		end)
-		option.fit = b.Fit
+		-- its text ends before the buttons
+		option.fit = function(width) return b.Fit(width - 260) end
 	end
 	b:SetPoint("TOPLEFT", cell, "TOPLEFT", 0, 0)
 	b:SetHeight(28)
@@ -1104,6 +1123,12 @@ function BUILD.addon(cell, option)
 		a.open()
 	end, 90)
 	if open then open:SetPoint("TOPRIGHT", cell, "TOPRIGHT", -4, -4) end
+	local Sk = ForeverUI.Skins
+	local look = a.look and P.Button(b, D["Forever Look"], function()
+		Sk.SetLooks(a.look, not Sk.Looks(a.look))
+		option.show()
+	end, 136)
+	if look then look:SetPoint("TOPRIGHT", cell, "TOPRIGHT", -100, -4) end
 	local state = K.Text(b, 11, P.gray, "RIGHT")
 	option.show = function()
 		local text, color
@@ -1129,8 +1154,14 @@ function BUILD.addon(cell, option)
 			end
 			if open then
 				if loaded then open:Show() else open:Hide() end
-				if loaded then x = -open:GetWidth() - 14 end
 			end
+			x = -246
+			if look then
+				if installed then look:Show() else look:Hide() end
+				look.SetLabel(D["Forever Look"] .. ": " .. (Sk.Looks(a.look) and T.loaded or T.off))
+				if loaded and enabled and Sk.Waiting(a.look) then text, color = T.loaded .. " - " .. T.afterReload, P.gold end
+			end
+			if not installed then x = -6 end
 		end
 		state:ClearAllPoints()
 		state:SetPoint("TOPRIGHT", cell, "TOPRIGHT", x, -9)

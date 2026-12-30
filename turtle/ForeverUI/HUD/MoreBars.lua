@@ -173,13 +173,33 @@ end
 
 -- ------------------------------------------------------------------- Experience and reputation
 
-local function progress()
-	if ReputationWatchBar_Update then ReputationWatchBar_Update() end
-	-- the rested part is measured on the bar's width
+-- The rested part is measured on the bar's width. Without a rest state, as at the highest level, the
+-- client's function stops with an error: what comes after it here must not stop with it.
+function X.Rested()
 	local old = _G["event"]
 	_G["event"] = "PLAYER_XP_UPDATE"
-	if _G["ExhaustionTick_Update"] then _G["ExhaustionTick_Update"]() end
+	if _G["ExhaustionTick_Update"] then pcall(_G["ExhaustionTick_Update"]) end
 	_G["event"] = old
+end
+
+-- Hidden, the client is told that no reputation is watched: it then arranges the rest by itself
+do
+	local update = _G["ReputationWatchBar_Update"]
+	if update then
+		_G["ReputationWatchBar_Update"] = function(level)
+			if not Get("hideRep") then return update(level) end
+			local watched = _G["GetWatchedFactionInfo"]
+			_G["GetWatchedFactionInfo"] = function() end
+			local fine, why = pcall(update, level)
+			_G["GetWatchedFactionInfo"] = watched
+			if not fine then error(why, 0) end
+		end
+	end
+end
+
+local function progress()
+	if ReputationWatchBar_Update then ReputationWatchBar_Update() end
+	X.Rested()
 	local hide = Get("hideXP")
 	MainMenuExpBar:SetAlpha(hide and 0 or 1)
 	MainMenuExpBar:EnableMouse(not hide and true or false)
@@ -200,6 +220,7 @@ R.Add("additionalbars", D["Experience Bar"], progress, {
 	{ "slider", "expHeight", D["Height"], nil, 10, 6, 24, 1 },
 })
 R.Add("additionalbars", D["Reputation Bar"], progress, {
+	{ "check", "hideRep", D["Hide Reputation Bar"], nil, false },
 	{ "slider", "repWidth", D["Width"], nil, 100, 25, 100, 5, "%" },
 	{ "slider", "repHeight", D["Height"], nil, 10, 6, 24, 1 },
 })

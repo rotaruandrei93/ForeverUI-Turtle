@@ -114,7 +114,6 @@ mods\skip-gossip.lua
 mods\actionbar-right-center.lua
 mods\actionbar-reagents.lua
 mods\actionbar-pet-mana.lua
-mods\actionbar-float.lua
 mods\actionbar-mouseover-common.lua
 mods\actionbar-mouseover-bar-right.lua
 mods\actionbar-mouseover-bar-right2.lua

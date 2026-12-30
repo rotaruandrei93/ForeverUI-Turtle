@@ -236,11 +236,7 @@ function P.Apply()
 	M.Place()
 	if ReputationWatchBar_Update then ReputationWatchBar_Update() end
 	UIParent_ManageFramePositions()
-	-- the rested part is measured on the bar's width
-	local old = _G["event"]
-	_G["event"] = "PLAYER_XP_UPDATE"
-	if _G["ExhaustionTick_Update"] then _G["ExhaustionTick_Update"]() end
-	_G["event"] = old
+	ForeverUI.Extras.Rested()
 	ForeverUI.Eagles.Apply()
 	if updateContainerFrameAnchors then updateContainerFrameAnchors() end
 end
@@ -256,17 +252,24 @@ function P.Corner()
 end
 
 -- Every bar with buttons as large as the main bar's. Those that hang on it grow with it already.
-local function same()
-	local size = sizes.MainMenuBar or 1
+-- only: change nothing, say whether there is something to change
+local function same(only)
+	local size, other = sizes.MainMenuBar or 1, false
 	for _, id in ipairs({ "MultiBarBottomLeft", "MultiBarBottomRight", "MultiBarLeft", "MultiBarRight", "ShapeshiftBarFrame", "PetActionBarFrame",
 		"ShaguTweaksExtraActionBar6", "ShaguTweaksExtraActionBar7" }) do
 		local element = ForeverUI_Movables.byID[id]
 		if element and element.scale then
 			local parent = element.frame:GetParent()
-			element.scale.set((parent == MainMenuBar or parent == ART) and 1 or size)
+			local want = (parent == MainMenuBar or parent == ART) and 1 or size
+			if math.abs(element.scale.get() - want) > 0.004 then
+				other = true
+				if only ~= true then element.scale.set(want) end
+			end
 		end
 	end
+	if only == true then return other end
 	ForeverUI_Settle()
+	if ForeverUI.Options and ForeverUI.Options.Refresh then ForeverUI.Options.Refresh() end
 end
 P.SameSize = same
 
@@ -299,9 +302,22 @@ local function preset(centered)
 	end
 end
 
+-- whether a ready one would change anything: its button is grey when it is what one has
+local function differs(centered)
+	return function()
+		if R.Get("apart") ~= centered or R.Get("below") ~= centered or R.Get("barGround") == centered then return true end
+		if (ForeverUI.Eagles.Style() == "hidden") ~= centered then return true end
+		for _, id in ipairs(RESTS) do
+			if ForeverUI_IsMoved(id) then return true end
+		end
+		return false
+	end
+end
+
 R.Add("actionbars/layout", D["Main Bar"], P.Apply, {
-	{ "button", preset(true), D["Centered, as in WoW Forever"] }, { "button", preset(false), D["One Long Bar"] },
-	{ "button", same, D["All Bars as Large as the Main Bar"] },
+	{ "button", preset(true), D["Centered, as in WoW Forever"], D["Twelve buttons in the middle without stone ground or statues, experience and reputation under them, the menu and the bags in the corner."], usable = differs(true) },
+	{ "button", preset(false), D["One Long Bar"], D["Buttons, menu and bags in one bar on its stone ground, with the statues at its ends. Every bar goes back to its place."], usable = differs(false) },
+	{ "button", function() same() end, D["All Bars as Large as the Main Bar"], D["Only the size: the other bars get buttons as large as those of the main bar. Grey when they already are."], usable = function() return same(true) end },
 	{ "check", "apart", D["Menu and Bags on Their Own"], D["The main bar is only its twelve buttons, in the middle. The menu and the bags are panels of their own: hold Ctrl+Shift+Alt to move and resize each of them."], false },
 	{ "check", "below", D["Experience Under the Buttons"], D["The experience and reputation bars lie under the buttons of the main bar, not over them."], false },
 	{ "check", "menuPanel", D["Show the Menu Panel"], D["Only while the menu and the bags are on their own."], true },

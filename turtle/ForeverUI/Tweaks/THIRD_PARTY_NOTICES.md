@@ -65,7 +65,7 @@ These modules were merged from Dusk-92's ShaguTweaks-Extras-ClassicAPI
 ShaguTweaks-extras:
 
 - Action bar: `actionbar-df-gryphon.lua`, `actionbar-right-center.lua`,
-  `actionbar-reagents.lua`, `actionbar-float.lua`,
+  `actionbar-reagents.lua`,
   (`reduced-actionbar-bags.lua` and `reduced-actionbar-micromenu.lua` were part of it up to 3.9-turtle.7)
   `actionbar-mouseover-common.lua`, `actionbar-mouseover-bar-right.lua`,
   `actionbar-mouseover-bar-right2.lua`, `actionbar-hide-macro.lua`
