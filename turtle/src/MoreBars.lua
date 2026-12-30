@@ -144,8 +144,8 @@ local function proxy(name, list)
 end
 proxy("ForeverUIMenuFade", { "CharacterMicroButton", "ForeverUIProfessionsMicroButton", "SpellbookMicroButton", "TalentMicroButton",
 	"ForeverUIHonorMicroButton", "QuestLogMicroButton", "SocialsMicroButton", "ForeverUIGroupFinderMicroButton", "WorldMapMicroButton",
-	"MainMenuMicroButton", "MainMenuBarPerformanceBarFrame", "HelpMicroButton" })
-proxy("ForeverUIBagFade", { "KeyRingButton", "CharacterBag3Slot", "CharacterBag2Slot", "CharacterBag1Slot", "CharacterBag0Slot", "MainMenuBarBackpackButton" })
+	"MainMenuMicroButton", "MainMenuBarPerformanceBarFrame", "HelpMicroButton", "KeyRingButton" })
+proxy("ForeverUIBagFade", { "CharacterBag3Slot", "CharacterBag2Slot", "CharacterBag1Slot", "CharacterBag0Slot", "MainMenuBarBackpackButton" })
 table.insert(ForeverUI.Fading.bars, { "ForeverUIMenuFade", "menu", D["Micro Menu"] })
 table.insert(ForeverUI.Fading.bars, { "ForeverUIBagFade", "bags", D["Bags"] })
 

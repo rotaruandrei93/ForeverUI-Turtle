@@ -346,7 +346,10 @@ function Search.Keyring()
 	if not b.foreverVeil then
 		local veil = _M.CreateTexture(b, nil, "OVERLAY")
 		_M.SetTexture(veil, 0, 0, 0, 0.8)
-		veil:SetAllPoints(b)
+		-- (on the main bar it is a button of the menu, whose upper part is empty)
+		local menu = ForeverUI.MicroMenu and not ForeverUI.MicroMenu.reduced
+		veil:SetPoint("TOPLEFT", b, "TOPLEFT", menu and 2 or 0, menu and -20 or 0)
+		veil:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", menu and -4 or 0, menu and 4 or 0)
 		veil:Hide()
 		b.foreverVeil = veil
 	end

@@ -229,7 +229,7 @@ def slot(im, A, x, y, name="ui-hud-actionbar-iconframe-c60-2x"):
     put(im, A(name), x - 3.5, y - 3.2, 44, 43)
 
 
-def bar(A, keyring):
+def bar(A):
     """the bar's 1024 by 43 pixels"""
     im = canvas(1024, 43)
     frame = A("ui-hud-actionbar-frame").crop((4, 5, 106, 107))
@@ -238,7 +238,7 @@ def bar(A, keyring):
     put(im, dark, 0, 0, 1024, 8)
     put(im, dark, 3, 0, 1018, 43)
     # under the menu: stone, and a little of the world through it, as in Forever
-    x1, x2 = (512, 781) if keyring else (512, 808)
+    x1, x2 = 512, 808
     rock = A.file("framegeneral/ui-background-rock").convert("L").crop((0, 0, int((x2 - x1) * 1.8), 77))
     low, high = rock.getextrema()
     grain = rock.point(lambda v: int(255 * (v - low) / max(1, high - low)))
@@ -246,9 +246,8 @@ def bar(A, keyring):
                                  grain.point(lambda v: 25 + v * 36 // 255), Image.new("L", rock.size, 226)))
     clear(im, x1 + 2, 2, x2 - 2, 43)
     put(im, stone, x1 + 2, 2, x2 - x1 - 4, 40)
-    # the menu has one ground from the last action button to the key ring, or to the bags
-    # (the key ring's button brings its own frame: one of the bar around it made two)
-    parts = [(0, 512), (512, 783), (808, 1024)] if keyring else [(0, 512), (512, 808), (806, 1024)]
+    # the menu has one ground from the last action button to the bags; the key ring is its last button
+    parts = [(0, 512), (512, 808), (806, 1024)]
     for a, b in parts:
         nine(im, frame, a, 0, b - a, 43, 24, 9)
     for i in range(12):
@@ -261,7 +260,7 @@ def bar(A, keyring):
 def bar_file(A, keyring):
     """the client keeps the bar as four strips of 256, from the last to the first, under the
     openings of the experience bar"""
-    whole, xp = bar(A, keyring), xp_frame(A, 10)
+    whole, xp = bar(A), xp_frame(A, 10)
     n = 2 if keyring else 4
     im = canvas(256, 64 * n)
     for i in range(n):
@@ -345,6 +344,15 @@ def micro(A, icon, state):
         if state != "up":
             i = Image.blend(i, Image.new("RGBA", i.size, (0, 0, 0, 0)), 0.3 if state == "down" else 0.6)
         put(im, i, 5.5, 33, 18, 18)
+    elif icon == "keyring":
+        i = A("ui-hud-actionbar-keyring-small-c60-2x")
+        if state == "down":
+            i = Image.blend(i, Image.new("RGBA", i.size, (0, 0, 0, 255)), 0.35)
+        # its picture has a black ground, which stood as a box inside the frame
+        r, g, b, a = i.split()
+        light = ImageChops.lighter(ImageChops.lighter(r, g), b).point(lambda v: max(0, min(255, (v - 14) * 7)))
+        i.putalpha(ImageChops.multiply(a, light))
+        put(im, i, 8.5, 28.5, 12, 27)
     elif icon:
         name = "ui-hud-micromenu-%s-%s-c60-2x" % (icon, state)
         i = A(name if name in A.entries else name.replace("disabled", "disable"))
@@ -603,6 +611,8 @@ def make(src, out, dst):
         for state in ("up", "down", "disabled"):
             files["micro-%s-%s" % (name, state)] = micro(A, icon, state)
     files["micro-hover"] = micro(A, None, "up")
+    for state in ("up", "down"):
+        files["micro-keyring-" + state] = micro(A, "keyring", state)
     for name, piece in (("pageup", "pageuparrow"), ("pagedown", "pagedownarrow")):
         for state in ("up", "down", "disabled"):
             files["%s-%s" % (name, state)] = arrow(A, piece, state)

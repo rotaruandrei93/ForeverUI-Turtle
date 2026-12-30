@@ -276,3 +276,16 @@ end
 	local fine, link = pcall(function() return GetInventoryItemLink("player", ContainerIDToInventoryID(bag)) end)
 	if not fine or not link then return false end
 >>>>
+
+<<<<
+		veil:SetAllPoints(b)
+		veil:Hide()
+		b.foreverVeil = veil
+====
+		-- (on the main bar it is a button of the menu, whose upper part is empty)
+		local menu = ForeverUI.MicroMenu and not ForeverUI.MicroMenu.reduced
+		veil:SetPoint("TOPLEFT", b, "TOPLEFT", menu and 2 or 0, menu and -20 or 0)
+		veil:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", menu and -4 or 0, menu and 4 or 0)
+		veil:Hide()
+		b.foreverVeil = veil
+>>>>

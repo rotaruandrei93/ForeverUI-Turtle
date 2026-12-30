@@ -25,8 +25,8 @@ if M.reduced then
 end
 
 local SKIN, L = "Interface\\AddOns\\ForeverUI\\art\\skin\\micro-", ForeverUI.L
--- the art is in the lower half; from the end of the action buttons to the key ring
-local WIDTH, HEIGHT, LEFT, ROOM, BOTTOM = 27, 52, 515.5, 262, 3.2
+-- the art is in the lower half; from the end of the action buttons to the bags
+local WIDTH, HEIGHT, LEFT, ROOM, BOTTOM = 27, 52, 519, 284, 3.2
 
 local function create(name, art, text, binding, click, open)
 	local b = CreateFrame("Button", "ForeverUI" .. name .. "MicroButton", MainMenuBarArtFrame)
@@ -84,9 +84,19 @@ for _, b in ipairs(ORDER) do
 	end
 end
 
-if KeyRingButton and KeyRingButton:GetHighlightTexture() then
-	_M.SetTexture(KeyRingButton:GetHighlightTexture(), "Interface\\AddOns\\ForeverUI\\art\\skin\\keyring-hover")
-	KeyRingButton:GetHighlightTexture():SetBlendMode("ADD")
+-- the key ring is one more of them, at the end; the client shows a part of its pictures only
+if KeyRingButton then
+	KeyRingButton:SetNormalTexture(SKIN .. "keyring-up")
+	KeyRingButton:SetPushedTexture(SKIN .. "keyring-down")
+	local light = KeyRingButton:GetHighlightTexture()
+	if light then
+		_M.SetTexture(light, SKIN .. "hover")
+		light:SetBlendMode("ADD")
+	end
+	for _, get in ipairs({ "GetNormalTexture", "GetPushedTexture", "GetHighlightTexture" }) do
+		local t = KeyRingButton[get](KeyRingButton)
+		if t then t:SetTexCoord(0, 1, 0, 1) end
+	end
 end
 
 -- key of the option, name
@@ -152,11 +162,8 @@ function M.Place()
 		for i = 1, math.floor(_len(there) / 2) do there[i], there[_len(there) + 1 - i] = there[_len(there) + 1 - i], there[i] end
 	end
 	M.last = there[_len(there)] or HelpMicroButton
-	-- in the middle between the menu and the bags; the client has it close to them
-	if KeyRingButton then
-		KeyRingButton:ClearAllPoints()
-		KeyRingButton:SetPoint("RIGHT", CharacterBag3Slot, "LEFT", -10.5, 1)
-	end
+	-- always beside the bags; the line of the connection stays under the menu's own last one
+	if KeyRingButton and KeyRingButton:IsShown() then there[_len(there) + 1] = KeyRingButton end
 	-- a button the client hides (talents before level 10) leaves no hole
 	local step = math.min(more and more.Get("menuStep") or 28, (ROOM - WIDTH) / math.max(1, _len(there) - 1))
 	local x = LEFT + (ROOM - WIDTH - step * (_len(there) - 1)) / 2
@@ -180,7 +187,8 @@ end
 -- without colors; without the line
 function M.Look()
 	local db = ForeverUIDB or {}
-	for _, b in ipairs(ORDER) do
+	for i = 1, _len(ORDER) + 1 do
+		local b = ORDER[i] or i > _len(ORDER) and KeyRingButton
 		for _, get in ipairs({ "GetNormalTexture", "GetPushedTexture" }) do
 			local t = b and b[get] and b[get](b)
 			if t and t.SetDesaturated then _M.SetDesaturated(t, db.grayMenu and 1 or nil) end
