@@ -198,12 +198,27 @@ def name_strip():
     return im.resize((256, 32), Image.LANCZOS)
 
 
-def group_tab():
-    """the tab with the group's number over the player's frame, 64 by 16 pixels in three pieces: open below"""
+def group_tab(soft=False):
+    """the tab with the group's number over the player's frame, 64 by 16 pixels in three pieces: open below.
+    soft: goes over into the row of the name, as clear as that and with sides that fade away"""
     k = 16
     im = Image.new("RGBA", (64 * k, 16 * k), (0, 0, 0, 0))
     def shape(i):
         return [(int(x * k), int(y * k)) for x, y in ((7 + i, 17), (7 + i, 5 + i * 0.4), (11 + i * 0.4, 1 + i), (53 - i * 0.4, 1 + i), (57 - i, 5 + i * 0.4), (57 - i, 17))]
+    if soft:
+        line = Image.new("L", im.size, 0)
+        d = ImageDraw.Draw(line)
+        d.polygon(shape(0.4), fill=255)
+        d.polygon(shape(1.3), fill=0)
+        # from half its height on
+        fade = Image.new("L", (1, 16 * k))
+        fade.putdata([max(0, min(255, int(255 * (15 - y / k) / 8))) for y in range(16 * k)])
+        line = ImageChops.multiply(line, fade.resize(im.size))
+        ImageDraw.Draw(im).polygon(shape(0.4), fill=(0, 0, 0, 74))
+        metal = Image.new("RGBA", im.size, (190, 188, 184, 0))
+        metal.putalpha(line)
+        im.alpha_composite(metal)
+        return im.resize((256, 64), Image.LANCZOS)
     d = ImageDraw.Draw(im)
     d.polygon(shape(0), fill=(20, 18, 16, 255))
     d.polygon(shape(0.4), fill=(190, 188, 184, 255))
@@ -779,7 +794,7 @@ def make(A, dst):
     for ring in ("runes", "line", "rays", "leaves"):
         files["ring-" + ring] = map_ring(ring)
     files["bubble"], files["bubble-tail"] = bubble(), bubble_tail()
-    files["group-tab"] = group_tab()
+    files["group-tab"], files["group-tab-soft"] = group_tab(), group_tab(True)
     files["micro-rim"] = micro_rim(A)
     files["micro-hover"] = micro(A, None, "up")
     for state in ("up", "down"):

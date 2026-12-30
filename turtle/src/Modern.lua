@@ -90,7 +90,7 @@ local function groupTab()
 	for i, part in ipairs({ "Left", "Middle", "Right" }) do
 		local t = _G["PlayerFrameGroupIndicator" .. part]
 		if t then
-			t:SetTexture(X.SKIN .. "group-tab")
+			t:SetTexture(X.SKIN .. (silver and "group-tab-soft" or "group-tab"))
 			t:SetTexCoord(i == 1 and 0 or i == 2 and 0.375 or 0.625, i == 1 and 0.375 or i == 2 and 0.625 or 1, 0, 1)
 			if silver then t:SetVertexColor(1, 1, 1) else t:SetVertexColor(0.95, 0.68, 0.35) end
 			t:SetAlpha(1)
@@ -102,7 +102,7 @@ local function groupTab()
 		text:SetPoint("CENTER", tab, "CENTER", 0, -1)
 	end
 	tab:ClearAllPoints()
-	tab:SetPoint("BOTTOMRIGHT", PlayerFrame, "TOPLEFT", 226, O.On() and -22.5 or -21.5)
+	tab:SetPoint("BOTTOMRIGHT", PlayerFrame, "TOPLEFT", 226, O.On() and -22.8 or P.On() and -21.6 or -21.5)
 end
 
 local was = false
