@@ -591,6 +591,13 @@ TEXTS.frFR = {
 	["All Settings"] = "Tous les réglages",
 	["Setup Window"] = "Fenêtre de configuration",
 	["Bars, colors, frames, bags and size on one page, as at the first login."] = "Barres, couleurs, cadres, sacs et taille sur une page, comme à la première connexion.",
+	["Glowing Edge"] = "Bord lumineux",
+	["Around the action bars, as the rings of the minimap."] = "Autour des barres d'action, comme les anneaux de la minicarte.",
+	["Around"] = "Autour de",
+	["Bars that touch the main bar count as part of it."] = "Les barres qui touchent la barre principale en font partie.",
+	["All Bars"] = "Toutes les barres",
+	["Flowing"] = "En mouvement",
+	["The edge travels slowly around the bars."] = "Le bord se déplace lentement autour des barres.",
 }
 TEXTS.deDE = {
 	["Core"] = "Grundlagen",
@@ -1181,6 +1188,13 @@ TEXTS.deDE = {
 	["All Settings"] = "Alle Einstellungen",
 	["Setup Window"] = "Einrichtungsfenster",
 	["Bars, colors, frames, bags and size on one page, as at the first login."] = "Leisten, Farben, Rahmen, Taschen und Größe auf einer Seite, wie beim ersten Einloggen.",
+	["Glowing Edge"] = "Leuchtender Rand",
+	["Around the action bars, as the rings of the minimap."] = "Um die Aktionsleisten, wie die Ringe der Minikarte.",
+	["Around"] = "Rund um",
+	["Bars that touch the main bar count as part of it."] = "Leisten, die die Hauptleiste berühren, gehören dazu.",
+	["All Bars"] = "Alle Leisten",
+	["Flowing"] = "Fließend",
+	["The edge travels slowly around the bars."] = "Der Rand wandert langsam um die Leisten.",
 }
 TEXTS.esES = {
 	["Core"] = "Principal",
@@ -1773,6 +1787,13 @@ TEXTS.esES = {
 	["All Settings"] = "Todos los ajustes",
 	["Setup Window"] = "Ventana de configuración",
 	["Bars, colors, frames, bags and size on one page, as at the first login."] = "Barras, colores, marcos, bolsas y tamaño en una página, como en la primera conexión.",
+	["Glowing Edge"] = "Borde luminoso",
+	["Around the action bars, as the rings of the minimap."] = "Alrededor de las barras de acción, como los anillos del minimapa.",
+	["Around"] = "Alrededor de",
+	["Bars that touch the main bar count as part of it."] = "Las barras que tocan la principal cuentan como parte de ella.",
+	["All Bars"] = "Todas las barras",
+	["Flowing"] = "En movimiento",
+	["The edge travels slowly around the bars."] = "El borde se desplaza despacio alrededor de las barras.",
 }
 TEXTS.ruRU = {
 	["Core"] = "Основное",
@@ -2368,6 +2389,13 @@ TEXTS.ruRU = {
 	["All Settings"] = "Все настройки",
 	["Setup Window"] = "Окно настройки",
 	["Bars, colors, frames, bags and size on one page, as at the first login."] = "Панели, цвета, рамки, сумки и размер на одной странице, как при первом входе.",
+	["Glowing Edge"] = "Светящаяся кромка",
+	["Around the action bars, as the rings of the minimap."] = "Вокруг панелей действий, как кольца у миникарты.",
+	["Around"] = "Вокруг",
+	["Bars that touch the main bar count as part of it."] = "Панели, касающиеся основной, считаются её частью.",
+	["All Bars"] = "Все панели",
+	["Flowing"] = "В движении",
+	["The edge travels slowly around the bars."] = "Кромка медленно движется вокруг панелей.",
 }
 
 local own = TEXTS[GetLocale()] or {}

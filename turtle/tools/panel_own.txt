@@ -361,3 +361,10 @@ Done|Terminé|Fertig|Listo|Готово
 All Settings|Tous les réglages|Alle Einstellungen|Todos los ajustes|Все настройки
 Setup Window|Fenêtre de configuration|Einrichtungsfenster|Ventana de configuración|Окно настройки
 Bars, colors, frames, bags and size on one page, as at the first login.|Barres, couleurs, cadres, sacs et taille sur une page, comme à la première connexion.|Leisten, Farben, Rahmen, Taschen und Größe auf einer Seite, wie beim ersten Einloggen.|Barras, colores, marcos, bolsas y tamaño en una página, como en la primera conexión.|Панели, цвета, рамки, сумки и размер на одной странице, как при первом входе.
+Glowing Edge|Bord lumineux|Leuchtender Rand|Borde luminoso|Светящаяся кромка
+Around the action bars, as the rings of the minimap.|Autour des barres d'action, comme les anneaux de la minicarte.|Um die Aktionsleisten, wie die Ringe der Minikarte.|Alrededor de las barras de acción, como los anillos del minimapa.|Вокруг панелей действий, как кольца у миникарты.
+Around|Autour de|Rund um|Alrededor de|Вокруг
+Bars that touch the main bar count as part of it.|Les barres qui touchent la barre principale en font partie.|Leisten, die die Hauptleiste berühren, gehören dazu.|Las barras que tocan la principal cuentan como parte de ella.|Панели, касающиеся основной, считаются её частью.
+All Bars|Toutes les barres|Alle Leisten|Todas las barras|Все панели
+Flowing|En mouvement|Fließend|En movimiento|В движении
+The edge travels slowly around the bars.|Le bord se déplace lentement autour des barres.|Der Rand wandert langsam um die Leisten.|El borde se desplaza despacio alrededor de las barras.|Кромка медленно движется вокруг панелей.

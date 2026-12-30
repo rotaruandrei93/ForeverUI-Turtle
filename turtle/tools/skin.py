@@ -714,6 +714,94 @@ def map_ring(kind):
     return Image.merge("RGBA", (white, white, white, alpha))
 
 
+def white(im, w, h):
+    """a drawing in grey as light with a glow around it"""
+    sharp = im.resize((w, h), Image.LANCZOS)
+    glow = sharp.filter(ImageFilter.GaussianBlur(3.5)).point(lambda v: min(255, int(v * 1.1)))
+    alpha = ImageChops.lighter(sharp, glow)
+    full = Image.new("L", (w, h), 255)
+    return Image.merge("RGBA", (full, full, full, alpha))
+
+
+def leaf(d, k, x, y, a, size, v=235):
+    """from its stem at x, y towards the angle a"""
+    import math
+    pts = []
+    for way in (1, -1):
+        side = []
+        for s in range(13):
+            u = s / 12
+            o = way * 0.27 * math.sin(math.pi * u ** 0.8)
+            side.append((x + size * (u * math.cos(a) - o * math.sin(a)), y + size * (u * math.sin(a) + o * math.cos(a))))
+        pts += side if way == 1 else side[::-1]
+    d.polygon([(px * k, py * k) for px, py in pts], fill=v)
+
+
+def bar_edge(kind):
+    """the edge of a bar, outside at the top: 256 wide and twice that, so that it can travel along the bar"""
+    import math, random
+    k, n, h = 4, 256, 64
+    one = Image.new("L", (n * 3 * k, h * k), 0)
+    d = ImageDraw.Draw(one)
+    for turn in range(3):
+        o = turn * n
+        def line(x1, y1, x2, y2, w, v):
+            d.line(((o + x1) * k, y1 * k, (o + x2) * k, y2 * k), fill=v, width=int(w * k))
+        if kind == "leaves":
+            def stem(x):
+                return 32 + 3 * math.sin(x * math.pi / 32)
+            d.line([((o + x) * k, stem(x) * k) for x in range(n + 1)], fill=210, width=int(2.2 * k))
+            for i in range(16):
+                x, up = i * 16 + 4, i % 2 == 0
+                leaf(d, k, o + x, stem(x), (-1 if up else 1) * (0.85 if i % 4 < 2 else 1.05), 20 if i % 4 < 2 else 16)
+        elif kind == "runes":
+            line(0, 20, n, 20, 1.8, 220)
+            line(0, 44, n, 44, 1.8, 220)
+            rnd = random.Random(7)
+            for i in range(12):
+                x0 = i * n / 12 + 6
+                grid = [(x0 + 5 * x, 24 + 5.3 * y) for y in range(4) for x in range(3)]
+                x = rnd.choice((0, 1, 2))
+                strokes = [(x, 9 + x)] + [(x + 3 * rnd.randrange(4), rnd.choice([j for j in range(12) if j % 3 != x])) for _ in range(rnd.choice((2, 3)))]
+                for p, q in strokes:
+                    line(*grid[p], *grid[q], 1.9, 255)
+        elif kind == "rays":
+            line(0, 33, n, 33, 1.6, 170)
+            for i in range(32):
+                x, top = o + i * 8, (6, 18, 12, 20)[i % 4]
+                d.polygon([((x - 3) * k, 33 * k), ((x + 2) * k, top * k), ((x + 3) * k, 33 * k)], fill=(230, 150, 190, 150)[i % 4])
+    im = white(one, n * 3, h)
+    # from the middle, where the glow of the neighbours is there
+    return im.crop((n // 2, 0, n // 2 + 2 * n, h))
+
+
+def bar_corner(kind):
+    """where two edges meet, for the corner at the top left; the corner is the middle of the picture"""
+    import math
+    k, n = 4, 64
+    im = Image.new("L", (n * k, n * k), 0)
+    d = ImageDraw.Draw(im)
+
+    def arc(r, w, v):
+        d.arc([(52 - r) * k, (52 - r) * k, (52 + r) * k, (52 + r) * k], 180, 270, fill=v, width=int(w * k))
+    at = lambda r, a: ((52 + r * math.cos(a)) * k, (52 + r * math.sin(a)) * k)
+    if kind == "leaves":
+        arc(21, 2.2, 210)
+        for a, size, off in ((1.25, 20, 0), (1.13, 15, -0.5), (1.37, 15, 0.5), (1.05, 12, 2.6), (1.45, 12, -2.6)):
+            a *= math.pi
+            leaf(d, k, 52 + 20 * math.cos(a), 52 + 20 * math.sin(a), a + off, size)
+    elif kind == "runes":
+        arc(33, 1.8, 220)
+        arc(9, 1.8, 220)
+        d.polygon([at(13, 1.25 * math.pi), at(21, 1.36 * math.pi), at(29, 1.25 * math.pi), at(21, 1.14 * math.pi)], outline=255, width=2 * k)
+    elif kind == "rays":
+        arc(20, 1.6, 170)
+        for i in range(7):
+            a = (1.02 + i * 0.077) * math.pi
+            d.polygon([at(19, a - 0.13), at((36, 42, 36, 50, 36, 42, 36)[i], a), at(19, a + 0.13)], fill=(150, 190, 150, 235, 150, 190, 150)[i])
+    return white(im, n, n)
+
+
 def make(A, dst):
     files = {
         "frame": big_frame(A),
@@ -793,6 +881,8 @@ def make(A, dst):
     files["bag-ground"] = bag_ground(A)
     for ring in ("runes", "line", "rays", "leaves"):
         files["ring-" + ring] = map_ring(ring)
+        if ring != "line":
+            files["edge-" + ring], files["edge-%s-corner" % ring] = bar_edge(ring), bar_corner(ring)
     files["bubble"], files["bubble-tail"] = bubble(), bubble_tail()
     files["group-tab"], files["group-tab-soft"] = group_tab(), group_tab(True)
     files["micro-rim"] = micro_rim(A)
