@@ -84,6 +84,22 @@ local function input(box, on)
 	end
 end
 
+-- inside the character window and the spellbook: small buttons, resistances, and the paper of the book
+local BUTTONS = { "CharacterModelFrameRotateLeftButton", "CharacterModelFrameRotateRightButton", "PetModelFrameRotateLeftButton", "PetModelFrameRotateRightButton",
+	"InspectModelRotateLeftButton", "InspectModelRotateRightButton", "ForeverUICharacterRightPaneToggle", "ForeverUISpellBookNextPage", "ForeverUISpellBookPrevPage" }
+local PAPER = { wildwood = { 0.88, 0.97, 0.80 }, crypt = { 0.80, 0.88, 1 } }
+local function insides()
+	for _, name in ipairs(BUTTONS) do W.Over(_G[name], "chat-button") end
+	for i = 1, 5 do
+		W.Over(_G["MagicResFrame" .. i], "aura")
+		W.Over(_G["PetMagicResFrame" .. i], "aura")
+	end
+	local pages, c = _G["ForeverUISpellBookPages"], PAPER[Skin.Which() or ""] or { 1, 1, 1 }
+	for _, side in ipairs(pages and { "left", "right", "singlePage" } or {}) do
+		if pages[side] then pages[side]:SetVertexColor(c[1], c[2], c[3]) end
+	end
+end
+
 function W.Popups()
 	local on = Skin.Has("window")
 	if not on and not used then return end
@@ -115,6 +131,7 @@ function W.Popups()
 	for i = 1, 4 do
 		for _, part in ipairs(BOXES) do input(_G["StaticPopup" .. i .. part], on) end
 	end
+	insides()
 	if ForeverUI.Dragons and ForeverUI.Dragons.Theme then ForeverUI.Dragons.Theme() end
 end
 

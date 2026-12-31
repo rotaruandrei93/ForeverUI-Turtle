@@ -92,7 +92,8 @@ buttons, tabs, dropdowns, checkboxes, sliders, scroll bars, tooltips, nameplates
 chat, the quest tracker, the raid frames, the buffs, the swing timer, the cast bars,
 the speech bubbles and the compact frames. Elite and rare targets have a dragon of the theme, the buttons at the
 minimap a ring of it. The world map, the loot and roll windows and the faces of the menu's buttons follow it too, and so do the game menu with its dragons, questions, the stack splitter,
-the group finder's popups and the small side windows.
+the group finder's popups and the small side windows. Inside the character window, the spellbook and the talents the slots, headings, bars, spells and
+talents have the theme's frames.
 The art is made for this addon, by `tools/theme_art.py`.
 
 ## ShaguTweaks inside

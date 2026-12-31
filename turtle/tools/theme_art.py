@@ -1020,6 +1020,145 @@ def nav(T, name, src):
     return Image.fromarray(out.clip(0, 255).astype(np.uint8))
 
 
+# ------------------------------------------------------------------- inside the windows: character, spells, talents
+# file -> its folder, how much finer it is made, and what is done with its pieces:
+#   tone   only the theme's colors                      rim     a trim around it, r thick
+#   slot   the same, and what stood out over the corners goes
+#   sign   a trim in the piece's own color (it says something)
+#   box    a trim whose middle can be stretched both ways, e from each side
+#   up     a line down the middle, e from both ends stretched        ground  a line on its lower edge, the light in the theme's
+INSIDE = {
+    "paperdollinfopart1c60": ("paperdollinfoframe", 1, {
+        r"-gearslot$": ("slot", 2.2), r"-gearslotsmall$": ("slot", 1.8), r"-title$": ("box", 1.7, 60, 0), r"-stattab$": ("rim", 1.7),
+        r"-button-pull": ("tone",), r"-(line-bounce|scrollline)": ("tone",)}),
+    "commonframedividerc60": ("common", 4, {r"-framedivider$": ("up", 1.25, 9)}),
+    "commonbuttonlistc60": ("common", 2, {r"-list-large(-hover)?-c60$": ("tone",), r"-collapseexpand-c60$": ("box", 1.05, 12, 12)}),
+    "commonstatbarc60": ("common", 2, {r"-stat-bar-bg-c60$": ("box", 1.15, 10, 10)}),
+    "spellbookelements": ("spellbook", 1, {r"-divider$": ("tone",)}),
+    "spellbookelementsc60": ("spellbook", 2, {r"-iconframe-c60$": ("leafy", 4.2)}),
+    "talents": ("talentframe", 2, {r"-node-square-(gray|green|locked|red|yellow)$": ("sign", 1.7), r"-node-circle-gray$": ("tone",)}),
+    "talentsc60": ("talentframe", 1, {r"-divider-(left|right)-c60$": ("ground", 2.1), r"-divider-vertical-c60$": ("tone",), r"-inner-frame-c60$": ("box", 2.6, 25, 25),
+        r"-main-ring-c60$": ("ring", 21.5), r"-main-ring-box-c60$": ("rim", 1.3), r"-small-divider-c60$": ("tone",)}),
+    "commonsearch": ("common", 2, {}),
+}
+
+
+def glowing(im, T):
+    """light and lines in the theme's colors, as clear as they were"""
+    p = np.asarray(im).astype(float)
+    return Image.fromarray(np.dstack([ramp(np.clip(p[..., :3].max(2) / 255 * 1.1, 0, 1), *T.face), p[..., 3]]).clip(0, 255).astype(np.uint8))
+
+
+def greys(im, color):
+    a = np.asarray(im).astype(float)
+    v = a[..., :3] @ [.3, .5, .2]
+    top = np.percentile(v[a[..., 3] > 200], 80)
+    a[..., :3] = (np.clip(v / top, 0, 1.15) ** .75)[..., None] * color
+    return Image.fromarray(a.clip(0, 255).astype(np.uint8))
+
+
+def leafy(im, T, f, r):
+    """the frame of a spell: its box of wood or bone, what grows at it green or bone, and a trim over the box"""
+    kind = "wildwood" if T is Wildwood else "crypt"
+    p = np.asarray(im).astype(float)
+    l = np.clip(p[..., :3].max(2) / 225, 0, 1)
+    y, x = np.mgrid[0:im.height, 0:im.width] / f
+    x1, y1, x2, y2 = 27, 3, 132, 106
+    plant = np.clip(np.maximum(np.maximum(x1 - x, x - x2), np.maximum(y1 - y, y - y2)) / 3, 0, 1)[..., None]
+    a, b = ramp(l, *HIDES[kind][0]), ramp(l, *(T.face if kind == "wildwood" else HIDES[kind][0]))
+    out = Image.fromarray(np.dstack([a * (1 - plant) + b * plant, p[..., 3]]).clip(0, 255).astype(np.uint8))
+    out.alpha_composite(rim(T, im.width // f, im.height // f, [(x1 + 6, y1 + 6), (x2 - 6, y1 + 6), (x2 - 6, y2 - 6), (x1 + 6, y2 - 6)], True, r, 5, f))
+    return out
+
+
+def inside(T, name, src):
+    folder, f, ways = INSIDE[name]
+    A = sheets()
+    im = A.file(folder + "/" + name).convert("RGBA")
+    W, H = im.size
+    if f > 1: im = im.convert("RGBa").resize((W * f, H * f), Image.LANCZOS).convert("RGBA")
+    if name.startswith("commonframediv"): im = Image.new("RGBA", im.size)
+    done = set()
+    for n, e in sorted(A.entries.items()):
+        if e[0].lower().replace("\\", "/") != folder + "/" + name: continue
+        do = next((v for k, v in ways.items() if re.search(k, n)), None)
+        box = tuple(round(v) for v in (e[1] * W, e[3] * H, e[2] * W, e[4] * H))
+        if not do or box in done: continue
+        done.add(box)
+        w, h = box[2] - box[0], box[3] - box[1]
+        piece = im.crop([v * f for v in box])
+        kind = do[0]
+        if kind == "leafy": out = leafy(piece, T, f, do[1])
+        elif kind == "ground":
+            # (the light only: its own line and flourish go, and it leaves the frame above free)
+            p = np.asarray(glowing(piece, T)).astype(float)
+            y = np.arange(h * f)[:, None] / f
+            p[..., 3] *= np.clip((y - 8) / 4, 0, 1)
+            p[int((h - 12) * f):, :, :] = p[int((h - 13) * f)][None]
+            p[int((h - 5) * f):, :, 3] = 0
+            out = Image.fromarray(p.clip(0, 255).astype(np.uint8))
+            line = rim(T, w, h, [(2, h - 6), (w - 2, h - 6)], False, do[1], 5, f)
+            out.alpha_composite(line)
+        elif kind == "up":
+            out = Image.new("RGBA", piece.size)
+            R = Relief(w + 16, h + 16, 12)
+            t = T(R, 5)
+            t.trim([(8 + w / 2, 10), (8 + w / 2, h + 6)], False, do[1])
+            line = R.shade(8)
+            k = line.width / (w + 16)
+            out = even(line.resize((w * f, h * f), Image.LANCZOS, (8 * k, 8 * k, (8 + w) * k, (8 + h) * k)), do[2] * f, (h - do[2]) * f, 4 * f, True)
+        elif kind == "sign":
+            b = [v / f for v in solid(piece) or (0, 0, w * f, h * f)]
+            p = np.asarray(piece).astype(float)
+            m = p[..., 3] > 150
+            c = p[..., :3][m]
+            c = c[c.max(1) >= np.percentile(c.max(1), 90)].mean(0)
+            c = c / c.max() * (205 if c.max() - c.min() < 25 else 245) * (.5 if "locked" in n else 1)
+            i = 1.6
+            out = piece if "list" in n else lit(piece, .35)
+            line = greys(rim(T, w, h, [(b[0] + i, b[1] + i), (b[2] - i, b[1] + i), (b[2] - i, b[3] - i), (b[0] + i, b[3] - i)], True, do[1], 5, f), c)
+            if "list" in n: line = even(even(line, 20 * f, (w - 20) * f, 4 * f), 20 * f, (h - 20) * f, 4 * f, True)
+            out.alpha_composite(line)
+        elif kind == "ring":
+            out = faces(piece, T)
+            R = Relief(w, h, 12)
+            T(R, 5).ring(w / 2, h / 2, do[1], 0, 360, 2.1)
+            out.alpha_composite(R.shade(8).resize(out.size, Image.LANCZOS))
+        else:
+            out = glowing(piece, T) if re.search("small-divider|spellbook-divider", n) else faces(piece, T)
+            if kind != "tone":
+                b = [v / f for v in solid(piece)]
+                if kind == "slot":
+                    keep = Image.new("L", out.size, 0)
+                    ImageDraw.Draw(keep).rectangle([b[0] * f + 1, b[1] * f + 1, b[2] * f - 2, b[3] * f - 2], fill=255)
+                    out.putalpha(ImageChops.multiply(out.getchannel("A"), keep))
+                i = 2.1 if kind == "slot" else 2.4 if n.endswith("-title") else 1.4
+                line = rim(T, w, h, [(b[0] + i, b[1] + i), (b[2] - i, b[1] + i), (b[2] - i, b[3] - i), (b[0] + i, b[3] - i)], True, do[1], 5, f)
+                if kind == "box":
+                    if do[2]: line = even(line, do[2] * f, (w - do[2]) * f, 3 * f)
+                    if do[3]: line = even(line, do[3] * f, (h - do[3]) * f, 3 * f, True)
+                    if "hover" in n: line = lit(line, 1.3, .16)
+                out.alpha_composite(line)
+        im.paste(out, (box[0] * f, box[1] * f))
+    if name == "commonsearch":
+        # left end, middle and right end out of one drawing
+        wide = Image.new("RGBA", (256 * f, 40 * f))
+        e = {k: [round(v) for v in (e[1] * W, e[3] * H, e[2] * W, e[4] * H)] for k, e in A.entries.items() if k.startswith("common-search-border-")}
+        at = 0
+        for k in ("left", "middle", "right"):
+            q = e["common-search-border-" + k]
+            wide.paste(im.crop([v * f for v in q]), (at, 0)); at += (q[2] - q[0]) * f
+        b = [v / f for v in solid(wide)]
+        wide = faces(wide, T)
+        line = rim(T, 256, 40, [(b[0] + 1.5, b[1] + 1.5), (b[2] - 1.5, b[1] + 1.5), (b[2] - 1.5, b[3] - 1.5), (b[0] + 1.5, b[3] - 1.5)], True, 1.5, 5, f)
+        wide.alpha_composite(even(line, 17 * f, 239 * f, 3 * f))
+        at = 0
+        for k in ("left", "middle", "right"):
+            q = e["common-search-border-" + k]
+            im.paste(wide.crop((at, 0, at + (q[2] - q[0]) * f, 40 * f)), (q[0] * f, q[1] * f)); at += (q[2] - q[0]) * f
+    return im
+
+
 def plate_title(T, name, src):
     """the plate with the title of a dialog: two ends and a middle that is stretched, all three cut from one drawing"""
     old = sheets().file("framegeneral/" + name).convert("RGBA")
@@ -1071,7 +1210,7 @@ def splitter(T, name, src):
     return im
 
 
-SETS = {"uiframediamondmetalheader2xc60": plate_title, "dragonbreath": breath, "split": splitter, **{n: micro_face for n in MICRO}, "loot-card": card, "cs_helptextures": nav, "cs_helptextures_tile": nav, **{n: compact_dragon for n in DRAGONS}, "coin-ring": tracking, "cast-thin": thin, "compact-rim": compact, "bubble-tail": tail, "aura": aura, "aura-tint": aura, "raid-rim": raid, "swing-frame": swing, "plate-edge": plate, "plate-rim": plate, "chat-button": chat, "chat-tab": chat, "minimalcheckboxc60": check, "minimalsliderbarc60": slider, "minimalscrollbarproportionalc60": scroll, "minimalscrollbarverticalc60": scroll}
+SETS = {**{n: inside for n in INSIDE}, "uiframediamondmetalheader2xc60": plate_title, "dragonbreath": breath, "split": splitter, **{n: micro_face for n in MICRO}, "loot-card": card, "cs_helptextures": nav, "cs_helptextures_tile": nav, **{n: compact_dragon for n in DRAGONS}, "coin-ring": tracking, "cast-thin": thin, "compact-rim": compact, "bubble-tail": tail, "aura": aura, "aura-tint": aura, "raid-rim": raid, "swing-frame": swing, "plate-edge": plate, "plate-rim": plate, "chat-button": chat, "chat-tab": chat, "minimalcheckboxc60": check, "minimalsliderbarc60": slider, "minimalscrollbarproportionalc60": scroll, "minimalscrollbarverticalc60": scroll}
 
 REDS = [("_" if p == "center" else "") + "128-redbutton-" + p + s + "-c60" for p in ("left", "center", "right") for s in ("", "-pressed", "-disabled")]
 

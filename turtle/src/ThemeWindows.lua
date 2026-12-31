@@ -189,7 +189,7 @@ local function edged(parent)
 	return o
 end
 
-W.Line, W.Edged = line, edged
+W.Line, W.Edged, W.Over = line, edged, over
 
 -- around the window: as clear as its ground, which the client fades in under the mouse
 local chats = {}
