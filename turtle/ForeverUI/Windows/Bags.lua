@@ -190,8 +190,13 @@ local function skinFrame(frame)
 			local stone = parts[4]
 			_M.SetTexture(stone, "Interface\\AddOns\\ForeverUI\\art\\skin\\bag-ground")
 			-- as large as the window, not stretched
+			-- (asking for the size can set off the next change of it)
+			local busy
 			_M.SetScript(frame, "OnSizeChanged", function()
+				if busy then return end
+				busy = true
 				stone:SetTexCoord(0, math.min(1, _M.GetWidth(frame) / 512), 0, math.min(1, _M.GetHeight(frame) / 512))
+				busy = nil
 			end)
 		end
 	end
@@ -1306,12 +1311,16 @@ if hooksecurefunc then
 	end)
 
 	-- The client resets scale and anchors on each re-layout: re-apply ours, size included.
+	-- 1.12's pins the lower right corner of every open bag without letting go of the rest, at any change
+	-- of the bars or the reputation. A bag being dragged then hung on two corners: it was stretched
+	-- instead of moved, and bags pinned to each other in a circle froze the game. Ours places them all.
+	_G["updateContainerFrameAnchors"] = function() end
 	hooksecurefunc("updateContainerFrameAnchors", function()
 		for _, frame in ipairs(frames) do
-			if frame:GetScale() ~= R.scale then
+			if not frame.foreverMoving and frame:GetScale() ~= R.scale then
 				frame:SetScale(R.scale)
 			end
-			if frame:IsShown() then
+			if frame:IsShown() and not frame.foreverMoving then
 				layoutGrid(frame)
 			end
 		end

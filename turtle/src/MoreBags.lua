@@ -89,6 +89,7 @@ local function key(frame) return on() and frame:GetID() == 0 and "one" or "bag" 
 local function place(frame, scale)
 	local p = (X.DB().bagPlaces or {})[key(frame)]
 	if not p then return false end
+	frame.foreverIn = nil
 	frame:SetScale(scale)
 	-- (the place is kept in the units of the screen, whatever the size of the bags)
 	local W, H = UIParent:GetWidth(), UIParent:GetHeight()
@@ -164,6 +165,7 @@ function B.Pile(list, scale, x, y, top, gap)
 				break
 			end
 		end
+		f.foreverIn = nil
 		f:SetScale(scale)
 		f:ClearAllPoints()
 		f:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -x, y)
@@ -176,6 +178,8 @@ for i = 1, NUM_CONTAINER_FRAMES do
 	f:RegisterForDrag("LeftButton")
 	f:SetScript("OnDragStart", function(self)
 		if X.DB().bagLock and key(self) == "one" then return end
+		-- a bag that lies in the window of the backpack does not go alone
+		if self.foreverIn then return end
 		self.foreverMoving = true
 		self:StartMoving()
 	end)
@@ -489,6 +493,7 @@ function B.Lay()
 			f:SetScale(main:GetScale())
 			f:ClearAllPoints()
 			f:SetAllPoints(main)
+			f.foreverIn = true
 		end
 	end
 	-- a row that is not full is the first one, at its right end
@@ -567,6 +572,11 @@ hooksecurefunc("ContainerFrame_OnHide", function()
 	if frame and frame.foreverStop then frame.foreverStop(frame) end
 	if frame and frame.foreverBare then chrome(frame, false) end
 	if frame and frame.foreverFlat then rises(frame, true) end
+	-- free of the window it lay in, which may lie in this one the next time
+	if frame and frame.foreverIn then
+		frame.foreverIn = nil
+		frame:ClearAllPoints()
+	end
 	if not busy and on() and frame and frame:GetID() == 0 then together() end
 end)
 
