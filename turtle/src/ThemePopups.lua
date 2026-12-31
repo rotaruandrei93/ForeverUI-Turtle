@@ -312,6 +312,167 @@ local function stores()
 	for t, c in pairs(outlines) do outline(t, c[1], c[2], c[3]) end
 end
 
+-- a card: a dark ground with the theme's edge, in the place of what the client draws there
+local CARD = { wildwood = { 0.055, 0.075, 0.03 }, crypt = { 0.045, 0.06, 0.075 } }
+local cards = {}
+local function card(key, parent, edge, inset, lay)
+	local on, c = Skin.Has("window"), cards[key]
+	if not on then
+		if c then c:Hide() end
+		return
+	end
+	if not c then
+		c = CreateFrame("Frame", nil, parent)
+		c.foreverTheme = true
+		c:SetFrameLevel(parent:GetFrameLevel())
+		lay(c)
+		c.ground = c:CreateTexture(nil, "BACKGROUND")
+		c.ground.foreverTheme = true
+		c.ground:SetAllPoints(c)
+		c.edge = above(W.Edged(c), c)
+		cards[key] = c
+	end
+	local g = CARD[Skin.Which() or ""]
+	c.ground:SetTexture(g[1], g[2], g[3], 0.75)
+	W.Line(c.edge, c, c, edge, inset)
+	c:Show()
+end
+-- what the client drew there goes meanwhile
+local gone = {}
+local function away(t)
+	if not t then return end
+	if Skin.Has("window") then
+		if not gone[t] and t:IsShown() then
+			gone[t] = true
+			t:Hide()
+		end
+	elseif gone[t] then
+		gone[t] = nil
+		t:Show()
+	end
+end
+local function pictures(frame, file)
+	for _, r in ipairs(frame and { frame:GetRegions() } or {}) do
+		if gone[r] or r:GetObjectType() == "Texture" and string.find(string.lower(r:GetTexture() or ""), file, 1, true) then away(r) end
+	end
+end
+
+-- honor: a card for each stretch of time, one on the other, each as high as its words
+local TIMES = { "CurrentSession", "Yesterday", "ThisWeek", "LastWeek", "LifeTime" }
+local function honor(name, x)
+	local page, bar = _G[name], _G[name .. "ProgressBar"]
+	if not (page and bar) then return end
+	pictures(page, "ui-character-honor")
+	for i, time in ipairs(TIMES) do
+		local title, following = _G[name .. time .. "Title"], TIMES[i + 1] and _G[name .. TIMES[i + 1] .. "Title"]
+		local last = _G[name .. "LifeTimeRank"]
+		if title and (following or last) then
+			card(name .. time, page, 20, 0, function(c)
+				c:SetWidth(315)
+				c:SetPoint("TOPLEFT", title, "TOPLEFT", x, 5)
+				if following then c:SetPoint("BOTTOMLEFT", following, "TOPLEFT", x, 5) else c:SetPoint("BOTTOMLEFT", last, "BOTTOMLEFT", x - 10, -8) end
+			end)
+		end
+	end
+	away(bar.foreverEdge)
+	local on = Skin.Has("window")
+	if on and not bar.foreverLine then
+		bar.foreverLine = above(W.Edged(bar), bar)
+		if not bar.foreverTrough then
+			bar.foreverUnder = page:CreateTexture(nil, "BACKGROUND")
+			bar.foreverUnder.foreverTheme = true
+			bar.foreverUnder:SetTexture(0, 0, 0, 0.55)
+			bar.foreverUnder:SetAllPoints(bar)
+		end
+	end
+	if on then W.Line(bar.foreverLine, bar, bar, 12, -1) elseif bar.foreverLine then bar.foreverLine:Hide() end
+	if bar.foreverUnder then
+		if on then bar.foreverUnder:Show() else bar.foreverUnder:Hide() end
+	end
+end
+
+-- the rim of a talent in the color the client gives its slot; grey is the theme's own
+local function talent(b, slot, r, g, b1)
+	if not Skin.Has("aura-tint") then return W.Over(b, "aura") end
+	local plain = math.max(r, g, b1) - math.min(r, g, b1) < 0.1
+	around(b, b, "ARTWORK")
+	b.foreverTheme:SetTexture(Skin.Art(plain and "aura" or "aura-tint"))
+	if plain then r, g, b1 = 0.75, 0.75, 0.75 end
+	b.foreverTheme:SetVertexColor(r, g, b1)
+end
+local talents = {}
+local function tree()
+	for i = 1, 30 do
+		local b, slot = _G["TWTalentFrameTalent" .. i], _G["TWTalentFrameTalent" .. i .. "Slot"]
+		if b and slot then
+			if not talents[slot] then
+				talents[slot] = { 0.5, 0.5, 0.5 }
+				hooksecurefunc(slot, "SetVertexColor", function(_, r, g, b1)
+					-- (ShaguTweaks has one tone for everything, or white)
+					if r == 1 and g == 1 and b1 == 1 or ForeverUI.DarkMode.Bronze(r, g, b1) then return end
+					local c = talents[slot]
+					c[1], c[2], c[3] = r, g, b1
+					talent(b, slot, r, g, b1)
+				end)
+			end
+			local c = talents[slot]
+			talent(b, slot, c[1], c[2], c[3])
+		end
+	end
+	local scroll = _G["TWTalentFrameScrollFrame"]
+	local bar = _G["TWTalentFrameScrollFrameScrollBar"]
+	if not (scroll and bar) then return end
+	pictures(scroll, "ui-character-scrollbar")
+	card("talents", scroll, 11, 0, function(c)
+		c:SetPoint("TOPLEFT", bar, "TOPLEFT", -3, 19)
+		c:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", 3, -19)
+	end)
+	for _, way in ipairs({ "Up", "Down" }) do
+		local b = _G["TWTalentFrameScrollFrameScrollBarScroll" .. way .. "Button"]
+		around(b, b)
+	end
+end
+
+-- the page of a map in the tone the others have
+local maps = {}
+function W.Chart(texture)
+	maps[texture] = true
+	local c = PAPER[Skin.Which() or ""]
+	if c or texture.foreverMap then texture:SetVertexColor(unpack(c or { 1, 1, 1 })) end
+	texture.foreverMap = c and true or nil
+end
+
+-- (the page of honor is laid out when it is first opened)
+local SMALLTABS = { "HonorFrameTab1", "HonorFrameTab2", "ArenaFrameTab1", "ArenaFrameTab2", "TWTalentFrameTab1", "TWTalentFrameTab2", "TWTalentFrameTab3" }
+function W.Pages()
+	if not Skin.Has("window") and not used then return end
+	honor("HonorFrame", -10)
+	honor("InspectHonorFrame", -14)
+	for _, name in ipairs({ "ArenaFrame", "InspectArenaFrame" }) do
+		for i = 1, 3 do
+			local team = _G[name .. "Team" .. i]
+			if team then
+				for _, part in ipairs({ "Top", "Left", "Right", "Bottom", "Background" }) do away(_G[name .. "Team" .. i .. part]) end
+				card(name .. i, team, 24, 0, function(c)
+					c:SetPoint("TOPLEFT", team, "TOPLEFT", 5, -7)
+					c:SetPoint("BOTTOMRIGHT", team, "BOTTOMRIGHT", -5, 0)
+				end)
+			end
+		end
+	end
+	for _, name in ipairs(SMALLTABS) do
+		for _, part in ipairs({ "Left", "Middle", "Right" }) do
+			for _, state in ipairs({ "", "Disabled" }) do
+				local t = _G[name .. part .. state]
+				Skin.Client(t)
+				natural(t)
+			end
+		end
+	end
+	tree()
+	for texture in pairs(maps) do W.Chart(texture) end
+end
+
 -- the pictures of what a quest gives or wants, and what a recipe needs
 local function icons()
 	for _, kind in ipairs({ "QuestLogItem", "QuestDetailItem", "QuestRewardItem", "QuestProgressItem", "ForeverUITradeSkillReagent" }) do
@@ -350,6 +511,7 @@ local function lists()
 	icons()
 	trade()
 	stores()
+	W.Pages()
 	for texture, p in pairs(sheets) do page(texture, p) end
 	for texture, c in pairs(lights) do W.Light(texture, c[1], c[2], c[3]) end
 	for texture in pairs(grounds) do ground(texture) end

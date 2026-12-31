@@ -564,6 +564,8 @@ local function DarkenFrame(frame, r, g, b, a, scan)
         elseif region:GetTexture() and string.find(region:GetTexture(), "UI%-Panel%-Button%-Up") then
           -- monochrome buttons
           -- region:SetDesaturated(true)
+        elseif string.find(region:GetName() or "", "^TWTalentFrameBackground") then
+          -- The picture behind an inspected talent tree is no frame: it keeps its colors.
         elseif region.foreverTheme == true then
           -- The art of a ForeverUI theme has its own colors.
         elseif region.stOriginalQuestPaper then

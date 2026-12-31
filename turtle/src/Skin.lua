@@ -269,6 +269,7 @@ for folder, names in pairs({
 	moneyframe = "ui-moneyframe-border",
 	bankframe = "bankframepanelc60 bankframebackgroundc60",
 	auctionframe = "auctionhouse auctionhouse-background-categories",
+	taxiframe = "ui-taxi-line",
 	helpframe = "cs_helptextures cs_helptextures_tile",
 }) do
 	for name in string.gmatch(names, "%S+") do SHEETS["Interface\\AddOns\\ForeverUI\\art\\" .. folder .. "\\" .. name] = name end
@@ -282,6 +283,8 @@ SHEETS["Interface\\MoneyFrame\\UI-MoneyFrame"] = "split"
 SHEETS["Interface\\FriendsFrame\\WhoFrame-ColumnTabs"] = "column-tabs"
 SHEETS["Interface\\MerchantFrame\\UI-Merchant-LabelSlots"] = "label-slot"
 SHEETS["Interface\\MailFrame\\MailItemBorder"] = "mail-row"
+SHEETS["Interface\\HelpFrame\\HelpFrameTab-Active"] = "tab-on"
+SHEETS["Interface\\HelpFrame\\HelpFrameTab-Inactive"] = "tab-off"
 for _, sign in ipairs({ "Plus", "Minus" }) do
 	SHEETS["Interface\\Buttons\\UI-" .. sign .. "Button-Up"] = "fold-" .. string.lower(sign)
 	SHEETS["Interface\\Buttons\\UI-" .. sign .. "Button-Down"] = "fold-" .. string.lower(sign) .. "-down"

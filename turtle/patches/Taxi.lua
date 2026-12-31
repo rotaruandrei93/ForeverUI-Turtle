@@ -41,3 +41,9 @@ local function place(r, ...)
 ====
 	titleFrame = { 0, -1, 20, -4.5 },  -- TitleContainer without portrait, text at -5
 >>>>
+<<<<
+	skin.map = map
+====
+	skin.map = map
+	ForeverUI.ThemeWindows.Chart(map)
+>>>>

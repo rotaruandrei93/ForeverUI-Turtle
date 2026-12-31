@@ -1480,6 +1480,8 @@ local function declareContents()
 					edge:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", 4, -4)
 					edge:SetBackdrop({ edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 12 })
 					edge:SetBackdropBorderColor(0.55, 0.45, 0.32)
+					bar.foreverEdge = edge
+					ForeverUI.ThemeWindows.Pages()
 				end
 				return nil, { frame }
 			end,

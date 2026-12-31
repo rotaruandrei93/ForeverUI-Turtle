@@ -309,6 +309,7 @@ function V.Skin()
 	map:SetPoint("TOPLEFT", f, "TOPLEFT", C[1], C[2])
 	map:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", C[3], C[4])
 	skin.map = map
+	ForeverUI.ThemeWindows.Chart(map)
 	skin.trim = Tpl.NineSlice(f, "InsetFrameTemplate", map, "ARTWORK")
 	-- Camelot's TaxiRouteMap: lines and buttons over the map
 	local routes = CreateFrame("Frame", "ForeverUITaxiRouteMap", f)

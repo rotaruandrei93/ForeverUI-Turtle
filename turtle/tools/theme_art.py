@@ -931,6 +931,31 @@ def chat(T, name, src):
     return even(out, 17 * f, 47 * f, 3 * f)
 
 
+def tab(T, name, src):
+    """the client's tabs over a page (HelpFrameTab-*: 64 by 32, cut at 16 and 48); the one in front is higher and darker"""
+    f, on = 4, name == "tab-on"
+    y = 5 if on else 10.5
+    out = groove(64, 32, 3, y, 61, 60, 2, f, (12, 11, 10) if on else (24, 22, 19), 245)
+    out.alpha_composite(rim(T, 64, 32, [(3.6, 36), (3.6, y + .8), (60.4, y + .8), (60.4, 36)], False, .95 if on else .8, 5, f))
+    out = even(out, 17 * f, 47 * f, 3 * f)
+    return out if on else lit(out, .85)
+
+
+def route(T, name, src):
+    """the way of a flight: as wide as the client's black line, a dark rim on both sides of it, the same all along"""
+    old = sheets().file("taxiframe/" + name).convert("RGBA")
+    x1, _, x2, _ = old.getchannel("A").getbbox()
+    f, r = 4, 2.6
+    d = np.abs((np.arange(32 * f) + .5) / f - 16)
+    core = np.array((150, 205, 70) if T is Wildwood else (232, 222, 196), float)
+    p = np.zeros((32 * f, 32 * f, 4))
+    p[..., :3] = (np.clip((1.7 - d) * 2, 0, 1) * (1 - .3 * d / 1.7).clip(0, 1))[:, None, None] * core
+    p[..., 3] = (np.clip((r - d) * 1.2, 0, 1) * 245)[:, None]
+    p[:, :x1 * f, 3] = 0
+    p[:, x2 * f:, 3] = 0
+    return Image.fromarray(p.clip(0, 255).astype(np.uint8))
+
+
 def aura(T, name, src):
     """around the icon of a buff, three of room for one of 30; the other in greys, for the colors of the debuffs"""
     f = 128 / 36
@@ -1334,7 +1359,7 @@ def splitter(T, name, src):
     return im
 
 
-SETS = {**{n: inside for n in INSIDE}, "slot-rim": slot, "slot-tint": slot, **{n: boxes for n in BOXES}, **{"fold-" + n: fold for n in ("minus", "plus", "minus-down", "plus-down")}, "column-tabs": column, "uiframediamondmetalheader2xc60": plate_title, "dragonbreath": breath, "split": splitter, **{n: micro_face for n in MICRO}, "loot-card": card, "cs_helptextures": nav, "cs_helptextures_tile": nav, **{n: compact_dragon for n in DRAGONS}, "coin-ring": tracking, "cast-thin": thin, "compact-rim": compact, "bubble-tail": tail, "aura": aura, "aura-tint": aura, "raid-rim": raid, "swing-frame": swing, "plate-edge": plate, "plate-rim": plate, "chat-button": chat, "chat-tab": chat, "minimalcheckboxc60": check, "minimalsliderbarc60": slider, "minimalscrollbarproportionalc60": scroll, "minimalscrollbarverticalc60": scroll}
+SETS = {**{n: inside for n in INSIDE}, "slot-rim": slot, "tab-on": tab, "tab-off": tab, "ui-taxi-line": route, "slot-tint": slot, **{n: boxes for n in BOXES}, **{"fold-" + n: fold for n in ("minus", "plus", "minus-down", "plus-down")}, "column-tabs": column, "uiframediamondmetalheader2xc60": plate_title, "dragonbreath": breath, "split": splitter, **{n: micro_face for n in MICRO}, "loot-card": card, "cs_helptextures": nav, "cs_helptextures_tile": nav, **{n: compact_dragon for n in DRAGONS}, "coin-ring": tracking, "cast-thin": thin, "compact-rim": compact, "bubble-tail": tail, "aura": aura, "aura-tint": aura, "raid-rim": raid, "swing-frame": swing, "plate-edge": plate, "plate-rim": plate, "chat-button": chat, "chat-tab": chat, "minimalcheckboxc60": check, "minimalsliderbarc60": slider, "minimalscrollbarproportionalc60": scroll, "minimalscrollbarverticalc60": scroll}
 
 REDS = [("_" if p == "center" else "") + "128-redbutton-" + p + s + "-c60" for p in ("left", "center", "right") for s in ("", "-pressed", "-disabled")]
 
