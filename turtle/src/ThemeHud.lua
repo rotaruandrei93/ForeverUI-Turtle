@@ -1,0 +1,212 @@
+-- What a theme (Skin.lua) grows around the buffs and debuffs, the members of the raid and the swing timer.
+-- The color of a debuff tells what it is: there the theme's picture is grey and takes that color.
+
+local ForeverUI = ForeverUI or {}
+_G.ForeverUI = ForeverUI
+
+local W, Skin = ForeverUI.ThemeWindows, ForeverUI.Skin
+
+-- ------------------------------------------------------------------- Buffs
+
+local all = {}             -- every rim there is
+local function paint(o)
+	local t = o.texture
+	if not Skin.Has("aura") then
+		if t then t:Hide() end
+		return
+	end
+	if not t then
+		t = o.parent:CreateTexture(nil, "OVERLAY")
+		t.foreverTheme = true
+		o.texture = t
+		if o.icon then
+			-- the line of the picture runs a twelfth inside of it: that is just inside the edge of the icon
+			o.fit = function()
+				local out = (o.icon:GetWidth() or 0) / 14
+				if out == o.out then return end
+				o.out = out
+				t:ClearAllPoints()
+				t:SetPoint("TOPLEFT", o.icon, "TOPLEFT", -out, out)
+				t:SetPoint("BOTTOMRIGHT", o.icon, "BOTTOMRIGHT", out, -out)
+			end
+		else
+			-- (the time that is left stands close below)
+			t:SetPoint("TOPLEFT", o.parent, "TOPLEFT", 0.7, -0.7)
+			t:SetPoint("BOTTOMRIGHT", o.parent, "BOTTOMRIGHT", -0.7, 0.7)
+		end
+	end
+	if o.fit then o.fit() end
+	local c = o.color
+	local file = Skin.Art(c and "aura-tint" or "aura")
+	if o.file ~= file then
+		o.file = file
+		t:SetTexture(file)
+	end
+	if c then t:SetVertexColor(c[1], c[2], c[3]) else t:SetVertexColor(1, 1, 1) end
+	t:Show()
+end
+local function add(o)
+	all[#all + 1] = o
+	return o
+end
+
+-- a rim of our own rows: on b, around its icon. Without a color it has the theme's
+function W.Aura(b, icon, r, g, b_)
+	local o = b.foreverRim
+	if not o then
+		o = add({ parent = b, icon = icon })
+		b.foreverRim = o
+	end
+	if r then
+		o.color = o.color or {}
+		o.color[1], o.color[2], o.color[3] = r, g, b_
+	else
+		o.color = nil
+	end
+	paint(o)
+end
+
+-- The edges that the palettes of ShaguTweaks lay around the client's buffs. They go on getting their
+-- colors, unseen, and have the right one when there is no theme any more
+local NAMES = { "^BuffButton%d+$", "^TempEnchant%d+$", "^TargetFrameBuff%d+$", "^TargetFrameDebuff%d+$", "^ShaguTweaksPlayer%a+%d*$", "^VCB_BF_%a+_BUTTON%d+$" }
+local function harmful(b, name)
+	return string.find(name, "Debuff", 1, true) or b.buffFilter and string.find(b.buffFilter, "HARMFUL", 1, true)
+end
+local function says(r, g, b) return math.max(r, g, b) - math.min(r, g, b) > 0.15 end
+local function border(b, e)
+	local name = b.GetName and b:GetName()
+	if type(name) ~= "string" or e.foreverRim then return end
+	local ours
+	for _, pattern in ipairs(NAMES) do
+		if string.find(name, pattern) then ours = true end
+	end
+	if not ours then return end
+	local o = add({ parent = e })
+	e.foreverRim = o
+	local set = e.SetBackdropBorderColor
+	local r, g, bl, a = e:GetBackdropBorderColor()
+	o.wish = { r or 1, g or 1, bl or 1, a or 1 }
+	function o.update()
+		local w, on = o.wish, Skin.Has("aura")
+		set(e, w[1], w[2], w[3], on and 0 or w[4])
+		-- (dark mode and the palettes leave it alone meanwhile)
+		e.foreverTheme = on or nil
+		o.color = (harmful(b, name) or e.stPreserveRarityColor) and says(w[1], w[2], w[3]) and w or nil
+		paint(o)
+	end
+	e.SetBackdropBorderColor = function(self, r, g, b, a)
+		o.wish = { r, g, b, a or 1 }
+		o.update()
+	end
+	o.update()
+end
+
+-- the client's own colored edge around the debuffs of the target, the party and the pet
+local function edge(b)
+	local name = b and b:GetName()
+	local t, icon = name and _G[name .. "Border"], name and _G[name .. "Icon"]
+	if not t or not icon or t.foreverRim or b.ShaguTweaks_border then return end
+	local o = add({ parent = b, icon = icon })
+	t.foreverRim = o
+	local set = t.SetVertexColor
+	local r, g, bl = t:GetVertexColor()
+	o.wish = { r or 1, g or 1, bl or 1 }
+	function o.update()
+		local w = o.wish
+		set(t, w[1], w[2], w[3], Skin.Has("aura") and 0 or 1)
+		o.color = w
+		paint(o)
+	end
+	t.SetVertexColor = function(self, r, g, b)
+		local w = o.wish
+		if w[1] ~= r or w[2] ~= g or w[3] ~= b then o.wish = { r, g, b } end
+		o.update()
+	end
+	o.update()
+end
+
+local st = _G["ShaguTweaks"]
+if st then
+	st.OnBorder = border
+	st.OnDebuff = edge
+end
+
+local function auras()
+	for _, o in ipairs({ { "BuffButton", 0, 47 }, { "TempEnchant", 1, 2 }, { "TargetFrameBuff", 1, 32 }, { "ShaguTweaksPlayerBuff", 1, 40 }, { "ShaguTweaksPlayerDebuff", 1, 40 } }) do
+		for i = o[2], o[3] do
+			local b = _G[o[1] .. i]
+			if b and b.ShaguTweaks_border then border(b, b.ShaguTweaks_border) end
+		end
+	end
+	local names = { "TargetFrameDebuff", "PetFrameDebuff", "TargetofTargetFrameDebuff" }
+	for i = 1, 4 do names[#names + 1] = "PartyMemberFrame" .. i .. "Debuff" end
+	for _, name in ipairs(names) do
+		for i = 1, 16 do edge(_G[name .. i]) end
+	end
+	for _, o in ipairs(all) do
+		if o.update then o.update() else paint(o) end
+	end
+end
+
+-- ------------------------------------------------------------------- The raid
+
+-- on the edge that two members share, so that there is one line between them
+function W.Raid(f)
+	local rim = f.foreverRaid
+	if not Skin.Has("raid-rim") then
+		if rim then rim:Hide() end
+		return
+	end
+	if not rim then
+		rim = CreateFrame("Frame", nil, f)
+		f.foreverRaid = rim
+		rim:SetFrameLevel(f:GetFrameLevel() + 1)
+		local t = rim:CreateTexture(nil, "OVERLAY")
+		t.foreverTheme = true
+		rim.texture = t
+		t:SetAllPoints(rim)
+		local function fit()
+			local x, y = f:GetWidth() * 4 / 98, f:GetHeight() * 4 / 44
+			rim:ClearAllPoints()
+			rim:SetPoint("TOPLEFT", f, "TOPLEFT", -x, y)
+			rim:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", x, -y)
+		end
+		fit()
+		_M.HookScript(f, "OnSizeChanged", fit)
+		-- it pales with the rest of who is far away
+		if f.fadedRegions then f.fadedRegions[#f.fadedRegions + 1] = t end
+		t:SetAlpha(f.rangeAlpha or 1)
+	end
+	rim.texture:SetTexture(Skin.Art("raid-rim"))
+	rim:Show()
+end
+
+-- ------------------------------------------------------------------- The swing timer
+
+local function swing()
+	for _, key in ipairs({ "mainhand", "offhand", "ranged" }) do
+		local bar = _G["ShaguTweaksSwingTimer_" .. key]
+		local t = bar and bar.art
+		if t then
+			local on = Skin.Has("swing-frame")
+			if (t.foreverTheme or false) ~= on or on then
+				t.foreverTheme = on or nil
+				local x, y = on and 6 or 3.5, on and 5.5 or 2.8
+				t:SetTexture(Skin.Art("swing-frame"))
+				t:SetVertexColor(1, 1, 1)
+				if on then t:SetTexCoord(0, 1, 0, 1) else t:SetTexCoord(0, 474 / 512, 0, 41 / 64) end
+				t:ClearAllPoints()
+				t:SetPoint("TOPLEFT", bar, "TOPLEFT", -x, y)
+				t:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", x, -y)
+				if ForeverUI.DarkMode then ForeverUI.DarkMode.Now(t) end
+			end
+		end
+	end
+end
+if st then st.OnSwingBars = swing end
+
+function W.Hud()
+	auras()
+	for _, f in ipairs(ForeverUI.RaidFrame and ForeverUI.RaidFrame.buttons or {}) do W.Raid(f) end
+	swing()
+end

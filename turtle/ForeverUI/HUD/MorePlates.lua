@@ -154,7 +154,10 @@ local function lines(d)
 	if d.toned == which then return end
 	d.toned = which
 	local c = TONE[which] or { 0.42, 0.33, 0.22 }
-	for _, t in ipairs(d.lines) do t:SetVertexColor(c[1], c[2], c[3]) end
+	for _, t in ipairs(d.lines) do
+		t:SetVertexColor(c[1], c[2], c[3])
+		if ForeverUI.DarkMode then ForeverUI.DarkMode.Now(t) end
+	end
 end
 
 local function build(plate)
@@ -269,6 +272,7 @@ local function auras(d, plate, unit, enemy, target)
 			_M.SetTexture(b.art, a.icon)
 			local color = _G["DebuffTypeColor"][a.dispelName or "none"] or _G["DebuffTypeColor"]["none"]
 			if Get("plateAuraColors") then b.edge:SetVertexColor(color.r, color.g, color.b) else b.edge:SetVertexColor(0, 0, 0) end
+			if Get("plateAuraColors") then ForeverUI.ThemeWindows.Aura(b, b.art, color.r, color.g, color.b) else ForeverUI.ThemeWindows.Aura(b, b.art) end
 			local left = (a.expirationTime or 0) - now
 			local timed = Get("plateAuraTime") and left > 0
 			b.time:SetText(timed and (left >= 60 and math.ceil(left / 60) .. "m" or math.ceil(left)) or "")

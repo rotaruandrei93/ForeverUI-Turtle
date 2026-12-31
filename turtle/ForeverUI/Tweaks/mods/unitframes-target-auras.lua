@@ -581,6 +581,7 @@ local function SetupButton(row, index, name)
   button.auraCount:Hide()
 
   button.auraBorder = _G[name .. index .. "Border"]
+  if button.auraBorder and ShaguTweaks.OnDebuff then ShaguTweaks.OnDebuff(button) end
   if not button.auraBorder then
     button.auraBorder = overlay:CreateTexture(nil, "OVERLAY")
     button.auraBorder:SetTexture("Interface\\Buttons\\UI-Debuff-Overlays")

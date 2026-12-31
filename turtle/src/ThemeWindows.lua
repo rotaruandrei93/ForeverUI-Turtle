@@ -284,5 +284,6 @@ function W.Apply()
 	for _, b in ipairs(ForeverUI.MicroMenu.All()) do over(b, "micro-frame") end
 	for _, name in ipairs(BAGS) do over(_G[name], "button") end
 	chat()
+	W.Hud()
 	if ForeverUI.Effects and ForeverUI.Effects.PlatesTheme then ForeverUI.Effects.PlatesTheme() end
 end

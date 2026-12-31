@@ -61,6 +61,7 @@ function A.Fill(row, o)
 			b.count:SetText((count or 0) > 1 and count or "")
 			local c = o.harmful and DebuffTypeColor and (DebuffTypeColor[kind or "none"] or DebuffTypeColor["none"])
 			if c then b.rim:SetVertexColor(c.r, c.g, c.b) else b.rim:SetVertexColor(0, 0, 0) end
+			ForeverUI.ThemeWindows.Aura(b, b.icon, c and c.r, c and c.g, c and c.b)
 			b:Show()
 		end
 	end

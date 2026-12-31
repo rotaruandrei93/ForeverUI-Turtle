@@ -17,7 +17,7 @@ local THEMED = {}
 for name in string.gmatch([[bar bar-keys button button-free reputation maxlevel pill level gryphon minimap tracking cast
 	frame frame-elite frame-rare frame-big frame-big-elite frame-big-rare pet tot party
 	modern-player modern-target modern-elite modern-rare modern-pet modern-tot modern-party
-	window window-ring portrait micro-frame plate-edge plate-rim chat-button chat-tab]], "%S+") do THEMED[name] = true end
+	window window-ring portrait micro-frame plate-edge plate-rim chat-button chat-tab aura aura-tint raid-rim swing-frame]], "%S+") do THEMED[name] = true end
 local theme
 local function art(name)
 	if theme and THEMED[name] then return ART .. theme .. "\\" .. name end

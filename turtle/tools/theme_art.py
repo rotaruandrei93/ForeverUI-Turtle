@@ -839,6 +839,31 @@ def chat(T, name, src):
     return even(out, 17 * f, 47 * f, 3 * f)
 
 
+def aura(T, name, src):
+    """around the icon of a buff, three of room for one of 30; the other in greys, for the colors of the debuffs"""
+    f = 128 / 36
+    im = rim(T, 36, 36, [(3, 3), (33, 3), (33, 33), (3, 33)], True, 1.45, 5, f)
+    if name == "aura": return im
+    a = np.asarray(im).astype(float)
+    v = a[..., :3] @ [.3, .5, .2]
+    top = np.percentile(v[a[..., 3] > 200], 80)
+    a[..., :3] = (np.clip(v / top, 0, 1.15) ** .75 * 235)[..., None]
+    return Image.fromarray(a.clip(0, 255).astype(np.uint8))
+
+
+def raid(T, name, src):
+    """around one member of the raid, the line on the edge that two of them share: 98 by 44 and four of room"""
+    im = rim(T, 106, 52, [(4, 4), (102, 4), (102, 48), (4, 48)], True, 1.2, 5, 5)
+    return im.convert("RGBa").resize((512, 256), Image.LANCZOS).convert("RGBA")
+
+
+def swing(T, name, src):
+    """the swing timer's: a bar of 230 by 15 with six and five and a half around it"""
+    out = groove(242, 26, 4.4, 3.9, 237.6, 22.1, 2, 5, (12, 11, 10), 225)
+    out.alpha_composite(rim(T, 242, 26, [(4.4, 3.9), (237.6, 3.9), (237.6, 22.1), (4.4, 22.1)], True, 1.2, 5, 5))
+    return out.convert("RGBa").resize((1024, 128), Image.LANCZOS).convert("RGBA")
+
+
 def header(T, f):
     """the quest tracker's: two rails with a shade between them, 300 by 40"""
     y, x = np.mgrid[0:40 * f, 0:300 * f] / f
@@ -851,7 +876,7 @@ def header(T, f):
     return im
 
 
-SETS = {"plate-edge": plate, "plate-rim": plate, "chat-button": chat, "chat-tab": chat, "minimalcheckboxc60": check, "minimalsliderbarc60": slider, "minimalscrollbarproportionalc60": scroll, "minimalscrollbarverticalc60": scroll}
+SETS = {"aura": aura, "aura-tint": aura, "raid-rim": raid, "swing-frame": swing, "plate-edge": plate, "plate-rim": plate, "chat-button": chat, "chat-tab": chat, "minimalcheckboxc60": check, "minimalsliderbarc60": slider, "minimalscrollbarproportionalc60": scroll, "minimalscrollbarverticalc60": scroll}
 
 REDS = [("_" if p == "center" else "") + "128-redbutton-" + p + s + "-c60" for p in ("left", "center", "right") for s in ("", "-pressed", "-disabled")]
 

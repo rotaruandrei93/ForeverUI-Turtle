@@ -599,7 +599,7 @@ TEXTS.frFR = {
 	["Flowing"] = "En mouvement",
 	["The edge travels slowly around the bars."] = "Le bord se déplace lentement autour des barres.",
 	["Theme"] = "Thème",
-	["The art of the bars, statues, minimap, unit frames, nameplates, chat, windows, bags, buttons, sliders and tooltips."] = "L'apparence des barres, des statues, de la minicarte, des cadres d'unités, des barres d'info, du chat, des fenêtres, des sacs, des boutons, des curseurs et des infobulles.",
+	["The art of the bars, statues, minimap, unit frames, raid frames, buffs, swing timer, nameplates, chat, windows, bags, buttons, sliders and tooltips."] = "L'apparence des barres, des statues, de la minicarte, des cadres d'unités et de raid, des améliorations, de la barre de coups, des barres d'info, du chat, des fenêtres, des sacs, des boutons, des curseurs et des infobulles.",
 	["Wildwood"] = "Bois sauvage",
 	["Crypt"] = "Crypte",
 }
@@ -1099,7 +1099,7 @@ TEXTS.deDE = {
 	["open these settings"] = "diese Einstellungen öffnen",
 	["move the interface"] = "die Oberfläche verschieben",
 	["bind keys"] = "Tasten belegen",
-	["ForeverUI brings the interface of WoW Forever to Turtle WoW. It gives the whole game one look: action bars, unit frames, nameplates, minimap, bags, chat, quest tracker and every window."] = "ForeverUI bringt die Oberfläche von WoW Forever zu Turtle WoW. Es gibt dem ganzen Spiel ein einheitliches Aussehen: Aktionsleisten, Einheitenfenster, Namensplaketten, Minikarte, Taschen, Chat, Questverfolgung und alle Fenster.",
+	["ForeverUI brings the interface of WoW Forever to Turtle WoW. It gives the whole game one look: action bars, unit frames, nameplates, minimap, bags, chat, quest tracker and every window."] = "ForeverUI bringt die Oberfläche von WoW Forever zu Turtle WoW. Es gibt dem ganzen Spiel ein einheitliches Aussehen: Aktionsleisten, Einheitenfenster, Schlachtzugsfenster, Stärkungszauber, Schlagtimer, Namensplaketten, Minikarte, Taschen, Chat, Questverfolgung und alle Fenster.",
 	["Everything can be moved and resized, and each part can be set up or switched off here. Other addons are dressed in the same look."] = "Alles lässt sich verschieben und in der Größe ändern, und jeder Teil lässt sich hier einstellen oder abschalten. Andere Addons erhalten dasselbe Aussehen.",
 	["Of all action bars, the menu and the bag bar, on top of Interface Size."] = "Aller Aktionsleisten, des Menüs und der Taschenleiste, zusätzlich zur Größe der Oberfläche.",
 	["Size of the whole interface, 100 suits your screen. The same setting as Interface Size in ForeverUI."] = "Größe der ganzen Oberfläche, 100 passt zu Ihrem Bildschirm. Dieselbe Einstellung wie Interfacegröße in ForeverUI.",
@@ -1200,7 +1200,7 @@ TEXTS.deDE = {
 	["Flowing"] = "Fließend",
 	["The edge travels slowly around the bars."] = "Der Rand wandert langsam um die Leisten.",
 	["Theme"] = "Thema",
-	["The art of the bars, statues, minimap, unit frames, nameplates, chat, windows, bags, buttons, sliders and tooltips."] = "Das Aussehen der Leisten, Statuen, Minikarte, Einheitenfenster, Namensplaketten, Chat, Fenster, Taschen, Schaltflächen, Regler und Tooltips.",
+	["The art of the bars, statues, minimap, unit frames, raid frames, buffs, swing timer, nameplates, chat, windows, bags, buttons, sliders and tooltips."] = "Das Aussehen der Leisten, Statuen, Minikarte, Einheitenfenster, Schlachtzugsfenster, Stärkungszauber, Schlagtimer, Namensplaketten, Chat, Fenster, Taschen, Schaltflächen, Regler und Tooltips.",
 	["Wildwood"] = "Wildholz",
 	["Crypt"] = "Gruft",
 }
@@ -1803,7 +1803,7 @@ TEXTS.esES = {
 	["Flowing"] = "En movimiento",
 	["The edge travels slowly around the bars."] = "El borde se desplaza despacio alrededor de las barras.",
 	["Theme"] = "Tema",
-	["The art of the bars, statues, minimap, unit frames, nameplates, chat, windows, bags, buttons, sliders and tooltips."] = "El aspecto de las barras, las estatuas, el minimapa, los marcos de unidad, las placas de nombre, el chat, las ventanas, las bolsas, los botones, los deslizadores y las descripciones.",
+	["The art of the bars, statues, minimap, unit frames, raid frames, buffs, swing timer, nameplates, chat, windows, bags, buttons, sliders and tooltips."] = "El aspecto de las barras, las estatuas, el minimapa, los marcos de unidad y de banda, los beneficios, el temporizador de golpes, las placas de nombre, el chat, las ventanas, las bolsas, los botones, los deslizadores y las descripciones.",
 	["Wildwood"] = "Bosque salvaje",
 	["Crypt"] = "Cripta",
 }
@@ -2409,7 +2409,7 @@ TEXTS.ruRU = {
 	["Flowing"] = "В движении",
 	["The edge travels slowly around the bars."] = "Кромка медленно движется вокруг панелей.",
 	["Theme"] = "Тема",
-	["The art of the bars, statues, minimap, unit frames, nameplates, chat, windows, bags, buttons, sliders and tooltips."] = "Вид панелей, статуй, миникарты, рамок персонажей, индикаторов здоровья, чата, окон, сумок, кнопок, ползунков и подсказок.",
+	["The art of the bars, statues, minimap, unit frames, raid frames, buffs, swing timer, nameplates, chat, windows, bags, buttons, sliders and tooltips."] = "Вид панелей, статуй, миникарты, рамок персонажей и рейда, эффектов, таймера ударов, индикаторов здоровья, чата, окон, сумок, кнопок, ползунков и подсказок.",
 	["Wildwood"] = "Дикий лес",
 	["Crypt"] = "Склеп",
 }

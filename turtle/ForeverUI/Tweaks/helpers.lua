@@ -375,6 +375,8 @@ ShaguTweaks.AddBorder = function(frame, inset, color)
     if color then
       frame.ShaguTweaks_border:SetBackdropBorderColor(color.r, color.g, color.b, 1)
     end
+    -- ForeverUI's themes (ThemeHud.lua)
+    if ShaguTweaks.OnBorder then ShaguTweaks.OnBorder(frame, frame.ShaguTweaks_border) end
   end
 
   return frame.ShaguTweaks_border

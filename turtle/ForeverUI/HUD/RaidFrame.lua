@@ -222,6 +222,7 @@ local function configure(f)
 	_M.SetAttribute(f, "initial-height", P.height)
 	f.menu = function(self) R.openMenu(self) end
 	buildButton(f)
+	ForeverUI.ThemeWindows.Raid(f)
 	_M.HookScript(f, "OnAttributeChanged", function(self, name, value)
 		if name == "unit" then
 			self.unit = value

@@ -93,3 +93,11 @@ R.P, R.updateThreat, R.updateHealth = P, updateThreat, updateHealth
 		GameTooltip:FadeOut()
 	end)
 >>>>
+<<<<
+	buildButton(f)
+	f:HookScript("OnAttributeChanged", function(self, name, value)
+====
+	buildButton(f)
+	ForeverUI.ThemeWindows.Raid(f)
+	f:HookScript("OnAttributeChanged", function(self, name, value)
+>>>>

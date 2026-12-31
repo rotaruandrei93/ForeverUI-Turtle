@@ -430,6 +430,7 @@ local function CreateCore()
     rounding = _G.Enum.NumericRuleFormatRounding.Down, format = "%.1f" })
 
   for i = 1, 3 do S.bars[ORDER[i]] = CreateBar(ORDER[i]) end
+  if ShaguTweaks.OnSwingBars then ShaguTweaks.OnSwingBars() end
 
   S.events = CreateFrame("Frame")
   S.events:SetScript("OnEvent", function()
