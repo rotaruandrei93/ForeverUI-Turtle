@@ -92,7 +92,7 @@ function B.Bare(frame) chrome(frame, B.Holds(frame) and frame:GetID() ~= 0) end
 
 -- The client raises what is clicked or opened, with its children, over all else. In one window none of the
 -- bags may do so while they are open: the ground of the backpack came to lie over the slots of the others as
--- soon as it was dragged. The backpack rises as it opens, and by B.Front where a window lies over it.
+-- soon as it was dragged. The backpack rises as it opens, and by B.Front when a window is above it.
 local function rises(frame, on)
 	if frame.SetToplevel and frame.foreverFlat ~= not on then
 		frame.foreverFlat = not on
@@ -118,7 +118,13 @@ local function ahead(main)
 end
 function B.Front()
 	local main = open()[0]
-	if not on() or not main or #ahead(main) == 0 then return end
+	if not on() or not main then return end
+	-- (wherever that window lies: the bag may be dragged onto it from here)
+	local above
+	for _, w in ipairs(ForeverUI.WindowStack.Open()) do
+		if w.frame:GetFrameLevel() >= main:GetFrameLevel() then above = true end
+	end
+	if not above then return end
 	-- (only such a frame can be raised)
 	main:SetToplevel(true)
 	main:Raise()
@@ -577,8 +583,10 @@ end
 -- once, after all that a change of the bags sets off
 local later = CreateFrame("Frame")
 later:Hide()
+local turned
 later:SetScript("OnUpdate", function(self)
 	self:Hide()
+	turned = nil
 	B.Lay()
 	if ForeverUI.BagsStack then ForeverUI.BagsStack() end
 end)
@@ -596,7 +604,7 @@ local function together()
 	else
 		for bag = 1, 4 do CloseBag(bag) end
 	end
-	busy = nil
+	busy, turned = nil, true
 	B.Ask()
 end
 hooksecurefunc("ToggleBackpack", together)
@@ -613,9 +621,17 @@ _G["OpenAllBags"] = function(force)
 	end
 end
 hooksecurefunc("CloseBackpack", together)
-hooksecurefunc("ToggleBag", function(id)
-	if id == 0 then together() end
-end)
+-- The button and the key of any bag open and close the one window: taken alone, its slots only went
+-- missing from it. (What opens the backpack and then each bag in one go has them all with the first.)
+local toggle = _G["ToggleBag"]
+_G["ToggleBag"] = function(id)
+	if not on() or busy or not id or id < 1 or id > 4 then
+		toggle(id)
+		if id == 0 then together() end
+	elseif not turned and (GetContainerNumSlots(id) or 0) > 0 then
+		ToggleBackpack()
+	end
+end
 hooksecurefunc("ContainerFrame_OnHide", function()
 	local frame = _G["this"]
 	if frame and frame.foreverStop then frame.foreverStop(frame) end
