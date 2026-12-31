@@ -386,6 +386,7 @@ local function buildList(owner)
 	list:SetFrameLevel(catcher:GetFrameLevel() + 5)
 	list:EnableMouse(true)
 	K.Panel(list, { 0.07, 0.07, 0.08, 0.98 }, C.bronze)
+	ForeverUI.ThemeWindows.Thin(list, 0)
 	list:Hide()
 	list.items = {}
 end

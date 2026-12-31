@@ -4,7 +4,7 @@ that tools/skin.py made before (all sizes are pixels of the client's file, as th
 
     python3 tools/theme_art.py <art/skin folder> [theme ...]
 """
-import math, os, random, sys
+import math, os, random, re, sys
 from multiprocessing import Pool
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
@@ -164,6 +164,22 @@ class Wildwood:
         self.leaves(x - w + .6, y - h + .6, -2.36, 3, 4.0, 2.4)
         self.leaves(x + w - .6, y + h - .6, .78, 3, 4.0, 2.4)
 
+    face = ((7, 11, 4), (30, 47, 15), (66, 98, 30), (138, 176, 74))
+
+    def trim(self, way, closed, r):
+        """around a small thing: buttons, tabs, boxes"""
+        pts = []
+        for a, b, c in zip(way[-1:] + way[:-1] if closed else [None] + way[:-1], way, way[1:] + way[:1] if closed else way[1:] + [None]):
+            if a is None or c is None: pts.append(b); continue
+            b_, u, v = np.array(b, float), np.array(a, float) - b, np.array(c, float) - b
+            u, v = b_ + u / np.hypot(*u) * r * 2.6, b_ + v / np.hypot(*v) * r * 2.6
+            pts += [tuple(u * (1 - t) ** 2 + b_ * 2 * t * (1 - t) + v * t * t) for t in np.linspace(0, 1, 6)]
+        self.strand(pts + pts[:1] if closed else pts, r, 2, closed=True)
+        turns = way if closed else way[1:-1]
+        mx, my = sum(p[0] for p in way) / len(way), sum(p[1] for p in way) / len(way)
+        for i, (x, y) in enumerate(turns):
+            if i % 2 == 0: self.leaves(x, y, math.atan2(y - my, (x - mx) * .7), 3, r * 4.6, 2.3)
+
     def button(self, x, y, half, k=1.0):
         self.strand(rounded(x, y, half, half, 4 * k), 1.22 * k, 3, closed=True, turns=9)
         for cx, cy, a, n, s in ((-1, -1, -2.36, 4, 5.6), (1, 1, .78, 3, 5.0), (1, -1, -.78, 2, 3.8), (-1, 1, 2.36, 1, 3.6)):
@@ -312,6 +328,21 @@ class Crypt:
             self.bone(a, b, r, z)
         self.wrap(x - w, y - h + 6, math.pi / 2, r, 3)
         self.wrap(x + w, y + h - 6, math.pi / 2, r, 3)
+
+    face = ((5, 9, 12), (18, 37, 45), (36, 73, 86), (104, 156, 168))
+
+    def trim(self, way, closed, r):
+        n = len(way)
+        for i in range(n if closed else n - 1):
+            a, b = np.array(way[i], float), np.array(way[(i + 1) % n], float)
+            u = (b - a) / np.hypot(*(b - a))
+            self.bone(tuple(a + u * (r if closed or i else 0)), tuple(b - u * (r if closed or i < n - 2 else 0)), r, .4 + .5 * (i % 2), .1)
+        for i in range(0, n if closed else n - 1, 2):
+            j = i if closed else i + 1
+            if not closed and j > n - 2: break
+            a, b = np.array(way[j], float), np.array(way[(j + 1) % n], float)
+            u = (b - a) / np.hypot(*(b - a))
+            self.wrap(*(a + u * r * 4.2), math.atan2(u[1], u[0]), r * 1.04, 4)
 
     def button(self, x, y, half, k=1.0):
         h, r = half, 1.30 * k
@@ -512,9 +543,205 @@ def gryphon(T, name, src):
     return R.shade(4)
 
 
+# ------------------------------------------------------------------- small art of the client's sheets
+# Copies of whole files, so that every state stays where the atlas looks for it (AtlasUtil.lua, Templates.lua).
+
+def even(im, a, b, soft, down=False):
+    """the client stretches what lies between a and b: the same all along there, and fading into that before and after"""
+    if down: return even(im.transpose(Image.TRANSPOSE), a, b, soft).transpose(Image.TRANSPOSE)
+    p = np.asarray(im.convert("RGBa")).astype(float)
+    a, b, soft = int(a), int(math.ceil(b)), int(soft)
+    mean = p[:, a:b].mean(1, keepdims=True)
+    x = np.arange(p.shape[1])
+    w = np.clip(1 - np.maximum(a - x, x - b + 1) / max(1, soft), 0, 1)[None, :, None]
+    return Image.fromarray((p * (1 - w) + mean * w).clip(0, 255).astype(np.uint8), "RGBa").convert("RGBA")
+
+
+def faces(im, T):
+    """what is red in the theme's color, bronze in its tone; the yellow signs stay"""
+    p = np.asarray(im.convert("RGBA")).astype(float)
+    c, l = p[..., :3], p[..., :3].max(2)
+    sat = (l - c.min(2)) / np.maximum(l, 1)
+    red = np.clip((sat - .62) * 6, 0, 1) * np.clip((.5 - c[..., 1] / np.maximum(c[..., 0], 1)) * 6, 0, 1)
+    sign = (sat > .7) & (c[..., 1] > .55 * c[..., 0])
+    out = np.where(sign[..., None], c, ramp(np.clip(l / 255, 0, 1), *T.tone))
+    out = out * (1 - red[..., None]) + ramp(np.clip(l / 255 * 1.05, 0, 1), *T.face) * red[..., None]
+    out = np.where((l < 8)[..., None], c, out)
+    return Image.fromarray(np.dstack([out, p[..., 3]]).clip(0, 255).astype(np.uint8))
+
+
+def lit(im, k, warm=0):
+    p = np.asarray(im).astype(float)
+    p[..., :3] = p[..., :3] * k * np.array((1 + warm, 1 + warm * .5, 1 - warm))
+    return Image.fromarray(p.clip(0, 255).astype(np.uint8))
+
+
+def rim(T, w, h, way, closed, r, seed, out):
+    """a trim on w by h units, out points for each"""
+    R = Relief(w, h, 12)
+    T(R, seed).trim([tuple(p) for p in way], closed, r)
+    return R.shade(8).resize((round(w * out), round(h * out)), Image.LANCZOS)
+
+
+ATLAS = None
+def sheets():
+    global ATLAS
+    if ATLAS is None:
+        import skin
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        ATLAS = skin.Atlas(os.path.join(os.path.dirname(root), "data", "art", "interface", "foreverui"), os.path.join(root, "ForeverUI"))
+    return ATLAS
+
+
+def red(T, name, src):
+    """one of the three pieces of the wide button: all three are cut from one drawing"""
+    piece, state = re.match(r"_?128-redbutton-(left|center|right)-?(\w*)-c60", name).groups()
+    im = faces(sheets().file("buttons/" + name), T)
+    k = 128 / 25                                                  # as high as it is on the screen
+    w = 470 / k
+    x1, y1, x2, y2 = 15.5 / k, 13.2 / k, 455 / k, 110.5 / k
+    over = rim(T, w, 25, [(x1, y1), (x2, y1), (x2, y2), (x1, y2)], True, .92, 5, k).resize((470, 128), Image.LANCZOS)
+    over = even(over, 112, 182, 26)
+    if state == "disabled": over = lit(over, .5)
+    a, b = {"left": (0, 114), "center": (114, 178), "right": (178, 470)}[piece]
+    layer = Image.new("RGBA", im.size)
+    # one more at the seams, for what the client mixes in there
+    cut = over.crop((max(0, a - 2), 0, min(470, b + 2), 128))
+    layer.paste(cut, (2 if a == 0 else 0, 0))
+    im.alpha_composite(layer)
+    return im
+
+
+def glow(T, name, src):
+    """the light over that button: in its color"""
+    p = np.asarray(sheets().file("buttons/" + name).convert("RGBA")).astype(float)
+    l = p[..., :3].max(2, keepdims=True)
+    c = np.array(T.face[2], float)
+    return Image.fromarray(np.dstack([l * c / c.max(), p[..., 3]]).clip(0, 255).astype(np.uint8))
+
+
+def panel(T, name, src):
+    """the client's own small button (UI-Panel-Button-*): its box is 80 by 22 in a file of 128 by 32; the client cuts it at 12 and 68"""
+    f, (kind, state) = 4, name.split("-")
+    if kind == "popup": return popup(T, state)
+    out = Image.new("RGBA", (128 * f, 32 * f))
+    if state == "highlight":
+        y, x = np.mgrid[0:88, 0:320]
+        l = np.clip(np.minimum(np.minimum(x, 319 - x) / 60, np.minimum(y, 87 - y) / 34), 0, 1) ** 1.4 * .55
+        a = np.zeros((128, 512, 4)); a[..., 3] = 255
+        a[:88, :320, :3] = l[..., None] * np.array(T.face[2], float) * (150 / max(T.face[2]))
+        return Image.fromarray(a.clip(0, 255).astype(np.uint8))
+    s = {"up": "", "down": "-pressed", "disabled": "-disabled"}[state]
+    part = lambda n: faces(sheets().file("buttons/%s128-redbutton-%s%s-c60" % ("_" if n == "center" else "", n, s)), T)
+    wide = Image.new("RGBA", (470, 128))
+    for n, x, w in (("left", 0, 114), ("center", 114, 64), ("right", 178, 292)): wide.paste(part(n).crop((2, 0, 2 + w, 128)), (x, 0))
+    k = 86 / (118 - 5)
+    box = wide.crop((8, 5, 464, 118)).convert("RGBa").resize((round(456 * k), 86), Image.LANCZOS).convert("RGBA")
+    # both ends of it, and what is between them out of its middle
+    face = Image.new("RGBA", (320, 88))
+    face.paste(box.crop((0, 0, 160, 86)), (0, 1))
+    face.paste(box.crop((box.width - 160, 0, box.width, 86)), (160, 1))
+    face = even(face, 52, 268, 6)
+    over = rim(T, 80, 22, [(1.7, 1.8), (78.3, 1.8), (78.3, 20.2), (1.7, 20.2)], True, .82, 5, f)
+    over = even(over, 50, 270, 8)
+    if state == "disabled": over = lit(over, .5)
+    face.alpha_composite(over.crop((0, 0, 320, 88)))
+    out.paste(face, (0, 0))
+    return out
+
+
+def popup(T, state):
+    """that of the client's questions (UI-DialogBox-Button-*): 128 by 23 in a file of 128 by 32"""
+    im = panel(T, "panel-" + state, None)
+    out = Image.new("RGBA", (512, 128), (0, 0, 0, 255 if state == "highlight" else 0))
+    box = im.crop((0, 0, 320, 88)).resize((320, 92), Image.LANCZOS)
+    out.paste(box.crop((0, 0, 100, 92)), (0, 0))
+    out.paste(box.crop((100, 0, 220, 92)).resize((312, 92)), (100, 0))
+    out.paste(box.crop((220, 0, 320, 92)), (412, 0))
+    return out
+
+
+# file -> its folder, how much finer it is made, which pieces, how thick; the open side, if one is; what of it is stretched
+SHEETS = {
+    "redbuttonsc60": ("buttons", 3, r"^redbutton-(?!highlight)", .95, None, 0),
+    "uiframetabsc60": ("framegeneral", 3, r"^_?uiframe-tab", .85, "top", 3),
+    "uiframetabs": ("framegeneral", 3, r"^_?uiframe-(active)?tab", .85, "top", 3),
+    "commondropdownc60": ("common", 2, r"^common-dropdown-([abc]-button|textholder)", .72, None, 1),
+    "commondropdown": ("common", 2, r"^common-dropdown-([abc]-button|textholder)", .72, None, 1),
+    "commonsidetabc60": ("common", 3, r"^common-sidetab$", 1.05, "left", 0),
+    "questtrackerc60": ("questframe", 2, r"^ui-questtrackerbutton-(?!red)", .85, None, 0),
+    "spellbooktabsc60": ("spellbook", 3, r"^spellbook-tab-frame(-c60)?$", .9, "bottom", 0),
+}
+
+
+def solid(im):
+    """the box without its shadow, in points"""
+    a = np.asarray(im.getchannel("A")).astype(float)
+    m = a > .86 * a.max()
+    ys, xs = np.where(m.mean(1) > .3)[0], np.where(m.mean(0) > .3)[0]
+    return (xs[0], ys[0], xs[-1] + 1, ys[-1] + 1) if len(xs) and len(ys) else None
+
+
+def sheet(T, name, src):
+    folder, fine, which, r, side, wide = SHEETS[name]
+    A = sheets()
+    im = A.file(folder + "/" + name).convert("RGBA")
+    W, H = im.size
+    im = im.convert("RGBa").resize((W * fine, H * fine), Image.LANCZOS).convert("RGBA")
+    if name.startswith("red"): im = faces(im, T)
+    done = {}
+    for n, e in sorted(A.entries.items()):
+        if e[0].lower().replace("\\", "/") != folder + "/" + name or not re.search(which, n) or "arrow" in n: continue
+        box = tuple(round(v) for v in (e[1] * W, e[3] * H, e[2] * W, e[4] * H))
+        if box in done: continue
+        done[box] = n
+        w, h = box[2] - box[0], box[3] - box[1]
+        piece = im.crop([v * fine for v in box])
+        part = "center" if n.startswith("_") else "left" if "-left" in n else "right" if "-right" in n else None
+        if wide == 3:
+            # three pieces: the middle is one point wide, the sides end where it begins
+            far = 60
+            b = solid(piece)
+            if not b: continue
+            low = np.where(np.asarray(piece.getchannel("A")).astype(float)[:, piece.width // 2] > 200)[0][-1] / fine - .6
+            left = {"left": b[0] / fine + .6, "right": -far, "center": -far}[part]
+            right = {"left": w + far, "right": b[2] / fine - .6, "center": w + far}[part]
+            x0 = -far - 4
+            over = rim(T, w + 2 * far + 8, h, [(left - x0, -3), (left - x0, low), (right - x0, low), (right - x0, -3)], False, r, 5, fine)
+            if part == "center": over = even(over, (far - 20) * fine, (far + 20) * fine, 0)
+            else:
+                at = ((w if part == "left" else 0) - x0) * fine
+                # the same stretch of the way as the middle piece shows
+                over = even(over, at - 3 if part == "left" else at, at if part == "left" else at + 3, 12 * fine)
+            over = over.crop((round(-x0 * fine), 0, round((w - x0) * fine), h * fine))
+        else:
+            b = solid(piece)
+            if not b: continue
+            x1, y1, x2, y2 = (v / fine for v in b)
+            x1, y1, x2, y2 = x1 + .7, y1 + .7, x2 - .7, y2 - .7
+            if side == "left": way = [(-3, y1), (x2 - 5, y1), (x2, y1 + 5), (x2, y2 - 5), (x2 - 5, y2), (-3, y2)]
+            elif side == "bottom": way = [(x1, h + 3), (x1, y1), (x2, y1), (x2, h + 3)]
+            else: way = [(x1, y1), (x2, y1), (x2, y2), (x1, y2)]
+            over = rim(T, w, h, way, side is None, r, 5, fine)
+            if wide and w > h * 1.25: over = even(over, w * .42 * fine, w * .58 * fine, w * .12 * fine)
+        if "disabled" in n: over = lit(over, .5)
+        elif "hover" in n or "open" in n or "active" in n: over = lit(over, 1.3, .16)
+        elif "pressed" in n: over = lit(over, .8)
+        over = over.crop((0, 0, w * fine, h * fine))
+        if name.startswith("quest"): im.paste(faces(piece, T), (box[0] * fine, box[1] * fine))
+        if part == "center" and wide == 3: over = over.resize((W * fine, h * fine))        # (the file goes on beside it)
+        im.alpha_composite(over, (box[0] * fine, box[1] * fine))
+    size = [2 ** math.ceil(math.log2(v)) for v in im.size]
+    return im if tuple(size) == im.size else im.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA")
+
+
+REDS = [("_" if p == "center" else "") + "128-redbutton-" + p + s + "-c60" for p in ("left", "center", "right") for s in ("", "-pressed", "-disabled")]
+
+PANELS = [k + "-" + s for k in ("panel", "popup") for s in ("up", "down", "disabled", "highlight")]
 JOBS = {**{n: big for n in BIG}, **{n: small for k in SMALL for n in (k, "modern-" + k)}, "button": button, "button-free": button,
         "bar": bar, "bar-keys": bar, "minimap": minimap, "tracking": tracking, "cast": cast, "gryphon": gryphon, **{n: tracking for n in PLAIN},
-        "window": window, "window-ring": window, "portrait": portrait, "micro-frame": micro}
+        "window": window, "window-ring": window, "portrait": portrait, "micro-frame": micro,
+        **{n: red for n in REDS}, **{n: panel for n in PANELS}, "128-redbutton-highlight": glow, **{n: sheet for n in SHEETS}}
 
 
 def one(job):

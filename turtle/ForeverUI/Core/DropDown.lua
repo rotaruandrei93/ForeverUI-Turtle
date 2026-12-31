@@ -174,6 +174,7 @@ local function skinList(list)
 	end
 	list.foreverBackground = slices[1]
 	list.foreverSlices = slices
+	ForeverUI.ThemeWindows.Thin(list, 0)
 
 	_M.HookScript(list, "OnShow", fitWidth)
 end

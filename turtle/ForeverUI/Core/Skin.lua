@@ -248,6 +248,63 @@ end
 
 -- a picture of ours, or the theme's in its place
 ForeverUI.Skin.Art = art
+
+-- Buttons, tabs and boxes come out of the client's sheets, through one function (Compat.lua). A theme has
+-- copies of those files, laid out the same; every texture that shows one is noted for the change of theme.
+local SHEETS, sheeted = {}, setmetatable({}, { __mode = "k" })
+for folder, names in pairs({
+	buttons = "128-redbutton-left-c60 128-redbutton-left-pressed-c60 128-redbutton-left-disabled-c60 _128-redbutton-center-c60 _128-redbutton-center-pressed-c60 _128-redbutton-center-disabled-c60 128-redbutton-right-c60 128-redbutton-right-pressed-c60 128-redbutton-right-disabled-c60 128-redbutton-highlight redbuttonsc60",
+	framegeneral = "uiframetabsc60 uiframetabs",
+	common = "commondropdownc60 commondropdown commonsidetabc60",
+	spellbook = "spellbooktabsc60",
+}) do
+	for name in string.gmatch(names, "%S+") do SHEETS["Interface\\AddOns\\ForeverUI\\art\\" .. folder .. "\\" .. name] = name end
+end
+-- the client's own button, and of the quest tracker's sheet the buttons only (ThemeWindows.lua)
+for _, state in ipairs({ "Up", "Down", "Disabled", "Highlight" }) do
+	SHEETS["Interface\\Buttons\\UI-Panel-Button-" .. state] = "panel-" .. string.lower(state)
+	SHEETS["Interface\\Buttons\\UI-DialogBox-Button-" .. state] = "popup-" .. string.lower(state)
+end
+local TRACKER = "Interface\\AddOns\\ForeverUI\\art\\questframe\\questtrackerc60"
+SHEETS[TRACKER .. "#"] = "questtrackerc60"
+-- a theme's copy -> what it is one of: some textures are given again what they show
+local plain = {}
+for path, name in pairs(SHEETS) do
+	for t in pairs(THEMES) do plain[ART .. t .. "\\" .. name] = path end
+end
+-- the buttons of the client's questions, which nothing here has made anew
+function ForeverUI.Skin.Popups()
+	for i = 1, 4 do
+		for k = 1, 3 do
+			local b = _G["StaticPopup" .. i .. "Button" .. k]
+			for get, state in pairs(b and { GetNormalTexture = "Up", GetPushedTexture = "Down", GetDisabledTexture = "Disabled", GetHighlightTexture = "Highlight" } or {}) do
+				local t = b[get] and b[get](b)
+				local path = "Interface\\Buttons\\UI-DialogBox-Button-" .. state
+				if t and string.lower(t:GetTexture() or "") == string.lower(path) then _M.SetTexture(t, _M.Themed(t, path)) end
+			end
+		end
+	end
+end
+function ForeverUI.Skin.TrackerButton(texture) _M.SetTexture(texture, _M.Themed(texture, TRACKER .. "#")) end
+function _M.Themed(texture, path)
+	path = path and plain[path] or path
+	local name = path and SHEETS[path]
+	if not name then
+		if sheeted[texture] and sheeted[texture] ~= tostring(path) .. "#" then sheeted[texture] = nil end
+		return path
+	end
+	sheeted[texture] = path
+	return theme and ART .. theme .. "\\" .. name or (string.gsub(path, "#$", ""))
+end
+local function resheet()
+	local list = {}
+	for texture, path in pairs(sheeted) do list[_len(list) + 1] = { texture, path } end
+	for _, l in ipairs(list) do
+		-- (it can have been given something else without this function)
+		local now, plain = string.lower(l[1]:GetTexture() or ""), string.gsub(string.lower(l[2]), "#$", "")
+		if string.find(now, SHEETS[l[2]], 1, true) or string.find(now, plain, 1, true) then _M.SetTexture(l[1], _M.Themed(l[1], l[2])) end
+	end
+end
 function ForeverUI.Skin.Which() return theme end
 function ForeverUI.Skin.Has(name) return theme and THEMED[name] or false end
 -- The theme that is chosen now, at once
@@ -262,6 +319,7 @@ function ForeverUI.Skin.Theme()
 		for name, file in pairs(b[2]) do b[1]["Set" .. name .. "Texture"](b[1], file) end
 	end
 	ForeverUI.MainBar.Art()
+	resheet()
 	ForeverUI.ThemeWindows.Apply()
 	ForeverUI.DarkMode.Apply()
 	ForeverUI.Eagles.Apply()

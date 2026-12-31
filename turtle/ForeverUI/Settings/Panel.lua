@@ -491,6 +491,7 @@ local function buildMenu()
 	menu:EnableMouse(true)
 	menu:Hide()
 	P.Slices(menu, "common-dropdown-c-bg-c60", { 23, 23, 18, 28 }, "BACKGROUND", { 17, 17, 12, 22 })
+	ForeverUI.ThemeWindows.Thin(menu, 0)
 	menu.items = {}
 end
 

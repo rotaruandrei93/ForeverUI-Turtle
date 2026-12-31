@@ -31,3 +31,11 @@ end)
 
 -- The button arrow goes back to rest when the list closes
 >>>>
+<<<<
+	list.foreverSlices = slices
+
+====
+	list.foreverSlices = slices
+	ForeverUI.ThemeWindows.Thin(list, 0)
+
+>>>>

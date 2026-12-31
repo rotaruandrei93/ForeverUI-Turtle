@@ -59,3 +59,9 @@
 	f:SetFrameLevel(parent:GetFrameLevel() + 11)
 	local g = f:CreateTexture(nil, "ARTWORK")
 >>>>
+<<<<
+	h:SetTexCoord(0, 0.625, 0, 0.6875)
+====
+	h:SetTexture(PANEL .. "Highlight")        -- (through the function that knows the theme)
+	h:SetTexCoord(0, 0.625, 0, 0.6875)
+>>>>

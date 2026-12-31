@@ -705,6 +705,7 @@ function ForeverUI.CreatePanelButton(parent, buttonText, width, height, name, fo
 	b:SetHighlightTexture(PANEL_BUTTON .. "Highlight")
 	local s = b:GetHighlightTexture()
 	if s then
+		_M.SetTexture(s, PANEL_BUTTON .. "Highlight")
 		s:SetTexCoord(0, 0.625, 0, 0.6875)
 		s:SetBlendMode("ADD")
 	end

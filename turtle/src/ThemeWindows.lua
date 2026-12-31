@@ -85,8 +85,53 @@ end
 local set = ForeverUI.SetAtlas
 function ForeverUI.SetAtlas(texture, name, keep)
 	local done = set(texture, name, keep)
-	if done then W.Took(texture, name) end
+	if done then
+		W.Took(texture, name)
+		if string.find(name, "^ui%-questtrackerbutton%-") and not string.find(name, "red", 1, true) then Skin.TrackerButton(texture) end
+	end
 	return done
+end
+
+-- Tooltips and the lists of dropdowns: the same edge, finer. out: how far outside the frame's own line, which
+-- on a tooltip tells the quality of the item and stays to be seen
+local thin = {}
+local function thinly(frame, w)
+	local o = w.over
+	if w.off or not Skin.Has("window") then
+		if o then o:Hide() end
+		return
+	end
+	if not o then
+		o = CreateFrame("Frame", nil, frame)
+		o.foreverTheme = true
+		w.over = o
+		_M.HookScript(frame, "OnShow", function() thinly(frame, w) end)
+		_M.HookScript(frame, "OnSizeChanged", function() thinly(frame, w) end)
+	end
+	local wide, high = frame:GetWidth() or 0, frame:GetHeight() or 0
+	local edge = 24
+	if wide > 0 and high > 0 then edge = math.max(8, math.min(edge, math.floor(math.min(wide, high) / 2))) end
+	local file = Skin.Art("window")
+	if w.edge ~= edge or w.file ~= file then
+		w.edge, w.file = edge, file
+		local out = edge / 4 + w.out
+		o:ClearAllPoints()
+		o:SetPoint("TOPLEFT", frame, "TOPLEFT", -out, out)
+		o:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", out, -out)
+		o:SetBackdrop({ edgeFile = file, edgeSize = edge })
+		o:SetBackdropBorderColor(1, 1, 1, 1)
+	end
+	o:Show()
+end
+function W.Thin(frame, out)
+	local w = { out = out }
+	thin[frame] = w
+	-- another addon's backdrop in the place of ours
+	hooksecurefunc(frame, "SetBackdrop", function(_, other)
+		w.off = other and true or nil
+		thinly(frame, w)
+	end)
+	thinly(frame, w)
 end
 
 -- the buttons of the menu, and those of the bags at the bar
@@ -116,9 +161,11 @@ local function over(b, name)
 end
 
 function W.Apply()
+	Skin.Popups()
 	for frame, w in pairs(windows) do
 		if w.topLeft and w.bottomRight then dress(frame, w) end
 	end
+	for frame, w in pairs(thin) do thinly(frame, w) end
 	for _, b in ipairs(ForeverUI.MicroMenu.All()) do over(b, "micro-frame") end
 	for _, name in ipairs(BAGS) do over(_G[name], "button") end
 end

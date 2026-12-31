@@ -87,6 +87,7 @@ function T.Skin(tooltipFrame)
 	c:SetPoint("BOTTOMRIGHT", p.BottomRightCorner, "TOPLEFT", CENTER.x1, CENTER.y1)
 	p.Center = c
 	tooltipFrame.foreverNineSlice = p
+	ForeverUI.ThemeWindows.Thin(tooltipFrame, 0.8)
 
 	local background, edge = TOOLTIP_DEFAULT_BACKGROUND_COLOR, TOOLTIP_DEFAULT_COLOR
 	applyTint(tooltipFrame, true, background.r, background.g, background.b, 1)

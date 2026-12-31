@@ -10,7 +10,7 @@ local R, D = ForeverUI.More, ForeverUI.PanelTexts
 R.Add("general", D["Theme"], function(key)
 	if key then ForeverUI.Skin.Theme() end
 end, {
-	{ "choice", "theme", D["Theme"], D["The art of the action bars, statues, minimap, unit frames, windows and bags."], "none",
+	{ "choice", "theme", D["Theme"], D["The art of the bars, statues, minimap, unit frames, windows, bags, buttons and tooltips."], "none",
 		{ { "none", "WoW Forever" }, { "wildwood", D["Wildwood"] }, { "crypt", D["Crypt"] } } },
 })
 

@@ -254,6 +254,8 @@ function M.SetTexture(o, a, b, c, d)
 	if type(a) == "number" then
 		return o:SetTexture(a, b, c, d or 1)
 	end
+	-- small art that a theme has its own copy of (Skin.lua)
+	if M.Themed then a = M.Themed(o, a) end
 	return o:SetTexture(a)
 end
 

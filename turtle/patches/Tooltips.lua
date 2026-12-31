@@ -39,3 +39,11 @@ if type(SetTooltipMoney) == "function" then
 	end)
 end
 >>>>
+<<<<
+	tooltipFrame.foreverNineSlice = p
+
+====
+	tooltipFrame.foreverNineSlice = p
+	ForeverUI.ThemeWindows.Thin(tooltipFrame, 0.8)
+
+>>>>
