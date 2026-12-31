@@ -564,6 +564,8 @@ local function DarkenFrame(frame, r, g, b, a, scan)
         elseif region:GetTexture() and string.find(region:GetTexture(), "UI%-Panel%-Button%-Up") then
           -- monochrome buttons
           -- region:SetDesaturated(true)
+        elseif region.foreverTheme == true then
+          -- The art of a ForeverUI theme has its own colors.
         elseif region.stOriginalQuestPaper then
           -- Untinted copies of native quest/gossip parchment.
         elseif region.stLootQualityHighlight or region.stLootItemArtwork then

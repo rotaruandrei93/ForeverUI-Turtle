@@ -599,7 +599,7 @@ TEXTS.frFR = {
 	["Flowing"] = "En mouvement",
 	["The edge travels slowly around the bars."] = "Le bord se déplace lentement autour des barres.",
 	["Theme"] = "Thème",
-	["The art of the bars, statues, minimap, unit frames, windows, bags, buttons, sliders and tooltips."] = "L'apparence des barres, des statues, de la minicarte, des cadres d'unités, des fenêtres, des sacs, des boutons, des curseurs et des infobulles.",
+	["The art of the bars, statues, minimap, unit frames, nameplates, chat, windows, bags, buttons, sliders and tooltips."] = "L'apparence des barres, des statues, de la minicarte, des cadres d'unités, des barres d'info, du chat, des fenêtres, des sacs, des boutons, des curseurs et des infobulles.",
 	["Wildwood"] = "Bois sauvage",
 	["Crypt"] = "Crypte",
 }
@@ -1200,7 +1200,7 @@ TEXTS.deDE = {
 	["Flowing"] = "Fließend",
 	["The edge travels slowly around the bars."] = "Der Rand wandert langsam um die Leisten.",
 	["Theme"] = "Thema",
-	["The art of the bars, statues, minimap, unit frames, windows, bags, buttons, sliders and tooltips."] = "Das Aussehen der Leisten, Statuen, Minikarte, Einheitenfenster, Fenster, Taschen, Schaltflächen, Regler und Tooltips.",
+	["The art of the bars, statues, minimap, unit frames, nameplates, chat, windows, bags, buttons, sliders and tooltips."] = "Das Aussehen der Leisten, Statuen, Minikarte, Einheitenfenster, Namensplaketten, Chat, Fenster, Taschen, Schaltflächen, Regler und Tooltips.",
 	["Wildwood"] = "Wildholz",
 	["Crypt"] = "Gruft",
 }
@@ -1803,7 +1803,7 @@ TEXTS.esES = {
 	["Flowing"] = "En movimiento",
 	["The edge travels slowly around the bars."] = "El borde se desplaza despacio alrededor de las barras.",
 	["Theme"] = "Tema",
-	["The art of the bars, statues, minimap, unit frames, windows, bags, buttons, sliders and tooltips."] = "El aspecto de las barras, las estatuas, el minimapa, los marcos de unidad, las ventanas, las bolsas, los botones, los deslizadores y las descripciones.",
+	["The art of the bars, statues, minimap, unit frames, nameplates, chat, windows, bags, buttons, sliders and tooltips."] = "El aspecto de las barras, las estatuas, el minimapa, los marcos de unidad, las placas de nombre, el chat, las ventanas, las bolsas, los botones, los deslizadores y las descripciones.",
 	["Wildwood"] = "Bosque salvaje",
 	["Crypt"] = "Cripta",
 }
@@ -2409,7 +2409,7 @@ TEXTS.ruRU = {
 	["Flowing"] = "В движении",
 	["The edge travels slowly around the bars."] = "Кромка медленно движется вокруг панелей.",
 	["Theme"] = "Тема",
-	["The art of the bars, statues, minimap, unit frames, windows, bags, buttons, sliders and tooltips."] = "Вид панелей, статуй, миникарты, рамок персонажей, окон, сумок, кнопок, ползунков и подсказок.",
+	["The art of the bars, statues, minimap, unit frames, nameplates, chat, windows, bags, buttons, sliders and tooltips."] = "Вид панелей, статуй, миникарты, рамок персонажей, индикаторов здоровья, чата, окон, сумок, кнопок, ползунков и подсказок.",
 	["Wildwood"] = "Дикий лес",
 	["Crypt"] = "Склеп",
 }

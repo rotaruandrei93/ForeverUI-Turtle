@@ -578,9 +578,13 @@ def lit(im, k, warm=0):
 
 def rim(T, w, h, way, closed, r, seed, out):
     """a trim on w by h units, out points for each"""
-    R = Relief(w, h, 12)
-    T(R, seed).trim([tuple(p) for p in way], closed, r)
-    return R.shade(8).resize((round(w * out), round(h * out)), Image.LANCZOS)
+    # with room around it: a shadow that leaves the picture comes in again on the other side
+    m = 8
+    R = Relief(w + 2 * m, h + 2 * m, 12)
+    T(R, seed).trim([(x + m, y + m) for x, y in way], closed, r)
+    im = R.shade(8)
+    k = im.width / (w + 2 * m)
+    return im.resize((round(w * out), round(h * out)), Image.LANCZOS, (m * k, m * k, (m + w) * k, (m + h) * k))
 
 
 ATLAS = None
@@ -731,6 +735,7 @@ def sheet(T, name, src):
         if name.startswith("quest"): im.paste(faces(piece, T), (box[0] * fine, box[1] * fine))
         if part == "center" and wide == 3: over = over.resize((W * fine, h * fine))        # (the file goes on beside it)
         im.alpha_composite(over, (box[0] * fine, box[1] * fine))
+    if name.startswith("quest"): im.paste(header(T, fine), (1 * fine, 123 * fine))
     size = [2 ** math.ceil(math.log2(v)) for v in im.size]
     return im if tuple(size) == im.size else im.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA")
 
@@ -813,7 +818,40 @@ def scroll(T, name, src):
     return im
 
 
-SETS = {"minimalcheckboxc60": check, "minimalsliderbarc60": slider, "minimalscrollbarproportionalc60": scroll, "minimalscrollbarverticalc60": scroll}
+def plate(T, name, src):
+    """around a nameplate's bar: four of room on each side; the light of the chosen one is that line, shining"""
+    w, h, f = 130, 19, 8
+    im = rim(T, w, h, [(2.9, 2.9), (w - 2.9, 2.9), (w - 2.9, h - 2.9), (2.9, h - 2.9)], True, .98, 5, f)
+    if name == "plate-rim":
+        a = im.getchannel("A").point(lambda v: 255 if v > 150 else 0)
+        soft = np.maximum(np.asarray(a.filter(ImageFilter.GaussianBlur(5))).astype(float) * .9, np.asarray(a).astype(float) * .4)
+        im = Image.fromarray(np.dstack([np.full(soft.shape + (3,), 255.), soft]).clip(0, 255).astype(np.uint8))
+    return im.convert("RGBa").resize((512, 64), Image.LANCZOS).convert("RGBA")
+
+
+def chat(T, name, src):
+    """over the round buttons beside the chat, and its tabs (64 by 32, cut at 16 and 48)"""
+    if name == "chat-button":
+        return rim(T, 32, 32, [(4.6, 5), (26.6, 5), (26.6, 27), (4.6, 27)], True, 1.15, 5, 4)
+    f = 4
+    out = groove(64, 32, 3, 10, 61, 60, 2, f, (19, 18, 17), 215)
+    out.alpha_composite(rim(T, 64, 32, [(3.6, 36), (3.6, 10.8), (60.4, 10.8), (60.4, 36)], False, .95, 5, f))
+    return even(out, 17 * f, 47 * f, 3 * f)
+
+
+def header(T, f):
+    """the quest tracker's: two rails with a shade between them, 300 by 40"""
+    y, x = np.mgrid[0:40 * f, 0:300 * f] / f
+    a = np.clip((x - 14) / 34, 0, 1) * np.clip((282 - x) / 34, 0, 1) * np.clip((y - 6.5) * 2, 0, 1) * np.clip((35 - y) * 2, 0, 1)
+    c = np.array(T.tone[0], float) * .7 + np.clip((y - 8) / 27, 0, 1)[..., None] * np.array(T.tone[1], float) * .45
+    im = Image.fromarray(np.dstack([c, a ** .8 * 205]).clip(0, 255).astype(np.uint8))
+    for at, seed in ((7.2, 5), (34.3, 9)):
+        way = [(13.5 + 67 * i, at) for i in range(5)]
+        im.alpha_composite(rim(T, 300, 40, way, False, 1.12, seed, f))
+    return im
+
+
+SETS = {"plate-edge": plate, "plate-rim": plate, "chat-button": chat, "chat-tab": chat, "minimalcheckboxc60": check, "minimalsliderbarc60": slider, "minimalscrollbarproportionalc60": scroll, "minimalscrollbarverticalc60": scroll}
 
 REDS = [("_" if p == "center" else "") + "128-redbutton-" + p + s + "-c60" for p in ("left", "center", "right") for s in ("", "-pressed", "-disabled")]
 

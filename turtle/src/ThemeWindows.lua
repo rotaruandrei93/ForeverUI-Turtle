@@ -87,7 +87,7 @@ function ForeverUI.SetAtlas(texture, name, keep)
 	local done = set(texture, name, keep)
 	if done then
 		W.Took(texture, name)
-		if string.find(name, "^ui%-questtrackerbutton%-") and not string.find(name, "red", 1, true) then Skin.TrackerButton(texture) end
+		if (string.find(name, "^ui%-questtrackerbutton%-") or string.find(name, "^ui%-questtracker%-primary")) and not string.find(name, "red", 1, true) then Skin.TrackerButton(texture) end
 	end
 	return done
 end
@@ -148,6 +148,7 @@ local function over(b, name)
 		if name == "micro-frame" then ForeverUI.MicroMenu.Rim(b) end
 		t = b:CreateTexture(nil, "OVERLAY")
 		b.foreverTheme = t
+		t.foreverTheme = true
 		if name == "button" then
 			-- the client draws this picture 66 wide on a button of 36
 			local k = b:GetWidth() * 66 / 36
@@ -162,6 +163,118 @@ local function over(b, name)
 	t:Show()
 end
 
+-- ------------------------------------------------------------------- The chat
+
+-- an edge whose line runs `inset` inside of what it is laid around
+local function line(o, first, last, edge, inset)
+	local out = edge / 4 - inset
+	o:ClearAllPoints()
+	o:SetPoint("TOPLEFT", first, "TOPLEFT", -out, out)
+	o:SetPoint("BOTTOMRIGHT", last, "BOTTOMRIGHT", out, -out)
+	o:SetBackdrop({ edgeFile = Skin.Art("window"), edgeSize = edge })
+	o:SetBackdropBorderColor(1, 1, 1, 1)
+	o:Show()
+end
+local function edged(parent)
+	local o = CreateFrame("Frame", nil, parent)
+	o.foreverTheme = true
+	return o
+end
+
+-- around the window: as clear as its ground, which the client fades in under the mouse
+local chats = {}
+local function chatWindow(i, on)
+	local f, ground = _G["ChatFrame" .. i], _G["ChatFrame" .. i .. "Background"]
+	if not (f and ground) then return end
+	local o = chats[f]
+	if not on then
+		if o then o:Hide() end
+		return
+	end
+	if not o then
+		o = edged(f)
+		chats[f] = o
+		o:SetScript("OnUpdate", function(self)
+			local a = math.min(1, (ground:GetAlpha() or 0) / (_G["DEFAULT_CHATFRAME_ALPHA"] or 0.25))
+			if a ~= self.a then
+				self.a = a
+				self:SetAlpha(a)
+			end
+		end)
+	end
+	line(o, ground, ground, 24, -1)
+end
+
+-- its tab: three pieces over the client's three, which are hidden meanwhile
+local function chatTab(i, on)
+	local name = "ChatFrame" .. i .. "Tab"
+	local tab = _G[name]
+	if not (tab and _G[name .. "Left"] and _G[name .. "Middle"] and _G[name .. "Right"]) then return end
+	if not on and not tab.foreverPieces then return end
+	tab.foreverPieces = tab.foreverPieces or {}
+	for k, v in ipairs({ { "Left", 0, 0.25 }, { "Middle", 0.25, 0.75 }, { "Right", 0.75, 1 } }) do
+		local old, t = _G[name .. v[1]], tab.foreverPieces[k]
+		if on then
+			if not t then
+				t = tab:CreateTexture(nil, "BACKGROUND")
+				t.foreverTheme = true
+				t:SetAllPoints(old)
+				tab.foreverPieces[k] = t
+			end
+			t:SetTexture(Skin.Art("chat-tab"))
+			t:SetTexCoord(v[2], v[3], 0, 1)
+			t:Show()
+			old:Hide()
+		else
+			t:Hide()
+			old:Show()
+		end
+	end
+end
+
+-- where one types
+local typing
+local function chatInput(on)
+	local box = _G["ChatFrameEditBox"]
+	local left, right = _G["ChatFrameEditBoxLeft"], _G["ChatFrameEditBoxRight"]
+	if not (box and left and right) then return end
+	if not typing then
+		if not on then return end
+		typing = { edge = edged(box), ground = box:CreateTexture(nil, "BACKGROUND"), old = {} }
+		for _, r in ipairs({ box:GetRegions() }) do
+			if r:GetObjectType() == "Texture" and string.find(string.lower(r:GetTexture() or ""), "chatinputborder", 1, true) then
+				typing.old[#typing.old + 1] = r
+			end
+		end
+		typing.ground.foreverTheme = true
+		typing.ground:SetTexture(0.04, 0.04, 0.035, 0.85)
+		typing.ground:SetPoint("TOPLEFT", left, "TOPLEFT", 4, -4)
+		typing.ground:SetPoint("BOTTOMRIGHT", right, "BOTTOMRIGHT", -4, 4)
+	end
+	for _, r in ipairs(typing.old) do
+		if on then r:Hide() else r:Show() end
+	end
+	if on then
+		line(typing.edge, left, right, 15, 3.5)
+		typing.ground:Show()
+	else
+		typing.edge:Hide()
+		typing.ground:Hide()
+	end
+end
+
+local function chat()
+	local on = Skin.Has("chat-tab")
+	for i = 1, NUM_CHAT_WINDOWS or 7 do
+		chatWindow(i, on)
+		chatTab(i, on)
+		for _, part in ipairs({ "UpButton", "DownButton", "BottomButton" }) do over(_G["ChatFrame" .. i .. part], "chat-button") end
+	end
+	over(_G["ChatFrameMenuButton"], "chat-button")
+	over(_G["ChatFrameCopyButton"], "chat-button")
+	chatInput(on)
+end
+
 function W.Apply()
 	Skin.Popups()
 	for frame, w in pairs(windows) do
@@ -170,4 +283,6 @@ function W.Apply()
 	for frame, w in pairs(thin) do thinly(frame, w) end
 	for _, b in ipairs(ForeverUI.MicroMenu.All()) do over(b, "micro-frame") end
 	for _, name in ipairs(BAGS) do over(_G[name], "button") end
+	chat()
+	if ForeverUI.Effects and ForeverUI.Effects.PlatesTheme then ForeverUI.Effects.PlatesTheme() end
 end

@@ -307,7 +307,6 @@ local function plates()
 			-- (what lies under the fill of a nameplate's bar the client does not show: a frame without ground
 			-- over it, and a shade over the health that is lost)
 			d.back = around("OVERLAY", "plate-edge")
-			d.back:SetVertexColor(1, 0.84, 0.6)
 			d.lost = bar:CreateTexture(nil, "OVERLAY")
 			d.lost:SetTexture("Interface\\Buttons\\WHITE8X8")
 			d.lost:SetVertexColor(0, 0, 0, 0.6)
@@ -328,6 +327,12 @@ local function plates()
 		bar:SetStatusBarTexture(on and SKIN .. "fill" or d.fill)
 		if on then
 			d.back:Show()
+			-- (the art of a theme has its colors)
+			local Skin = ForeverUI.Skin
+			d.back:SetTexture(Skin.Art("plate-edge"))
+			d.rim:SetTexture(Skin.Art("plate-rim"))
+			if Skin.Has("plate-edge") then d.back:SetVertexColor(1, 1, 1) else d.back:SetVertexColor(1, 0.84, 0.6) end
+			if ForeverUI.DarkMode then ForeverUI.DarkMode.Now(d.back) end
 			local font = K.FONT
 			-- the plates do not grow with the interface (MorePlates.lua)
 			local more = ForeverUI.MorePlates
@@ -368,6 +373,11 @@ local function plates()
 		for _, plate in ipairs(all) do dress(plate, on) end
 	end
 	FX.plates = all
+	function FX.PlatesTheme()
+		for _, plate in ipairs(all) do
+			if plate.foreverPlate and plate.foreverPlate.on then dress(plate, true) end
+		end
+	end
 
 	table.insert(lib.OnInit, function(plate)
 		if not plate.healthbar or not plate.healthbar.GetStatusBarTexture or not plate.name or not plate.level then return end

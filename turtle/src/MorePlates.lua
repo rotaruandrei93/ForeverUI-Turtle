@@ -146,6 +146,16 @@ local function text(parent, size)
 	return fs
 end
 
+-- in the tone of a theme's wood or bone
+local TONE = { wildwood = { 0.40, 0.27, 0.15 }, crypt = { 0.66, 0.60, 0.48 } }
+local function lines(d)
+	local which = ForeverUI.Skin.Which() or ""
+	if d.toned == which then return end
+	d.toned = which
+	local c = TONE[which] or { 0.42, 0.33, 0.22 }
+	for _, t in ipairs(d.lines) do t:SetVertexColor(c[1], c[2], c[3]) end
+end
+
 local function build(plate)
 	local d = { icons = {} }
 	plate.foreverMore = d
@@ -174,10 +184,12 @@ local function build(plate)
 	d.power:SetPoint("TOPLEFT", plate.healthbar, "BOTTOMLEFT", 0, -6)
 	d.power:SetPoint("TOPRIGHT", plate.healthbar, "BOTTOMRIGHT", 0, -6)
 	-- the bronze line of the plate around it, the corners cut (its picture is too coarse for so low a bar)
+	d.lines = {}
 	local function strip(layer, x1, y1, x2, y2, r, g, b)
 		local t = d.power:CreateTexture(nil, layer)
 		t:SetTexture(WHITE8)
 		t:SetVertexColor(r, g, b)
+		if layer == "BACKGROUND" then d.lines[#d.lines + 1] = t end
 		t:SetPoint("TOPLEFT", d.power, "TOPLEFT", x1, y1)
 		t:SetPoint("BOTTOMRIGHT", d.power, "BOTTOMRIGHT", x2, y2)
 	end
@@ -485,6 +497,7 @@ local function refresh(plate, unit)
 	if power then
 		local c = _G["ManaBarColor"][UnitPowerType(unit) or 0] or _G["ManaBarColor"][0]
 		d.power:SetHeight(S(Get("platePowerHeight")))
+		lines(d)
 		d.power:SetMinMaxValues(0, UnitManaMax(unit))
 		d.power:SetValue(UnitMana(unit) or 0)
 		d.power:SetStatusBarColor(c.r, c.g, c.b)

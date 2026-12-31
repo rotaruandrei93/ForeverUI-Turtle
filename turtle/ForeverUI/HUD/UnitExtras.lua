@@ -261,6 +261,25 @@ end)
 
 -- ------------------------------------------------------------------- The target's nameplate
 
+-- the art of a theme around the cast bar
+local function castRim(bar)
+	local Skin = ForeverUI.Skin
+	local which = Skin.Has("plate-edge") and Skin.Which() or ""
+	if bar.which == which then return end
+	bar.which = which
+	if which == "" then
+		if bar.rim then bar.rim:Hide() end
+		return
+	end
+	if not bar.rim then
+		bar.rim = _M.CreateTexture(bar, nil, "OVERLAY")
+		bar.rim.foreverTheme = true
+		bar.rim:SetPoint("TOPLEFT", bar, "TOPLEFT", -3.5, 3)
+		bar.rim:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", 3.5, -3)
+	end
+	_M.SetTexture(bar.rim, Skin.Art("plate-edge"))
+	bar.rim:Show()
+end
 local function dressPlate(plate)
 	local d = {}
 	plate.foreverTarget = d
@@ -327,6 +346,7 @@ local function plates()
 		end
 		d = d or dressPlate(plate)
 		d.on = true
+		castRim(d.bar)
 		if db().noPlateMark or not target then
 			d.mark:Hide()
 		else
