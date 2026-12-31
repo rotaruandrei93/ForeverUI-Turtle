@@ -1075,10 +1075,35 @@ function shop()
 	local w = portrayed(f, -13, 697, -456, name, QUEUE, nil, _G["ShopFrameCloseButton"])
 	-- (the client's round picture is painted into its ground: the crate its button at the minimap has)
 	SetPortraitToTexture(w.skin.portrait, "Interface\\Icons\\INV_Crate_03")
-	field(w, "kinds", 7, -57, -469, 27)
-	field(w, "goods", 216, -57, -7, 53)
+	-- (how tall the client's window and its list are changes with its versions: ours goes by them)
+	local list, bar = _G["ShopFrameCategoriesScrollFrame"], _G["ShopFrameCategoriesScrollFrameScrollBar"]
+	local top, foot = f:GetTop(), _G["ShopFramePreviousButton"]:GetBottom()
+	local tall = math.max(f:GetHeight(), 109 + list:GetHeight(), top and foot and top - foot + 36 or 0)
+	w:SetPoint("BOTTOMRIGHT", f, "TOPLEFT", 697, 4 - tall)
+	local under = math.max(8, tall - 82 - list:GetHeight())
+	field(w, "kinds", 7, -57, -469, under)
+	field(w, "goods", 216, -57, -7, 56)
+	w.fields.kinds:SetPoint("BOTTOMRIGHT", w, "BOTTOMRIGHT", -469, under)
+	-- the goods fill the room there is
+	local k = on and math.max(1, (tall - 130) / 332) or 1
+	for i = 1, 8 do
+		local b = _G["ShopFrameEntryFrame" .. i]
+		if b then
+			b:SetHeight(166 * k)
+			for _, t in ipairs({ b:GetNormalTexture(), b:GetPushedTexture(), b:GetHighlightTexture() }) do t:SetHeight(200 * k) end
+		end
+	end
 	input(_G["ShopFrameSearchBox"], Skin.Has("window"))
-	trough("shop", _G["ShopFrameCategoriesScrollFrame"])
+	trough("shop", list)
+	if on then
+		searched(_G["ShopFrameSearchBox"])
+		ForeverUI.Templates.Bar(bar)
+		-- (the round pictures of the kinds stood on the line around them)
+		list:SetPoint("TOPLEFT", f, "TOPLEFT", 26, -74)
+		bar:ClearAllPoints()
+		bar:SetPoint("TOPLEFT", list, "TOPRIGHT", 3, -16)
+		bar:SetPoint("BOTTOMLEFT", list, "BOTTOMRIGHT", 3, 16)
+	end
 	for i = 1, 8 do
 		local b = _G["ShopFrameEntryFrame" .. i]
 		if b and Skin.Has("window") then view(b, b, b, b, 20, 2) elseif views[b] then views[b]:Hide() end
@@ -1092,6 +1117,11 @@ function shop()
 	-- (the server names them when the shop is first opened)
 	w.foreverEach = function()
 		if kinds:GetNumChildren() ~= w.known then shop() end
+		-- (nothing to scroll: no handle)
+		local _, most = bar:GetMinMaxValues()
+		for _, t in ipairs(bar.foreverBar and bar.foreverBar.cursor or {}) do
+			if (most or 0) > 0 then t:Show() else t:Hide() end
+		end
 	end
 	fitting()
 	if fresh then f:HookScript("OnShow", function() shop() end) end
