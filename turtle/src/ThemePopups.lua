@@ -395,36 +395,19 @@ local function pictures(frame, file)
 end
 
 -- honor: a card for each stretch of time, one on the other, each as high as its words
-local TIMES = { "CurrentSession", "Yesterday", "ThisWeek", "LastWeek", "LifeTime" }
-local function honor(name, x)
-	local page, bar = _G[name], _G[name .. "ProgressBar"]
-	if not (page and bar) then return end
+local function honor(name)
+	local page = _G[name]
+	if not page then return end
 	pictures(page, "ui-character-honor")
-	for i, time in ipairs(TIMES) do
-		local title, following = _G[name .. time .. "Title"], TIMES[i + 1] and _G[name .. TIMES[i + 1] .. "Title"]
-		local last = _G[name .. "LifeTimeRank"]
-		if title and (following or last) then
-			card(name .. time, page, 20, 0, function(c)
-				c:SetWidth(315)
-				c:SetPoint("TOPLEFT", title, "TOPLEFT", x, 5)
-				if following then c:SetPoint("BOTTOMLEFT", following, "TOPLEFT", x, 5) else c:SetPoint("BOTTOMLEFT", last, "BOTTOMLEFT", x - 10, -8) end
-			end)
-		end
-	end
-	away(bar.foreverEdge)
-	local on = Skin.Has("window")
-	if on and not bar.foreverLine then
-		bar.foreverLine = above(W.Edged(bar), bar)
-		if not bar.foreverTrough then
-			bar.foreverUnder = page:CreateTexture(nil, "BACKGROUND")
-			bar.foreverUnder.foreverTheme = true
-			bar.foreverUnder:SetTexture(0, 0, 0, 0.55)
-			bar.foreverUnder:SetAllPoints(bar)
-		end
-	end
-	if on then W.Line(bar.foreverLine, bar, bar, 12, -1) elseif bar.foreverLine then bar.foreverLine:Hide() end
-	if bar.foreverUnder then
-		if on then bar.foreverUnder:Show() else bar.foreverUnder:Hide() end
+	-- (HonorTab.lua lays them out in sections, once the page is needed)
+	local sections = ForeverUI.HonorTab.pages[name]
+	if not sections then return end
+	for time, s in pairs(sections) do
+		local s = s
+		card(name .. time, page, 20, 0, function(c)
+			c:SetPoint("TOPLEFT", s, "TOPLEFT", -5, 4)
+			c:SetPoint("BOTTOMRIGHT", s, "BOTTOMRIGHT", 5, name == "HonorFrame" and -4 or -1)
+		end)
 	end
 end
 
@@ -1209,8 +1192,8 @@ end
 local SMALLTABS = { "HonorFrameTab1", "HonorFrameTab2", "ArenaFrameTab1", "ArenaFrameTab2", "TWTalentFrameTab1", "TWTalentFrameTab2", "TWTalentFrameTab3" }
 function W.Pages()
 	if not Skin.Has("window") and not used then return end
-	honor("HonorFrame", -10)
-	honor("InspectHonorFrame", -14)
+	honor("HonorFrame")
+	honor("InspectHonorFrame")
 	for _, name in ipairs({ "ArenaFrame", "InspectArenaFrame" }) do
 		for i = 1, 3 do
 			local team = _G[name .. "Team" .. i]
@@ -1384,7 +1367,7 @@ local function checks()
 	local members = _G["ArenaFrameDetailsFrame"]
 	if members and _G["ArenaFrame"] then
 		members:ClearAllPoints()
-		members:SetPoint("TOPLEFT", _G["ArenaFrame"], "TOPRIGHT", 44, -28)
+		members:SetPoint("TOPLEFT", CharacterFrame, "TOPRIGHT", 44, -28)
 	end
 	-- its lists and tabs too
 	for _, name in ipairs({ "LFTFrameDropDown", "LFTNewGroupFramePresetDropDown", "GuildBankFrameTabSettingsAccessDropdown", "GuildBankFrameTabSettingsWithdrawalsDropdown", "ArenaRegistrarFrameDropDown", "TransmogFrameOutfits" }) do

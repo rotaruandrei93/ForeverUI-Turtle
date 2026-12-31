@@ -3,7 +3,7 @@
 TOC = """## Interface: 11200
 ## Title: ForeverUI
 ## Notes: One modern interface with all of ShaguTweaks' options, for 1.12 (Turtle WoW). /fui: settings, Ctrl+Shift+Alt: move
-## Version: 3.9-turtle.71
+## Version: 3.9-turtle.72
 ## OptionalDeps: !!!ClassicAPI, BetterCharacterStats, Questline, ShaguDPS, ShaguTweaks
 ## SavedVariables: ForeverUIDB, ShaguTweaks_player_cache, ShaguTweaks_social_cache
 ## SavedVariablesPerCharacter: ShaguTweaks_config, ShaguTweaks_cache
@@ -21,7 +21,7 @@ Migrate.lua AtlasUtil.lua Panes.lua ScrollBar.lua Motion.lua MoverTexts.lua Layo
 Movables.lua Mover.lua Cooldowns.lua WindowStack.lua DropDown.lua
 RaidFrame.lua TabMacros.lua TabardColors.lua
 SpellBook.lua SpellBookSearch.lua Bags.lua
-CharacterFrame.lua ReputationTab.lua SkillsTab.lua PvPTab.lua PetTab.lua
+CharacterFrame.lua ReputationTab.lua SkillsTab.lua PvPTab.lua HonorTab.lua PetTab.lua
 Social.lua SocialWho.lua SocialRaid.lua TabardFrame.lua Chat.lua Tooltips.lua Templates.lua WorldMap.lua QuestLog.lua ObjectiveTracker.lua Talents.lua
 GuildTabard.lua GuildFrame.lua GuildRoster.lua GuildInfo.lua GameMenu.lua Bindings.lua Macros.lua ColorPicker.lua 
 DressUp.lua Inspect.lua Merchant.lua Trade.lua Mail.lua Bank.lua AuctionHouse.lua NpcDialog.lua Trainer.lua Taxi.lua Stable.lua
@@ -39,7 +39,7 @@ FOLDERS = {
     "Settings": "GameOptions Panel More Options AddOnList KeyBind Tweaks Welcome",
     "HUD": "Bars Eagles Dragons Cooldowns MicroMenu Fading MoreBars MainBar UnitExtras Modern MoreFrames MorePlates Compact Casting MinimapExtras Bubbles ChatNames BuffArrow MinimapRings BarRings DarkMode Themes"
            " ObjectiveTracker Tooltips Chat NewItems RaidFrame RaidExtras SwingExtras Rolls Unlocks Poisons AuraRows",
-    "Windows": "Bags BagExtras MoreBags Bank CharacterFrame ReputationTab SkillsTab PvPTab PetTab Inspect DressUp SpellBook SpellBookSearch"
+    "Windows": "Bags BagExtras MoreBags Bank CharacterFrame ReputationTab SkillsTab PvPTab HonorTab PetTab Inspect DressUp SpellBook SpellBookSearch"
                " Talents Social SocialWho SocialRaid GuildFrame GuildRoster GuildInfo TabardFrame TabardColors GuildTabard GameMenu Bindings Macros"
                " TabMacros ColorPicker Merchant Trade Mail MailAddons AuctionHouse NpcDialog Trainer Taxi Stable PvPScoreboard Dialogs TradeSkill"
                " ProfessionsBook Loot WorldMap MapPins MapPinsData QuestLog SpellRanks TalentBuilds Mounts MapBar Recipes SortLocks VaultTemplates BagSections",

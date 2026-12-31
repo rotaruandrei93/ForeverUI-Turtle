@@ -185,9 +185,11 @@ local function skinFrame(frame)
 	do
 		local parts = frame.foreverPanel and frame.foreverPanel.background
 		if parts then
-			for i = 1, 3 do parts[i]:SetVertexColor(0.24, 0.185, 0.14, 1) end
-			_M.SetTexture(parts[3], 0.24, 0.185, 0.14, 1)
-			local stone = parts[4]
+			for i = 1, 2 do parts[i]:SetVertexColor(0.24, 0.185, 0.14, 1) end
+			-- (between the corners at the bottom the same stone goes on)
+			local stone, strip = parts[4], parts[3]
+			_M.SetTexture(strip, "Interface\\AddOns\\ForeverUI\\art\\skin\\bag-ground")
+			strip:SetVertexColor(1, 1, 1, 1)
 			_M.SetTexture(stone, "Interface\\AddOns\\ForeverUI\\art\\skin\\bag-ground")
 			-- as large as the window, not stretched
 			-- (asking for the size can set off the next change of it)
@@ -196,6 +198,7 @@ local function skinFrame(frame)
 				if busy then return end
 				busy = true
 				stone:SetTexCoord(0, math.min(1, _M.GetWidth(frame) / 512), 0, math.min(1, _M.GetHeight(frame) / 512))
+				strip:SetTexCoord(16 / 512, math.min(1, _M.GetWidth(frame) / 512), 0, 16 / 512)
 				busy = nil
 			end)
 		end

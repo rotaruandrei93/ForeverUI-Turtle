@@ -152,8 +152,8 @@ end
 <<<<
 	{ group = "TokenFrame", id = "currency", module = "TokensTab" },
 ====
-	{ group = "HonorFrame", id = "honor", module = "" },
-	{ group = "ArenaFrame", id = "arena", module = "" },
+	{ group = "HonorFrame", id = "honor", module = "HonorTab" },
+	{ group = "ArenaFrame", id = "arena", module = "ArenaTab" },
 >>>>
 <<<<
 	-- PvP: 3.3.5 has a separate toplevel window (PVPParentFrame, 384 x 512) where camelot has a
@@ -438,4 +438,13 @@ if CharacterModelFrame then
 end
 
 local function placeModel()
+>>>>
+
+<<<<
+	local isOpen = hasContentToShow and not isPaneCollapsed()
+====
+	-- a tab with nothing at the right (Honor, Arena, the pet) keeps the pane, empty: otherwise the
+	-- window and its tabs jump whenever one goes from tab to tab
+	hasContentToShow = true
+	local isOpen = not isPaneCollapsed()
 >>>>

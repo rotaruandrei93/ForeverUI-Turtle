@@ -235,3 +235,17 @@ for _, e in ipairs({ "BAG_UPDATE", "PLAYERBANKSLOTS_CHANGED", "ITEM_LOCK_CHANGED
 ====
 	sort:SetPoint("TOPRIGHT", f, "TOPRIGHT", -9, -31)
 >>>>
+
+<<<<
+	money = { box = { -3, 3, 180, 25 }, edge = { 178, 19 } },
+====
+	-- clear of the edge of the window, in the middle of its strip
+	money = { box = { -7, 5, 180, 25 }, edge = { 178, 19 } },
+>>>>
+
+<<<<
+	local g = piece(0.953125, 0.9921875, 0, 0.296875)
+====
+	-- (the right end mirrored: the left one of the picture is grey)
+	local g = piece(0.0546875, 0, 0, 0.296875)
+>>>>

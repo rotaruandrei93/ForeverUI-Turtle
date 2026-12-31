@@ -421,29 +421,42 @@ local function under()
 	if not foot then
 		foot = CreateFrame("Frame", "ForeverUICharacterFoot", stats)
 		foot:SetFrameLevel(pane:GetFrameLevel() + 4)
-		foot:SetHeight(26)
-		foot:SetPoint("BOTTOMLEFT", pane, "BOTTOMLEFT", 20, 7)
-		foot:SetPoint("BOTTOMRIGHT", pane, "BOTTOMRIGHT", -20, 7)
+		foot:SetHeight(48)
+		foot:SetPoint("BOTTOMLEFT", pane, "BOTTOMLEFT", 14, 9)
+		foot:SetPoint("BOTTOMRIGHT", pane, "BOTTOMRIGHT", -14, 9)
 		foot.lines = {}
 		for i = 1, 2 do
-			local l = { foot:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall"), foot:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall") }
-			l[1]:SetPoint("BOTTOMLEFT", foot, "BOTTOMLEFT", 0, (2 - i) * 13)
-			l[2]:SetPoint("BOTTOMRIGHT", foot, "BOTTOMRIGHT", 0, (2 - i) * 13)
+			-- a plate like those of the headings, with a picture
+			local plate = CreateFrame("Frame", nil, foot)
+			plate:SetHeight(23)
+			plate:SetPoint("BOTTOMLEFT", foot, "BOTTOMLEFT", 0, (2 - i) * 25)
+			plate:SetPoint("BOTTOMRIGHT", foot, "BOTTOMRIGHT", 0, (2 - i) * 25)
+			ForeverUI.CreateNineSlice(plate, "common-button-list-collapseexpand", 11, { 0, 0, 0, 0 }, "BACKGROUND")
+			local icon = plate:CreateTexture(nil, "ARTWORK")
+			icon:SetWidth(15)
+			icon:SetHeight(15)
+			icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+			icon:SetPoint("LEFT", plate, "LEFT", 7, 0)
+			local l = { plate:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"), plate:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"), plate, icon }
+			l[1]:SetPoint("LEFT", icon, "RIGHT", 6, 0)
+			l[2]:SetPoint("RIGHT", plate, "RIGHT", -9, 0)
 			foot.lines[i] = l
 		end
 		foot:SetScript("OnShow", under)
 	end
 	local list = {}
 	local middle = Get("averageLevel") and levels and average() or 0
-	if middle > 0 then list[#list + 1] = { D["Item Level"], string.format("%.1f", middle) } end
+	if middle > 0 then list[#list + 1] = { D["Item Level"], string.format("%.1f", middle), "INV_Chest_Plate06" } end
 	if Get("repairCost") then
 		local cost = repairs()
-		list[#list + 1] = { D["Repair Cost"], cost > 0 and X.Money(cost) or "0" }
+		list[#list + 1] = { D["Repair Cost"], cost > 0 and X.Money(cost) or "0", "Trade_BlackSmithing" }
 	end
 	for i = 1, 2 do
 		-- one alone stands on the lower line
 		local l, now = foot.lines[i], list[i - (2 - #list)]
-		l[1]:SetText(now and now[1] .. ":" or "")
+		X.Shown(l[3], now)
+		if now then l[4]:SetTexture("Interface\\Icons\\" .. now[3]) end
+		l[1]:SetText(now and now[1] or "")
 		l[2]:SetText(now and now[2] or "")
 	end
 end

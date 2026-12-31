@@ -488,8 +488,8 @@ function B.Lay()
 	local purse = _G[main:GetName() .. "MoneyFrame"]
 	if purse then
 		purse:ClearAllPoints()
-		purse:SetPoint("BOTTOMLEFT", main, "BOTTOMLEFT", 8, 14)
-		purse:SetPoint("BOTTOMRIGHT", main, "BOTTOMRIGHT", -8, 14)
+		purse:SetPoint("BOTTOMLEFT", main, "BOTTOMLEFT", 8, 15)
+		purse:SetPoint("BOTTOMRIGHT", main, "BOTTOMRIGHT", -8, 15)
 		purse:Show()
 	end
 	local title = main.foreverTitle

@@ -1469,8 +1469,8 @@ local SIMPLE_SCREENS = {
 	{ group = "PetPaperDollFrame", id = "pet", module = "PetTab" },
 	{ group = "ReputationFrame", id = "reputation", module = "ReputationTab" },
 	{ group = "SkillFrame", id = "skills", module = "SkillsTab" },
-	{ group = "HonorFrame", id = "honor", module = "" },
-	{ group = "ArenaFrame", id = "arena", module = "" },
+	{ group = "HonorFrame", id = "honor", module = "HonorTab" },
+	{ group = "ArenaFrame", id = "arena", module = "ArenaTab" },
 }
 
 local contentsDeclared = false
@@ -1718,7 +1718,10 @@ local function applyCollapse(frame)
 
 	local Panes = ForeverUI.Panes
 	local hasContentToShow = Panes.HasContent("right", Panes.CurrentGroup())
-	local isOpen = hasContentToShow and not isPaneCollapsed()
+	-- a tab with nothing at the right (Honor, Arena, the pet) keeps the pane, empty: otherwise the
+	-- window and its tabs jump whenever one goes from tab to tab
+	hasContentToShow = true
+	local isOpen = not isPaneCollapsed()
 
 	Panes.SetHostShown("right", isOpen)
 	-- CharacterFrame is protected (secure companion buttons in its pet screen): resized out of

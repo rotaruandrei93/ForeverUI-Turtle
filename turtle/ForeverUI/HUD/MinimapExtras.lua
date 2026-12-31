@@ -13,7 +13,8 @@ local SKIN, db = X.SKIN, X.DB
 
 -- Forever's numbers belong to a map 198 wide
 local MAP = 198
-local ROUND, SQUARE, ROUNDED = { 53, 88.75 }, { 68.37, 103.37 }, { 66.31, 103.37 }
+-- (lower on the ring than Forever's, clear of the strip with the name of the zone above the map)
+local ROUND, SQUARE, ROUNDED = { 70.5, 75.6 }, { 103.37, 68.37 }, { 103.37, 66.31 }
 local RING, ICON = 42, 33
 
 -- the frame of the module "Minimap Square", while the map is square

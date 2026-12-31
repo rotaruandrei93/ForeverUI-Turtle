@@ -25,7 +25,7 @@ local function movePage(name)
 		end
 	end
 	p:ClearAllPoints()
-	p:SetPoint("TOPLEFT", InspectFrame, "TOPLEFT", -16, 14)
+	p:SetPoint("TOPLEFT", InspectFrame, "TOPLEFT", -10, 14)
 	p:SetWidth(384)
 	p:SetHeight(512)
 	p:EnableMouse(false)
@@ -136,6 +136,7 @@ end
 			movePage(I.PAGES[i])
 		end
 	end
+	ForeverUI.HonorTab.Inspect()
 	skinCharacter(inset)
 >>>>
 <<<<
@@ -150,7 +151,7 @@ end
 	-- The client fits the figure to the height of its frame, half of which stays empty: ours goes
 	-- from under the title bar to below the weapons, so that it is as large as on the character sheet
 	-- (it starts below the strip with the level: a weapon on the back reached over that)
-	model = { x = 4, y = -63, l = 328, h = 397, top = 3, arrowsY = -68, arrowsGap = 4 },
+	model = { x = 4, y = -63, l = 340, h = 397, top = 3, arrowsY = -68, arrowsGap = 4 },
 >>>>
 <<<<
 	place(left, "TOP", model, "TOP", -half, M.arrowsY)
@@ -216,7 +217,8 @@ end
 ====
 	-- (taller than camelot's 424, as is the character sheet: the figures of the tall races fit
 	-- between the arrows and the weapons)
-	window = { 338, 476 },
+	-- (and as wide as the left half of the sheet)
+	window = { 350, 476 },
 >>>>
 <<<<
 	slot = 37, gap = 4, left = { 4, -2 }, right = { -4, -2 },
@@ -245,4 +247,9 @@ function I.Panel()
 end
 
 function I.Skin()
+>>>>
+<<<<
+	weapons = { 116, 16 }, weaponsGap = 5,
+====
+	weapons = { 122, 16 }, weaponsGap = 5,
 >>>>

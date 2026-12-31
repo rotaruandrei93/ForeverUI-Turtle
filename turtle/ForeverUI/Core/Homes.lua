@@ -112,7 +112,10 @@ local function resize(name)
 	local above = type(info) == "table" and info.area ~= "center" and name ~= "BankFrame" and 104 or 20
 	local k = math.min(sized[name][1] * (FITTED[name] and 1 or chosen(name)), H / math.max(1, _M.GetHeight(f) + above),
 		(W - 20) / math.max(1, _M.GetWidth(f)))
-	if math.abs(f:GetScale() - k) > 0.001 then f:SetScale(k) end
+	if math.abs(f:GetScale() - k) > 0.001 then
+		f:SetScale(k)
+		ForeverUI.WindowLetters = true
+	end
 	-- the client keeps this much room for it beside another window
 	if f.foreverRoom and type(info) == "table" then
 		info.width = f.foreverRoom * k
@@ -185,6 +188,11 @@ _M.SetScript(watcher, "OnUpdate", function(self, elapsed)
 	-- a window that opens is seen to at once, the rest ten times a second
 	self.wait = (self.wait or 0) + elapsed
 	self.passed = (self.passed or 0) + elapsed
+	-- (the texts of one that changed its size at the next picture)
+	if ForeverUI.WindowLetters then
+		ForeverUI.WindowLetters = nil
+		letters()
+	end
 	if self.wait < 0.1 then return end
 	elapsed, self.wait, self.passed = self.passed, 0, 0
 	local places = X.DB().positions

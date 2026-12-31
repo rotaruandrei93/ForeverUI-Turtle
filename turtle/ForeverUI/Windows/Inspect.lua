@@ -21,7 +21,8 @@ local PVP = "Interface" .. SEP .. "PVPFrame" .. SEP
 local N = {
 	-- (taller than camelot's 424, as is the character sheet: the figures of the tall races fit
 	-- between the arrows and the weapons)
-	window = { 338, 476 },
+	-- (and as wide as the left half of the sheet)
+	window = { 350, 476 },
 	-- 48, centered on the ring hole: (-13 + 38 - 24, 16 - 38.5 + 24); larger, the disc goes past
 	-- the opaque metal
 	portrait = { side = 48, x = 1, y = 1.5 },
@@ -32,12 +33,12 @@ local N = {
 	-- The client fits the figure to the height of its frame, half of which stays empty: ours goes
 	-- from under the title bar to below the weapons, so that it is as large as on the character sheet
 	-- (it starts below the strip with the level: a weapon on the back reached over that)
-	model = { x = 4, y = -63, l = 328, h = 397, top = 3, arrowsY = -68, arrowsGap = 4 },
+	model = { x = 4, y = -63, l = 340, h = 397, top = 3, arrowsY = -68, arrowsGap = 4 },
 	background = { l = 212, h = 245, right = 19, down = 128, veil = 52,
 		uLeft = { 0.171875, 1 }, uRight = { 0, 0.296875 }, vTop = 0.0392156862745098 },
 	edges = { corner = 7, rule = 5, x = 46, xRight = -47, y = -4, yBottom = 31 },
 	slot = 37, gap = 9, left = { 4, -10 }, right = { -4, -10 },
-	weapons = { 116, 16 }, weaponsGap = 5,
+	weapons = { 122, 16 }, weaponsGap = 5,
 }
 
 -- Char-Paperdoll-* (camelot/characterframe.xml): file, u1, u2, v1, v2
@@ -124,7 +125,7 @@ local function movePage(name)
 		end
 	end
 	p:ClearAllPoints()
-	p:SetPoint("TOPLEFT", InspectFrame, "TOPLEFT", -16, 14)
+	p:SetPoint("TOPLEFT", InspectFrame, "TOPLEFT", -10, 14)
 	p:SetWidth(384)
 	p:SetHeight(512)
 	p:EnableMouse(false)
@@ -705,6 +706,7 @@ function I.Skin()
 			movePage(I.PAGES[i])
 		end
 	end
+	ForeverUI.HonorTab.Inspect()
 	skinCharacter(inset)
 	_M.HookScript(f, "OnShow", I.Update)
 	-- the talent window follows the inspection: it closes with it

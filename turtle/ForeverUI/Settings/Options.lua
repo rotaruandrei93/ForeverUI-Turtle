@@ -1674,7 +1674,7 @@ local function buildSmall(id)
 	f.inset:SetPoint("TOPLEFT", f, "TOPLEFT", 12, -30)
 	f.inset:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -30, 44)
 	local s = P.Scroll(f.inset, "ForeverUISettings_" .. id .. "Scroll")
-	s:SetAllPoints(f.inset)
+	s:SetPoint("TOPLEFT", f.inset, "TOPLEFT", 0, 0)
 	local only, view = {}, { options = {} }
 	for _, heading in ipairs(part[2]) do only[heading] = true end
 	extend(view.options, part[1], only)
@@ -1687,6 +1687,9 @@ local function buildSmall(id)
 	f:SetWidth(width + 42)
 	f:SetHeight(math.min(view.height, 500) + 74)
 	s.child:SetWidth(width)
+	-- (in numbers: the client knows the size of what only hangs between others a moment later)
+	s:SetWidth(width)
+	s:SetHeight(math.min(view.height, 500))
 	s.Fit(view.height)
 	local all = P.Button(f, D["All Settings"], function()
 		f:Hide()
@@ -1706,13 +1709,31 @@ local function buildSmall(id)
 		s.Fit(view.height)
 	end)
 	_M.SetScript(f, "OnHide", function()
+		P.held = nil
 		PlaySound("igMainMenuClose")
 		P.Shut()
 		f:StopMovingOrSizing()
 	end)
-	-- it goes with the window it is for
+	_M.SetScript(f, "OnDragStart", function()
+		f.stays = true
+		f:StartMoving()
+	end)
 	_M.SetScript(f, "OnUpdate", function()
-		if not (f.gear and f.gear:IsVisible()) then f:Hide() end
+		-- it goes with the window it is for
+		if not (f.gear and f.gear:IsVisible()) then f:Hide() return end
+		-- which can grow under it: then, when the slider is let go, once to the far end of the screen
+		if f.stays or P.held then return end
+		local q, k = _M.GetEffectiveScale(f.gear:GetParent()), _M.GetEffectiveScale(f)
+		local host = f.gear:GetParent()
+		local a, b, l, r = host:GetLeft(), host:GetRight(), f:GetLeft(), f:GetRight()
+		if a and l and a * q < r * k - 1 and b * q > l * k + 1 then
+			f.stays = true
+			local W, w = _M.GetWidth(UIParent), _M.GetWidth(f) * f:GetScale()
+			local right = (a + b) * q / 2 < W * _M.GetEffectiveScale(UIParent) / 2
+			local y = f:GetTop()
+			f:ClearAllPoints()
+			f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", (right and W - w - 4 or 4) / f:GetScale(), y)
+		end
 	end)
 	return f
 end
@@ -1722,7 +1743,7 @@ function O.Small(id, gear)
 	local f = SMALL[id] or buildSmall(id)
 	if f:IsShown() then f:Hide() return end
 	for _, other in pairs(SMALL) do other:Hide() end
-	f.gear = gear
+	f.gear, f.stays = gear, nil
 	local W, H = _M.GetWidth(UIParent), _M.GetHeight(UIParent)
 	local k = math.min((db().optionsScale or 100) / 100, H / (_M.GetHeight(f) + 16), W / (_M.GetWidth(f) + 16))
 	f:SetScale(k)

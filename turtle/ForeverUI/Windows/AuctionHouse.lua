@@ -153,7 +153,8 @@ local function goldBorder(f, rect)
 		t:SetTexCoord(u1, u2, v1, v2)
 		return t
 	end
-	local g = piece(0.953125, 0.9921875, 0, 0.296875)
+	-- (the right end mirrored: the left one of the picture is grey)
+	local g = piece(0.0546875, 0, 0, 0.296875)
 	g:SetWidth(7)
 	g:SetPoint("TOPLEFT", rect, "TOPLEFT")
 	g:SetPoint("BOTTOMLEFT", rect, "BOTTOMLEFT")

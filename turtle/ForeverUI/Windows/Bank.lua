@@ -23,7 +23,8 @@ local N = {
 		slices = { side = { 0.015625, 0.28125 }, down = { 0.015625, 0.28125 }, top = { 0.3125, 0.578125 } } },
 	tab = { x = 3, y = -60, gap = -2, side = 55, icon = 50, iconX = -3, crop = 0.03125 },
 	search = { -56, -33, 110, 20 }, sort = { 8, -1, 28, 26 },
-	money = { box = { -3, 3, 180, 25 }, edge = { 178, 19 } },
+	-- clear of the edge of the window, in the middle of its strip
+	money = { box = { -7, 5, 180, 25 }, edge = { 178, 19 } },
 	bags = { text = { 16, 68 }, first = { 12, 5 }, step = 46, scale = 0.75 },
 	cost = { 16, 40, 8, 0 }, purchase = { 8, 4, 124, 21 },
 	rule = { scale = 0.48, y = 200 },
@@ -457,7 +458,8 @@ local function money(f)
 		t:SetTexCoord(u1, u2, v1, v2)
 		return t
 	end
-	local g = piece(0.953125, 0.9921875, 0, 0.296875)
+	-- (the right end mirrored: the left one of the picture is grey)
+	local g = piece(0.0546875, 0, 0, 0.296875)
 	g:SetWidth(7)
 	g:SetPoint("TOPLEFT", edge, "TOPLEFT")
 	g:SetPoint("BOTTOMLEFT", edge, "BOTTOMLEFT")

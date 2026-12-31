@@ -417,9 +417,9 @@ function P.Slider(parent, o)
 		if not (o.release and held) then take(v) end
 		limits()
 	end)
-	s:SetScript("OnMouseDown", function() held = true sound() end)
+	s:SetScript("OnMouseDown", function() held, P.held = true, true sound() end)
 	s:SetScript("OnMouseUp", function(self)
-		held = false
+		held, P.held = false, nil
 		take(round(self:GetValue()))
 		limits()
 	end)
