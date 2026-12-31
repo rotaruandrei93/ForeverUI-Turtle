@@ -25,7 +25,10 @@ local function paint(o)
 		elseif o.icon then
 			-- the line of the picture runs a twelfth inside of it: that is just inside the edge of the icon
 			o.fit = function()
-				local out = (_M.GetWidth(o.icon) or 0) / 14
+				-- (an icon that was not shown yet can have no size: it fills its button)
+				local wide = _M.GetWidth(o.icon) or 0
+				if wide == 0 then wide = _M.GetWidth(o.parent) or 0 end
+				local out = wide / 14
 				if out == o.out then return end
 				o.out = out
 				t:ClearAllPoints()
@@ -116,6 +119,7 @@ local function plain(e, picture, place)
 		local w, on = o.wish, Skin.Has("aura")
 		set(e, w[1], w[2], w[3], on and 0 or w[4])
 		e.foreverTheme = on or nil
+		o.color = e.stPreserveRarityColor and says(w[1], w[2], w[3]) and w or nil
 		paint(o)
 	end
 	e.SetBackdropBorderColor = function(self, r, g, b, a)
@@ -348,9 +352,160 @@ _M.SetScript(watch, "OnUpdate", function(self, elapsed)
 	W.Map()
 end)
 
+-- ------------------------------------------------------------------- Loot
+
+-- one item in the window: the line around it, and around its icon in the color of its quality
+function W.Card(card)
+	local on, t = Skin.Has("loot-card"), card.rim
+	if on and not t then
+		t = _M.CreateTexture(card, nil, "BORDER")
+		t.foreverTheme = true
+		card.rim = t
+		t:SetTexCoord(23 / 256, 233 / 256, 5 / 64, 59 / 64)
+		t:SetPoint("TOPLEFT", card, "TOPLEFT", -4, 4)
+		t:SetPoint("BOTTOMRIGHT", card, "BOTTOMRIGHT", 4, -4)
+	end
+	if on then
+		_M.SetTexture(t, Skin.Art("loot-card"))
+		t:Show()
+		card.border:Hide()
+	else
+		if t then t:Hide() end
+		card.border:Show()
+	end
+	local c, item = card.color, card.item
+	if not c then return end
+	local q = card.quality or 1
+	if card.coin or q < 2 then W.Aura(item, _G[item:GetName() .. "IconTexture"]) else W.Aura(item, _G[item:GetName() .. "IconTexture"], c.r, c.g, c.b) end
+	ForeverUI.Templates.QualityOutline(item, not on and not card.coin and q or nil)
+end
+
+-- the windows in which the group rolls for one: ours, and the client's
+local rolls = {}
+local HIDE = { wildwood = { 0.95, 0.62, 0.36 }, crypt = { 1, 0.88, 0.66 } }
+-- the cross of the client's: the theme's while there is one
+local function passing(b, on)
+	if not b or not on and not b.foreverCross then return end
+	for state, name in pairs({ Normal = "redbutton-exit", Pushed = "redbutton-exit-pressed" }) do
+		local t = b["Get" .. state .. "Texture"](b)
+		if t then
+			b.foreverCross = b.foreverCross or {}
+			b.foreverCross[state] = b.foreverCross[state] or t:GetTexture()
+			t:ClearAllPoints()
+			if on then
+				ForeverUI.SetAtlas(t, name, true)
+				t:SetPoint("TOPLEFT", b, "TOPLEFT", 5, -5)
+				t:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -6, 6)
+			else
+				_M.SetTexture(t, b.foreverCross[state])
+				t:SetTexCoord(0, 1, 0, 1)
+				t:SetAllPoints(b)
+			end
+		end
+	end
+end
+local function roll()
+	local on = Skin.Has("window")
+	local frames = st and st.roll and st.roll.frames or {}
+	for i = 1, 8 do
+		local f = frames[i]
+		if f and f.backdrop then
+			if not f.backdrop.foreverRim then
+				plain(f.backdrop, nil, function() end)
+				plain(f.icon and f.icon.backdrop)
+			end
+			rolls[f] = rolls[f] or on and W.Edged(f) or nil
+			if on then W.Line(rolls[f], f, f, 10, 2.5) elseif rolls[f] then rolls[f]:Hide() end
+		end
+	end
+	for i = 1, 4 do
+		local f = _G["GroupLootFrame" .. i]
+		if f then
+			rolls[f] = rolls[f] or on and W.Edged(f) or nil
+			if on then W.Line(rolls[f], f, f, 28, 5) elseif rolls[f] then rolls[f]:Hide() end
+			passing(_G["GroupLootFrame" .. i .. "PassButton"], on)
+			-- the dragon of what binds when it is picked up: before the edge, in the color of the theme's own
+			local dragon, o = _G["GroupLootFrame" .. i .. "Decoration"], rolls[f]
+			if dragon and o then
+				if not o.dragon then
+					o.dragon = _M.CreateTexture(o, nil, "OVERLAY")
+					o.dragon.foreverTheme = true
+					_M.SetTexture(o.dragon, "Interface\\DialogFrame\\UI-DialogBox-Gold-Dragon")
+					o.dragon:SetAllPoints(dragon)
+					_M.SetDesaturated(o.dragon, 1)
+				end
+				local c = HIDE[Skin.Which()] or HIDE.crypt
+				o.dragon:SetVertexColor(c[1], c[2], c[3])
+				if dragon:IsShown() then o.dragon:Show() else o.dragon:Hide() end
+			end
+		end
+	end
+end
+-- (made or decorated when there is something to roll for)
+local rolling = CreateFrame("Frame")
+_M.RegisterEvent(rolling, "START_LOOT_ROLL")
+_M.SetScript(rolling, "OnEvent", function(self) self:Show() end)
+_M.SetScript(rolling, "OnUpdate", function(self)
+	self:Hide()
+	if Skin.Has("window") or next(rolls) then roll() end
+end)
+rolling:Hide()
+
+function W.Loot()
+	for _, card in ipairs(ForeverUI.Loot and ForeverUI.Loot.cards or {}) do W.Card(card) end
+	roll()
+end
+
+-- ------------------------------------------------------------------- The world map
+
+-- Around the map itself and the bar with the places; without the window, on the client's large map, also
+-- over the metal around all of it
+local map
+function W.WorldMap()
+	local on, f, own = Skin.Has("window"), _G["WorldMapFrame"], ForeverUI.WorldMap
+	if not (f and own and own.window) or not (on or map) then return end
+	if not map then
+		map = { inner = W.Edged(f), outer = W.Edged(f) }
+		local function level()
+			local l = math.max(f:GetFrameLevel() + 8, WorldMapButton:GetFrameLevel() + 1)
+			map.inner:SetFrameLevel(l)
+			map.outer:SetFrameLevel(l + 1)
+			if map.bar then map.bar:SetFrameLevel(own.bar:GetFrameLevel() + 6) end
+		end
+		map.level = level
+		_M.HookScript(f, "OnShow", level)
+		hooksecurefunc("WorldMapFrame_Minimize", W.WorldMap)
+		hooksecurefunc("WorldMapFrame_Maximize", W.WorldMap)
+	end
+	map.bar = map.bar or own.bar and W.Edged(own.bar)
+	local small = _G["WORLDMAP_WINDOWED"] == 1
+	local detail, guide = WorldMapDetailFrame, WorldMapPositioningGuide
+	if not on then
+		map.inner:Hide()
+		map.outer:Hide()
+		if map.bar then map.bar:Hide() end
+		return
+	end
+	if small then
+		W.Line(map.inner, detail, detail, 20, 0)
+		map.outer:Hide()
+	else
+		-- the sides of both lie on each other
+		W.Line(map.inner, detail, detail, 28, 0)
+		map.inner:ClearAllPoints()
+		map.inner:SetPoint("TOPLEFT", guide, "TOPLEFT", -1.5, -59)
+		map.inner:SetPoint("BOTTOMRIGHT", guide, "BOTTOMRIGHT", 1.5, 21)
+		W.Line(map.outer, guide, guide, 40, 5.5)
+	end
+	if map.bar then W.Line(map.bar, own.bar, own.bar, 15, 1) end
+	map.level()
+end
+
 function W.Hud()
 	auras()
 	W.Map()
+	W.Loot()
+	W.WorldMap()
 	for _, f in ipairs(ForeverUI.RaidFrame and ForeverUI.RaidFrame.buttons or {}) do W.Raid(f) end
 	swing()
 	W.Cooldown()

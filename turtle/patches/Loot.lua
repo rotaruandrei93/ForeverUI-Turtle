@@ -100,3 +100,16 @@ events:RegisterEvent("LOOT_SLOT_CLEARED")
 	end
 	if event == "UPDATE_MASTER_LOOT_LIST" then
 >>>>
+<<<<
+	card.nameFrame, card.highlight, card.pushed = nameFrame, highlight, pushed
+====
+	card.nameFrame, card.highlight, card.pushed, card.border = nameFrame, highlight, pushed, border
+>>>>
+<<<<
+	local count = _G[card.item:GetName() .. "Count"]
+====
+	-- (a theme's frame around it, ThemeHud.lua)
+	card.color, card.coin = c, isCoin
+	if ForeverUI.ThemeWindows then ForeverUI.ThemeWindows.Card(card) end
+	local count = _G[card.item:GetName() .. "Count"]
+>>>>

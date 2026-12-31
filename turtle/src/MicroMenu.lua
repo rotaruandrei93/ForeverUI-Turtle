@@ -26,8 +26,9 @@ local WIDTH, HEIGHT, LEFT, ROOM, BOTTOM = 27, 52, 6, 284, 3.2
 
 local function create(name, art, text, binding, click, open)
 	local b = CreateFrame("Button", "ForeverUI" .. name .. "MicroButton", M.panel)
-	b:SetNormalTexture(SKIN .. art .. "-up")
-	b:SetPushedTexture(SKIN .. art .. "-down")
+	b.art = art
+	b:SetNormalTexture(ForeverUI.Skin.Art("micro-" .. art .. "-up"))
+	b:SetPushedTexture(ForeverUI.Skin.Art("micro-" .. art .. "-down"))
 	-- light under the mouse
 	local glow = b:CreateTexture(nil, "OVERLAY")
 	glow:SetTexture(SKIN .. "hover")
@@ -89,8 +90,8 @@ end
 
 -- the key ring is one more of them, at the end; the client shows a part of its pictures only
 if KeyRingButton then
-	KeyRingButton:SetNormalTexture(SKIN .. "keyring-up")
-	KeyRingButton:SetPushedTexture(SKIN .. "keyring-down")
+	KeyRingButton:SetNormalTexture(ForeverUI.Skin.Art("micro-keyring-up"))
+	KeyRingButton:SetPushedTexture(ForeverUI.Skin.Art("micro-keyring-down"))
 	local light = KeyRingButton:GetHighlightTexture()
 	if light then
 		light:SetTexture(SKIN .. "hover")
@@ -110,6 +111,22 @@ function M.All()
 		if b then list[#list + 1] = b end
 	end
 	return list
+end
+-- another theme (the client's own buttons follow it by themselves, Skin.lua)
+function M.Theme()
+	local list = { { KeyRingButton, "keyring" } }
+	for _, b in ipairs(own) do
+		if b then list[#list + 1] = { b, b.art } end
+	end
+	for _, l in ipairs(list) do
+		if l[1] then
+			for state, get in pairs({ up = "GetNormalTexture", down = "GetPushedTexture" }) do
+				local t = l[1][get](l[1])
+				if t then t:SetTexture(ForeverUI.Skin.Art("micro-" .. l[2] .. "-" .. state)) end
+			end
+		end
+	end
+	M.Look()
 end
 function M.Rim(b)
 	if b.foreverRim then return end

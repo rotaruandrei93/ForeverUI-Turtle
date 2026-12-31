@@ -320,7 +320,7 @@ local function createCard(i)
 	text:SetJustifyH("LEFT")
 	text:SetJustifyV("TOP")
 	card.item, card.text, card.qualityText, card.stripe = item, text, qualityText, stripe
-	card.nameFrame, card.highlight, card.pushed = nameFrame, highlight, pushed
+	card.nameFrame, card.highlight, card.pushed, card.border = nameFrame, highlight, pushed, border
 	_M.SetScript(item, "OnEnter", function() onEnter(card) end)
 	_M.SetScript(item, "OnLeave", function() onLeave(card) end)
 	_M.SetScript(item, "OnMouseDown", function() pushed:Show() end)
@@ -381,6 +381,9 @@ local function fill(card, slot)
 	if locked then r, g, b = 0.9, 0, 0 end
 	SetItemButtonTextureVertexColor(card.item, r, g, b)
 	SetItemButtonNormalTextureVertexColor(card.item, r, g, b)
+	-- (a theme's frame around it, ThemeHud.lua)
+	card.color, card.coin = c, isCoin
+	if ForeverUI.ThemeWindows then ForeverUI.ThemeWindows.Card(card) end
 	local count = _G[card.item:GetName() .. "Count"]
 	if (quantity or 0) > 1 then
 		count:SetText(quantity)

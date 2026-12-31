@@ -968,7 +968,59 @@ def header(T, f):
     return im
 
 
-SETS = {**{n: compact_dragon for n in DRAGONS}, "coin-ring": tracking, "cast-thin": thin, "compact-rim": compact, "bubble-tail": tail, "aura": aura, "aura-tint": aura, "raid-rim": raid, "swing-frame": swing, "plate-edge": plate, "plate-rim": plate, "chat-button": chat, "chat-tab": chat, "minimalcheckboxc60": check, "minimalsliderbarc60": slider, "minimalscrollbarproportionalc60": scroll, "minimalscrollbarverticalc60": scroll}
+MICRO = ["micro-" + n + s for n in ("character", "professions", "spellbook", "talents", "honor", "quest", "socials", "groupfinder", "world", "mainmenu", "help")
+         for s in ("-up", "-down", "-disabled")] + ["micro-keyring-up", "micro-keyring-down"]
+
+
+def micro_face(T, name, src):
+    """a button of the menu: its ground in the color of the theme's buttons, and its picture nearly as if made there"""
+    state = name.rsplit("-", 1)[1]
+    im, bare = src(name).convert("RGBA"), src("micro-character-" + state).convert("RGBA")
+    k = im.width / 32
+    p, q = np.asarray(im).astype(float), np.asarray(bare).astype(float)
+    # the picture is what the empty button does not have (with the holes in it closed)
+    m = Image.fromarray(np.clip((np.abs(p[..., :3] - q[..., :3]).max(2) - 9) * 9, 0, 255).astype(np.uint8))
+    n = 5
+    shut = m.filter(ImageFilter.MaxFilter(n)).filter(ImageFilter.MinFilter(n))
+    m = np.asarray(ImageChops.lighter(m, shut).filter(ImageFilter.GaussianBlur(.5))).astype(float)[..., None] / 255
+    # lighter in the middle and above
+    y, x = np.mgrid[0:im.height, 0:im.width] / k
+    lit_ = {"up": 1, "down": .62, "disabled": .55}[state]
+    v = (.60 - .30 * np.clip((y - 24) / 36, 0, 1)) * (1 - .55 * np.clip(np.hypot((x - 14.5) / 12.5, (y - 41) / 17), 0, 1) ** 2) * lit_
+    ground = Image.new("L", (im.width * 4, im.height * 4), 0)
+    ImageDraw.Draw(ground).rounded_rectangle([3.2 * k * 4, 26.2 * k * 4, 25.8 * k * 4, 57.8 * k * 4], 3 * k * 4, fill=255)
+    g = np.asarray(ground.resize(im.size, Image.LANCZOS)).astype(float)[..., None] / 255
+    l = q[..., :3].max(2) / 255
+    c = ramp(np.clip(l * 1.04, 0, 1), *T.tone) * (1 - g) + ramp(np.clip(v, 0, 1), *T.face) * g
+    kind = "wildwood" if T is Wildwood else "crypt"
+    light = p[..., :3].max(2) / 255
+    made = ramp(np.clip(light * 1.02, 0, 1), *HIDES[kind][0])
+    c = c * (1 - m) + (p[..., :3] * .52 + made * .48) * m
+    return Image.fromarray(np.dstack([c, p[..., 3]]).clip(0, 255).astype(np.uint8))
+
+
+def card(T, name, src):
+    """around an item in the loot window: 202 by 46 from 27, 9"""
+    return rim(T, 256, 64, [(28.6, 10.6), (227.4, 10.6), (227.4, 53.4), (28.6, 53.4)], True, .82, 5, 4)
+
+
+def nav(T, name, src):
+    """the bar with the places in the map's window: its first button like the red ones, the others in the theme's tone"""
+    im = sheets().file("helpframe/" + name).convert("RGBA")
+    im = im.convert("RGBa").resize((im.width * 2, im.height * 2), Image.LANCZOS).convert("RGBA")
+    p = np.asarray(im).astype(float)
+    # what is blue there is no part of the bar
+    blue = p[..., 2] > p[..., 0] * 1.35 + 8
+    # grey stone: a little lighter, or the tone makes it black
+    grey = (p[..., :3].max(2) - p[..., :3].min(2)) < 26
+    w = p.copy()
+    w[..., :3] = np.where(grey[..., None], np.clip(p[..., :3] * 1.5, 0, 255), p[..., :3])
+    out = np.asarray(faces(Image.fromarray(w.astype(np.uint8)), T)).astype(float)
+    out = np.where(blue[..., None], p, out)
+    return Image.fromarray(out.clip(0, 255).astype(np.uint8))
+
+
+SETS = {**{n: micro_face for n in MICRO}, "loot-card": card, "cs_helptextures": nav, "cs_helptextures_tile": nav, **{n: compact_dragon for n in DRAGONS}, "coin-ring": tracking, "cast-thin": thin, "compact-rim": compact, "bubble-tail": tail, "aura": aura, "aura-tint": aura, "raid-rim": raid, "swing-frame": swing, "plate-edge": plate, "plate-rim": plate, "chat-button": chat, "chat-tab": chat, "minimalcheckboxc60": check, "minimalsliderbarc60": slider, "minimalscrollbarproportionalc60": scroll, "minimalscrollbarverticalc60": scroll}
 
 REDS = [("_" if p == "center" else "") + "128-redbutton-" + p + s + "-c60" for p in ("left", "center", "right") for s in ("", "-pressed", "-disabled")]
 

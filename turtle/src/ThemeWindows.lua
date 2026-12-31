@@ -181,6 +181,8 @@ local function edged(parent)
 	return o
 end
 
+W.Line, W.Edged = line, edged
+
 -- around the window: as clear as its ground, which the client fades in under the mouse
 local chats = {}
 local function chatWindow(i, on)
@@ -281,6 +283,7 @@ function W.Apply()
 		if w.topLeft and w.bottomRight then dress(frame, w) end
 	end
 	for frame, w in pairs(thin) do thinly(frame, w) end
+	ForeverUI.MicroMenu.Theme()
 	for _, b in ipairs(ForeverUI.MicroMenu.All()) do over(b, "micro-frame") end
 	for _, name in ipairs(BAGS) do over(_G[name], "button") end
 	chat()
