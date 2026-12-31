@@ -4,7 +4,7 @@ Each file made here takes the place of one client texture (src/Skin.lua): same p
 openings, so the client's and ShaguTweaks' sizes, crops and texture coordinates stay right. The
 numbers are pixels of the client's file; everything is drawn twice as large.
 """
-import glob, os, re
+import glob, math, os, re
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 import art
 
@@ -528,9 +528,7 @@ def status(frame):
     return Image.merge("RGBA", (white, white, white, soft))
 
 
-def lock(A, shut):
-    """the button that holds the bags in their place: a gold padlock on the red ground of the close button"""
-    from PIL import ImageDraw
+def red_ground(A):
     im = A("redbutton-exit").convert("RGBA").resize((128, 128), Image.LANCZOS)
     # the cross goes: every row takes the red of its ends
     px = im.load()
@@ -538,6 +536,33 @@ def lock(A, shut):
         a, b = px[23, y], px[104, y]
         for x in range(24, 104):
             px[x, y] = tuple((a[c] * (104 - x) + b[c] * (x - 23)) // 81 for c in range(4))
+    return im
+
+
+def gear(A):
+    """the button with the settings of a window, as the padlock beside it"""
+    from PIL import ImageDraw
+    im = red_ground(A)
+    big = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+    d = ImageDraw.Draw(big)
+    gold, dark, light = (255, 206, 40, 255), (48, 12, 4, 255), (255, 236, 130, 255)
+    m = 256
+    for color, r, tip, half, wide in ((dark, 116, 160, 0.27, 0.17), (gold, 102, 146, 0.2, 0.11)):
+        for i in range(8):
+            a = math.pi / 4 * i
+            d.polygon([(m + q * math.cos(a + t), m + q * math.sin(a + t)) for q, t in
+                       ((r - 20, -half - 0.08), (tip, -wide), (tip, wide), (r - 20, half + 0.08))], fill=color)
+        d.ellipse((m - r, m - r, m + r, m + r), fill=color)
+    d.arc((m - 96, m - 96, m + 96, m + 96), 200, 340, fill=light, width=12)
+    d.ellipse((m - 46, m - 46, m + 46, m + 46), fill=dark)
+    im.alpha_composite(big.resize((128, 128), Image.LANCZOS))
+    return im.convert("RGBa").resize((64, 64), Image.LANCZOS).convert("RGBA")
+
+
+def lock(A, shut):
+    """the button that holds the bags in their place: a gold padlock on the red ground of the close button"""
+    from PIL import ImageDraw
+    im = red_ground(A)
     big = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
     d = ImageDraw.Draw(big)
     gold, dark, light = (255, 206, 40, 255), (48, 12, 4, 255), (255, 236, 130, 255)
@@ -878,6 +903,7 @@ def make(A, dst):
         for state in ("up", "down", "disabled"):
             files["micro-%s-%s" % (name, state)] = micro(A, icon, state)
     files["bag-lock"], files["bag-unlock"] = lock(A, True), lock(A, False)
+    files["bag-gear"] = gear(A)
     files["bag-ground"] = bag_ground(A)
     for ring in ("runes", "line", "rays", "leaves"):
         files["ring-" + ring] = map_ring(ring)

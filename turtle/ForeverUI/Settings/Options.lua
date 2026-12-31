@@ -869,8 +869,10 @@ local PAGES, VIEWS = {}, {}
 function O.Views() return VIEWS end
 
 -- What the files after More.lua declare for a page: under the heading they name, or under a new one
-local function extend(list, id)
+-- (only: no more than those with these headings)
+local function extend(list, id, only)
 	for _, group in ipairs(ForeverUI.More.pages[id] or {}) do local group = group; local group = group
+	if not only or only[group.section] then
 		local R, at = ForeverUI.More, nil
 		for i, option in ipairs(list) do
 			if option.kind == "section" then
@@ -930,6 +932,7 @@ local function extend(list, id)
 				table.insert(list, at, option)
 			end
 		end
+	end
 	end
 end
 
@@ -1209,8 +1212,8 @@ local function useDefault(option)
 	return true
 end
 
-local function buildView(view)
-	view.frame = CreateFrame("Frame", nil, content)
+local function buildView(view, parent)
+	view.frame = CreateFrame("Frame", nil, parent or content)
 	local box
 	for _, option in ipairs(view.options) do
 		if option.kind == "section" then
@@ -1290,14 +1293,22 @@ local function footer()
 	end
 end
 
-function O.Refresh()
-	local view = O.view
-	if not (view and view.frame and window:IsShown()) then return end
+local function readAgain(view)
 	for _, option in ipairs(view.options) do
 		if option.show then option.show() end
 		if option.usable and option.enable then option.enable(option.usable() and true or false) end
 		if option.late and option.mark then option.mark(option.late() and true or false) end
 	end
+end
+-- the small windows of single pages, by page
+local SMALL = {}
+function O.Refresh()
+	for _, small in pairs(SMALL) do
+		if small:IsShown() then readAgain(small.view) end
+	end
+	local view = O.view
+	if not (view and view.frame and window:IsShown()) then return end
+	readAgain(view)
 	footer()
 end
 
@@ -1645,6 +1656,119 @@ end
 
 function O.Toggle(id)
 	if window and window:IsShown() and not O.closing then O.Close() else O.Open(id) end
+end
+
+-- ------------------------------------------------------------------- Beside the window they are for
+-- The settings of a bag or of the bank in a small window of their own, to see at once what they do.
+-- { page, headings, title }
+local PARTS = {
+	bags = { "bags", { D["One Window"], D["Bag Sort"], D["Position"] }, D["Bags"] },
+	bank = { "bags", { D["Bank"] }, D["Bank"] },
+}
+local function buildSmall(id)
+	local part = PARTS[id]
+	local f = P.Window("ForeverUISettings_" .. id, part[3], true)
+	SMALL[id] = f
+	f.inset:SetBackdrop(nil)
+	f.inset:ClearAllPoints()
+	f.inset:SetPoint("TOPLEFT", f, "TOPLEFT", 12, -30)
+	f.inset:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -30, 44)
+	local s = P.Scroll(f.inset, "ForeverUISettings_" .. id .. "Scroll")
+	s:SetAllPoints(f.inset)
+	local only, view = {}, { options = {} }
+	for _, heading in ipairs(part[2]) do only[heading] = true end
+	extend(view.options, part[1], only)
+	f.view = view
+	-- two controls beside each other
+	local width = 2 * (P.cell + 2) + INSIDE * 2
+	buildView(view, s.child)
+	view.frame:SetPoint("TOPLEFT", s.child, "TOPLEFT", 0, 0)
+	arrange(view, width)
+	f:SetWidth(width + 42)
+	f:SetHeight(math.min(view.height, 500) + 74)
+	s.child:SetWidth(width)
+	s.Fit(view.height)
+	local all = P.Button(f, D["All Settings"], function()
+		f:Hide()
+		O.Open(part[1])
+	end, 130)
+	all:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -16, 14)
+	local back = P.Button(f, D["Defaults"], function()
+		for _, option in ipairs(view.options) do useDefault(option) end
+		O.Refresh()
+	end, 110)
+	back:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 16, 14)
+	_M.SetScript(f.close, "OnClick", function() f:Hide() end)
+	table.insert(UISpecialFrames, f:GetName())
+	_M.SetScript(f, "OnShow", function()
+		PlaySound("igMainMenuOpen")
+		O.Refresh()
+		s.Fit(view.height)
+	end)
+	_M.SetScript(f, "OnHide", function()
+		PlaySound("igMainMenuClose")
+		P.Shut()
+		f:StopMovingOrSizing()
+	end)
+	-- it goes with the window it is for
+	_M.SetScript(f, "OnUpdate", function()
+		if not (f.gear and f.gear:IsVisible()) then f:Hide() end
+	end)
+	return f
+end
+
+-- opens or closes it beside the window that the button belongs to, on the side with room
+function O.Small(id, gear)
+	local f = SMALL[id] or buildSmall(id)
+	if f:IsShown() then f:Hide() return end
+	for _, other in pairs(SMALL) do other:Hide() end
+	f.gear = gear
+	local W, H = _M.GetWidth(UIParent), _M.GetHeight(UIParent)
+	local k = math.min((db().optionsScale or 100) / 100, H / (_M.GetHeight(f) + 16), W / (_M.GetWidth(f) + 16))
+	f:SetScale(k)
+	local host = gear:GetParent()
+	local q = _M.GetEffectiveScale(host) / _M.GetEffectiveScale(UIParent)
+	local left, right, top = host:GetLeft() * q, host:GetRight() * q, host:GetTop() * q
+	local w, h = _M.GetWidth(f) * k, _M.GetHeight(f) * k
+	local x = right + 8
+	if x + w > W then x = left - 8 - w end
+	if x < 0 then x = left > W - right and 0 or W - w end
+	f:ClearAllPoints()
+	f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x / k, math.max(h + 4, math.min(H - 4, top)) / k)
+	f:Show()
+end
+
+-- the red button with the gear, as large as the cross; x: from the right end of the window
+local gears = {}
+function O.Gear(id, host, x)
+	local b = gears[id]
+	if not b then
+		b = CreateFrame("Button", "ForeverUIGear_" .. id, UIParent)
+		gears[id] = b
+		b:SetWidth(24)
+		b:SetHeight(24)
+		b:SetNormalTexture("Interface\\AddOns\\ForeverUI\\art\\skin\\bag-gear")
+		local shine = ForeverUI.AtlasEntry("redbutton-highlight")
+		b:SetHighlightTexture(shine[1], "ADD")
+		if b:GetHighlightTexture() then ForeverUI.SetAtlas(b:GetHighlightTexture(), "redbutton-highlight", true) end
+		_M.SetScript(b, "OnClick", function(self)
+			GameTooltip:Hide()
+			O.Small(id, self)
+		end)
+		_M.SetScript(b, "OnEnter", function(self)
+			GameTooltip:SetOwner(self, "ANCHOR_TOP")
+			GameTooltip:SetText(T.settings, 1, 1, 1)
+			GameTooltip:Show()
+		end)
+		_M.SetScript(b, "OnLeave", function() GameTooltip:Hide() end)
+	end
+	if not host then b:Hide() return end
+	b:SetParent(host)
+	b:SetFrameLevel(host:GetFrameLevel() + 22)
+	b:ClearAllPoints()
+	b:SetPoint("TOPRIGHT", host, "TOPRIGHT", x, 0)
+	b:Show()
+	return b
 end
 
 -- the Esc menu (GameMenu.lua places it)

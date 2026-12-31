@@ -31,11 +31,12 @@ local N = {
 	talents = { l = 102, h = 20, y = -39, minLevel = 10 },
 	-- The client fits the figure to the height of its frame, half of which stays empty: ours goes
 	-- from under the title bar to below the weapons, so that it is as large as on the character sheet
-	model = { x = 4, y = -50, l = 328, h = 410, top = 16, arrowsY = -68, arrowsGap = 4 },
+	-- (it starts below the strip with the level: a weapon on the back reached over that)
+	model = { x = 4, y = -63, l = 328, h = 397, top = 3, arrowsY = -68, arrowsGap = 4 },
 	background = { l = 212, h = 245, right = 19, down = 128, veil = 52,
 		uLeft = { 0.171875, 1 }, uRight = { 0, 0.296875 }, vTop = 0.0392156862745098 },
 	edges = { corner = 7, rule = 5, x = 46, xRight = -47, y = -4, yBottom = 31 },
-	slot = 37, gap = 9, left = { 4, -2 }, right = { -4, -2 },
+	slot = 37, gap = 9, left = { 4, -10 }, right = { -4, -10 },
 	weapons = { 116, 16 }, weaponsGap = 5,
 }
 
@@ -564,14 +565,7 @@ function I.Reposition()
 		f:SetPoint("TOP", UIParent, "TOP", p.x / k, p.y / k)
 		return
 	end
-	-- the client puts it there in units of the screen, the window counts in its own
-	local point, to, other, x, y = _M.GetPoint(f, 1)
-	if not point or f.foreverX == x and f.foreverY == y then return end
-	f.foreverX, f.foreverY = x / k, y / k
-	f:ClearAllPoints()
-	f:SetPoint(point, to or UIParent, other, f.foreverX, f.foreverY)
-	local _
-	_, _, _, f.foreverX, f.foreverY = _M.GetPoint(f, 1)
+	-- (else WindowStack.lua puts it beside the others)
 end
 
 -- Top-center of a frame relative to UIParent's (nil while the frame is not placed)
@@ -633,7 +627,19 @@ function I.Update()
 	end
 	local _, race = UnitRace(unit)
 	I.veil:SetAlpha(({ HUMAN = 1, DWARF = 0.93, GNOME = 0.93, NIGHTELF = 0.5, TROLL = 0.85, ORC = 0.75, SCOURGE = 0.2 })[string.upper(race or "")] or 0.85)
+	local lower = ForeverUI.FigureLower(unit) * 0.8
+	place(InspectModelFrame, "TOPLEFT", InspectPaperDollFrame, "TOPLEFT", N.model.x, N.model.y - lower)
+	InspectModelFrame:SetHitRectInsets(0, 0, math.max(0, N.model.top - lower), lower)
 	I.UpdateTabs()
+end
+
+-- Its place among the windows of the client, whose own code writes that anew at times
+function I.Panel()
+	if not I.panel then
+		I.panel = { area = "left", pushable = 2, width = (UIPanelWindows["InspectFrame"] or {}).width }
+	end
+	if UIPanelWindows["InspectFrame"] ~= I.panel then UIPanelWindows["InspectFrame"] = I.panel end
+	I.panel.pushable = 2
 end
 
 function I.Skin()
@@ -644,8 +650,14 @@ function I.Skin()
 	-- as high as the character sheet beside it
 	f:SetScale(544 / N.window[2])
 	-- and what opens beside it stays clear of its tabs
-	local panel = UIPanelWindows["InspectFrame"]
-	if panel then panel.width = N.window[1] * f:GetScale() + 62 end
+	f.foreverRoom = N.window[1] + 62
+	I.Panel()
+	-- small from the start: the client fits the figure to the window as large as it is then, and
+	-- one that shrank afterwards was left with a figure a fifth too small
+	if ForeverUI.WindowFit then ForeverUI.WindowFit("InspectFrame") end
+	ForeverUI.KeepModelFit(InspectModelFrame, function() return f.unit end)
+	_M.HookScript(f, "OnUpdate", I.Panel)
+	_M.HookScript(f, "OnHide", I.Panel)
 	f:SetHitRectInsets(0, 0, 0, 0)
 	InspectFramePortrait:SetAlpha(0)
 	InspectNameFrame:SetAlpha(0)

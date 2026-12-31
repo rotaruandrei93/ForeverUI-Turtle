@@ -890,6 +890,37 @@ local function rotateWithMouse(model)
 	end)
 end
 ForeverUI.RotateWithMouse = rotateWithMouse
+-- The client centres a figure by the eye of its race, and leaves a dwarf standing in the air: how
+-- much lower that one goes to stand above the weapons like the others.
+function ForeverUI.FigureLower(unit)
+	local _, race = UnitRace(unit)
+	return race == "Dwarf" and UnitSex(unit) == 2 and 50 or 0
+end
+
+-- The client fits a figure to its frame once, when it loads it. Loaded again when the size of the
+-- window changes, and a moment after it opened: by then a figure the client did not know yet is there.
+function ForeverUI.KeepModelFit(model, unit, after)
+	local function again(self)
+		local who = unit()
+		if not who or not UnitExists(who) then return end
+		self:SetUnit(who)
+		if after then after() end
+	end
+	_M.HookScript(model, "OnShow", function(self) self.foreverFit, self.foreverLoad = nil, 1 end)
+	_M.HookScript(model, "OnUpdate", function(self, elapsed)
+		local k = _M.GetEffectiveScale(self)
+		if self.foreverFit and math.abs(self.foreverFit - k) > 0.0001 then again(self) end
+		self.foreverFit = k
+		if self.foreverLoad then
+			self.foreverLoad = self.foreverLoad - (elapsed or 0)
+			if self.foreverLoad <= 0 then
+				self.foreverLoad = nil
+				again(self)
+			end
+		end
+	end)
+end
+
 rotateWithMouse(_G["CharacterModelFrame"])
 rotateWithMouse(_G["PetModelFrame"])
 
@@ -926,6 +957,14 @@ _M.SetScript(modelRecheck, "OnUpdate", function(self, elapsed)
 end)
 
 
+if CharacterModelFrame then
+	ForeverUI.KeepModelFit(CharacterModelFrame, function() return "player" end, function()
+		applyModelSetting()
+		modelRecheck.rest = MODEL_RECHECK_TIME
+		modelRecheck:Show()
+	end)
+end
+
 local function placeModel()
 	local model = CharacterModelFrame
 	if not model then
@@ -936,7 +975,9 @@ local function placeModel()
 	model:ClearAllPoints()
 	model:SetPoint("TOPLEFT", leftPane, "TOPLEFT", 0, MODEL_Y - STRIP_HEIGHT)
 	-- as large as in a window of camelot's height, in the middle between arrows and weapons
-	model:SetPoint("BOTTOMRIGHT", leftPane, "TOPRIGHT", 0, MODEL_Y - STRIP_HEIGHT - 428)
+	local lower = ForeverUI.FigureLower("player")
+	model:SetPoint("TOPLEFT", leftPane, "TOPLEFT", 0, MODEL_Y - STRIP_HEIGHT - lower)
+	model:SetPoint("BOTTOMRIGHT", leftPane, "TOPRIGHT", 0, MODEL_Y - STRIP_HEIGHT - 428 - lower)
 
 	-- Now, then every frame until the model has loaded
 	applyModelSetting()
@@ -1685,6 +1726,12 @@ local function applyCollapse(frame)
 	local width = isOpen and WIDTH or LEFT_PANE
 	if not (InCombatLockdown() and _M.IsProtected(frame)) and math.abs((_M.GetWidth(frame) or 0) - width) > 0.5 then
 		frame:SetWidth(width)
+	end
+	-- what opens beside it stays clear of its side tabs, also with the right pane folded away
+	if frame.foreverRoom ~= width + 62 then
+		frame.foreverRoom = width + 62
+		if ForeverUI.WindowFit then ForeverUI.WindowFit("CharacterFrame") end
+		if frame:IsShown() then UpdateUIPanelPositions() end
 	end
 
 	-- No collapse button on a tab without a right pane

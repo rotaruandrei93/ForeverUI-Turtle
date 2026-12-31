@@ -773,6 +773,7 @@ local function layoutTools()
 	if not host then
 		field:Hide()
 		sortButton:Hide()
+		if ForeverUI.Options then ForeverUI.Options.Gear("bags") end
 		-- BagSearch_OnHide: no search box visible, so the search is cleared.
 		if field:GetText() ~= "" then
 			field:SetText("")
@@ -796,6 +797,8 @@ local function layoutTools()
 	sortButton:SetHeight(R.sortHeight)
 	sortButton:SetPoint("TOPRIGHT", host, "TOPRIGHT", R.sortX, R.sortY)
 	sortButton:Show()
+	-- their settings, beside the padlock or the cross
+	if ForeverUI.Options then ForeverUI.Options.Gear("bags", host, one and -44 or -22) end
 end
 
 -- Purse border: two ends and a stretched middle, 17 high.

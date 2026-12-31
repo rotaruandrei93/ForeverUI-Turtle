@@ -195,27 +195,137 @@ end
 -- the one that gives way to all others, it leaves them their place.
 if UIPanelWindows and UIPanelWindows["SpellBookFrame"] then UIPanelWindows["SpellBookFrame"].pushable = 8 end
 
--- How far a window of the middle has to go to the right for the client's windows at its left, as far
--- as the screen allows. Those that were dragged somewhere do not count.
+-- Which key keeps the place of a window that was dragged; the part of it that is seen; how far its
+-- tabs reach over its right edge
 local DRAGGED = { CharacterFrame = "sheet", InspectFrame = "inspection", TradeSkillFrame = "professions",
-	ForeverUIProfessionsBook = "professions", FriendsFrame = "social" }
-local SIDE_TABS = 44
-local function besideOthers(f)
-	if f.key ~= "spellbook" or not GetUIPanel then return f.x end
-	local free = 0
-	for _, area in ipairs({ "left", "doublewide", "center", "right" }) do
-		local other = GetUIPanel(area)
-		local name = other and other ~= f.panel and other ~= f.frame and other:GetName()
-		if name and other:GetRight() and not positions()[DRAGGED[name] or name] then
-			free = math.max(free, (other:GetRight() + SIDE_TABS) * relativeScale(other))
-		end
+	ForeverUIProfessionsBook = "professions", FriendsFrame = "social", SpellBookFrame = "spellbook", ForeverUITalentFrame = "talents" }
+local SIDE_TABS = { ForeverUIProfessionsBook = 57, TradeSkillFrame = 57, SpellBookFrame = 57, BankFrame = 0 }
+-- those that the client only has one of at a time: the next takes the place of the last
+local TALKS = { GossipFrame = 1, QuestFrame = 1, MerchantFrame = 1, TaxiFrame = 1, TabardFrame = 1, GuildRegistrarFrame = 1, PetitionFrame = 1,
+	BattlefieldFrame = 1, PetStableFrame = 1, ClassTrainerFrame = 1, CustomMerchantFrame = 1, MailFrame = 1, BankFrame = 1, AuctionFrame = 1 }
+local fits = {}
+local function seen(frame)
+	for _, f in pairs(fits) do
+		if f.panel == frame or f.frame == frame then return f.frame, f end
 	end
-	if free == 0 then return f.x end
-	local screen, half = _M.GetWidth(UIParent), _M.GetWidth(f.frame) * relativeScale(f.frame) / 2
-	return math.max(f.x, math.min(free + half, screen - half) - screen / 2)
+	local social = frame == _G["FriendsFrame"] and ForeverUI.Social and ForeverUI.Social.frame
+	return social or frame
+end
+-- how much of the screen's width it needs beside another
+local function roomOf(frame)
+	local body = seen(frame)
+	local k, name = relativeScale(body), frame:GetName()
+	local w = frame.foreverRoom and frame.foreverRoom * k or (_M.GetWidth(body) + (SIDE_TABS[name] or 0)) * k + 8
+	-- (the mail window with a letter beside it, the auctions with the dressing room, the guild with its rights)
+	if name == "MailFrame" and _G["OpenMailFrame"] and _G["OpenMailFrame"]:IsVisible() then w = w + _M.GetWidth(_G["OpenMailFrame"]) * k end
+	if name == "AuctionFrame" and _G["AuctionDressUpFrame"] and _G["AuctionDressUpFrame"]:IsVisible() then w = w + 180 * k end
+	return w
 end
 
-local fits = {}
+-- Whichever window opens goes to the right of those that are open, and none of them makes room by
+-- moving over. The client asks a rank for that: it is told the one that has this answer.
+local function prepare(frame)
+	local info = UIPanelWindows[frame:GetName() or ""]
+	if not info or frame:IsShown() then return end
+	if info.area == "doublewide" then info.area = "left" end
+	if info.area ~= "left" then return end
+	info.width = roomOf(frame)
+	local left, center, right = GetUIPanel("left"), GetUIPanel("center"), GetUIPanel("right")
+	local function rank(f) return f and (UIPanelWindows[f:GetName()] or {}).pushable or 0 end
+	for _, f in ipairs({ left or false, center or false, right or false }) do
+		if f and TALKS[f:GetName()] and TALKS[frame:GetName()] then
+			-- (alone the client replaces it)
+			if f == left and not center then info.pushable = 0 UIPanelWindows[f:GetName()].pushable = 0 return end
+			HideUIPanel(f)
+			return prepare(frame)
+		end
+	end
+	if right then info.pushable = rank(right) + 1
+	elseif center then info.pushable = rank(center) + 1
+	elseif left then info.pushable = math.max(1, rank(left)) end
+end
+if type(ShowUIPanel) == "function" then
+	local show = ShowUIPanel
+	_G["ShowUIPanel"] = function(frame, force)
+		if frame and frame.GetName then prepare(frame) end
+		return show(frame, force)
+	end
+end
+
+-- where the open bags begin, when they lie at the right
+local function bagsAt()
+	local x
+	for i = 1, NUM_CONTAINER_FRAMES do
+		local bag = _G["ContainerFrame" .. i]
+		if bag and bag:IsVisible() and bag:GetLeft() then
+			local left = bag:GetLeft() * relativeScale(bag)
+			if not x or left < x then x = left end
+		end
+	end
+	return x
+end
+
+-- The client puts them side by side, but in numbers of the screen, which a window with a size of its
+-- own counts in its own. The spellbook and the talents alone hang in the middle: what opens beside
+-- them follows there, and all go to the left as far as it needs.
+local EDGE = 16
+local chaining
+local function chain()
+	if chaining or not GetUIPanel or InCombatLockdown() then return end
+	local list, all = {}, 0
+	for _, area in ipairs({ "left", "center", "right" }) do
+		local frame = GetUIPanel(area)
+		local name = frame and frame:GetName()
+		local info = name and UIPanelWindows[name]
+		if info and info.area == "left" and frame:IsShown() and not positions()[DRAGGED[name] or name] then
+			local body, fitted = seen(frame)
+			local o = { frame = frame, body = body, fit = fitted, name = name, room = roomOf(frame) }
+			info.width = o.room
+			table.insert(list, o)
+			all = all + o.room
+		end
+	end
+	local first = list[1]
+	if not first then return end
+	chaining = true
+	local W, x = _M.GetWidth(UIParent), EDGE
+	if first.fit then
+		x = W / 2 + first.fit.x - _M.GetWidth(first.body) * relativeScale(first.body) / 2
+		if list[2] then x = math.max(EDGE, math.min(x, W - 8 - all)) end
+		-- clear of the bags too, if there is room for both
+		local bags = bagsAt()
+		if bags and x + all > bags and EDGE + all <= bags then x = bags - all end
+	end
+	local top = UIParent.TOP_OFFSET or -104
+	for _, o in ipairs(list) do
+		local k = relativeScale(o.body)
+		if o.fit then
+			o.fit.at = x + _M.GetWidth(o.body) * k / 2 - W / 2
+			o.fit.place()
+		else
+			k = relativeScale(o.frame)
+			-- (inspecting as high up as the character window)
+			local y = o.name == "InspectFrame" and _G["CharacterFrame"] and top * _G["CharacterFrame"]:GetScale() / k or top
+			o.frame:ClearAllPoints()
+			o.frame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", x / k, y)
+		end
+		x = x + o.room
+	end
+	chaining = nil
+end
+P.chain = chain
+-- the bags opened, closed or changed their size
+local bagged = CreateFrame("Frame")
+bagged:Hide()
+_M.SetScript(bagged, "OnUpdate", function(self)
+	self:Hide()
+	chain()
+end)
+for _, name in ipairs({ "ContainerFrame_OnShow", "ContainerFrame_OnHide", "updateContainerFrameAnchors" }) do
+	if type(_G[name]) == "function" then hooksecurefunc(name, function() bagged:Show() end) end
+end
+function P.Bags() bagged:Show() end
+
 local CLAMP_BOTTOM, CLAMP_TOP = 140, -10
 -- Nothing is resized between PLAYER_LEAVING_WORLD / PLAYER_LOGOUT and PLAYER_ENTERING_WORLD:
 -- moving the talent window while the client destroys the UI crashes it (Talents.lua)
@@ -241,7 +351,7 @@ local function fit(f)
 	local y = f.y
 	local bottom = _M.GetHeight(UIParent) + y - _M.GetHeight(f.frame) * relativeScale(f.frame)
 	if bottom < CLAMP_BOTTOM then y = y + CLAMP_BOTTOM - bottom end
-	anchorTop(f.frame, besideOthers(f), math.min(y, CLAMP_TOP))
+	anchorTop(f.frame, f.at or f.x, math.min(y, CLAMP_TOP))
 end
 
 -- Scales a window down when it does not fit the screen. key: saved position key
@@ -250,6 +360,7 @@ end
 -- in UIParent units; extraW, extraH: margins (checkFitExtraWidth, checkFitExtraHeight)
 function P.fitToScreen(key, panel, frame, x, y, extraW, extraH)
 	local f = { key = key, panel = panel, frame = frame, x = x, y = y, extraW = extraW, extraH = extraH }
+	f.place = function() fit(f) end
 	fits[key] = f
 	_M.HookScript(panel, "OnShow", function() fit(f) end)
 	_M.HookScript(frame, "OnSizeChanged", function() fit(f) end)
@@ -259,6 +370,7 @@ end
 -- after another size was chosen
 function P.refit()
 	for _, f in pairs(fits) do fit(f) end
+	P.chain()
 end
 
 -- ---------- Client panels kept on screen
@@ -315,7 +427,7 @@ local function clampPanels()
 end
 for _, name in ipairs({ "ShowUIPanel", "HideUIPanel", "UpdateUIPanelPositions" }) do
 	if type(_G[name]) == "function" then
-		hooksecurefunc(name, function() if fits.spellbook then fit(fits.spellbook) end end)
+		hooksecurefunc(name, chain)
 	end
 end
 -- The delegate that places the panels is local to UIParent.lua; every placement goes through

@@ -406,3 +406,20 @@ end
 			button:SetScale(1)
 			button:SetWidth(R.slot)
 >>>>
+<<<<
+	sortButton:SetPoint("TOPRIGHT", host, "TOPRIGHT", R.sortX, R.sortY)
+	sortButton:Show()
+====
+	sortButton:SetPoint("TOPRIGHT", host, "TOPRIGHT", R.sortX, R.sortY)
+	sortButton:Show()
+	-- their settings, beside the padlock or the cross
+	if ForeverUI.Options then ForeverUI.Options.Gear("bags", host, one and -44 or -22) end
+>>>>
+<<<<
+		field:Hide()
+		sortButton:Hide()
+====
+		field:Hide()
+		sortButton:Hide()
+		if ForeverUI.Options then ForeverUI.Options.Gear("bags") end
+>>>>

@@ -61,6 +61,7 @@ function B.Layout()
 	local before = Get("bankShortLast") and 0 or ranks * columns - displayedCount
 	local info = UIPanelWindows["BankFrame"]
 	if info then info.width = width * f:GetScale() + 16 end
+	if ForeverUI.Options then ForeverUI.Options.Gear("bank", f, -22) end
 >>>>
 <<<<
 	local stepX, stepY = N.cell + N.gapX, N.cell + N.gapY
@@ -215,4 +216,22 @@ end
 for _, e in ipairs({ "BAG_UPDATE", "ITEM_LOCK_CHANGED", "PLAYERBANKBAGSLOTS_CHANGED", "BAG_UPDATE_COOLDOWN" }) do
 ====
 for _, e in ipairs({ "BAG_UPDATE", "PLAYERBANKSLOTS_CHANGED", "ITEM_LOCK_CHANGED", "PLAYERBANKBAGSLOTS_CHANGED", "BAG_UPDATE_COOLDOWN" }) do
+>>>>
+<<<<
+	field:SetWidth(R[3])
+	field:SetHeight(R[4])
+====
+	field:SetHeight(18)
+>>>>
+<<<<
+	field:SetPoint("TOPRIGHT", f, "TOPRIGHT", R[1], R[2])
+====
+	-- over the whole width, as in the bags
+	field:SetPoint("TOPLEFT", f, "TOPLEFT", 62, -34)
+	field:SetPoint("TOPRIGHT", f, "TOPRIGHT", -46, -34)
+>>>>
+<<<<
+	sort:SetPoint("LEFT", field, "RIGHT", T[1], T[2])
+====
+	sort:SetPoint("TOPRIGHT", f, "TOPRIGHT", -9, -31)
 >>>>

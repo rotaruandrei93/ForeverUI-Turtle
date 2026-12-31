@@ -495,6 +495,7 @@ function B.Lay()
 	local title = main.foreverTitle
 	if title then title:SetText(D["Combined Backpack"] .. (headed and "  " .. full .. "/" .. all or "")) end
 	B.Lock(main)
+	ForeverUI.WindowStack.Bags()
 	if ForeverUI.BagsLayout then ForeverUI.BagsLayout() end
 end
 
@@ -556,6 +557,7 @@ end)
 local function change(key)
 	if not key then return end
 	if key == "oneBag" then
+		local was = IsBagOpen(0)
 		CloseAllBags()
 		for i = 1, NUM_CONTAINER_FRAMES do
 			local f = _G["ContainerFrame" .. i]
@@ -565,6 +567,7 @@ local function change(key)
 		end
 		B.Lay()
 		if ForeverUI.BagsApply then ForeverUI.BagsApply() end
+		if was then _G["OpenAllBags"](true) end
 	elseif key == "bagSize" then
 		ForeverUI.WindowSize()
 	else

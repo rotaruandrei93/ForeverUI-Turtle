@@ -618,7 +618,7 @@ local function build()
 	f.search = searchBox(f)
 	buttons(f)
 	if T.Built then T.Built(f) end
-	UIPanelWindows["ForeverUITalentFrame"] = { area = "center", pushable = 0, whileDead = 1 }
+	UIPanelWindows["ForeverUITalentFrame"] = { area = "left", pushable = 1, whileDead = 1 }
 	f:SetScript("OnShow", function()
 		if SetButtonPulse then SetButtonPulse(TalentMicroButton, 0, 1) end
 		PlaySound("TalentScreenOpen")

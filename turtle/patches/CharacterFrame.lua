@@ -367,11 +367,75 @@ local VERTICAL_GAP = GAP + 5
 	model:SetPoint("BOTTOMRIGHT", leftPane, "BOTTOMRIGHT", 0, MODEL_Y)
 ====
 	-- as large as in a window of camelot's height, in the middle between arrows and weapons
-	model:SetPoint("BOTTOMRIGHT", leftPane, "TOPRIGHT", 0, MODEL_Y - STRIP_HEIGHT - 428)
+	local lower = ForeverUI.FigureLower("player")
+	model:SetPoint("TOPLEFT", leftPane, "TOPLEFT", 0, MODEL_Y - STRIP_HEIGHT - lower)
+	model:SetPoint("BOTTOMRIGHT", leftPane, "TOPRIGHT", 0, MODEL_Y - STRIP_HEIGHT - 428 - lower)
 >>>>
 <<<<
 	backgroundLeft:SetPoint("TOPLEFT", leftPane, "TOPLEFT", 0, 0)
 ====
 	backgroundLeft:SetPoint("TOPLEFT", leftPane, "TOPLEFT", 0, 0)
 	backgroundLeft:SetPoint("BOTTOMRIGHT", leftPane, "BOTTOMRIGHT", 0, 0)
+>>>>
+<<<<
+		frame:SetWidth(width)
+	end
+====
+		frame:SetWidth(width)
+	end
+	-- what opens beside it stays clear of its side tabs, also with the right pane folded away
+	if frame.foreverRoom ~= width + 62 then
+		frame.foreverRoom = width + 62
+		if ForeverUI.WindowFit then ForeverUI.WindowFit("CharacterFrame") end
+		if frame:IsShown() then UpdateUIPanelPositions() end
+	end
+>>>>
+<<<<
+rotateWithMouse(_G["CharacterModelFrame"])
+====
+-- The client centres a figure by the eye of its race, and leaves a dwarf standing in the air: how
+-- much lower that one goes to stand above the weapons like the others.
+function ForeverUI.FigureLower(unit)
+	local _, race = UnitRace(unit)
+	return race == "Dwarf" and UnitSex(unit) == 2 and 50 or 0
+end
+
+-- The client fits a figure to its frame once, when it loads it. Loaded again when the size of the
+-- window changes, and a moment after it opened: by then a figure the client did not know yet is there.
+function ForeverUI.KeepModelFit(model, unit, after)
+	local function again(self)
+		local who = unit()
+		if not who or not UnitExists(who) then return end
+		self:SetUnit(who)
+		if after then after() end
+	end
+	_M.HookScript(model, "OnShow", function(self) self.foreverFit, self.foreverLoad = nil, 1 end)
+	_M.HookScript(model, "OnUpdate", function(self, elapsed)
+		local k = self:GetEffectiveScale()
+		if self.foreverFit and math.abs(self.foreverFit - k) > 0.0001 then again(self) end
+		self.foreverFit = k
+		if self.foreverLoad then
+			self.foreverLoad = self.foreverLoad - (elapsed or 0)
+			if self.foreverLoad <= 0 then
+				self.foreverLoad = nil
+				again(self)
+			end
+		end
+	end)
+end
+
+rotateWithMouse(_G["CharacterModelFrame"])
+>>>>
+<<<<
+local function placeModel()
+====
+if CharacterModelFrame then
+	ForeverUI.KeepModelFit(CharacterModelFrame, function() return "player" end, function()
+		applyModelSetting()
+		modelRecheck.rest = MODEL_RECHECK_TIME
+		modelRecheck:Show()
+	end)
+end
+
+local function placeModel()
 >>>>

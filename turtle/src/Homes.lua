@@ -113,7 +113,9 @@ local function resize(name)
 		(W - 20) / math.max(1, f:GetWidth()))
 	if math.abs(f:GetScale() - k) > 0.001 then f:SetScale(k) end
 	-- the client keeps this much room for it beside another window
-	if sized[name][2] and (BASE[name] or k ~= sized[name][1]) then
+	if f.foreverRoom and type(info) == "table" then
+		info.width = f.foreverRoom * k
+	elseif sized[name][2] and (BASE[name] or k ~= sized[name][1]) then
 		UIPanelWindows[name].width = sized[name][2] * (BASE[name] or 1) * k / sized[name][1]
 	end
 end
@@ -189,7 +191,10 @@ watcher:SetScript("OnUpdate", function(self, elapsed)
 	letters()
 	-- those that are only loaded when they are needed
 	for _, name in ipairs(SIZED) do
-		if not sized[name] and _G[name] then resize(name) end
+		if not sized[name] and _G[name] then
+			resize(name)
+			ForeverUI.WindowStack.chain()
+		end
 	end
 	if not R.Get("windowsHome") then return end
 	for key, w in pairs(WINDOWS) do

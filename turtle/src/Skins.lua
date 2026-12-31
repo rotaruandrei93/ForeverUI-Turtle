@@ -957,6 +957,43 @@ X.Late(function()
 	end)
 end)
 
+-- What other addons put into the macro window: a red button beside the one that changes the macro, not
+-- over the text
+local macros = CreateFrame("Frame")
+macros:Hide()
+macros:SetScript("OnUpdate", function(self)
+	self:Hide()
+	local f = _G["MacroFrame"]
+	if not f or not f.foreverSkin and not _G["MacroEditButton"] then return end
+	local beside = _G["MacroEditButton"]
+	for _, b in ipairs({ f:GetChildren() }) do
+		local name = b:GetName() or ""
+		local fits = b:GetObjectType() == "Button" and not string.find(name, "^Macro") and not b.foreverDressed
+		if fits and (b:GetText() or "") == "" then
+			-- a label that is no part of the button
+			for _, r in ipairs({ b:GetRegions() }) do
+				if r:GetObjectType() == "FontString" and (r:GetText() or "") ~= "" then
+					b:SetText(r:GetText())
+					r:Hide()
+					break
+				end
+			end
+		end
+		if fits and (b:GetText() or "") ~= "" then
+			b:SetBackdrop(nil)
+			pcall(Sk.Button, b)
+			b:SetHeight(beside:GetHeight())
+			b:SetWidth(math.max(80, (b:GetTextWidth() or 0) + 24))
+			b:ClearAllPoints()
+			b:SetPoint("LEFT", beside, "RIGHT", 6, 0)
+			beside = b
+		end
+	end
+end)
+hooksecurefunc("ShowUIPanel", function(frame)
+	if frame and frame == _G["MacroFrame"] then macros:Show() end
+end)
+
 -- the box over the world map (worldmap-reveal.lua), which the client made
 local reveal = CreateFrame("Frame")
 reveal:RegisterEvent("PLAYER_ENTERING_WORLD")

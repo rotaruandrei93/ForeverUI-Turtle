@@ -211,6 +211,7 @@ function B.Layout()
 	local before = Get("bankShortLast") and 0 or ranks * columns - displayedCount
 	local info = UIPanelWindows["BankFrame"]
 	if info then info.width = width * f:GetScale() + 16 end
+	if ForeverUI.Options then ForeverUI.Options.Gear("bank", f, -22) end
 	-- Hide everything, then lay out the page
 	-- (not those that stay: the one under the mouse would lose its tip)
 	if groups then
@@ -476,12 +477,13 @@ end
 local function tools(f)
 	local R = N.search
 	local field = CreateFrame("EditBox", "ForeverUIBankSearchBox", f, "InputBoxTemplate")
-	field:SetWidth(R[3])
-	field:SetHeight(R[4])
+	field:SetHeight(18)
 	field:SetAutoFocus(false)
 	field:SetMaxLetters(15)
 	field:SetTextInsets(16, 20, 0, 0)
-	field:SetPoint("TOPRIGHT", f, "TOPRIGHT", R[1], R[2])
+	-- over the whole width, as in the bags
+	field:SetPoint("TOPLEFT", f, "TOPLEFT", 62, -34)
+	field:SetPoint("TOPRIGHT", f, "TOPRIGHT", -46, -34)
 	local magnifier = _M.CreateTexture(field, nil, "OVERLAY")
 	ForeverUI.SetAtlas(magnifier, "common-search-magnifyingglass", true)
 	magnifier:SetWidth(10)
@@ -514,7 +516,7 @@ local function tools(f)
 	local sort = CreateFrame("Button", "ForeverUIBankSortButton", f)
 	sort:SetWidth(T[3])
 	sort:SetHeight(T[4])
-	sort:SetPoint("LEFT", field, "RIGHT", T[1], T[2])
+	sort:SetPoint("TOPRIGHT", f, "TOPRIGHT", -9, -31)
 	for _, v in ipairs({ { "SetNormalTexture", "GetNormalTexture", "bags-button-autosort-up" },
 		{ "SetPushedTexture", "GetPushedTexture", "bags-button-autosort-down" } }) do
 		local e = ForeverUI.AtlasEntry(v[3])
