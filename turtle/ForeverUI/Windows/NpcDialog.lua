@@ -15,15 +15,16 @@ ForeverUI.NpcDialog = D
 local SEP = string.char(92)
 
 local N = {
-	window = { 338, 496 },
+	-- (as high as the merchant's window, which takes its place)
+	window = { 338, 444 }, page = 352,
 	portrait = { side = 48, x = 1, y = 1.5 },
 	parchment = { 7, -62, right = -9 },
 	left = { 6, 4 }, right = { -6, 4 },
 	-- gossip
-	dialog = { scroll = { 8, -65, 300, 403 }, bar = { 6, -3, 3 } },
+	dialog = { scroll = { 8, -65, 300, 347 }, bar = { 6, -3, 3 } },
 	-- quest
-	quest = { scroll = { 5, -65, 300, 403 }, bar = { 9, -2, 5 }, child = 403, rewardChild = 334,
-		material = { 7, -62, top = 300, down = 138, left = 239, right = 64 },
+	quest = { scroll = { 5, -65, 300, 347 }, bar = { 9, -2, 5 }, child = 347, rewardChild = 334,
+		material = { 7, -62, top = 262, down = 120, left = 239, right = 64 },
 		progressTitle = { 10, -10 } },
 }
 
@@ -74,7 +75,7 @@ local function applySkin(f, name, clientPortrait, closeButton, o)
 	-- material, child frames, stay on top.
 	local background = _M.CreateTexture(f, nil, "BORDER")
 	ForeverUI.SetAtlas(background, ART.parchment)
-	if o.page then background:SetHeight(o.page) end
+	background:SetHeight(o.page or N.page)
 	background:SetPoint("TOPLEFT", f, "TOPLEFT", N.parchment[1], N.parchment[2])
 	skin.parchment = background
 	Tpl.CloseButton(closeButton, f)

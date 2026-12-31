@@ -19,12 +19,12 @@ local TEXTURES = "Interface\\AddOns\\ForeverUI\\art" .. SEP .. "classtrainerfram
 -- Layout from camelot blizzard_trainerui.xml
 local N = {
 	-- (as large as the window of what an NPC says, which it takes the place of)
-	window = { 338, 496 },
+	window = { 338, 444 },
 	portrait = { side = 48, x = 1, y = 1.5 },
 	inset = { 4, -60, -6, 26 },
 	rank = { 64, -35, 130, 18, edge = 18 },
 	filter = { -13, -35, 18 },
-	list = { 5, -5, 302, 402, noBar = 318, top = 1, down = 1, right = 1, indent = 10 },
+	list = { 5, -5, 302, 350, noBar = 318, top = 1, down = 1, right = 1, indent = 10 },
 	listBackground = { -3, 4, 3, -4 },
 	bar = { 5, -2 },
 	category = { h = 25, name = { 10, 2, 10 }, arrow = { -10, 2 }, tip = 2 },
