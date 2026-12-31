@@ -898,6 +898,57 @@ local function look(b)
 	view(b, b, b.foreverPlace, b.foreverPlace, 20, 0)
 end
 look = themed(look)
+-- its two tabs, drawn as those of our settings: the open one runs into the page below it
+local function wardrobeTabs()
+	local on = dressed()
+	for i, name in ipairs({ "TransmogFrameItemsButton", "TransmogFrameSetsButton" }) do
+		local b = _G[name]
+		local t = b.foreverTab
+		if on and not t then
+			t = CreateFrame("Frame", nil, b)
+			t:SetFrameLevel(b:GetFrameLevel())
+			t:SetPoint("TOPLEFT", _G["TransmogFrame"], "TOPLEFT", 254 + (i - 1) * 83, -47)
+			t:SetWidth(81)
+			t:SetHeight(27)
+			t.draw = ForeverUI.Panel.TabArt(t)
+			t.words = _G[name .. "Text"]
+			t.at = { t.words:GetPoint(1) }
+			b.foreverTab = t
+		end
+		if t then
+			local chosen = not b:IsEnabled() or b:IsEnabled() == 0
+			for _, get in ipairs({ "GetNormalTexture", "GetPushedTexture", "GetDisabledTexture", "GetHighlightTexture" }) do
+				local r = b[get] and b[get](b)
+				if r then r:SetAlpha(on and 0 or 1) end
+			end
+			t.words:ClearAllPoints()
+			if on then
+				t:Show()
+				t.draw(chosen)
+				t.words:SetPoint("BOTTOM", t, "BOTTOM", 0, chosen and 7 or 5)
+			else
+				t:Hide()
+				t.words:SetPoint(t.at[1], t.at[2], t.at[3], t.at[4], t.at[5])
+			end
+		end
+	end
+end
+wardrobeTabs = always(wardrobeTabs)
+-- a search box of the client's: its hint in the letters of all else, its cross only when there is something to clear
+local function searched(box)
+	local cross = _G[box:GetName() .. "ClearButton"]
+	if box.foreverSearched or not dressed() then return end
+	box.foreverSearched = true
+	local label = _G[box:GetName() .. "Label"]
+	if label then label:SetFont(STANDARD_TEXT_FONT, 12) end
+	box:SetFont(STANDARD_TEXT_FONT, 12)
+	if not cross then return end
+	local function look()
+		if (box:GetText() or "") ~= "" then cross:Show() else cross:Hide() end
+	end
+	box:HookScript("OnTextChanged", look)
+	look()
+end
 local wardrobe
 function wardrobe()
 	local f, on = _G["TransmogFrame"], dressed()
@@ -909,14 +960,30 @@ function wardrobe()
 		w.land = w:CreateTexture(nil, "BORDER")
 		w.land.foreverTheme = true
 		w.land:SetPoint("TOPLEFT", f, "TOPLEFT", 23, -109)
-		w.land:SetPoint("BOTTOMRIGHT", f, "TOPLEFT", 247, -473)
-		w.land:SetTexCoord(5 / 442, 229 / 442, 39 / 442, 403 / 442)
+		w.land:SetPoint("BOTTOMRIGHT", f, "TOPLEFT", 247, -470)
+		w.land:SetTexCoord(5 / 442, 229 / 442, 39 / 442, 400 / 442)
 	end
 	if on then w.land:SetTexture(_G["TransmogFrameRaceBackground"]:GetTexture()) end
 	view("land", w, w.land, w.land, 24, 0)
 	field(w, "looks", 236, -59, -7, 7)
-	field(w, "coins", 6, -462, -652, 5, 10)
+	field(w, "coins", 7, -460, -628, 8, 10)
 	input(_G["TransmogFrameSearch"], Skin.Has("window"))
+	searched(_G["TransmogFrameSearch"])
+	if fresh then
+		-- the coins inside their field, the button from there to the end of the picture above; the chosen outfit from the left
+		local coin, count, apply = _G["TransmogFrameCurrencyIcon"], _G["TransmogFrameCurrencyText"], _G["TransmogFrameApplyButton"]
+		coin:ClearAllPoints()
+		coin:SetPoint("LEFT", f, "TOPLEFT", 29, -484)
+		count:ClearAllPoints()
+		count:SetPoint("LEFT", f, "TOPLEFT", 45, -484)
+		count:SetWidth(58)
+		apply:ClearAllPoints()
+		apply:SetPoint("RIGHT", f, "TOPLEFT", 247, -484)
+		apply:SetWidth(134)
+		_G["TransmogFrameOutfitsText"]:SetJustifyH("LEFT")
+		hooksecurefunc("Transmog_SwitchTab", wardrobeTabs)
+	end
+	wardrobeTabs()
 	for _, slot in ipairs(SLOTS) do
 		local b = _G[slot .. "Slot"]
 		if b and b:GetParent() == f then
@@ -928,16 +995,6 @@ function wardrobe()
 			end
 			around(b, _G[slot .. "SlotItemIcon"], "BORDER")
 		end
-	end
-	for _, name in ipairs({ "TransmogFrameItemsButton", "TransmogFrameSetsButton" }) do
-		local b = _G[name]
-		if not b.foreverPlace then
-			b.foreverPlace = b:CreateTexture(nil, "BACKGROUND")
-			b.foreverPlace.foreverTheme = true
-			b.foreverPlace:SetPoint("TOPLEFT", b, "TOPLEFT", 1, -2)
-			b.foreverPlace:SetPoint("BOTTOMRIGHT", b, "TOPLEFT", 82, -27)
-		end
-		if Skin.Has("window") then view(b, b, b.foreverPlace, b.foreverPlace, 12, 0) elseif views[b] then views[b]:Hide() end
 	end
 	for _, name in ipairs({ "TransmogFrameLeftArrow", "TransmogFrameRightArrow" }) do W.Over(_G[name], "page") end
 	local i = 1

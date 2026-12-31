@@ -205,13 +205,8 @@ function P.Row(parent, text, click)
 	return b
 end
 
--- a tab over a page
-function P.Tab(parent, text, click)
-	local b = CreateFrame("Button", nil, parent)
-	b:SetHeight(26)
-	b.text = K.Text(b, 12, GOLD, "CENTER")
-	b.text:SetText(text)
-	b:SetWidth(math.max(60, math.floor(K.Measure(text, 12) + 40)))
+-- the picture of a tab along the lower edge of a button; paint(chosen)
+function P.TabArt(b)
 	local art = three(b, "BACKGROUND")
 	art[1]:SetWidth(7)
 	art[1]:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 0, 0)
@@ -219,13 +214,26 @@ function P.Tab(parent, text, click)
 	art[3]:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", 0, 0)
 	art[2]:SetPoint("TOPLEFT", art[1], "TOPRIGHT", 0, 0)
 	art[2]:SetPoint("BOTTOMRIGHT", art[3], "BOTTOMLEFT", 0, 0)
-	local over, chosen
-	local function paint()
+	return function(chosen)
 		for i, side in ipairs({ "left", "middle", "right" }) do
 			ForeverUI.SetAtlas(art[i], "options_tab_" .. (chosen and "active_" or "") .. side, true)
 		end
 		art[1]:SetHeight(chosen and 26 or 23)
 		art[3]:SetHeight(chosen and 26 or 23)
+	end, art
+end
+
+-- a tab over a page
+function P.Tab(parent, text, click)
+	local b = CreateFrame("Button", nil, parent)
+	b:SetHeight(26)
+	b.text = K.Text(b, 12, GOLD, "CENTER")
+	b.text:SetText(text)
+	b:SetWidth(math.max(60, math.floor(K.Measure(text, 12) + 40)))
+	local draw = P.TabArt(b)
+	local over, chosen
+	local function paint()
+		draw(chosen)
 		b.text:ClearAllPoints()
 		b.text:SetPoint("BOTTOM", b, "BOTTOM", 0, chosen and 7 or 5)
 		local c = (chosen or over) and WHITE or GOLD
