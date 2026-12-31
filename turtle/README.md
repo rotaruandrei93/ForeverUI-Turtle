@@ -96,7 +96,8 @@ the group finder's popups and the small side windows. Inside the character windo
 talents have the theme's frames, and so do the quest log, the professions, the friends and the guild, the merchant, the trainer, the mail,
 the bags, the bank, the trade window, the auction house, honor, the inspected player, the flight map,
 the stable, the tabards, the dressing room, macros, key bindings, the group finder,
-the guild bank, help, the game's options, the arena and battleground windows and the transmogrifier.
+the guild bank, help, the game's options, the arena and battleground windows, the transmogrifier,
+enchanting, Turtle's shop and barber, the token merchants and the small windows of the client.
 The art is made for this addon, by `tools/theme_art.py`.
 
 ## ShaguTweaks inside

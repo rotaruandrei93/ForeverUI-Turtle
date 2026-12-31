@@ -14,7 +14,8 @@ for name in string.gmatch([[StackSplitFrame CoinPickupFrame TutorialFrame LFTRol
 	QuestFrame GossipFrame ClassTrainerFrame QuestLogFrame FriendsFrame TradeSkillFrame CraftFrame MerchantFrame MailFrame OpenMailFrame TradeFrame
 	PetStableFrame PetitionFrame GuildRegistrarFrame TabardFrame DressUpFrame AuctionFrame BankFrame InspectFrame BattlefieldFrame TaxiFrame
 	NewTransmogAlertFrame ReadyCheckFrame PetRenamePopup ItemTextFrame MacroFrame MacroPopupFrame LFTFrame QuestTimerFrame GMSurveyFrame
-	ArenaQueueFrame ArenaRegistrarFrame ArenaFrameDetailsFrame TransmogFrame]], "%S+") do WINDOWS[#WINDOWS + 1] = name end
+	ArenaQueueFrame ArenaRegistrarFrame ArenaFrameDetailsFrame TransmogFrame
+	ShopFrame ShopDressUpFrame BarbershopFrame CustomMerchantFrame AuctionDressUpFrame StationeryPopupFrame]], "%S+") do WINDOWS[#WINDOWS + 1] = name end
 
 -- an edge over the one they have: how wide, and how far inside its line runs
 local EDGES = {
@@ -201,13 +202,24 @@ function W.Lesson(b, icon)
 	Skin.Button(b)
 	around(b, icon)
 end
+-- the ground behind the name of what a merchant sells
+local function labelled(label)
+	if not label then return end
+	Skin.Client(label)
+	ForeverUI.DarkMode.Now(label)
+	-- (the client's grey is that of the dark mode by chance, which then gives the bronze below it back)
+	if Skin.Has("window") and label:GetVertexColor() and ForeverUI.DarkMode.Bronze(ForeverUI.DarkMode.Below(label)) then
+		label:SetVertexColor(0.5, 0.5, 0.5)
+		label:SetDesaturated(nil)
+	end
+end
 local function trade()
 	for i = 1, 12 do
 		local item = _G["MerchantItem" .. i]
 		local b = _G["MerchantItem" .. i .. "ItemButton"]
 		around(item, b, "ARTWORK")
 		around(b, b)
-		Skin.Client(_G["MerchantItem" .. i .. "NameFrame"])
+		labelled(_G["MerchantItem" .. i .. "NameFrame"])
 	end
 	for b, icon in pairs(lessons) do around(b, icon) end
 	for _, name in ipairs({ "MerchantBuyBackItemItemButton", "MerchantRepairItemButton", "MerchantRepairAllButton", "SendMailPackageButton",
@@ -886,6 +898,185 @@ function wardrobe()
 	end
 end
 
+-- the rest: Turtle's shop, its barber and the merchants who want tokens, enchanting, and small windows
+local function again(f, fresh, run)
+	if fresh then f:HookScript("OnShow", function() if Skin.Has("window") then run() end end) end
+end
+-- a kind of goods in the shop: our own ground in the place of the client's
+local function kind(b)
+	clear(b:GetNormalTexture())
+	if not b.foreverPlace then
+		b.foreverPlace = b:CreateTexture(nil, "BACKGROUND")
+		b.foreverPlace.foreverTheme = true
+		b.foreverPlace:SetPoint("TOPLEFT", b, "TOPLEFT", 2, -2)
+		b.foreverPlace:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -2, 2)
+		b.foreverPlace:SetTexture(0, 0, 0, 0.45)
+	end
+	if Skin.Has("window") then b.foreverPlace:Show() else b.foreverPlace:Hide() end
+	view(b, b, b.foreverPlace, b.foreverPlace, 12, 0)
+end
+local shop, others
+function shop()
+	local f, on = _G["ShopFrame"], Skin.Has("window")
+	if not f or not on and not frames[f] then return end
+	local fresh = not frames[f]
+	for _, name in ipairs({ "Background1", "Background2", "Portrait" }) do away(_G["ShopFrame" .. name]) end
+	local name = _G["ShopFrameTitleText"]
+	local w = framed(f, 14, -13, 697, -456, name:GetText() or "")
+	name:SetAlpha(on and 0 or 1)
+	crossed(_G["ShopFrameCloseButton"], w)
+	field(w, "kinds", 7, -57, -469, 27)
+	field(w, "goods", 216, -57, -7, 53)
+	input(_G["ShopFrameSearchBox"], on)
+	trough("shop", _G["ShopFrameCategoriesScrollFrame"])
+	for i = 1, 8 do
+		local b = _G["ShopFrameEntryFrame" .. i]
+		if b then view(b, b, b, b, 20, 2) end
+	end
+	for _, name in ipairs({ "ShopFramePreviousButton", "ShopFrameNextButton" }) do W.Over(_G[name], "chat-button") end
+	local kinds = _G["ShopFrameCategoriesScrollFrameChild"]
+	for _, b in ipairs({ kinds:GetChildren() }) do
+		if b:GetObjectType() == "Button" then kind(b) end
+	end
+	w.known = kinds:GetNumChildren()
+	-- (the server names them when the shop is first opened)
+	w.foreverEach = function()
+		if kinds:GetNumChildren() ~= w.known then shop() end
+	end
+	-- where one tries on what it sells: our dressing room's scenery in the place of the client's frame
+	local room = _G["ShopDressUpFrame"]
+	if room then
+		away(_G["ShopDressUpBackground"])
+		away(_G["ShopDressUpBorder"])
+		floor(room, 0, 10, 278, -409)
+		if not room.foreverScene then
+			room.foreverScene = {}
+			for i, part in ipairs({ { 1, 10, -314, 255 / 256 }, { 3, -314, -409, 0.58 } }) do
+				local t = room:CreateTexture(nil, "BORDER")
+				t.foreverTheme = true
+				t:SetTexture(DressUpTexturePath() .. part[1])
+				t:SetTexCoord(0, 0.86, 0, part[4])
+				t:SetPoint("TOPLEFT", room, "TOPLEFT", 0, part[2])
+				t:SetPoint("BOTTOMRIGHT", room, "TOPLEFT", 278, part[3])
+				room.foreverScene[i] = t
+			end
+		end
+		for _, t in ipairs(room.foreverScene) do if on then t:Show() else t:Hide() end end
+		crossed(_G["ShopDressUpFrameCloseButton"], floors[room])
+	end
+	again(f, fresh, shop)
+end
+
+function others()
+	local on = Skin.Has("window")
+	-- merchants whose goods cost tokens
+	local f = _G["CustomMerchantFrame"]
+	if f and (on or frames[f]) then
+		pictures(f, "\\ui-merchant-")
+		away(_G["CustomMerchantFramePortrait"])
+		local w, fresh = portrayed(f, -13, 351, -411, _G["CustomMerchantNameText"], QUEUE, "npc", _G["CustomMerchantFrameCloseButton"])
+		field(w, "goods", 6, -57, -6, 80)
+		field(w, "pages", 6, -319, -6, 27)
+		for i = 1, 10 do
+			local item, b = _G["CustomMerchantItem" .. i], _G["CustomMerchantItem" .. i .. "ItemButton"]
+			around(item, b, "ARTWORK")
+			around(b, b)
+			labelled(_G["CustomMerchantItem" .. i .. "NameFrame"])
+		end
+		for _, name in ipairs({ "CustomMerchantPrevPageButton", "CustomMerchantNextPageButton" }) do W.Over(_G[name], "chat-button") end
+		again(f, fresh, others)
+	end
+	-- enchanting, and what a pet learns
+	f = _G["CraftFrame"]
+	if f and (on or frames[f]) then
+		pictures(f, "\\tw-tradeskill-")
+		away(_G["CraftFramePortrait"])
+		for _, name in ipairs({ "CraftExpandTabLeft", "CraftExpandTabMiddle", "CraftExpandTabRight", "CraftDetailScrollFrameTop", "CraftDetailScrollFrameBottom" }) do clear(_G[name]) end
+		pictures(_G["CraftListScrollFrame"], "ui-classtrainer-scrollbar")
+		local w, fresh = portrayed(f, -13, 689, -438, _G["CraftFrameTitleText"], QUEUE, "player", _G["CraftFrameCloseButton"])
+		field(w, "list", 6, -81, -335, 32)
+		field(w, "craft", 340, -81, -6, 32)
+		boxed(_G["CraftRankFrameBorder"])
+		-- (the client's list of reagents reaches below the window)
+		_G["CraftDetailScrollFrame"]:SetHeight(on and 290 or 400)
+		_G["CraftDetailScrollFrame"]:SetPoint("TOPRIGHT", f, "TOPRIGHT", on and -112 or -100, -110)
+		trough("crafts", _G["CraftListScrollFrame"])
+		trough("craft", _G["CraftDetailScrollFrame"])
+		input(_G["CraftFrameSearchBox"], on)
+		around(_G["CraftIcon"], _G["CraftIcon"])
+		for i = 1, 8 do around(_G["CraftReagent" .. i], _G["CraftReagent" .. i .. "IconTexture"]) end
+		again(f, fresh, others)
+	end
+	-- what one tries on in the auction house
+	f = _G["AuctionDressUpFrame"]
+	if f and (on or floors[f]) then
+		local fresh = not floors[f]
+		pictures(f, "auctionhousedressupframe-")
+		pictures(_G["AuctionDressUpFrameCloseButton"], "auctionhousedressupframe-")
+		floor(f, 2, -11, 179, -382)
+		crossed(_G["AuctionDressUpFrameCloseButton"], floors[f])
+		for _, side in ipairs({ "Left", "Right" }) do W.Over(_G["AuctionDressUpModelRotate" .. side .. "Button"], "chat-button") end
+		again(f, fresh, others)
+	end
+	f = _G["StationeryPopupFrame"]
+	if f and (on or floors[f]) then
+		local fresh = not floors[f]
+		pictures(f, "mailpopup-")
+		pictures(_G["StationeryPopupScrollFrame"], "ui-classtrainer-scrollbar")
+		floor(f, 6, -6, 214, -291)
+		trough("papers", _G["StationeryPopupScrollFrame"])
+		for i = 1, 5 do around(_G["StationeryPopupButton" .. i], _G["StationeryPopupButton" .. i], "ARTWORK") end
+		again(f, fresh, others)
+	end
+	-- the barber
+	f = _G["BarbershopFrame"]
+	if f and (on or floors[f]) then
+		local fresh = not floors[f]
+		pictures(f, "ui-barbershop")
+		pictures(_G["BarbershopFrameMoneyFrame"], "ui-moneyframe-border")
+		floor(f, 24, -56, 244, -278)
+		for i = 1, 3 do
+			for _, way in ipairs({ "Prev", "Next" }) do W.Over(_G["BarbershopFrameSelector" .. i .. way], "chat-button") end
+		end
+		again(f, fresh, others)
+	end
+	-- what a game master would like to know
+	f = _G["GMSurveyFrame"]
+	if f and (on or frames[f]) then
+		local fresh = not frames[f]
+		pictures(f, "\\helpframe-")
+		away(_G["GMSurveyHeader"])
+		local w = framed(f, 7, -7, 598, -547, _G["GMSURVEY_TITLE"])
+		field(w, "questions", 10, -44, -11, 34)
+		crossed(_G["GMSurveyCloseButton"], w)
+		pictures(_G["GMSurveyScrollFrame"], "ui-character-scrollbar")
+		trough("survey", _G["GMSurveyScrollFrame"])
+		trough("comment", _G["GMSurveyCommentScrollFrame"])
+		for i = 1, 10 do boxed(_G["GMSurveyQuestion" .. i]) end
+		boxed(_G["GMSurveyCommentFrame"])
+		again(f, fresh, others)
+	end
+	-- the small map of a battleground, as faint as one has made it
+	f = _G["BattlefieldMinimap"]
+	if f and (on or f.foreverPlace) then
+		if not f.foreverPlace then
+			f.foreverPlace = f:CreateTexture(nil, "BACKGROUND")
+			f.foreverPlace.foreverTheme = true
+			f.foreverPlace:SetTexture(0, 0, 0, 0)
+			f.foreverPlace:SetPoint("TOPLEFT", f, "TOPLEFT", -2, 2)
+			f.foreverPlace:SetPoint("BOTTOMRIGHT", f, "TOPLEFT", 226, -151)
+			hooksecurefunc("BattlefieldMinimap_SetOpacity", function()
+				if views[f] then views[f]:SetAlpha(_G["BattlefieldMinimapBackground"]:GetAlpha()) end
+			end)
+		end
+		away(_G["BattlefieldMinimapBackground"])
+		away(_G["BattlefieldMinimapCorner"])
+		view(f, f, f.foreverPlace, f.foreverPlace, 24, 0)
+		if views[f] then views[f]:SetAlpha(_G["BattlefieldMinimapBackground"]:GetAlpha()) end
+		W.Cross(_G["BattlefieldMinimapCloseButton"], on)
+	end
+end
+
 -- the group finder is Turtle's, one picture with holes in it: with a theme it gets the frame our windows have
 local finder
 local LFT = "Interface\\FrameXML\\LFT\\images\\"
@@ -1013,6 +1204,8 @@ function W.Pages()
 	help()
 	contest()
 	wardrobe()
+	shop()
+	others()
 	for texture in pairs(maps) do W.Chart(texture) end
 end
 
@@ -1112,13 +1305,27 @@ later:SetScript("OnEvent", function(self) self:Show() end)
 later:SetScript("OnUpdate", function(self)
 	self:Hide()
 	W.Popups()
+	W.Ticks()
 end)
 later:Hide()
+
+-- the checkboxes of windows that come later (enchanting with its own part of the client)
+local ticked = {}
+function W.Ticks()
+	local Sk = ForeverUI.Skins
+	for _, name in ipairs(Sk and Sk.Check and { "CraftFrameMatsCheckButton", "CraftFrameSkillCheckButton", "ShopFrameAutoDress" } or {}) do
+		if _G[name] and not ticked[name] then
+			ticked[name] = true
+			Sk.Check(_G[name])
+		end
+	end
+end
 
 -- the group finder's own checkboxes, and that of the tips: ours, which have a look in every theme
 local function checks()
 	local Sk = ForeverUI.Skins
 	if not Sk or not Sk.Check then return end
+	W.Ticks()
 	for i = 1, 3 do
 		local c = _G["LFTRoleCheckFrameRole" .. i .. "CheckButton"]
 		if c then Sk.Check(c) end
