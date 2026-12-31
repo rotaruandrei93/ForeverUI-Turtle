@@ -1056,6 +1056,11 @@ INSIDE = {
         "ground": (1, 190, 211, 604), "leaf1": (1, 133, 186, 188), "leaf2": (67, 67, 252, 122), "corner1": (1, 1, 65, 65), "corner2": (67, 1, 131, 65),
         "corner3": (133, 1, 197, 65), "entry": (1, 769, 225, 850), "chosen": (1, 606, 225, 687)}),
     "bluemenu-vert": ("common", 1, {"^all": ("tone",)}, {"all": (0, 0, 128, 128)}),
+    # the trainer, the merchant and the mail
+    "trainertextures": ("classtrainerframe", 2, {"^ground": ("earth",), "^row": ("box", 1.6, 40, 0), "^(chosen|under)": ("light",)}, {
+        "ground": (0, 0, 301, 336), "row": (1, 337, 294, 384), "under": (1, 386, 294, 433), "chosen": (1, 435, 294, 482)}),
+    "ui-mailframebg": ("mailframe", 1, {"^all": ("paper",)}, {"all": (0, 0, 320, 356)}),
+    "merchant": ("merchantframe", 1, {r"-merchant-botframe$": ("tone",)}),
     "bluemenu-goldborder-horiz": ("common", 1, {"^all": ("tone",)}, {"all": (0, 0, 64, 128)}),
 }
 
@@ -1066,6 +1071,62 @@ def dusk(im, T):
     v = p[..., :3] @ [.3, .4, .3]
     p[..., :3] = v[..., None] * ((.88, 1.12, .55) if T is Wildwood else (.82, 1.02, 1.12))
     return Image.fromarray(p.clip(0, 255).astype(np.uint8))
+
+
+def earth(im, T):
+    """the ground behind a trainer's lessons, no longer red"""
+    p = np.asarray(im).astype(float)
+    p[..., :3] = (p[..., :3] @ [.3, .4, .3])[..., None] * ((.62, .80, .36) if T is Wildwood else (.58, .72, .80))
+    return Image.fromarray(p.clip(0, 255).astype(np.uint8))
+
+
+def paper(im, T):
+    """a page in the tone the others have (ThemePopups.lua); its red rim brown"""
+    p = np.asarray(im).astype(float)
+    c = p[..., :3]
+    red = np.clip((c[..., 0] / np.maximum(c[..., 1], 1) - 1.6) * 2, 0, 1)[..., None]
+    v = (c @ [.3, .5, .2])[..., None] * (1.0, .84, .62)
+    p[..., :3] = (c * (1 - red) + v * red) * ((.88, .97, .80) if T is Wildwood else (.80, .88, 1))
+    return Image.fromarray(p.clip(0, 255).astype(np.uint8))
+
+
+# boxes in pieces: the size of the file, then each piece: where it lies, and the box as seen from there (left, upper,
+# right, lower line). A line beyond the piece is not in it
+FAR = 60
+BOXES = {
+    "moneyframe": (128, 64, [((0, 0, 7, 19), (-FAR, 2.7, 5.4, 17.2)), ((122, 0, 128, 19), (2, 2.7, FAR, 17.2)), ((0, 20, 128, 39), (-FAR, 2.7, 128 + FAR, 17.2))]),
+    "commoncoinbox": (32, 128, [((0, 1, 32, 35), (-FAR, 1.8, 32 + FAR, 30.2)), ((1, 37, 17, 71), (2.4, 1.8, FAR, 30.2)), ((1, 73, 17, 107), (-FAR, 1.8, 11.2, 30.2))]),
+    "ui-moneyframe-border": (128, 32, [((0, 0, 128, 21), (2.8, 3, 125, 17.4))]),
+    "professions-recipe-header-left": (16, 32, [((0, 0, 16, 26), (1.8, 2.2, FAR, 23.6))]),
+    "professions-recipe-header-middle": (1, 32, [((0, 0, 1, 26), (-FAR, 2.2, 1 + FAR, 23.6))]),
+    "professions-recipe-header-right": (16, 32, [((0, 0, 16, 26), (-FAR, 2.2, 12.2, 23.6))]),
+    "label-slot": (128, 64, [((0, 0, 128, 64), (1.8, 1.8, 106.2, 38.6))]),
+    "mail-row": (256, 64, [((0, 0, 256, 64), (1.9, 1.9, 40.6, 41))]),
+}
+
+
+def boxes(T, name, src):
+    f = 4
+    W, H, pieces = BOXES[name]
+    im = Image.new("RGBA", (W * f, H * f))
+    slim = .75 if name == "label-slot" else 1.35 if name in ("commoncoinbox", "mail-row") or "header" in name else 1.05
+    for (x1, y1, x2, y2), (a, b, c, d) in pieces:
+        w, h = x2 - x1, y2 - y1
+        # drawn whole, with room for the ends that are cut off
+        m = FAR + 8
+        one = groove(w + 2 * m, h, a + m, b, c + m, d, 2, f, (30, 28, 25) if "header" in name else (12, 11, 10), 235 if name != "label-slot" else 190)
+        line = rim(T, w + 2 * m, h, [(a + m, b), (c + m, b), (c + m, d), (a + m, d)], True, slim, 5, f)
+        if c - a > 60:
+            # even from where the pieces meet, so that any length of the middle goes with both ends
+            lo, hi = (a if a > -20 else -FAR) + 9, (c if c < w + 20 else w + FAR) - 9
+            line = even(line, (lo + m) * f, (hi + m) * f, 2 * f)
+        if name == "label-slot": line = lit(line, 1.2)        # (the client lays grey over it)
+        one.alpha_composite(line)
+        im.paste(one.crop((m * f, 0, (m + w) * f, h * f)), (x1 * f, y1 * f))
+    if name == "mail-row":
+        d = ImageDraw.Draw(im)
+        for y in (2, 41): d.line([(43 * f, y * f), (252 * f, y * f)], fill=tuple(int(v) for v in T.tone[1]) + (70,), width=3)
+    return im if min(im.size) > 4 else im
 
 
 def fold(T, name, src):
@@ -1137,7 +1198,7 @@ def inside(T, name, src):
         kind = do[0]
         if kind == "leafy": out = leafy(piece, T, f, do[1])
         elif kind == "light": out = glowing(piece, T)
-        elif kind == "dusk": out = dusk(piece, T)
+        elif kind in ("dusk", "earth", "paper"): out = {"dusk": dusk, "earth": earth, "paper": paper}[kind](piece, T)
         elif kind == "ground":
             # (the light only: its own line and flourish go, and it leaves the frame above free)
             p = np.asarray(glowing(piece, T)).astype(float)
@@ -1259,7 +1320,7 @@ def splitter(T, name, src):
     return im
 
 
-SETS = {**{n: inside for n in INSIDE}, **{"fold-" + n: fold for n in ("minus", "plus", "minus-down", "plus-down")}, "column-tabs": column, "uiframediamondmetalheader2xc60": plate_title, "dragonbreath": breath, "split": splitter, **{n: micro_face for n in MICRO}, "loot-card": card, "cs_helptextures": nav, "cs_helptextures_tile": nav, **{n: compact_dragon for n in DRAGONS}, "coin-ring": tracking, "cast-thin": thin, "compact-rim": compact, "bubble-tail": tail, "aura": aura, "aura-tint": aura, "raid-rim": raid, "swing-frame": swing, "plate-edge": plate, "plate-rim": plate, "chat-button": chat, "chat-tab": chat, "minimalcheckboxc60": check, "minimalsliderbarc60": slider, "minimalscrollbarproportionalc60": scroll, "minimalscrollbarverticalc60": scroll}
+SETS = {**{n: inside for n in INSIDE}, **{n: boxes for n in BOXES}, **{"fold-" + n: fold for n in ("minus", "plus", "minus-down", "plus-down")}, "column-tabs": column, "uiframediamondmetalheader2xc60": plate_title, "dragonbreath": breath, "split": splitter, **{n: micro_face for n in MICRO}, "loot-card": card, "cs_helptextures": nav, "cs_helptextures_tile": nav, **{n: compact_dragon for n in DRAGONS}, "coin-ring": tracking, "cast-thin": thin, "compact-rim": compact, "bubble-tail": tail, "aura": aura, "aura-tint": aura, "raid-rim": raid, "swing-frame": swing, "plate-edge": plate, "plate-rim": plate, "chat-button": chat, "chat-tab": chat, "minimalcheckboxc60": check, "minimalsliderbarc60": slider, "minimalscrollbarproportionalc60": scroll, "minimalscrollbarverticalc60": scroll}
 
 REDS = [("_" if p == "center" else "") + "128-redbutton-" + p + s + "-c60" for p in ("left", "center", "right") for s in ("", "-pressed", "-disabled")]
 

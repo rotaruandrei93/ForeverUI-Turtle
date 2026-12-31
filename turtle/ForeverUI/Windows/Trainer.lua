@@ -169,6 +169,7 @@ local function createSkill(list, n)
 	price:SetPoint("TOPRIGHT", b, "TOPRIGHT", C.price[1], C.price[2])
 	if MoneyFrame_SetType then MoneyFrame_SetType(price, "STATIC") end
 	b.veil, b.choice, b.icon, b.title, b.prereq, b.rank, b.price = veil, choice, icon, title, prereq, rank, price
+	ForeverUI.ThemeWindows.Lesson(b, icon)
 	_M.SetScript(b, "OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT", C.tooltipFrame)
 		GameTooltip:SetTrainerService(self:GetID())

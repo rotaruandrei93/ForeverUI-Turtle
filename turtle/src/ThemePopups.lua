@@ -88,7 +88,8 @@ end
 
 -- inside the character window and the spellbook: small buttons, resistances, and the paper of the book
 local BUTTONS = { "CharacterModelFrameRotateLeftButton", "CharacterModelFrameRotateRightButton", "PetModelFrameRotateLeftButton", "PetModelFrameRotateRightButton",
-	"InspectModelRotateLeftButton", "InspectModelRotateRightButton", "ForeverUICharacterRightPaneToggle", "ForeverUISpellBookNextPage", "ForeverUISpellBookPrevPage" }
+	"InspectModelRotateLeftButton", "InspectModelRotateRightButton", "ForeverUICharacterRightPaneToggle", "ForeverUISpellBookNextPage", "ForeverUISpellBookPrevPage",
+	"InboxPrevPageButton", "InboxNextPageButton", "MerchantPrevPageButton", "MerchantNextPageButton" }
 local PAPER = { wildwood = { 0.88, 0.97, 0.80 }, crypt = { 0.80, 0.88, 1 } }
 local function insides()
 	for _, name in ipairs(BUTTONS) do W.Over(_G[name], "chat-button") end
@@ -156,6 +157,59 @@ function W.Light(texture, r, g, b)
 	texture:SetVertexColor(c[1], c[2], c[3])
 end
 
+-- a rim over a picture that is smaller than its button, or lies elsewhere
+local function around(b, icon, layer)
+	if not (b and icon) then return end
+	W.Over(b, "aura")
+	local t = b.foreverTheme
+	if not t then return end
+	t:SetDrawLayer(layer or "OVERLAY")
+	t:ClearAllPoints()
+	t:SetPoint("TOPLEFT", icon, "TOPLEFT", -2, 2)
+	t:SetPoint("BOTTOMRIGHT", icon, "BOTTOMRIGHT", 2, -2)
+end
+-- what a merchant sells (a place without goods has no button), a trainer teaches and a letter brings
+local letters, lessons = {}, {}
+-- (a lesson's row is made when it is first needed; its ground is a button's own picture)
+function W.Lesson(b, icon)
+	lessons[b] = icon
+	Skin.Button(b)
+	around(b, icon)
+end
+local function trade()
+	for i = 1, 12 do
+		local item = _G["MerchantItem" .. i]
+		local b = _G["MerchantItem" .. i .. "ItemButton"]
+		around(item, b, "ARTWORK")
+		around(b, b)
+		Skin.Client(_G["MerchantItem" .. i .. "NameFrame"])
+	end
+	for b, icon in pairs(lessons) do around(b, icon) end
+	for _, name in ipairs({ "MerchantBuyBackItemItemButton", "MerchantRepairItemButton", "MerchantRepairAllButton", "SendMailPackageButton",
+		"OpenMailLetterButton", "OpenMailPackageButton", "OpenMailMoneyButton" }) do around(_G[name], _G[name]) end
+	Skin.Client(_G["MerchantBuyBackItemNameFrame"])
+	for i = 1, 7 do
+		for _, r in ipairs(_G["MailItem" .. i] and { _G["MailItem" .. i]:GetRegions() } or {}) do Skin.Client(r) end
+	end
+	-- the paper one writes on, and that of a letter
+	local on, c = Skin.Has("window"), PAPER[Skin.Which() or ""] or { 1, 1, 1 }
+	for _, name in ipairs({ "StationeryBackground", "OpenStationeryBackground" }) do
+		local left, right = _G[name .. "Left"], _G[name .. "Right"]
+		if left and right and (on or letters[name]) then
+			left:SetVertexColor(c[1], c[2], c[3])
+			right:SetVertexColor(c[1], c[2], c[3])
+			letters[name] = letters[name] or above(W.Edged(left:GetParent()), left:GetParent())
+			if on then
+				W.Line(letters[name], left, right, 22, 1)
+				-- (the paper ends before its picture does)
+				letters[name]:SetPoint("BOTTOMRIGHT", right, "BOTTOMRIGHT", -9, -4.5)
+			else
+				letters[name]:Hide()
+			end
+		end
+	end
+end
+
 -- the pictures of what a quest gives or wants, and what a recipe needs
 local function icons()
 	for _, kind in ipairs({ "QuestLogItem", "QuestDetailItem", "QuestRewardItem", "QuestProgressItem", "ForeverUITradeSkillReagent" }) do
@@ -163,14 +217,8 @@ local function icons()
 			local b = _G[kind .. i]
 			local icon = b and (_G[kind .. i .. "IconTexture"] or b.icon)
 			if icon then
-				W.Over(b, "aura")
-				if b.foreverTheme then
-					-- (a colored outline of what it is worth lies over it)
-					b.foreverTheme:SetDrawLayer(kind == "ForeverUITradeSkillReagent" and "ARTWORK" or "OVERLAY")
-					b.foreverTheme:ClearAllPoints()
-					b.foreverTheme:SetPoint("TOPLEFT", icon, "TOPLEFT", -2, 2)
-					b.foreverTheme:SetPoint("BOTTOMRIGHT", icon, "BOTTOMRIGHT", 2, -2)
-				end
+				-- (a colored outline of what it is worth lies over it)
+				around(b, icon, kind == "ForeverUITradeSkillReagent" and "ARTWORK" or nil)
 			end
 		end
 	end
@@ -198,6 +246,7 @@ local function lists()
 	end
 	folds()
 	icons()
+	trade()
 	for texture, p in pairs(sheets) do page(texture, p) end
 	for texture, c in pairs(lights) do W.Light(texture, c[1], c[2], c[3]) end
 	for texture in pairs(grounds) do ground(texture) end
