@@ -898,15 +898,23 @@ function ForeverUI.FigureLower(unit)
 end
 
 -- The client fits a figure to its frame once, when it loads it. Loaded again when the size of the
--- window changes, and a moment after it opened: by then a figure the client did not know yet is there.
-function ForeverUI.KeepModelFit(model, unit, after)
+-- window changes, and in the first frame of a window that opened. Loading it later is seen: it stands
+-- anew and what glows on it goes out. So a moment later only (strangers) whom one sees for the first
+-- time: by then a figure the client did not know yet is there.
+function ForeverUI.KeepModelFit(model, unit, after, strangers)
+	local seen = {}
 	local function again(self)
 		local who = unit()
 		if not who or not UnitExists(who) then return end
 		self:SetUnit(who)
 		if after then after() end
 	end
-	_M.HookScript(model, "OnShow", function(self) self.foreverFit, self.foreverLoad = nil, 1 end)
+	_M.HookScript(model, "OnShow", function(self)
+		self.foreverFit, self.foreverLoad = 0, nil
+		local who = strangers and unit()
+		local name = who and UnitName(who)
+		if name and not seen[name] then self.foreverLoad = 1 end
+	end)
 	_M.HookScript(model, "OnUpdate", function(self, elapsed)
 		local k = _M.GetEffectiveScale(self)
 		if self.foreverFit and math.abs(self.foreverFit - k) > 0.0001 then again(self) end
@@ -915,6 +923,8 @@ function ForeverUI.KeepModelFit(model, unit, after)
 			self.foreverLoad = self.foreverLoad - (elapsed or 0)
 			if self.foreverLoad <= 0 then
 				self.foreverLoad = nil
+				local who = unit()
+				if who and UnitName(who) then seen[UnitName(who)] = true end
 				again(self)
 			end
 		end

@@ -656,7 +656,7 @@ function I.Skin()
 	-- small from the start: the client fits the figure to the window as large as it is then, and
 	-- one that shrank afterwards was left with a figure a fifth too small
 	if ForeverUI.WindowFit then ForeverUI.WindowFit("InspectFrame") end
-	ForeverUI.KeepModelFit(InspectModelFrame, function() return f.unit end)
+	ForeverUI.KeepModelFit(InspectModelFrame, function() return f.unit end, nil, true)
 	_M.HookScript(f, "OnUpdate", I.Panel)
 	_M.HookScript(f, "OnHide", I.Panel)
 	f:SetHitRectInsets(0, 0, 0, 0)

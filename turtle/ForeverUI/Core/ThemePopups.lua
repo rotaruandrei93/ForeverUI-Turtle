@@ -1544,6 +1544,12 @@ local function checks()
 		if _G["LFTFrameTab" .. i] then Sk.Tab(_G["LFTFrameTab" .. i]) end
 		if _G["GuildBankFrameTab" .. i] then Sk.Tab(_G["GuildBankFrameTab" .. i]) end
 	end
+	-- (the client lets these two overlap: apart as those of the guild bank)
+	local one, two = _G["LFTFrameTab1"], _G["LFTFrameTab2"]
+	if one and two and two.foreverTab then
+		two:ClearAllPoints()
+		two:SetPoint("LEFT", one, "RIGHT", -10, 0)
+	end
 end
 local first = CreateFrame("Frame")
 _M.RegisterEvent(first, "PLAYER_ENTERING_WORLD")
