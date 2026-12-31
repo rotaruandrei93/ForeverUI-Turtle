@@ -117,14 +117,14 @@ end
 local BUTTONS = { "CharacterModelFrameRotateLeftButton", "CharacterModelFrameRotateRightButton", "PetModelFrameRotateLeftButton", "PetModelFrameRotateRightButton",
 	"InspectModelRotateLeftButton", "InspectModelRotateRightButton", "ForeverUICharacterRightPaneToggle", "ForeverUISpellBookNextPage", "ForeverUISpellBookPrevPage",
 	"InboxPrevPageButton", "InboxNextPageButton", "MerchantPrevPageButton", "MerchantNextPageButton" }
-local PAPER = { wildwood = { 0.88, 0.97, 0.80 }, crypt = { 0.80, 0.88, 1 } }
+local PAPER = { wildwood = { 0.88, 0.97, 0.80 }, crypt = { 0.92, 0.86, 0.82 } }
 local function insides()
-	for _, name in ipairs(BUTTONS) do W.Over(_G[name], "chat-button") end
+	for _, name in ipairs(BUTTONS) do W.Over(_G[name], "page") end
 	for i = 1, 5 do
-		W.Over(_G["MagicResFrame" .. i], "aura")
-		W.Over(_G["PetMagicResFrame" .. i], "aura")
+		W.Over(_G["MagicResFrame" .. i], "item")
+		W.Over(_G["PetMagicResFrame" .. i], "item")
 	end
-	local pages, c = _G["ForeverUISpellBookPages"], PAPER[Skin.Which() or ""] or { 1, 1, 1 }
+	local pages, c = _G["ForeverUISpellBookPages"], PAPER[Skin.Which("window") or ""] or { 1, 1, 1 }
 	for _, side in ipairs(pages and { "left", "right", "singlePage" } or {}) do
 		if pages[side] then pages[side]:SetVertexColor(c[1], c[2], c[3]) end
 	end
@@ -145,7 +145,7 @@ local function page(texture, p)
 		end
 	end
 	if p.paper then
-		local c = PAPER[Skin.Which() or ""] or { 1, 1, 1 }
+		local c = PAPER[Skin.Which("window") or ""] or { 1, 1, 1 }
 		texture:SetVertexColor(c[1], c[2], c[3])
 	end
 	-- (beside a quest giver the words begin where the page does)
@@ -153,10 +153,10 @@ local function page(texture, p)
 	if on and not texture:IsShown() then p.edge:Hide() end
 end
 -- the brown ground behind the words of the guild
-local GROUND = { wildwood = { 0.72, 1, 0.45, 1 }, crypt = { 0.80, 0.98, 1, 1 } }
+local GROUND = { wildwood = { 0.72, 1, 0.45, 1 }, crypt = { 1, 0.92, 0.88, 1 } }
 local grounds = {}
 local function ground(texture)
-	local c = GROUND[Skin.Which() or ""]
+	local c = GROUND[Skin.Which("window") or ""]
 	if not c and not texture.foreverGround then return end
 	texture.foreverGround = c and true or nil
 	_M.SetDesaturated(texture, c and c[4] or nil)
@@ -176,18 +176,18 @@ function W.Panel(frame)
 	page(frame, sheets[frame])
 end
 -- the light under the friend who is chosen: blue without a theme
-local LIGHT = { wildwood = { 0.42, 0.72, 0.22 }, crypt = { 0.30, 0.60, 0.72 } }
+local LIGHT = { wildwood = { 0.42, 0.72, 0.22 }, crypt = { 0.70, 0.24, 0.14 } }
 local lights = {}
 function W.Light(texture, r, g, b)
 	lights[texture] = lights[texture] or { r, g, b }
-	local c = LIGHT[Skin.Which() or ""] or lights[texture]
+	local c = LIGHT[Skin.Which("window") or ""] or lights[texture]
 	texture:SetVertexColor(c[1], c[2], c[3])
 end
 
 -- a rim over a picture that is smaller than its button, or lies elsewhere
 local function around(b, icon, layer)
 	if not (b and icon) then return end
-	W.Over(b, "aura")
+	W.Over(b, "item")
 	local t = b.foreverTheme
 	if not t then return end
 	t:SetDrawLayer(layer or "OVERLAY")
@@ -230,7 +230,7 @@ local function trade()
 		for _, r in ipairs(_G["MailItem" .. i] and { _M.GetRegions(_G["MailItem" .. i]) } or {}) do Skin.Client(r) end
 	end
 	-- the paper one writes on, and that of a letter
-	local on, c = Skin.Has("window"), PAPER[Skin.Which() or ""] or { 1, 1, 1 }
+	local on, c = Skin.Has("window"), PAPER[Skin.Which("window") or ""] or { 1, 1, 1 }
 	for _, name in ipairs({ "StationeryBackground", "OpenStationeryBackground" }) do
 		local left, right = _G[name .. "Left"], _G[name .. "Right"]
 		if left and right and (on or letters[name]) then
@@ -263,7 +263,7 @@ local function outline(t, r, g, b)
 	-- (where there is a rim around the button already it covers that one)
 	local button = t:GetParent()
 	local wide = button.foreverTheme and button.foreverTheme ~= true
-	local file = on and Skin.Art(wide and (plain and "aura" or "aura-tint") or plain and "slot-rim" or "slot-tint") or nil
+	local file = on and Skin.Art(wide and (plain and "item" or "item-tint") or plain and "slot-rim" or "slot-tint", wide and button or nil) or nil
 	if c.file ~= file then
 		if not c.file then c.old = { t:GetTexture(), _M.GetWidth(t), _M.GetHeight(t) } end
 		c.file = file
@@ -351,7 +351,7 @@ local function stores()
 end
 
 -- a card: a dark ground with the theme's edge, in the place of what the client draws there
-local CARD = { wildwood = { 0.055, 0.075, 0.03 }, crypt = { 0.045, 0.06, 0.075 } }
+local CARD = { wildwood = { 0.055, 0.075, 0.03 }, crypt = { 0.055, 0.05, 0.05 } }
 local cards = {}
 local function card(key, parent, edge, inset, lay)
 	local on, c = Skin.Has("window"), cards[key]
@@ -370,7 +370,7 @@ local function card(key, parent, edge, inset, lay)
 		c.edge = above(W.Edged(c), c)
 		cards[key] = c
 	end
-	local g = CARD[Skin.Which() or ""]
+	local g = CARD[Skin.Which("window") or ""]
 	_M.SetTexture(c.ground, g[1], g[2], g[3], 0.75)
 	W.Line(c.edge, c, c, edge, inset)
 	c:Show()
@@ -431,10 +431,10 @@ end
 
 -- the rim of a talent in the color the client gives its slot; grey is the theme's own
 local function talent(b, slot, r, g, b1)
-	if not Skin.Has("aura-tint") then return W.Over(b, "aura") end
+	if not Skin.Has("item-tint") then return W.Over(b, "item") end
 	local plain = math.max(r, g, b1) - math.min(r, g, b1) < 0.1
 	around(b, b, "ARTWORK")
-	_M.SetTexture(b.foreverTheme, Skin.Art(plain and "aura" or "aura-tint"))
+	_M.SetTexture(b.foreverTheme, Skin.Art(plain and "item" or "item-tint", b))
 	if plain then r, g, b1 = 0.75, 0.75, 0.75 end
 	b.foreverTheme:SetVertexColor(r, g, b1)
 end
@@ -502,13 +502,13 @@ local function looks()
 		around(info, info)
 		around(_G["PetStableCurrentPet"], _G["PetStableCurrentPet"])
 		for i = 1, 4 do around(_G["PetStableStabledPet" .. i], _G["PetStableStabledPet" .. i]) end
-		for _, name in ipairs({ "PetStableModelRotateLeftButton", "PetStableModelRotateRightButton", "ForeverUIPetStableResetButton" }) do W.Over(_G[name], "chat-button") end
+		for _, name in ipairs({ "PetStableModelRotateLeftButton", "PetStableModelRotateRightButton", "ForeverUIPetStableResetButton" }) do W.Over(_G[name], "page") end
 	end
 	local room = _G["DressUpFrame"]
 	local skin = room and room.foreverSkin
 	if skin and skin.scene then
 		view("dress", skin.scene, skin.scene, skin.scene, 24, 1)
-		for _, way in ipairs({ "Left", "Right" }) do W.Over(_G["DressUpModelRotate" .. way .. "Button"], "chat-button") end
+		for _, way in ipairs({ "Left", "Right" }) do W.Over(_G["DressUpModelRotate" .. way .. "Button"], "page") end
 	end
 	local tabard, outer = _G["TabardFrame"], "TabardFrameOuterFrame"
 	local last = _G[outer .. "BottomRight"]
@@ -522,9 +522,9 @@ local function looks()
 		end)
 		for i = 1, 5 do
 			for _, part in ipairs({ "Left", "Middle", "Right" }) do away(_G["TabardFrameCustomization" .. i .. part]) end
-			for _, way in ipairs({ "Left", "Right" }) do W.Over(_G["TabardFrameCustomization" .. i .. way .. "Button"], "chat-button") end
+			for _, way in ipairs({ "Left", "Right" }) do W.Over(_G["TabardFrameCustomization" .. i .. way .. "Button"], "page") end
 		end
-		for _, way in ipairs({ "Left", "Right" }) do W.Over(_G["TabardCharacterModelRotate" .. way .. "Button"], "chat-button") end
+		for _, way in ipairs({ "Left", "Right" }) do W.Over(_G["TabardCharacterModelRotate" .. way .. "Button"], "page") end
 		local cost = _G["TabardFrameCostFrame"]
 		if cost then
 			boxed(cost)
@@ -545,7 +545,7 @@ local function floor(f, x1, y1, x2, y2)
 		floors[f] = t
 	end
 	if on then
-		local g = CARD[Skin.Which() or ""]
+		local g = CARD[Skin.Which("window") or ""]
 		_M.SetTexture(t, g[1], g[2], g[3], 0.96)
 		t:Show()
 	else
@@ -656,7 +656,7 @@ local function framed(f, x1, y1, x2, y2, title, round)
 		end)
 	end
 	if not round then
-		local g = CARD[Skin.Which() or ""]
+		local g = CARD[Skin.Which("window") or ""]
 		_M.SetTexture(w.skin.background, g[1] * 1.4, g[2] * 1.4, g[3] * 1.4, 0.96)
 	end
 	w:Show()
@@ -879,7 +879,7 @@ function wardrobe()
 		end
 		view(b, b, b.foreverPlace, b.foreverPlace, 12, 0)
 	end
-	for _, name in ipairs({ "TransmogFrameLeftArrow", "TransmogFrameRightArrow" }) do W.Over(_G[name], "chat-button") end
+	for _, name in ipairs({ "TransmogFrameLeftArrow", "TransmogFrameRightArrow" }) do W.Over(_G[name], "page") end
 	local i = 1
 	while _G["TransmogLook" .. i .. "Button"] do
 		look(_G["TransmogLook" .. i .. "Button"])
@@ -934,7 +934,7 @@ function shop()
 		local b = _G["ShopFrameEntryFrame" .. i]
 		if b then view(b, b, b, b, 20, 2) end
 	end
-	for _, name in ipairs({ "ShopFramePreviousButton", "ShopFrameNextButton" }) do W.Over(_G[name], "chat-button") end
+	for _, name in ipairs({ "ShopFramePreviousButton", "ShopFrameNextButton" }) do W.Over(_G[name], "page") end
 	local kinds = _G["ShopFrameCategoriesScrollFrameChild"]
 	for _, b in ipairs({ kinds:GetChildren() }) do
 		if b:GetObjectType() == "Button" then kind(b) end
@@ -984,7 +984,7 @@ function others()
 			around(b, b)
 			labelled(_G["CustomMerchantItem" .. i .. "NameFrame"])
 		end
-		for _, name in ipairs({ "CustomMerchantPrevPageButton", "CustomMerchantNextPageButton" }) do W.Over(_G[name], "chat-button") end
+		for _, name in ipairs({ "CustomMerchantPrevPageButton", "CustomMerchantNextPageButton" }) do W.Over(_G[name], "page") end
 		again(f, fresh, others)
 	end
 	-- enchanting, and what a pet learns
@@ -1016,7 +1016,7 @@ function others()
 		pictures(_G["AuctionDressUpFrameCloseButton"], "auctionhousedressupframe-")
 		floor(f, 2, -11, 179, -382)
 		crossed(_G["AuctionDressUpFrameCloseButton"], floors[f])
-		for _, side in ipairs({ "Left", "Right" }) do W.Over(_G["AuctionDressUpModelRotate" .. side .. "Button"], "chat-button") end
+		for _, side in ipairs({ "Left", "Right" }) do W.Over(_G["AuctionDressUpModelRotate" .. side .. "Button"], "page") end
 		again(f, fresh, others)
 	end
 	f = _G["StationeryPopupFrame"]
@@ -1037,7 +1037,7 @@ function others()
 		pictures(_G["BarbershopFrameMoneyFrame"], "ui-moneyframe-border")
 		floor(f, 24, -56, 244, -278)
 		for i = 1, 3 do
-			for _, way in ipairs({ "Prev", "Next" }) do W.Over(_G["BarbershopFrameSelector" .. i .. way], "chat-button") end
+			for _, way in ipairs({ "Prev", "Next" }) do W.Over(_G["BarbershopFrameSelector" .. i .. way], "page") end
 		end
 		again(f, fresh, others)
 	end
@@ -1139,15 +1139,15 @@ function finding()
 		finder.said:SetText(warning:GetText() or "")
 	end
 	if on then
-		local g = CARD[Skin.Which() or ""]
+		local g = CARD[Skin.Which("window") or ""]
 		_M.SetTexture(finder.roles, g[1], g[2], g[3], 0.75)
-		local c = PAPER[Skin.Which() or ""]
+		local c = PAPER[Skin.Which("window") or ""]
 		finder.wall:SetVertexColor(c[1] * 0.9, c[2] * 0.9, c[3] * 0.9)
 	end
 	view("roles", finder.words, finder.roles, finder.roles, 24, 0)
 	view("wall", finder.words, finder.wall, finder.wall, 24, 0)
 	trough("finder", scroll)
-	W.Over(_G["LFTFrameRefreshButton"], "chat-button")
+	W.Over(_G["LFTFrameRefreshButton"], "page")
 	-- one's own group
 	local new = _G["LFTNewGroupFrame"]
 	if new then
@@ -1164,7 +1164,7 @@ end
 local maps = {}
 function W.Chart(texture)
 	maps[texture] = true
-	local c = PAPER[Skin.Which() or ""]
+	local c = PAPER[Skin.Which("window") or ""]
 	if c or texture.foreverMap then texture:SetVertexColor(unpack(c or { 1, 1, 1 })) end
 	texture.foreverMap = c and true or nil
 end
@@ -1252,7 +1252,7 @@ local function lists()
 	for texture, p in pairs(sheets) do page(texture, p) end
 	for texture, c in pairs(lights) do W.Light(texture, c[1], c[2], c[3]) end
 	for texture in pairs(grounds) do ground(texture) end
-	for _, name in ipairs({ "roster", "info" }) do W.Over(_G["ForeverUIGuildSideTab" .. name], "aura") end
+	for _, name in ipairs({ "roster", "info" }) do W.Over(_G["ForeverUIGuildSideTab" .. name], "item") end
 	local column = _G["ForeverUIGuildList"]
 	if column and (Skin.Has("window") or column.foreverEdge) then
 		if not column.foreverEdge then
@@ -1264,7 +1264,7 @@ local function lists()
 end
 
 function W.Popups()
-	local on = Skin.Has("window")
+	local on = Skin.Which()
 	if not on and not used then return end
 	used = true
 	for _, name in ipairs(WINDOWS) do

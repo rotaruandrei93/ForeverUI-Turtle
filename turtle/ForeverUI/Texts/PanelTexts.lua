@@ -602,6 +602,11 @@ TEXTS.frFR = {
 	["The art of the bars, statues, minimap, unit frames, raid frames, buffs, swing timer, cast bars, nameplates, chat, speech bubbles, windows, bags, buttons, sliders and tooltips."] = "L'apparence des barres, des statues, de la minicarte, des cadres d'unités et de raid, des améliorations, de la barre de coups, des barres d'incantation, des barres d'info, du chat, des bulles, des fenêtres, des sacs, des boutons, des curseurs et des infobulles.",
 	["Wildwood"] = "Bois sauvage",
 	["Crypt"] = "Crypte",
+	["Buffs and Debuffs"] = "Améliorations et affaiblissements",
+	["Tooltips and Menus"] = "Infobulles et menus",
+	["Windows and Bags"] = "Fenêtres et sacs",
+	["Buttons, Checkboxes and Sliders"] = "Boutons, cases et curseurs",
+	["Where the Theme Is Shown"] = "Où le thème apparaît",
 }
 TEXTS.deDE = {
 	["Core"] = "Grundlagen",
@@ -1203,6 +1208,11 @@ TEXTS.deDE = {
 	["The art of the bars, statues, minimap, unit frames, raid frames, buffs, swing timer, cast bars, nameplates, chat, speech bubbles, windows, bags, buttons, sliders and tooltips."] = "Das Aussehen der Leisten, Statuen, Minikarte, Einheitenfenster, Schlachtzugsfenster, Stärkungszauber, Schlagtimer, Zauberleisten, Namensplaketten, Chat, Sprechblasen, Fenster, Taschen, Schaltflächen, Regler und Tooltips.",
 	["Wildwood"] = "Wildholz",
 	["Crypt"] = "Gruft",
+	["Buffs and Debuffs"] = "Stärkungs- und Schwächungszauber",
+	["Tooltips and Menus"] = "Tooltips und Menüs",
+	["Windows and Bags"] = "Fenster und Taschen",
+	["Buttons, Checkboxes and Sliders"] = "Schaltflächen, Kästchen und Regler",
+	["Where the Theme Is Shown"] = "Wo das Thema zu sehen ist",
 }
 TEXTS.esES = {
 	["Core"] = "Principal",
@@ -1806,6 +1816,11 @@ TEXTS.esES = {
 	["The art of the bars, statues, minimap, unit frames, raid frames, buffs, swing timer, cast bars, nameplates, chat, speech bubbles, windows, bags, buttons, sliders and tooltips."] = "El aspecto de las barras, las estatuas, el minimapa, los marcos de unidad y de banda, los beneficios, el temporizador de golpes, las barras de lanzamiento, las placas de nombre, el chat, los bocadillos, las ventanas, las bolsas, los botones, los deslizadores y las descripciones.",
 	["Wildwood"] = "Bosque salvaje",
 	["Crypt"] = "Cripta",
+	["Buffs and Debuffs"] = "Beneficios y perjuicios",
+	["Tooltips and Menus"] = "Descripciones y menús",
+	["Windows and Bags"] = "Ventanas y bolsas",
+	["Buttons, Checkboxes and Sliders"] = "Botones, casillas y deslizadores",
+	["Where the Theme Is Shown"] = "Dónde se ve el tema",
 }
 TEXTS.ruRU = {
 	["Core"] = "Основное",
@@ -2412,6 +2427,11 @@ TEXTS.ruRU = {
 	["The art of the bars, statues, minimap, unit frames, raid frames, buffs, swing timer, cast bars, nameplates, chat, speech bubbles, windows, bags, buttons, sliders and tooltips."] = "Вид панелей, статуй, миникарты, рамок персонажей и рейда, эффектов, таймера ударов, полос применения, индикаторов здоровья, чата, облачков речи, окон, сумок, кнопок, ползунков и подсказок.",
 	["Wildwood"] = "Дикий лес",
 	["Crypt"] = "Склеп",
+	["Buffs and Debuffs"] = "Положительные и отрицательные эффекты",
+	["Tooltips and Menus"] = "Подсказки и меню",
+	["Windows and Bags"] = "Окна и сумки",
+	["Buttons, Checkboxes and Sliders"] = "Кнопки, флажки и ползунки",
+	["Where the Theme Is Shown"] = "Где видна тема",
 }
 
 local own = TEXTS[GetLocale()] or {}

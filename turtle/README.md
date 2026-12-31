@@ -86,8 +86,8 @@ Sound and video stay in the game's own options.
 - AtlasLoot, Outfitter, TurtleMail, Postal, TrinketMenu, LazyPig and other addons with the client's dialog frame get the Forever look (Enhancements > Other AddOns).
 - *Swing Timer*, *Wand Timer*, *Personal Resource Display* and *Minimap Square* are off until you turn them on.
 
-**Themes**: General, at the bottom. *Wildwood* (roots, leaves, amber, an old tree at each end of the bar) and *Crypt*
-(bones, linen, skulls and candles) grow over the action bars, unit frames, minimap, cast bars, windows, bags,
+**Themes**: General, at the bottom. *Wildwood* (twisted roots, leaves, blossoms, a root that
+curls up at each end of the bar) and *Crypt* (worn iron, leather straps, spikes, chains, notched blades and a skull) grow over the action bars, unit frames, minimap, cast bars, windows, bags,
 buttons, tabs, dropdowns, checkboxes, sliders, scroll bars, tooltips, nameplates, the
 chat, the quest tracker, the raid frames, the buffs, the swing timer, the cast bars,
 the speech bubbles and the compact frames. Elite and rare targets have a dragon of the theme, the buttons at the
@@ -98,7 +98,8 @@ the bags, the bank, the trade window, the auction house, honor, the inspected pl
 the stable, the tabards, the dressing room, macros, key bindings, the group finder,
 the guild bank, help, the game's options, the arena and battleground windows, the transmogrifier,
 enchanting, Turtle's shop and barber, the token merchants and the small windows of the client.
-The art is made for this addon, by `tools/theme_art.py`.
+*Where the Theme Is Shown*, below it, has a checkmark for each of 18 parts of the interface; a part without it keeps the look of
+WoW Forever. The art is made for this addon, by `tools/theme_art.py`.
 
 ## ShaguTweaks inside
 

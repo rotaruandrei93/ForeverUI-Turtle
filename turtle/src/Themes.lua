@@ -14,5 +14,18 @@ end, {
 		{ { "none", "WoW Forever" }, { "wildwood", D["Wildwood"] }, { "crypt", D["Crypt"] } } },
 })
 
+-- where it is to be seen: a part without it has the look of WoW Forever
+local parts = {}
+for _, p in ipairs({ { "Bars", "Action Bars" }, { "Ends", "Eagles and Vultures" }, { "Micro", "Micro Menu" }, { "Minimap", "Minimap" }, { "Units", "Unit Frames" },
+	{ "Raid", "Raid Frames" }, { "Auras", "Buffs and Debuffs" }, { "Swing", "Swing Timer" }, { "Cast", "Cast Bars" }, { "Plates", "Nameplates" }, { "Chat", "Chat" },
+	{ "Bubbles", "Speech Bubbles" }, { "Tracker", "Quest Tracker" }, { "Map", "World Map" }, { "Loot", "Loot" }, { "Tips", "Tooltips and Menus" },
+	{ "Windows", "Windows and Bags" }, { "Buttons", "Buttons, Checkboxes and Sliders" } }) do
+	parts[#parts + 1] = { "check", "theme" .. p[1], D[p[2]], nil, true,
+		usable = function() return R.Get("theme") ~= "none" end }
+end
+R.Add("general", D["Where the Theme Is Shown"], function(key)
+	if key then ForeverUI.Skin.Theme() end
+end, parts)
+
 -- the small buttons are all there now
 ForeverUI.ThemeWindows.Apply()

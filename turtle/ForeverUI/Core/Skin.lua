@@ -17,20 +17,91 @@ local THEMED = {}
 for name in string.gmatch([[bar bar-keys button button-free reputation maxlevel pill level gryphon minimap tracking cast
 	frame frame-elite frame-rare frame-big frame-big-elite frame-big-rare pet tot party
 	modern-player modern-target modern-elite modern-rare modern-pet modern-tot modern-party
-	window window-ring portrait micro-frame plate-edge plate-rim chat-button chat-tab aura aura-tint slot-rim slot-tint raid-rim swing-frame
+	window window-ring growth portrait micro-frame plate-edge plate-rim chat-button chat-tab aura aura-tint slot-rim slot-tint raid-rim swing-frame
 	cast-thin compact-rim compact-gold compact-goldwinged compact-silverwinged bubble-tail coin-ring loot-card dragonbreath micro-keyring-up micro-keyring-down]], "%S+") do THEMED[name] = true end
 for name in string.gmatch("character professions spellbook talents honor quest socials groupfinder world mainmenu help", "%S+") do
 	for _, state in ipairs({ "up", "down", "disabled" }) do THEMED["micro-" .. name .. "-" .. state] = true end
 end
-local theme
-local function art(name)
-	if theme and THEMED[name] then return ART .. theme .. "\\" .. name end
+-- one picture in several parts of the interface: each part asks for it by a name of its own
+local SAME = { item = "aura", ["item-tint"] = "aura-tint", page = "chat-button", map = "window", loot = "window", tips = "window" }
+for name in pairs(SAME) do THEMED[name] = true end
+-- The parts that can be left without the theme (Themes.lua), and what belongs to them; the rest are windows
+local PART = {}
+for part, names in pairs({
+	Bars = "bar bar-keys button button-free reputation maxlevel pill",
+	Ends = "gryphon",
+	Minimap = "minimap tracking coin-ring",
+	Units = "frame frame-elite frame-rare frame-big frame-big-elite frame-big-rare pet tot party level modern-player modern-target modern-elite modern-rare modern-pet modern-tot modern-party compact-rim compact-gold compact-goldwinged compact-silverwinged",
+	Raid = "raid-rim",
+	Auras = "aura aura-tint",
+	Swing = "swing-frame",
+	Cast = "cast cast-thin",
+	Plates = "plate-edge plate-rim",
+	Chat = "chat-button chat-tab",
+	Bubbles = "bubble-tail",
+	Tracker = "questtrackerc60",
+	Map = "map",
+	Loot = "loot loot-card",
+	Tips = "tips",
+	Buttons = "128-redbutton-left-c60 128-redbutton-left-pressed-c60 128-redbutton-left-disabled-c60 _128-redbutton-center-c60 _128-redbutton-center-pressed-c60 _128-redbutton-center-disabled-c60 128-redbutton-right-c60 128-redbutton-right-pressed-c60 128-redbutton-right-disabled-c60 128-redbutton-highlight redbuttonsc60 panel-up panel-down panel-disabled panel-highlight popup-up popup-down popup-disabled popup-highlight silver-up silver-down silver-highlight minimalsliderbarc60 minimalscrollbarproportionalc60 minimalscrollbarverticalc60 minimalcheckboxc60 commondropdownc60 commondropdown",
+}) do
+	for name in string.gmatch(names, "%S+") do PART[name] = part end
+end
+for name in pairs(THEMED) do
+	if string.find(name, "^micro%-") then PART[name] = "Micro" end
+end
+-- art that no theme draws, by how the end of its path begins
+local ALSO = { { "skin\\wyvern", "Ends" }, { "skin\\pageup", "Ends" }, { "skin\\pagedown", "Ends" }, { "skin\\minimap", "Minimap" }, { "skin\\dial", "Minimap" }, { "hud\\uiminimap", "Minimap" },
+	{ "skin\\modern", "Units" }, { "skin\\compact", "Units" }, { "hud\\uipartyframe", "Units" }, { "skin\\resource", "Units" }, { "skin\\micro", "Micro" }, { "skin\\bag%-ground", "Bars" },
+	{ "hud\\uiactionbar", "Bars" }, { "hud\\uiexperiencebar", "Bars" }, { "skin\\group%-tab", "Raid" }, { "tooltips\\", "Tips" }, { "questframe\\questtracker", "Tracker" }, { "common\\commondropdown", "Buttons" } }
+local theme, chosen
+local without = {}
+local function has(name) return theme and not without[PART[name] or "Windows"] or false end
+-- (these are asked for where it is known already that the part has the theme)
+local SHARED = { window = true, growth = true, ["window-ring"] = true, portrait = true, aura = true, ["aura-tint"] = true, ["chat-button"] = true, ["slot-rim"] = true, ["slot-tint"] = true }
+
+-- What is seen many times side by side is there in four ways. Which one a button has goes by its number, so
+-- that neighbours differ; the main bar's picture is drawn with the same (tools/theme_art.py)
+local VARIED, ORDER, ways = { button = true, ["button-free"] = true, aura = true, ["aura-tint"] = true }, { 1, 3, 2, 4, 2, 1, 4, 3, 1, 4, 2, 3 }, setmetatable({}, { __mode = "k" })
+local function way(owner)
+	if ways[owner] then return ways[owner] end
+	local b, name = owner, nil
+	for i = 1, 3 do
+		name = b and b.GetName and b:GetName()
+		if type(name) == "string" and string.find(name, "%d") then break end
+		b = b and b.GetParent and b:GetParent()
+		name = nil
+	end
+	if not name then return 1 end
+	name = string.gsub(name, "^Bonus", "")
+	local _, _, n = string.find(name, "(%d+)%D*$")
+	n = tonumber(n) + string.len(string.gsub(name, "%d", "")) * 5
+	ways[owner] = ORDER[n - math.floor(n / 12) * 12 + 1]
+	return ways[owner]
+end
+local function art(name, owner)
+	if theme and THEMED[name] and (SHARED[name] or has(name)) then
+		name = SAME[name] or name
+		if owner and VARIED[name] then
+			local w = way(owner)
+			if w > 1 then name = name .. "-v" .. w end
+		end
+		return ART .. theme .. "\\" .. name
+	end
 	return ART .. name
 end
 local function choose()
 	local more = (ForeverUIDB or {}).more or {}
 	if more.theme and OLD[more.theme] then more.theme = OLD[more.theme] end
 	theme = more.theme and THEMES[more.theme] and more.theme or nil
+	chosen = theme or ""
+	without = {}
+	for _, part in ipairs({ "Bars", "Ends", "Micro", "Minimap", "Units", "Raid", "Auras", "Swing", "Cast", "Plates", "Chat", "Bubbles", "Tracker", "Map", "Loot", "Tips", "Windows", "Buttons" }) do
+		if theme and more["theme" .. part] == false then
+			without[part] = true
+			chosen = chosen .. " " .. part
+		end
+	end
 end
 choose()
 
@@ -105,7 +176,7 @@ local function find(set, path, texture)
 	if modern and set == FILES.units and MODERN[set[path]] then
 		return art(texture and texture == _G["PlayerFrameTexture"] and "modern-player" or MODERN[set[path]])
 	end
-	return set[path] and art(set[path]) or nil
+	return set[path] and art(set[path], texture) or nil
 end
 
 -- The art has its colors: the Bronze palette is not laid over it
@@ -125,7 +196,7 @@ local function dress(texture, set)
 		return
 	end
 	local path = texture:GetTexture()
-	if not find(set, path) then return end
+	if not find(set, path, texture) then return end
 	texture.foreverSkin = true
 	pictures[_len(pictures) + 1] = texture
 	local old = texture.SetTexture
@@ -158,7 +229,7 @@ local function dressButton(button, set)
 			local path = own and own.GetTexture and own:GetTexture()
 			button["Set" .. name .. "Texture"] = function(self, a)
 				given[name] = a
-				set1(self, find(set, a) or a)
+				set1(self, find(set, a, self) or a)
 			end
 			if find(set, path) then button["Set" .. name .. "Texture"](button, path) end
 			own = get1(button)
@@ -338,7 +409,7 @@ function _M.Themed(texture, path)
 		return path
 	end
 	sheeted[texture] = path
-	return theme and ART .. theme .. "\\" .. name or (string.gsub(path, "#$", ""))
+	return has(name) and ART .. theme .. "\\" .. name or (string.gsub(path, "#$", ""))
 end
 local function resheet()
 	local list = {}
@@ -349,13 +420,34 @@ local function resheet()
 		if string.find(now, SHEETS[l[2]], 1, true) or string.find(now, plain, 1, true) then _M.SetTexture(l[1], _M.Themed(l[1], l[2])) end
 	end
 end
-function ForeverUI.Skin.Which() return theme end
-function ForeverUI.Skin.Has(name) return theme and THEMED[name] or false end
+-- whether this picture is in a part that is left without the theme (DarkMode.lua: a theme's metal is not for it)
+local lefts = {}
+function ForeverUI.Skin.Left(path)
+	if not theme or not next(without) then return false end
+	local part = lefts[path]
+	if not part then
+		local low = string.gsub(string.lower(path), "%.%a+$", "")
+		local _, _, name = string.find(low, "([^\\]+)$")
+		part = PART[name]
+		for _, a in ipairs(ALSO) do
+			if not part and string.find(low, "\\" .. a[1]) then part = a[2] end
+		end
+		part = part or "Windows"
+		lefts[path] = part
+	end
+	return without[part] or false
+end
+-- the theme; with a name only where that has it
+function ForeverUI.Skin.Which(name)
+	if name and not has(name) then return nil end
+	return theme
+end
+function ForeverUI.Skin.Has(name) return THEMED[name] and has(name) or false end
 -- The theme that is chosen now, at once
 function ForeverUI.Skin.Theme()
-	local was = theme
+	local was = chosen
 	choose()
-	if theme == was then return end
+	if chosen == was then return end
 	for _, texture in ipairs(pictures) do
 		if texture.foreverPath then _M.SetTexture(texture, texture.foreverPath) end
 	end

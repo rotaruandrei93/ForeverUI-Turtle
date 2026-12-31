@@ -11,7 +11,7 @@ local W, Skin = ForeverUI.ThemeWindows, ForeverUI.Skin
 local all = {}             -- every rim there is
 local function paint(o)
 	local t = o.texture
-	if not Skin.Has("aura") then
+	if not Skin.Has(o.key or "aura") then
 		if t then t:Hide() end
 		return
 	end
@@ -42,7 +42,7 @@ local function paint(o)
 	end
 	if o.fit then o.fit() end
 	local c = o.color
-	local file = Skin.Art(o.picture or c and "aura-tint" or "aura")
+	local file = Skin.Art(o.picture or c and "aura-tint" or "aura", o.parent)
 	if o.file ~= file then
 		o.file = file
 		t:SetTexture(file)
@@ -56,10 +56,10 @@ local function add(o)
 end
 
 -- a rim of our own rows: on b, around its icon. Without a color it has the theme's
-function W.Aura(b, icon, r, g, b_)
+function W.Aura(b, icon, r, g, b_, key)
 	local o = b.foreverRim
 	if not o then
-		o = add({ parent = b, icon = icon })
+		o = add({ parent = b, icon = icon, key = key })
 		b.foreverRim = o
 	end
 	if r then
@@ -106,16 +106,17 @@ local function border(b, e)
 	o.update()
 end
 
--- one that says nothing with its color: unseen while there is a theme, whose picture lies where `place` puts it
-local function plain(e, picture, place)
+-- one that says nothing with its color: unseen while there is a theme, whose picture lies where `place` puts it.
+-- key: the part of the interface it is in, by one of its pictures (Skin.lua)
+local function plain(e, key, picture, place)
 	if not e or e.foreverRim then return end
-	local o = add({ parent = e, picture = picture, place = place })
+	local o = add({ parent = e, key = key, picture = picture, place = place })
 	e.foreverRim = o
 	local set = e.SetBackdropBorderColor
 	local r, g, b, a = e:GetBackdropBorderColor()
 	o.wish = { r or 1, g or 1, b or 1, a or 1 }
 	function o.update()
-		local w, on = o.wish, Skin.Has("aura")
+		local w, on = o.wish, Skin.Has(key or "aura")
 		set(e, w[1], w[2], w[3], on and 0 or w[4])
 		e.foreverTheme = on or nil
 		o.color = e.stPreserveRarityColor and says(w[1], w[2], w[3]) and w or nil
@@ -161,13 +162,13 @@ if st then
 		if bar then
 			Skin.Castbar(bar)
 			-- (the thin border, when that is chosen: the bar's own part of the picture)
-			plain(bar.rim, "cast", function(t)
+			plain(bar.rim, "cast", "cast", function(t)
 				t:SetTexCoord(22 / 256, 234 / 256, 19 / 64, 50 / 64)
 				t:SetPoint("TOPLEFT", bar, "TOPLEFT", -8.5, 9)
 				t:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", 8.5, -9)
 			end)
 		end
-		plain(icon)
+		plain(icon, "cast")
 	end
 end
 
@@ -320,7 +321,7 @@ function W.Map()
 		end
 	end
 	-- the panel that collects them
-	plain(_G["ShaguTweaksAddonPanelButton"], nil, function(t)
+	plain(_G["ShaguTweaksAddonPanelButton"], "coin-ring", nil, function(t)
 		local b = t:GetParent()
 		t:SetPoint("TOPLEFT", b, "TOPLEFT", -1.5, 1.5)
 		t:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", 1.5, -1.5)
@@ -329,7 +330,7 @@ function W.Map()
 		local panel = _G[name]
 		if panel and not panel.foreverRim then
 			-- (the frame of a window here, not one picture: that is given no place)
-			plain(panel, nil, function() end)
+			plain(panel, "tips", nil, function() end)
 			W.Thin(panel, -3)
 		end
 	end
@@ -375,13 +376,13 @@ function W.Card(card)
 	local c, item = card.color, card.item
 	if not c then return end
 	local q = card.quality or 1
-	if card.coin or q < 2 then W.Aura(item, _G[item:GetName() .. "IconTexture"]) else W.Aura(item, _G[item:GetName() .. "IconTexture"], c.r, c.g, c.b) end
+	if card.coin or q < 2 then W.Aura(item, _G[item:GetName() .. "IconTexture"], nil, nil, nil, "loot") else W.Aura(item, _G[item:GetName() .. "IconTexture"], c.r, c.g, c.b, "loot") end
 	ForeverUI.Templates.QualityOutline(item, not on and not card.coin and q or nil)
 end
 
 -- the windows in which the group rolls for one: ours, and the client's
 local rolls = {}
-local HIDE = { wildwood = { 0.95, 0.62, 0.36 }, crypt = { 1, 0.88, 0.66 } }
+local HIDE = { wildwood = { 0.95, 0.62, 0.36 }, crypt = { 0.58, 0.55, 0.54 } }
 -- the cross of the client's: the theme's while there is one
 function W.Cross(b, on)
 	if not b or not on and not b.foreverCross then return end
@@ -404,14 +405,14 @@ function W.Cross(b, on)
 	end
 end
 local function roll()
-	local on = Skin.Has("window")
+	local on = Skin.Has("loot")
 	local frames = st and st.roll and st.roll.frames or {}
 	for i = 1, 8 do
 		local f = frames[i]
 		if f and f.backdrop then
 			if not f.backdrop.foreverRim then
-				plain(f.backdrop, nil, function() end)
-				plain(f.icon and f.icon.backdrop)
+				plain(f.backdrop, "loot", nil, function() end)
+				plain(f.icon and f.icon.backdrop, "loot")
 			end
 			rolls[f] = rolls[f] or on and W.Edged(f) or nil
 			if on then W.Line(rolls[f], f, f, 10, 2.5) elseif rolls[f] then rolls[f]:Hide() end
@@ -446,7 +447,7 @@ rolling:RegisterEvent("START_LOOT_ROLL")
 rolling:SetScript("OnEvent", function(self) self:Show() end)
 rolling:SetScript("OnUpdate", function(self)
 	self:Hide()
-	if Skin.Has("window") or next(rolls) then roll() end
+	if Skin.Has("loot") or next(rolls) then roll() end
 end)
 rolling:Hide()
 
@@ -461,7 +462,7 @@ end
 -- over the metal around all of it
 local map
 function W.WorldMap()
-	local on, f, own = Skin.Has("window"), _G["WorldMapFrame"], ForeverUI.WorldMap
+	local on, f, own = Skin.Has("map"), _G["WorldMapFrame"], ForeverUI.WorldMap
 	if not (f and own and own.window) or not (on or map) then return end
 	if not map then
 		map = { inner = W.Edged(f), outer = W.Edged(f) }

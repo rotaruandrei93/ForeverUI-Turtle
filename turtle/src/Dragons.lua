@@ -29,11 +29,7 @@ local function jaw(head, index)
 	coords(head.texture, x / 512, (x + 96) / 512, y / 256, (y + 72) / 256, head.mirror)
 end
 
--- the dragons of the dead breathe a cold fire
-local cold = false
-local function color(t, r, g, b)
-	if cold then t:SetVertexColor(b, (g + 0.25) * 0.8, r) else t:SetVertexColor(r, g, b) end
-end
+local function color(t, r, g, b) t:SetVertexColor(r, g, b) end
 
 local function flame(holder, mirror, sprite)
 	local t = holder:CreateTexture(nil, "OVERLAY")
@@ -165,7 +161,6 @@ local function build()
 end
 
 function D.Theme()
-	cold = ForeverUI.Skin.Which() == "crypt"
 	for _, h in ipairs(heads or {}) do h.texture:SetTexture(ForeverUI.Skin.Art("dragonbreath")) end
 end
 

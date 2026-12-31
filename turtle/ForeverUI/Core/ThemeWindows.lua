@@ -34,7 +34,7 @@ local function fit(w)
 	local edge = b[3]
 	if wide and high and wide > 0 and high > 0 then edge = math.min(edge, math.floor(math.min(wide, high) / 2)) end
 	local file = Skin.Art(a[3] and "window-ring" or "window")
-	if w.edge == edge and w.file == file then return end
+	if w.edge == edge and w.file == file then return w.grow() end
 	w.edge, w.file = edge, file
 	local out = edge / 4
 	o:ClearAllPoints()
@@ -42,7 +42,61 @@ local function fit(w)
 	o:SetPoint("BOTTOMRIGHT", w.bottomRight, "BOTTOMRIGHT", out - b[1], b[2] - out)
 	o:SetBackdrop({ edgeFile = file, edgeSize = edge })
 	o:SetBackdropBorderColor(1, 1, 1, 1)
+	w.grow()
 end
+-- What a theme grows at places of its own on every window, by the window's size: pieces of its picture
+-- "growth", four for each side, over the edge. No two windows have it alike.
+local function grow(o, edge, start)
+	local wide, high = _M.GetWidth(o) or 0, _M.GetHeight(o) or 0
+	local file = Skin.Art("growth")
+	local key = file .. math.floor(wide) .. " " .. math.floor(high) .. " " .. edge
+	if o.grown == key then return end
+	o.grown = key
+	o.growth = o.growth or {}
+	local k, n = edge / 48, 0
+	-- (always the same for the same window)
+	local seed = math.floor(wide) * 7 + math.floor(high) * 13 + 5
+	local function chance()
+		seed = seed * 1103 + 12345
+		seed = seed - math.floor(seed / 65536) * 65536
+		return math.floor(seed / 16) / 4096
+	end
+	for i = 1, 5 do chance() end
+	if wide > 110 * k and high > 90 * k then
+		for side = 0, 3 do
+			local down = side < 2
+			local long = down and high or wide
+			-- not at the corners, which have their own, nor at the button that closes
+			local at = ((side == 0 or side == 2) and (start or 34) or side == 1 and 46 or 34) * k + chance() * 40 * k
+			local last = long - (side == 2 and 52 or 38) * k
+			while at < last do
+				n = n + 1
+				local t = o.growth[n]
+				if not t then
+					t = _M.CreateTexture(o, nil, "OVERLAY")
+					t.foreverTheme = true
+					o.growth[n] = t
+				end
+				local kind, size = math.min(3, math.floor(chance() * 4)), 32 * k * (0.8 + 0.4 * chance())
+				_M.SetTexture(t, file)
+				t:SetTexCoord(kind / 4, (kind + 1) / 4, side / 4, (side + 1) / 4)
+				t:SetWidth(size)
+				t:SetHeight(size)
+				t:ClearAllPoints()
+				if side == 0 then t:SetPoint("CENTER", o, "TOPLEFT", edge / 4, -at)
+				elseif side == 1 then t:SetPoint("CENTER", o, "TOPRIGHT", -edge / 4, -at)
+				elseif side == 2 then t:SetPoint("CENTER", o, "TOPLEFT", at, -edge / 4)
+				else t:SetPoint("CENTER", o, "BOTTOMLEFT", at, edge / 4) end
+				t:Show()
+				local step = chance()
+				at = at + (26 + 120 * step * step) * k
+			end
+		end
+	end
+	for i = n + 1, _len(o.growth) do o.growth[i]:Hide() end
+end
+W.Grow = grow
+
 local function dress(frame, w)
 	if not Skin.Has("window") then
 		if w.over then w.over:Hide() end
@@ -52,11 +106,15 @@ local function dress(frame, w)
 	if not o then
 		o = CreateFrame("Frame", nil, frame)
 		w.over = o
+		function w.grow() grow(o, w.edge, LEFT[w.left][3] and 78 or nil) end
 		o.foreverTheme = true        -- (dark mode leaves it alone)
 		o.ring = _M.CreateTexture(o, nil, "OVERLAY")
 		local function level() o:SetFrameLevel(frame:GetFrameLevel() + 9) end
 		level()
-		_M.SetScript(o, "OnShow", level)
+		_M.SetScript(o, "OnShow", function()
+			level()
+			fit(w)
+		end)
 		_M.SetScript(o, "OnSizeChanged", function() fit(w) end)
 	end
 	fit(w)
@@ -99,7 +157,7 @@ end
 local thin = {}
 local function thinly(frame, w)
 	local o = w.over
-	if w.off or not Skin.Has("window") then
+	if w.off or not Skin.Has("tips") then
 		if o then o:Hide() end
 		return
 	end
@@ -137,9 +195,9 @@ function W.Thin(frame, out)
 end
 
 -- the line of a tooltip that says nothing by its color: in the color of the theme's buttons
-local LINES = { wildwood = { 0.50, 0.62, 0.27 }, crypt = { 0.36, 0.56, 0.64 } }
+local LINES = { wildwood = { 0.50, 0.62, 0.27 }, crypt = { 0.52, 0.42, 0.38 } }
 function W.TipLine(r, g, b)
-	local c = LINES[Skin.Which() or ""]
+	local c = LINES[Skin.Which("tips") or ""]
 	if c and (math.max(r, g, b) - math.min(r, g, b) < 0.15 or ForeverUI.DarkMode and ForeverUI.DarkMode.Bronze(r, g, b)) then return c[1], c[2], c[3] end
 	return r, g, b
 end
@@ -169,7 +227,7 @@ local function over(b, name)
 			t:SetAllPoints(b)
 		end
 	end
-	_M.SetTexture(t, Skin.Art(name))
+	_M.SetTexture(t, Skin.Art(name, b))
 	t:Show()
 end
 
@@ -212,9 +270,15 @@ local function chatWindow(i, on)
 				self.a = a
 				self:SetAlpha(a)
 			end
+			local wide, high = _M.GetWidth(self), _M.GetHeight(self)
+			if wide ~= self.wide or high ~= self.high then
+				self.wide, self.high = wide, high
+				grow(self, 24)
+			end
 		end)
 	end
 	line(o, ground, ground, 24, -1)
+	grow(o, 24)
 end
 
 -- its tab: three pieces over the client's three, which are hidden meanwhile

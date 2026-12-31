@@ -61,6 +61,8 @@ local on = false
 local tone = { 1, 1, 1 }
 -- textures that were looked at and are none of ours -> the picture they had then
 local other = setmetatable({}, { __mode = "k" })
+local metal                  -- the tone is that of a theme, which some parts can be without
+local function left(path) return metal and path and ForeverUI.Skin.Left(path) end
 local mine, edges = {}, {}      -- texture -> what it was; frame -> the color of its edge
 
 local function mix(c)
@@ -117,10 +119,10 @@ local function texture(t)
 	if not r then return end
 	local kept = rec and near(r, g, b, rec.set)
 	if rec and kept and rec.path == path then return end
-	local wanted = path and frameArt(path) and not (t.GetBlendMode and t:GetBlendMode() == "ADD")
+	local wanted = path and frameArt(path) and not left(path) and not (t.GetBlendMode and t:GetBlendMode() == "ADD")
 	if rec and kept and not wanted then return release(t, rec) end
 	if not kept then
-		if not wanted and not (path and bronze(r, g, b) and not string.find(string.lower(path), "portrait", 1, true)) then
+		if not wanted and not (path and bronze(r, g, b) and not left(path) and not string.find(string.lower(path), "portrait", 1, true)) then
 			-- it has become something else, and has its own color already
 			if rec then
 				if rec.own then t.SetVertexColor = nil end
@@ -162,7 +164,7 @@ end
 local function edge(f)
 	if f.foreverTheme == true or not f.GetBackdropBorderColor or not f:GetBackdrop() then return end
 	local r, g, b, a = f:GetBackdropBorderColor()
-	if not r or edges[f] and near(r, g, b, edges[f].set) or not bronze(r, g, b) then return end
+	if not r or edges[f] and near(r, g, b, edges[f].set) or not bronze(r, g, b) or left("") then return end
 	local base = { r, g, b, a }
 	r, g, b = mix(base)
 	edges[f] = { base = base, set = { r, g, b } }
@@ -274,23 +276,29 @@ for _, name in ipairs({ "OpenAllBags", "OpenBackpack", "ToggleBackpack", "OpenBa
 end
 
 -- theme -> what its metal is, instead of bronze
-local METAL = { crypt = { 0.84, 0.80, 0.70 } }
+local METAL = { crypt = { 0.62, 0.61, 0.62 } }
 local function apply(key)
 	local want = R.Get("dark") and true or false
 	local v, c = 1 - R.Get("darkStrength") / 100 * 0.85, R.Get("darkColor")
 	-- a theme can have a metal of its own, which dark mode goes before
 	local own = not want and METAL[ForeverUI.Skin.Which() or ""]
+	metal = own and true or nil
 	if own then want, v, c = true, 1, own end
 	if not want and not on then return end
 	tone = { v * c[1], v * c[2], v * c[3] }
-	ForeverUI.MicroMenu.Rims(want)
+	ForeverUI.MicroMenu.Rims(want and not left("skin\\micro-rim"))
 	if want then
+		local out = {}
 		for t, rec in pairs(mine) do
-			if untouched(t, rec.set) then put(t, rec, mix(rec.base)) end
+			if left(t:GetTexture()) then out[t] = rec elseif untouched(t, rec.set) then put(t, rec, mix(rec.base)) end
 		end
+		for t, rec in pairs(out) do release(t, rec) end
 		for f, e in pairs(edges) do
 			local r, g, b = f:GetBackdropBorderColor()
-			if r and near(r, g, b, e.set) then
+			if r and left("") then
+				if near(r, g, b, e.set) then f:SetBackdropBorderColor(e.base[1], e.base[2], e.base[3], e.base[4] or 1) end
+				edges[f] = nil
+			elseif r and near(r, g, b, e.set) then
 				r, g, b = mix(e.base)
 				e.set = { r, g, b }
 				f:SetBackdropBorderColor(r, g, b, e.base[4] or 1)

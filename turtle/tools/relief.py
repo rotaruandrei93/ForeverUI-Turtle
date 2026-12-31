@@ -44,20 +44,49 @@ def bark(u, v, seed):
     return c * (1 - moss[..., None]) + ramp(crack, (44, 62, 18), (104, 128, 44)) * moss[..., None], (crack - 0.5) * 0.42, 0.12
 
 
-def bone(u, v, seed):
-    n = rough(u * 0.5 + seed * 7, v * 1.6 + seed * 3, 0)
-    pit = np.clip((rough(u * 2.2 + seed, v * 4 + 5, 1) - 0.6) * 7, 0, 1)
-    c = ramp(n * 1.5 - 0.25, (150, 126, 88), (205, 188, 148), (240, 230, 202))
-    return c * (1 - 0.5 * pit[..., None]), (n - 0.5) * 0.14 - pit * 0.14, 0.3
+def root(u, v, seed):
+    """of a thick strand: long fibres"""
+    n = rough(u * 0.16 + seed * 7, v * 2.6 + seed * 3 + noise(u * 0.12, seed, 3) * 2, 0)
+    fine = rough(u * 0.5 + seed, v * 8 + 5, 1)
+    furrow = np.clip(np.abs(((n * 6) % 1) - 0.5) * 7, 0, 1)
+    t = 0.55 * n + 0.35 * fine + 0.30 * furrow - 0.12
+    moss = np.clip((rough(u * 0.16 + seed * 5, v * 1.1 + 9, 2) - 0.55) * 6 - v * 0.8, 0, 1)[..., None]
+    c = ramp(t, (30, 18, 11), (82, 54, 32), (134, 96, 60), (176, 136, 92))
+    return c * (1 - moss) + ramp(t, (34, 48, 14), (84, 106, 36), (132, 150, 62)) * moss, (furrow - 0.6) * 0.32 + (fine - 0.5) * 0.3, 0.10
 
 
-def linen(u, v, seed):
-    weave = 0.5 + 0.5 * np.sin(v * 9) * np.sin(u * 9)
-    n = rough(u * 0.7 + seed * 7, v + seed, 0)
-    return ramp(n * 0.8 + weave * 0.25, (92, 78, 54), (160, 142, 104), (196, 180, 140)), weave * 0.1, 0.02
+def iron(u, v, seed):
+    """forged, blackened, and scratched since"""
+    n = rough(u * 0.45 + seed * 7, v * 1.3 + seed * 3, 0)
+    fine = rough(u * 2.6 + seed, v * 3.5 + 5, 1)
+    rust = np.clip((rough(u * 0.5 + seed * 3, v * 0.9 + 4, 2) - 0.55) * 6, 0, 1)[..., None]
+    scratch = np.clip((rough(u * 0.9 + seed, v * 14 + u * 2, 3) - 0.66) * 9, 0, 1)
+    c = ramp(n * 0.9 + fine * 0.5 - 0.25, (34, 34, 37), (66, 66, 70), (106, 104, 104))
+    c = c * (1 - 0.65 * rust) + ramp(fine, (52, 26, 15), (104, 52, 28)) * 0.65 * rust
+    return c + scratch[..., None] * 34, (n - 0.5) * 0.34 + (fine - 0.5) * 0.30 - scratch * 0.12, 0.34
+
+
+def steel(u, v, seed):
+    """a blade: dark, its edges ground bright, what ran down it dried"""
+    n = rough(u * 0.22 + seed * 7, v * 2.2 + seed * 3, 0)
+    fine = rough(u * 1.2 + seed, v * 9 + 5, 1)
+    pit = np.clip((rough(u * 1.1 + seed, v * 7 + 2, 3) - 0.60) * 7, 0, 1)
+    ground = np.clip((np.abs(v) - 0.70 - 0.16 * noise(u * 1.3, seed, 2)) * 9, 0, 1)
+    blood = np.clip((rough(u * 0.22 + seed * 5, v * 1.3 + 1, 2) - 0.56) * 7, 0, 1)[..., None] * (1 - 0.7 * ground[..., None])
+    c = ramp(n * 0.8 + fine * 0.5 - 0.2, (22, 22, 26), (50, 50, 56), (92, 92, 98))
+    c = c * (1 - 0.45 * pit[..., None]) + ground[..., None] * np.array((74, 74, 80))
+    c = c * (1 - 0.7 * blood) + np.array((58, 13, 9)) * 0.7 * blood
+    return c, (n - 0.5) * 0.25 + (fine - 0.5) * 0.2 - pit * 0.22, 0.5
+
+
+def leather(u, v, seed):
+    n = rough(u * 0.9 + seed * 7, v * 1.4 + seed, 0)
+    crack = np.clip((rough(u * 2.4, v * 3 + seed, 1) - 0.58) * 6, 0, 1)
+    return ramp(n * 1.1 - 0.05, (18, 10, 9), (45, 22, 17), (74, 38, 29)) * (1 - 0.5 * crack)[..., None], (n - 0.5) * 0.2 - crack * 0.12, 0.10
 
 
 class Relief:
+    grit = 0                                 # how worn everything is
     def __init__(self, w, h, scale=S):
         self.w, self.h, self.k = w, h, scale
         n = (round(h * scale), round(w * scale))
@@ -84,8 +113,8 @@ class Relief:
         self.light[at] = np.where(on[..., None], 0 if light is None else light, self.light[at])
         self.a[at] = np.where(on, 1 if alpha is None else np.maximum(alpha, self.a[at]), self.a[at])
 
-    def tube(self, path, material, seed=0, flat=1.0):
-        """path: points (x, y, z, radius), near to each other"""
+    def tube(self, path, material, seed=0, flat=1.0, edge=None):
+        """path: points (x, y, z, radius), near to each other. edge: forged to a ridge instead of round, no higher than this part of the radius"""
         p = np.array(path, float)
         step = np.hypot(np.diff(p[:, 0]), np.diff(p[:, 1]))
         long = np.concatenate([[0], np.cumsum(step)])
@@ -110,7 +139,7 @@ class Relief:
             sub = (slice(a, b), slice(c, d))
             ex, ey = X[sub] - x0, Y[sub] - y0
             m = r0 * r0 - ex * ex - ey * ey
-            h = z0 + flat * np.sqrt(np.maximum(m, 0))
+            h = z0 + flat * (np.sqrt(np.maximum(m, 0)) if edge is None else np.minimum(r0 - np.sqrt(ex * ex + ey * ey), r0 * edge))
             on = (m > 0) & (h > z[sub])
             z[sub] = np.where(on, h, z[sub])
             U[sub] = np.where(on, t[i] + ex * dx[i] + ey * dy[i], U[sub])
@@ -138,6 +167,8 @@ class Relief:
         h = z + size * (0.26 * np.sin(np.pi * t * 0.9) - 0.42 * np.abs(v) * (1 - 0.5 * s)) - rib * 0.16 - vein * 0.09
         colors = colors or ((26, 52, 14), (58, 104, 26), (118, 160, 48), (188, 204, 88))
         c = ramp(tone * 0.62 + 0.30 * t + 0.13 * noise(u * 5 + x, v * 5 + y, 1) - 0.12 * (v > 0), *colors)
+        old = np.clip((noise(u * 3 + y, v * 3 + x, 2) - .60) * 6, 0, 1) * np.clip(tone * 2 - 1.1, 0, 1)      # yellow at places
+        c = c * (1 - .45 * old[..., None]) + np.array((176, 150, 44)) * .45 * old[..., None]
         c = c + (vein * 14 + rib * 34)[..., None] * np.array([1.0, 1.05, 0.5])
         self.lay(at, h, inside, c, 0.22)
 
@@ -213,6 +244,13 @@ class Relief:
         warm, cool = np.array([1.16, 1.04, 0.86]), np.array([0.62, 0.72, 0.92])
         lit = (key * (1 - 0.72 * cast))[..., None] * warm * 1.18 + (0.30 * ao)[..., None] * cool + back[..., None] * 0.16 * cool
         c = self.rgb * lit * (0.45 + 0.55 * ao)[..., None] + (spec * self.gloss * (1 - cast))[..., None] * 235
+        if self.grit:
+            # edges rubbed bright, dirt where nothing rubs, and grain over all of it
+            y, x = np.mgrid[0:c.shape[0], 0:c.shape[1]] / k
+            worn = rough(x * .9, y * .9, 2)
+            high = np.clip((full - nd.gaussian_filter(full, 0.42 * k)) * 3.2 - .12, 0, 1) * np.clip((worn - .34) * 4, 0, 1)
+            c = c * (1 + self.grit * (.55 * (rough(x * 3.1, y * 3.1, 4) - .5) + .75 * (worn - .5)))[..., None]
+            c = c + (high * key * (1 - cast) * 105 * self.grit * (self.light.max(2) < 1))[..., None] * np.array([1.0, .96, .90])
         c = c + self.light
         c = np.where(c > 215, 215 + (c - 215) * 0.45, c)
         # a dark line around, as painted
@@ -222,7 +260,10 @@ class Relief:
         rgb = Image.fromarray(np.clip(np.where(on[..., None], c, 0), 0, 255).astype(np.uint8))
         a = Image.fromarray((on * 255).astype(np.uint8))
         im = Image.merge("RGBA", (*rgb.split(), a)).convert("RGBa").resize((round(self.w * out), round(self.h * out)), Image.BOX if k % out == 0 else Image.LANCZOS).convert("RGBA")
-        under = nd.gaussian_filter(np.roll(on.astype(float), (round(0.8 * k), round(0.5 * k)), (0, 1)), 0.9 * k) * shadow
+        under = np.roll(on.astype(float), (round(0.8 * k), round(0.5 * k)), (0, 1))
+        under[:round(0.8 * k)] = 0
+        under[:, :round(0.5 * k)] = 0
+        under = nd.gaussian_filter(under, 0.9 * k) * shadow
         sh = Image.fromarray((np.clip(under, 0, 1) * 255).astype(np.uint8)).resize(im.size, Image.BOX)
         low = Image.merge("RGBA", (*[Image.new("L", im.size, 0)] * 3, sh))
         low.alpha_composite(im)
