@@ -21,7 +21,7 @@ local Apart = B.Apart
 -- the four rows of the bar's file, each 256 of its 1024 pixels
 local ROWS = { { 0.83203125, 1 }, { 0.58203125, 0.75 }, { 0.33203125, 0.5 }, { 0.08203125, 0.25 } }
 local panels = {
-	{ frame = M.panel, id = "ForeverUIMenuPanel", from = 512, to = 806, label = N.menuBar, option = "menuPanel", home = { -4, 47 } },
+	{ frame = M.panel, id = "ForeverUIMenuPanel", from = 512, to = 806, label = N.menuBar, option = "menuPanel", home = { -4, 4 } },
 	{ frame = M.bags, id = "ForeverUIBagPanel", from = 806, to = 1024, label = N.bagBar, option = "bagPanel", home = { -4, 4 } },
 }
 
@@ -61,8 +61,18 @@ local function buried(p)
 	return b:GetFrameStrata() ~= ART:GetFrameStrata() or b:GetFrameLevel() <= ART:GetFrameLevel()
 end
 
-local function place(p)
+-- how high a panel lies at its own place: the bags on the menu, and in its place when it is not there
+local function high(p)
+	local menu = panels[1]
+	if p == menu or places[menu.id] or R.Get(menu.option) == false then return p.home[2] end
+	return (menu.home[2] + 43) * (sizes[menu.id] or 1) / (sizes[p.id] or 1)
+end
+
+local place
+function place(p)
 	local f, id = p.frame, p.id
+	-- (the bags follow the menu)
+	if p == panels[1] and Apart() and not places[panels[2].id] then place(panels[2]) end
 	f:ClearAllPoints()
 	if not Apart() then
 		f:SetParent(ART)
@@ -80,7 +90,7 @@ local function place(p)
 	if places[id] then
 		f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", places[id][1], places[id][2])
 	else
-		f:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", p.home[1], p.home[2])
+		f:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", p.home[1], high(p))
 	end
 	f.art:Show()
 	-- a click between two buttons is not one into the world
@@ -281,12 +291,12 @@ end
 
 -- how much of the lower right corner the panels at their own place take
 function P.Corner()
-	local high = 0
-	if not Apart() then return high end
+	local top = 0
+	if not Apart() then return top end
 	for _, p in ipairs(panels) do
-		if not places[p.id] and p.frame:IsShown() then high = math.max(high, (p.home[2] + 43) * (sizes[p.id] or 1) * ForeverUI.Scale.Bars()) end
+		if not places[p.id] and p.frame:IsShown() then top = math.max(top, (high(p) + 43) * (sizes[p.id] or 1) * ForeverUI.Scale.Bars()) end
 	end
-	return high
+	return top
 end
 
 -- Every bar with buttons as large as the main bar's. Those that hang on it grow with it already.
@@ -327,11 +337,27 @@ function P.Follows(id)
 	return false
 end
 
--- ------------------------------------------------------------------- Two ready ones
+-- ------------------------------------------------------------------- Three ready ones
 
 local RESTS = { "MainMenuBar", "MultiBarBottomLeft", "MultiBarBottomRight", "ShapeshiftBarFrame", "PetActionBarFrame", "MainMenuExpBar",
 	"ReputationWatchBar", "ForeverUIMenuPanel", "ForeverUIBagPanel" }
-local function preset(centered)
+-- "long", "centered", or "short": the long one without the menu and the bags, all else as it is
+local function short()
+	R.Set("apart", true)
+	R.Set("below", false)
+	R.Set("barGround", true)
+	R.Set("menuPanel", true)
+	R.Set("bagPanel", true)
+	if ForeverUI.Eagles.Style() == "hidden" then ForeverUI.Eagles.SetStyle("faction") end
+	P.y = nil
+	P.Apply()
+	ForeverUI.MainBarGround("barGround")
+	ForeverUI_Settle()
+	if ForeverUI.Options and ForeverUI.Options.Refresh then ForeverUI.Options.Refresh() end
+end
+local function preset(kind)
+	if kind == "short" then return short end
+	local centered = kind == "centered"
 	return function()
 		for _, id in ipairs(RESTS) do
 			if ForeverUI_IsMoved(id) then ForeverUI_Movables.byID[id].reset() end
@@ -359,8 +385,13 @@ end
 P.Preset = preset
 
 -- whether a ready one would change anything: its button is grey when it is what one has
-local function differs(centered)
+function P.Kind()
+	return not R.Get("apart") and "long" or R.Get("barGround") == false and "centered" or "short"
+end
+local function differs(kind)
+	local centered = kind == "centered"
 	return function()
+		if kind == "short" then return P.Kind() ~= "short" or R.Get("below") or ForeverUI.Eagles.Style() == "hidden" end
 		if R.Get("apart") ~= centered or R.Get("below") ~= centered or R.Get("barGround") == centered then return true end
 		if (ForeverUI.Eagles.Style() == "hidden") ~= centered then return true end
 		for _, id in ipairs(RESTS) do
@@ -374,8 +405,9 @@ R.Add("actionbars/layout", D["Main Bar"], function()
 	P.Apply()
 	keep()
 end, {
-	{ "button", preset(true), D["Centered, as in WoW Forever"], D["Twelve buttons in the middle without stone ground or statues, experience and reputation under them, the menu and the bags in the corner."], usable = differs(true) },
-	{ "button", preset(false), D["One Long Bar"], D["Buttons, menu and bags in one bar on its stone ground, with the statues at its ends. Every bar goes back to its place."], usable = differs(false) },
+	{ "button", preset("centered"), D["Centered, as in WoW Forever"], D["Twelve buttons in the middle without stone ground or statues, experience and reputation under them, the menu and the bags in the corner."], usable = differs("centered") },
+	{ "button", preset("long"), D["One Long Bar"], D["Buttons, menu and bags in one bar on its stone ground, with the statues at its ends. Every bar goes back to its place."], usable = differs("long") },
+	{ "button", preset("short"), D["Without Menu and Bags"], D["The bar stays as it is, with its stone ground and the statues, but only as long as its buttons. The menu and the bags are panels of their own: move them with Ctrl+Shift+Alt, show or hide each below."], usable = differs("short") },
 	{ "check", "sameSize", D["Keep All Bars the Same Size"], D["The bottom, side, stance, pet and extra bars always have buttons as large as those of the main bar. Their own size sliders are then off."], false },
 	{ "check", "apart", D["Menu and Bags on Their Own"], D["The main bar is only its twelve buttons, in the middle. The menu and the bags are panels of their own: hold Ctrl+Shift+Alt to move and resize each of them."], false },
 	{ "check", "below", D["Experience Under the Buttons"], D["The experience and reputation bars lie under the buttons of the main bar, not over them."], false },

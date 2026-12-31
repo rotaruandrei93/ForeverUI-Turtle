@@ -15,9 +15,10 @@ local alone = _G["ForeverUI_OtherTweaks"]
 local function percent(v) return math.floor(v + 0.5) .. "%" end
 -- title of the row, what is chosen now, and the cards: value, name, words, what it does
 local ROWS = {
-	not alone and { D["Main Bar"], function() return R.Get("apart") and "centered" or "long" end, {
-		{ "long", D["One Long Bar"], D["Buttons, menu and bags together, with the statues."], function() ForeverUI.MainBar.Preset(false)() end },
-		{ "centered", D["Centered"], D["Only the buttons in the middle, menu and bags in the corner."], function() ForeverUI.MainBar.Preset(true)() end },
+	not alone and { D["Main Bar"], function() return ForeverUI.MainBar.Kind() end, {
+		{ "long", D["One Long Bar"], D["Buttons, menu and bags together, with the statues."], function() ForeverUI.MainBar.Preset("long")() end },
+		{ "short", D["Without Menu and Bags"], D["The same bar, only its buttons. Menu and bags in the corner."], function() ForeverUI.MainBar.Preset("short")() end },
+		{ "centered", D["Centered"], D["Only the buttons in the middle, menu and bags in the corner."], function() ForeverUI.MainBar.Preset("centered")() end },
 	} } or false,
 	{ D["Colors"], function() return R.Get("dark") and "dark" or "bronze" end, {
 		{ "bronze", D["Bronze"], D["The metal of WoW Forever."], function() R.Change("dark", false) end },

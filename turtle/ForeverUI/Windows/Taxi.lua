@@ -20,11 +20,12 @@ local SEP = string.char(92)
 local FOLDER = "Interface\\AddOns\\ForeverUI\\art" .. SEP .. "taxiframe" .. SEP
 
 local N = {
-	window = { 532, 608 },
+	-- (as high as the window of what an NPC says, which it takes the place of)
+	window = { 384, 444 },
 	map = { 4, -24, -6, 4 },     -- InsetBg: 580 x 580
-	side = 580, sideX = 522,       -- the client's image is 316 x 352
+	side = 416, sideX = 374,       -- the client's image is 316 x 352
 	button = 16, glow = 32,
-	minGap = 18,                 -- TAXI_BUTTON_MIN_DIST
+	minGap = 13,                 -- TAXI_BUTTON_MIN_DIST, in the size of the map
 	line = 32,
 	background = { 2, -21, -2, 2 },       -- Bg of PortraitFrameTemplate
 	stripes = { 6, -21, -2, -21, 43 },

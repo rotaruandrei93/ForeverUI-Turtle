@@ -910,6 +910,9 @@ TEXTS.frFR = {
 	["Use my settings on another character"] = "Utiliser mes réglages sur un autre personnage",
 	["Zone Text Font Size"] = "Taille de police du texte de zone",
 	["Border: shown on the character"] = "Bordure : visible sur le personnage",
+	["Without Menu and Bags"] = "Sans menu ni sacs",
+	["The bar stays as it is, with its stone ground and the statues, but only as long as its buttons. The menu and the bags are panels of their own: move them with Ctrl+Shift+Alt, show or hide each below."] = "La barre reste telle quelle, avec son fond de pierre et les statues, mais seulement aussi longue que ses boutons. Le menu et les sacs sont des panneaux à part : déplacez-les avec Ctrl+Maj+Alt, affichez ou masquez chacun ci-dessous.",
+	["The same bar, only its buttons. Menu and bags in the corner."] = "La même barre, seulement ses boutons. Menu et sacs dans le coin.",
 }
 TEXTS.deDE = {
 	["Core"] = "Grundlagen",
@@ -1819,6 +1822,9 @@ TEXTS.deDE = {
 	["Use my settings on another character"] = "Meine Einstellungen übertragen",
 	["Zone Text Font Size"] = "Zonentext-Schriftgröße",
 	["Border: shown on the character"] = "Rand: am Charakter zu sehen",
+	["Without Menu and Bags"] = "Ohne Menü und Taschen",
+	["The bar stays as it is, with its stone ground and the statues, but only as long as its buttons. The menu and the bags are panels of their own: move them with Ctrl+Shift+Alt, show or hide each below."] = "Die Leiste bleibt, wie sie ist, mit Steingrund und Statuen, aber nur so lang wie ihre Tasten. Menü und Taschen sind eigene Leisten: mit Strg+Umschalt+Alt verschieben, unten einzeln zeigen oder verbergen.",
+	["The same bar, only its buttons. Menu and bags in the corner."] = "Dieselbe Leiste, nur ihre Tasten. Menü und Taschen in der Ecke.",
 }
 TEXTS.esES = {
 	["Core"] = "Principal",
@@ -2730,6 +2736,9 @@ TEXTS.esES = {
 	["Use my settings on another character"] = "Usar mis ajustes en otro personaje",
 	["Zone Text Font Size"] = "Tamaño del texto de zona",
 	["Border: shown on the character"] = "Borde: se ve en el personaje",
+	["Without Menu and Bags"] = "Sin menú ni bolsas",
+	["The bar stays as it is, with its stone ground and the statues, but only as long as its buttons. The menu and the bags are panels of their own: move them with Ctrl+Shift+Alt, show or hide each below."] = "La barra sigue como está, con su fondo de piedra y las estatuas, pero solo tan larga como sus botones. El menú y las bolsas son paneles propios: muévelos con Ctrl+Mayús+Alt, muestra u oculta cada uno abajo.",
+	["The same bar, only its buttons. Menu and bags in the corner."] = "La misma barra, solo sus botones. Menú y bolsas en la esquina.",
 }
 TEXTS.ruRU = {
 	["Core"] = "Основное",
@@ -3644,6 +3653,9 @@ TEXTS.ruRU = {
 	["Use my settings on another character"] = "Перенести мои настройки",
 	["Zone Text Font Size"] = "Размер шрифта текста зоны",
 	["Border: shown on the character"] = "Кайма: видна на персонаже",
+	["Without Menu and Bags"] = "Без меню и сумок",
+	["The bar stays as it is, with its stone ground and the statues, but only as long as its buttons. The menu and the bags are panels of their own: move them with Ctrl+Shift+Alt, show or hide each below."] = "Панель остаётся прежней, с каменной основой и статуями, но длиной лишь в свои кнопки. Меню и сумки — отдельные панели: перемещайте их с Ctrl+Shift+Alt, показывайте или скрывайте каждую ниже.",
+	["The same bar, only its buttons. Menu and bags in the corner."] = "Та же панель, только кнопки. Меню и сумки в углу.",
 }
 
 local own = TEXTS[GetLocale()] or {}

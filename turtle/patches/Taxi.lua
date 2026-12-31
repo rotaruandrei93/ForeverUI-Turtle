@@ -1,12 +1,13 @@
 <<<<
 	window = { 590, 608 },
 ====
-	window = { 532, 608 },
+	-- (as high as the window of what an NPC says, which it takes the place of)
+	window = { 384, 444 },
 >>>>
 <<<<
 	side = 580,                    -- camelot TAXI_MAP_WIDTH / HEIGHT
 ====
-	side = 580, sideX = 522,       -- the client's image is 316 x 352
+	side = 416, sideX = 374,       -- the client's image is 316 x 352
 >>>>
 <<<<
 	local C = map and CAMELOT[map]
@@ -46,4 +47,9 @@ local function place(r, ...)
 ====
 	skin.map = map
 	ForeverUI.ThemeWindows.Chart(map)
+>>>>
+<<<<
+	minGap = 18,                 -- TAXI_BUTTON_MIN_DIST
+====
+	minGap = 13,                 -- TAXI_BUTTON_MIN_DIST, in the size of the map
 >>>>

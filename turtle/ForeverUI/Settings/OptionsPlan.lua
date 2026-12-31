@@ -125,7 +125,7 @@ Plan.groups = {
 				{ "Using the Buttons", { "keybind", "Set Key Bindings" }, "LOCK_ACTIONBAR_TEXT", "Hold to Unlock Action Bars", "pressCast", "No Toggle Auto-Attack", words = "keys keybinding hotkey lock" },
 				{ "Eagles and Vultures", "statues", "statuesSize", more = { "statuesX", "statuesY" }, words = "gryphon griffin dragon statue ends" } },
 			{ "layout", "Size & Layout", "How the bars stand together. Each one can also be moved by hand.",
-				{ "Arrangement", "Centered, as in WoW Forever", "One Long Bar", "apart", "below", "sameSize", "menuPanel", "bagPanel", "Center Vertical Actionbar", words = "center middle" },
+				{ "Arrangement", "Centered, as in WoW Forever", "One Long Bar", "Without Menu and Bags", "apart", "below", "sameSize", "menuPanel", "bagPanel", "Center Vertical Actionbar", words = "center middle" },
 				{ "Main Bar, Menu and Bags", { "barScale", twin = true }, "MainMenuBar", "ForeverUIMenuPanel", "ForeverUIBagPanel", words = "scale size" },
 				{ "Both Bottom Bars at Once", "@actionbars/layout#Quick Presets", words = "rows columns" },
 				"@actionbars/layout" },
