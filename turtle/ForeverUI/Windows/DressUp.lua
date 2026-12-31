@@ -16,11 +16,12 @@ local SEP = string.char(92)
 -- camelot sizes and offsets (dressupframes.xml). portrait: 48 px centred on the ring hole,
 -- as the unit portrait of Inspect.lua
 local N = {
-	window = { 450, 545 },
+	-- (as big as the merchant's window; what lies behind the model is as much smaller)
+	window = { 338, 444 },
 	portrait = { side = 48, x = 1, y = 1.5 },
 	inset = { 4, -60, -6, 26 },
 	scene = { 7, -63, -9, 28 },
-	background = { right = 85, top = 348, down = 175 },
+	background = { right = 66, top = 271, down = 136 },
 	arrows = { y = -10, gap = 4 },
 	button = { 80, 22 }, cancel = { -7, 4 },
 }
