@@ -44,13 +44,13 @@ module.enable = function(self)
     if ShaguTweaks.OnCastbar then ShaguTweaks.OnCastbar(nil, castbar.texture) end
 
     castbar.spellText = castbar:CreateFontString(nil, "OVERLAY", "GameFontWhite")
-    ShaguTweaks.PlaceCastbarText(castbar.spellText, CastingBarFrame, 3)
+    ShaguTweaks.PlaceCastbarText(castbar.spellText, CastingBarFrame)
     local font, size, opts = castbar.spellText:GetFont()
     castbar.spellText:SetFont(font, size, "THINOUTLINE")
 
     local tooltip = ShaguTweaks.UsesTooltipBorder()
     castbar.timerText = castbar:CreateFontString(nil, "OVERLAY", "GameFontWhite")
-    castbar.timerText:SetPoint("LEFT", CastingBarFrame, "RIGHT", tooltip and 8 or 14, tooltip and 0 or 3)
+    castbar.timerText:SetPoint("LEFT", CastingBarFrame, "RIGHT", tooltip and 8 or 14, 0)
     castbar.timerText:SetFont(font, size, "THINOUTLINE")
 
     CastingBarText:Hide()

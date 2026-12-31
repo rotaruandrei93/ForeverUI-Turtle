@@ -51,16 +51,17 @@ ShaguTweaks.CreateCastbarSpark = function(bar)
   return spark
 end
 
-ShaguTweaks.PlaceCastbarText = function(text, bar, classicY)
+-- (in the middle: ForeverUI's border is even around the bar, the client's was not)
+ShaguTweaks.PlaceCastbarText = function(text, bar)
   text:ClearAllPoints()
-  text:SetPoint("CENTER", bar, "CENTER", 0, ShaguTweaks.UsesTooltipBorder() and 0 or classicY)
+  text:SetPoint("CENTER", bar, "CENTER", 0, 0)
 end
 
 ShaguTweaks.PlaceCastbarIcon = function(icon, texture, bar, classicSize, classicGap)
   local tooltip = ShaguTweaks.UsesTooltipBorder()
   local size = tooltip and math.floor(bar:GetHeight() + 10.5) or classicSize
   icon:ClearAllPoints()
-  icon:SetPoint("RIGHT", bar, "LEFT", tooltip and -2 or -classicGap, tooltip and 0 or 2)
+  icon:SetPoint("RIGHT", bar, "LEFT", tooltip and -2 or -classicGap, 0)
   icon:SetWidth(size)
   icon:SetHeight(size)
   texture:SetWidth(size - 4)
@@ -96,6 +97,6 @@ ShaguTweaks.StylePlayerCastbar = function()
   end
   if _G.CastingBarFlash then _G.CastingBarFlash:SetTexture(nil) end
   ShaguTweaks.StyleCastbar(CastingBarFrame)
-  ShaguTweaks.PlaceCastbarText(_G.CastingBarText, CastingBarFrame, 0)
+  ShaguTweaks.PlaceCastbarText(_G.CastingBarText, CastingBarFrame)
   ShaguTweaks.ThemeCastbar(CastingBarFrame)
 end

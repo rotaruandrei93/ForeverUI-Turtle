@@ -284,7 +284,7 @@ local function CreateMover()
   mover.spark:SetPoint("CENTER", mover, "RIGHT", 0, mover.sparkY)
 
   mover.text = mover:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-  ShaguTweaks.PlaceCastbarText(mover.text, mover, 2)
+  ShaguTweaks.PlaceCastbarText(mover.text, mover)
   local font, size = mover.text:GetFont()
   if font and size then mover.text:SetFont(font, size - 2, "THINOUTLINE") end
   mover.text:SetText(T["Enemy Castbar"])
@@ -360,7 +360,7 @@ module.enable = function(self)
   castbar.text = castbar:CreateFontString(nil, "OVERLAY", "GameFontWhite")
   local font, size = castbar.text:GetFont()
   castbar.text:SetFont(font, size - 2, "THINOUTLINE")
-  ShaguTweaks.PlaceCastbarText(castbar.text, castbar, 2)
+  ShaguTweaks.PlaceCastbarText(castbar.text, castbar)
 
   stockGroups = { {}, {} }
   for index = 1, 5 do table.insert(stockGroups[1], _G["TargetFrameBuff" .. index]) end
