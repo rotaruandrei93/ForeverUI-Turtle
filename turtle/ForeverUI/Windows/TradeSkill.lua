@@ -1065,6 +1065,8 @@ end
 local refresher = CreateFrame("Frame")
 M.refresher = refresher
 local function onNextFrame(self)
+	-- (what comes in frame after frame is taken together, ten times a second)
+	if GetTime() - (M.last or 0) < 0.1 then return end
 	_M.SetScript(self, "OnUpdate", nil)
 	M.busy = nil
 	if M.pending then
@@ -1073,13 +1075,75 @@ local function onNextFrame(self)
 	end
 end
 function M.Refresh()
-	if M.busy then
+	-- (while the client opens the window: once, at the end)
+	if M.busy or M.opening == GetTime() then
 		M.pending = true
 		return
 	end
 	M.busy = true
+	M.last = GetTime()
 	_M.SetScript(refresher, "OnUpdate", onNextFrame)
 	M.Update()
+end
+
+-- What made the first look at a profession slow is done beforehand: the client's part is loaded and the
+-- rows are made behind the loading screen, the large pictures are read one by one while the book is open.
+local warm = CreateFrame("Frame")
+_M.RegisterEvent(warm, "PLAYER_ENTERING_WORLD")
+_M.SetScript(warm, "OnEvent", function(self)
+	_M.UnregisterEvent(self, "PLAYER_ENTERING_WORLD")
+	for _, name in ipairs({ "Blizzard_TradeSkillUI", "Blizzard_CraftUI" }) do
+		if not IsAddOnLoaded(name) then pcall(LoadAddOn, name) end
+	end
+	local h = M.skin
+	if not h then return end
+	for n = _len(h.recipes) + 1, 24 do
+		h.recipes[n] = createRecipe(n)
+		h.recipes[n]:Hide()
+	end
+	for n = _len(h.categories) + 1, 6 do
+		h.categories[n] = createCategory(n)
+		h.categories[n]:Hide()
+	end
+end)
+function M.Warm(book)
+	if M.warmed then return end
+	M.warmed = true
+	local list, seen = {}, {}
+	local function add(name)
+		local e = name and ForeverUI.AtlasEntry(name)
+		if e and not seen[e[1]] then
+			seen[e[1]] = true
+			list[_len(list) + 1] = e[1]
+		end
+	end
+	add("profession-background-template2")
+	add("professions-background-summarylist")
+	for i = 1, GetNumSkillLines() do
+		local name, header = GetSkillLineInfo(i)
+		local icon = name and not truthy(header) and ForeverUI.SpellIcon(name)
+		local key = icon and string.lower(string.match(icon, "([^" .. SEP .. SEP .. "/]+)$") or "")
+		if key and PROFESSIONS[key] then add(PROFESSIONS[key].map) end
+	end
+	-- a dot each, under the ground of the book: only what is drawn is read
+	local f = CreateFrame("Frame", nil, book)
+	f:SetFrameLevel(book:GetFrameLevel())
+	f:SetAllPoints(book)
+	local at, wait = 0, 0.2
+	_M.SetScript(f, "OnUpdate", function(self, elapsed)
+		wait = wait - elapsed
+		if wait > 0 then return end
+		wait, at = 0.1, at + 1
+		if not list[at] then
+			_M.SetScript(self, "OnUpdate", nil)
+			return
+		end
+		local t = _M.CreateTexture(self, nil, "BACKGROUND")
+		_M.SetTexture(t, list[at])
+		t:SetWidth(1)
+		t:SetHeight(1)
+		t:SetPoint("TOPLEFT", self, "TOPLEFT", 60 + at, -12)
+	end)
 end
 
 function M.Skin()
@@ -1391,6 +1455,15 @@ function M.Skin()
 	createButtons(page)
 	Tpl.CloseButton(TradeSkillFrameCloseButton, f)
 	TradeSkillFrameCloseButton:SetFrameLevel(base + NV.closeButton)
+	local show = _G["TradeSkillFrame_Show"]
+	if show then
+		_G["TradeSkillFrame_Show"] = function()
+			M.opening = GetTime()
+			show()
+			M.opening, M.pending, M.busy = nil, nil, nil
+			M.Refresh()
+		end
+	end
 	hooksecurefunc("TradeSkillFrame_Update", M.Refresh)
 	hooksecurefunc("TradeSkillFrame_SetSelection", M.Refresh)
 end

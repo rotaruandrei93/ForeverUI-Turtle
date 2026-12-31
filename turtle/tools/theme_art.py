@@ -1601,6 +1601,16 @@ for n in VARIED:
     for i in (2, 3, 4): JOBS[n + "-v%d" % i] = JOBS[n]
 
 
+def plain_foot(im):
+    """The middle of the lower edge is stretched over the whole width: no leaf there, but the bark of the upper edge."""
+    top = im.crop((94, 0, 126, 26)).transpose(Image.FLIP_TOP_BOTTOM)
+    fade = Image.new("L", top.size, 255)
+    for i in range(6):
+        for x in (i, 31 - i): fade.paste(int(255 * (i + 1) / 7), (x, 0, x + 1, 26))
+    im.paste(Image.composite(top, im.crop((94, 192, 126, 218)), fade), (94, 192))
+    return im
+
+
 def one(job):
     global SHIFT
     folder, theme, name = job
@@ -1609,6 +1619,7 @@ def one(job):
     src = lambda n: Image.open(os.path.join(folder, n + ".tga")).convert("RGBA")
     if name in PLAIN and not os.path.exists(os.path.join(folder, name + ".tga")): return None
     im = JOBS[name](THEMES[theme], name, src)
+    if name == "commoninsideframec60": im = plain_foot(im)
     os.makedirs(os.path.join(folder, theme), exist_ok=True)
     path = os.path.join(folder, theme, full + ".tga")
     art.tga(im, path)

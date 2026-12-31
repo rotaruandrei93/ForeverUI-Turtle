@@ -22,9 +22,23 @@ local function len(t)
 	if type(t) == "string" then
 		return strlen(t)
 	end
+	-- one after the other while it is short; a long list is halved, as Lua 5.1 does (counting it anew
+	-- for each entry added made long lists slow)
 	local n = 0
 	while t[n + 1] ~= nil do
 		n = n + 1
+		if n == 16 then
+			local over = 32
+			while t[over] ~= nil do
+				n = over
+				over = over * 2
+			end
+			while over - n > 1 do
+				local mid = floor((n + over) / 2)
+				if t[mid] == nil then over = mid else n = mid end
+			end
+			return n
+		end
 	end
 	return n
 end

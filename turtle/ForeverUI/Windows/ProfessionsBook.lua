@@ -916,6 +916,7 @@ function PB.Build()
 		PB.Reposition(self)
 		for _, ev in ipairs(OPEN_EVENTS) do _M.RegisterEvent(self, ev) end
 		PB.Update()
+		if ForeverUI.Professions and ForeverUI.Professions.Warm then ForeverUI.Professions.Warm(self) end
 		PlaySound("igSpellBookOpen")
 		refresh()
 	end)

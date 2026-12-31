@@ -116,3 +116,11 @@ end
 ====
 			dropAt(f, x, y)
 >>>>
+<<<<
+		PB.Update()
+		PlaySound("igSpellBookOpen")
+====
+		PB.Update()
+		if ForeverUI.Professions and ForeverUI.Professions.Warm then ForeverUI.Professions.Warm(self) end
+		PlaySound("igSpellBookOpen")
+>>>>
