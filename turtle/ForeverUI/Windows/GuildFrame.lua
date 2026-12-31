@@ -365,10 +365,6 @@ function G.updateTabard()
 	if ForeverUI.GuildTabard then background, motif, color = ForeverUI.GuildTabard() end
 	local p = G.portrait
 	if not p then return end
-	if background then G.portraitHost:Show() else G.portraitHost:Hide() end
-	if S.frame.portrait then
-		if background and G.portraitHost:IsVisible() then S.frame.portrait:Hide() else S.frame.portrait:Show() end
-	end
 	if background then
 		p.background:SetVertexColor(background[1], background[2], background[3])
 		p.border:SetVertexColor(1, 1, 1)
@@ -393,7 +389,7 @@ local function buildPortrait(f)
 	local host = CreateFrame("Frame", nil, f)
 	host:SetAllPoints(S.frame)
 	host:SetFrameLevel(S.frame:GetFrameLevel() + 19)
-	-- while the guild's tabard is not known the window keeps its own portrait
+	-- (the tabard is on the banner beside the guild's name; the window keeps its own portrait, not the same twice)
 	host:Hide()
 	G.portraitHost = host
 	local bg = piece(host, "BACKGROUND", GUILD_SHEET, TABARD.background)
