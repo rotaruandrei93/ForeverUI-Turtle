@@ -57,6 +57,10 @@ end
 local function applyTint(tooltipFrame, center, r, g, b, a)
 	local p = tooltipFrame.foreverNineSlice
 	if not p or not r then return end
+	if not center then
+		tooltipFrame.foreverSaid = { r, g, b, a }
+		r, g, b = ForeverUI.ThemeWindows.TipLine(r, g, b)
+	end
 	for name, t in pairs(p) do
 		if (name == "Center") == center then
 			-- the line in an item's quality keeps its color in dark mode and in every theme
@@ -69,6 +73,7 @@ local function applyTint(tooltipFrame, center, r, g, b, a)
 end
 
 -- Replaces the 3.3.5 backdrop with camelot's nine-slice. Returns the pieces by name.
+T.Tint = applyTint
 function T.Skin(tooltipFrame)
 	if not tooltipFrame or tooltipFrame.foreverNineSlice then return tooltipFrame and tooltipFrame.foreverNineSlice end
 	tooltipFrame:SetBackdrop(nil)

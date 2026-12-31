@@ -30,6 +30,12 @@ local function jaw(head, index)
 	coords(head.texture, x / 512, (x + 96) / 512, y / 256, (y + 72) / 256, head.mirror)
 end
 
+-- the dragons of the dead breathe a cold fire
+local cold = false
+local function color(t, r, g, b)
+	if cold then t:SetVertexColor(b, (g + 0.25) * 0.8, r) else t:SetVertexColor(r, g, b) end
+end
+
 local function flame(holder, mirror, sprite)
 	local t = _M.CreateTexture(holder, nil, "OVERLAY")
 	_M.SetTexture(t, SHEET)
@@ -42,7 +48,7 @@ end
 local function newHead(holder, mirror)
 	local h = { mirror = mirror, sign = mirror and -1 or 1, anchor = mirror and "TOPRIGHT" or "TOPLEFT", flames = {} }
 	h.texture = _M.CreateTexture(holder, nil, "BACKGROUND")
-	_M.SetTexture(h.texture, SHEET)
+	_M.SetTexture(h.texture, ForeverUI.Skin.Art("dragonbreath"))
 	h.texture:SetWidth(96 * SCALE)
 	h.texture:SetHeight(72 * SCALE)
 	local x, y = TUCK + 4 * SCALE, 55 * SCALE / 2 + 0.5
@@ -82,7 +88,7 @@ local function burn(head, dt, x, y)
 				alive = alive + 1
 				-- white-yellow at birth, orange, dark red as it dies
 				local fade = math.min(1, t / 0.12) * math.pow(1 - t, 1.3) * 0.95
-				f.texture:SetVertexColor(1 - 0.25 * t * t, 0.95 * math.pow(1 - t, 1.1) + 0.05, math.max(0, 0.5 * (1 - t * 2.2)))
+				color(f.texture, 1 - 0.25 * t * t, 0.95 * math.pow(1 - t, 1.1) + 0.05, math.max(0, 0.5 * (1 - t * 2.2)))
 				f.texture:SetAlpha(fade)
 				f.texture:SetWidth(f.blob and 6 + 10 * t or 18 + 12 * t)
 				f.texture:SetHeight(f.blob and 6 + 10 * t or 8 + 6 * t)
@@ -113,7 +119,7 @@ local function step(_, elapsed)
 			local size = 8 + 8 * open + math.random() * 2
 			h.core:SetWidth(size)
 			h.core:SetHeight(size)
-			h.core:SetVertexColor(1, 0.62, 0.2)
+			color(h.core, 1, 0.62, 0.2)
 			h.core:SetAlpha(0.55 + math.random() * 0.25)
 			h.core:SetPoint("CENTER", h.texture, h.anchor, x, y)
 			h.core:Show()
@@ -159,6 +165,11 @@ local function build()
 	_M.HookScript(button, "OnHide", rest)
 end
 
+function D.Theme()
+	cold = ForeverUI.Skin.Which() == "crypt"
+	for _, h in ipairs(heads or {}) do _M.SetTexture(h.texture, ForeverUI.Skin.Art("dragonbreath")) end
+end
+
 function D.Apply()
 	if not button then return end
 	if ForeverUIDB and ForeverUIDB.noDragons then
@@ -166,6 +177,7 @@ function D.Apply()
 		return
 	end
 	if not D.holder then build() end
+	D.Theme()
 	D.holder:Show()
 end
 D.Apply()

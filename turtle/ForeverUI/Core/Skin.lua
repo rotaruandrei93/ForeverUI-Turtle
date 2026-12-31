@@ -18,7 +18,7 @@ for name in string.gmatch([[bar bar-keys button button-free reputation maxlevel 
 	frame frame-elite frame-rare frame-big frame-big-elite frame-big-rare pet tot party
 	modern-player modern-target modern-elite modern-rare modern-pet modern-tot modern-party
 	window window-ring portrait micro-frame plate-edge plate-rim chat-button chat-tab aura aura-tint raid-rim swing-frame
-	cast-thin compact-rim compact-gold compact-goldwinged compact-silverwinged bubble-tail coin-ring loot-card micro-keyring-up micro-keyring-down]], "%S+") do THEMED[name] = true end
+	cast-thin compact-rim compact-gold compact-goldwinged compact-silverwinged bubble-tail coin-ring loot-card dragonbreath micro-keyring-up micro-keyring-down]], "%S+") do THEMED[name] = true end
 for name in string.gmatch("character professions spellbook talents honor quest socials groupfinder world mainmenu help", "%S+") do
 	for _, state in ipairs({ "up", "down", "disabled" }) do THEMED["micro-" .. name .. "-" .. state] = true end
 end
@@ -258,7 +258,7 @@ ForeverUI.Skin.Art = art
 local SHEETS, sheeted = {}, setmetatable({}, { __mode = "k" })
 for folder, names in pairs({
 	buttons = "128-redbutton-left-c60 128-redbutton-left-pressed-c60 128-redbutton-left-disabled-c60 _128-redbutton-center-c60 _128-redbutton-center-pressed-c60 _128-redbutton-center-disabled-c60 128-redbutton-right-c60 128-redbutton-right-pressed-c60 128-redbutton-right-disabled-c60 128-redbutton-highlight redbuttonsc60 minimalsliderbarc60 minimalscrollbarproportionalc60 minimalscrollbarverticalc60",
-	framegeneral = "uiframetabsc60 uiframetabs",
+	framegeneral = "uiframetabsc60 uiframetabs uiframediamondmetalheader2xc60",
 	common = "commondropdownc60 commondropdown commonsidetabc60 minimalcheckboxc60",
 	spellbook = "spellbooktabsc60",
 	helpframe = "cs_helptextures cs_helptextures_tile",
@@ -270,6 +270,7 @@ for _, state in ipairs({ "Up", "Down", "Disabled", "Highlight" }) do
 	SHEETS["Interface\\Buttons\\UI-Panel-Button-" .. state] = "panel-" .. string.lower(state)
 	SHEETS["Interface\\Buttons\\UI-DialogBox-Button-" .. state] = "popup-" .. string.lower(state)
 end
+SHEETS["Interface\\MoneyFrame\\UI-MoneyFrame"] = "split"
 -- (two files of ours for one picture: always the finer one)
 local FINER = "Interface\\AddOns\\ForeverUI\\art\\buttons\\minimalsliderbarc60-hd"
 SHEETS[FINER] = "minimalsliderbarc60"
@@ -281,16 +282,25 @@ for path, name in pairs(SHEETS) do
 	for t in pairs(THEMES) do plain[ART .. t .. "\\" .. name] = path end
 end
 for t in pairs(THEMES) do plain[ART .. t .. "\\minimalsliderbarc60"] = FINER end
+-- pictures the client's own XML gave: their path can be written in any way
+local given = {}
+for path in pairs(SHEETS) do given[string.lower(path)] = path end
+function ForeverUI.Skin.Client(t)
+	local file = t and t.GetTexture and t:GetTexture()
+	local path = type(file) == "string" and given[string.lower(file)]
+	if path then _M.SetTexture(t, _M.Themed(t, path)) end
+end
+function ForeverUI.Skin.Button(b)
+	for _, get in ipairs({ "GetNormalTexture", "GetPushedTexture", "GetDisabledTexture", "GetHighlightTexture" }) do
+		if b[get] then ForeverUI.Skin.Client(b[get](b)) end
+	end
+end
 -- the buttons of the client's questions, which nothing here has made anew
 function ForeverUI.Skin.Popups()
 	for i = 1, 4 do
 		for k = 1, 3 do
 			local b = _G["StaticPopup" .. i .. "Button" .. k]
-			for get, state in pairs(b and { GetNormalTexture = "Up", GetPushedTexture = "Down", GetDisabledTexture = "Disabled", GetHighlightTexture = "Highlight" } or {}) do
-				local t = b[get] and b[get](b)
-				local path = "Interface\\Buttons\\UI-DialogBox-Button-" .. state
-				if t and string.lower(t:GetTexture() or "") == string.lower(path) then _M.SetTexture(t, _M.Themed(t, path)) end
-			end
+			if b then ForeverUI.Skin.Button(b) end
 		end
 	end
 end

@@ -3,7 +3,7 @@
 TOC = """## Interface: 11200
 ## Title: ForeverUI
 ## Notes: One modern interface with all of ShaguTweaks' options, for 1.12 (Turtle WoW). /fui: settings, Ctrl+Shift+Alt: move
-## Version: 3.9-turtle.48
+## Version: 3.9-turtle.49
 ## OptionalDeps: !!!ClassicAPI, BetterCharacterStats, Questline, ShaguDPS, ShaguTweaks
 ## SavedVariables: ForeverUIDB, ShaguTweaks_player_cache, ShaguTweaks_social_cache
 ## SavedVariablesPerCharacter: ShaguTweaks_config, ShaguTweaks_cache
@@ -17,7 +17,7 @@ ORDER = """Start.lua Compat.lua
 UIAtlas.lua UIAtlas_01_character_select.lua UIAtlas_02_character_create.lua UIAtlas_03_action_bar.lua UIAtlas_04_unit_frames.lua
 UIAtlas_05_character_sheet.lua UIAtlas_06_extras.lua UIAtlas_07_cutouts.lua
 Texts.lua Texts_enUS.lua Texts_frFR.lua Texts_deDE.lua Texts_esES.lua Texts_ruRU.lua
-Migrate.lua AtlasUtil.lua Panes.lua ScrollBar.lua Motion.lua MoverTexts.lua Layout.lua Scale.lua Integrations.lua Bars.lua Skin.lua ThemeWindows.lua ThemeHud.lua Eagles.lua
+Migrate.lua AtlasUtil.lua Panes.lua ScrollBar.lua Motion.lua MoverTexts.lua Layout.lua Scale.lua Integrations.lua Bars.lua Skin.lua ThemeWindows.lua ThemeHud.lua ThemePopups.lua Eagles.lua
 Movables.lua Mover.lua Cooldowns.lua WindowStack.lua DropDown.lua
 RaidFrame.lua TabMacros.lua TabardColors.lua
 SpellBook.lua SpellBookSearch.lua Bags.lua
@@ -31,7 +31,7 @@ PanelTexts.lua Panel.lua More.lua MoreBars.lua MainBar.lua MorePlates.lua MoreFr
 
 # where each file goes in the addon; only the .toc and Bindings.xml have to be in its first folder
 FOLDERS = {
-    "Core": "Start Compat Migrate AtlasUtil Panes ScrollBar Motion Scale Integrations DropDown Templates Kit Extras Services Skin ThemeWindows ThemeHud Skins Effects"
+    "Core": "Start Compat Migrate AtlasUtil Panes ScrollBar Motion Scale Integrations DropDown Templates Kit Extras Services Skin ThemeWindows ThemeHud ThemePopups Skins Effects"
             " WindowStack Homes Layout Layouts Movables Mover Profiles",
     "Atlas": "UIAtlas UIAtlas_01_character_select UIAtlas_02_character_create UIAtlas_03_action_bar UIAtlas_04_unit_frames"
              " UIAtlas_05_character_sheet UIAtlas_06_extras UIAtlas_07_cutouts",

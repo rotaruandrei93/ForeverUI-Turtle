@@ -1020,7 +1020,58 @@ def nav(T, name, src):
     return Image.fromarray(out.clip(0, 255).astype(np.uint8))
 
 
-SETS = {**{n: micro_face for n in MICRO}, "loot-card": card, "cs_helptextures": nav, "cs_helptextures_tile": nav, **{n: compact_dragon for n in DRAGONS}, "coin-ring": tracking, "cast-thin": thin, "compact-rim": compact, "bubble-tail": tail, "aura": aura, "aura-tint": aura, "raid-rim": raid, "swing-frame": swing, "plate-edge": plate, "plate-rim": plate, "chat-button": chat, "chat-tab": chat, "minimalcheckboxc60": check, "minimalsliderbarc60": slider, "minimalscrollbarproportionalc60": scroll, "minimalscrollbarverticalc60": scroll}
+def plate_title(T, name, src):
+    """the plate with the title of a dialog: two ends and a middle that is stretched, all three cut from one drawing"""
+    old = sheets().file("framegeneral/" + name).convert("RGBA")
+    f, w, h = 4, 96, 39
+    x1, y1, x2, y2 = 6, 6.4, 90, 32.8
+    y, x = np.mgrid[0:h * f, 0:w * f] / f
+    a = (x > x1) * (x < x2) * (y > y1) * (y < y2)
+    up = np.clip((y2 - y) / (y2 - y1), 0, 1)[..., None]
+    grain = np.random.default_rng(7).normal(0, 1, (h * f, w * f))
+    grain = np.asarray(Image.fromarray((grain * 40 + 128).clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))).astype(float) - 128
+    c = np.array(T.face[1], float) * (.45 + .75 * up ** 1.4) + np.array(T.face[2], float) * .28 * up ** 3 + grain[..., None] * .35
+    # a shade along the edge
+    c *= .45 + .55 * np.clip(np.minimum(np.minimum(x - x1, x2 - x), np.minimum(y - y1, y2 - y)) / 5, 0, 1)[..., None]
+    im = Image.fromarray(np.dstack([c, a * 245]).clip(0, 255).astype(np.uint8))
+    im.alpha_composite(rim(T, w, h, [(x1, y1), (x2, y1), (x2, y2), (x1, y2)], True, 1.12, 5, f))
+    im = even(im, 32 * f - 3, 64 * f + 3, 24)
+    out = Image.new("RGBA", old.size)
+    for n, (x, wide) in {"ui-frame-diamondmetal-header-cornerleft": (0, 32), "_ui-frame-diamondmetal-header-tile": (32, 32), "ui-frame-diamondmetal-header-cornerright": (64, 32)}.items():
+        at = {"ui-frame-diamondmetal-header-cornerleft": (1, 159), "_ui-frame-diamondmetal-header-tile": (0, 1), "ui-frame-diamondmetal-header-cornerright": (1, 317)}[n]
+        out.paste(im.crop((x * f, 0, (x + wide) * f, h * f)), at)
+    return out
+
+
+def breath(T, name, src):
+    """the heads at the settings button of the game menu: six cells of 96 by 72, the flames below stay"""
+    im = src(name)
+    for i in range(6):
+        x, y = i % 4 * 96, i // 4 * 72
+        cell = im.crop((x, y, x + 96, y + 72))
+        im.paste(beast(T, cell, False, (14.6 if i < 4 else 14, 15.2), ((29, 8), (36, 6)), ((39.5, 10.5, -.35),)), (x, y))
+    return im
+
+
+def splitter(T, name, src):
+    """how many of a stack: the box 154 by 78 from 10.5, 6 in a file of 256 by 128, a hollow for the number in it"""
+    f = 4
+    im = Image.new("RGBA", (256 * f, 128 * f))
+    x1, y1, x2, y2 = 12.5, 8, 162, 82
+    dark = Image.new("L", im.size, 0)
+    ImageDraw.Draw(dark).rectangle([x1 * f, (y1 + 3) * f, x2 * f, (y2 + 3) * f], fill=150)
+    im.putalpha(dark.filter(ImageFilter.GaussianBlur(3 * f)))
+    y, x = np.mgrid[0:128 * f, 0:256 * f] / f
+    a = (x > x1) * (x < x2) * (y > y1) * (y < y2)
+    c = np.array(T.tone[0], float) * .8 + np.clip((y2 - y) / (y2 - y1), 0, 1)[..., None] * np.array(T.tone[1], float) * .5
+    im.alpha_composite(Image.fromarray(np.dstack([c, a * 250]).clip(0, 255).astype(np.uint8)))
+    im.alpha_composite(groove(256, 128, 32, 18.5, 143, 41, 3, f))
+    im.alpha_composite(rim(T, 256, 128, [(31, 17.5), (144, 17.5), (144, 42), (31, 42)], True, .85, 9, f))
+    im.alpha_composite(rim(T, 256, 128, [(x1, y1), (x2, y1), (x2, y2), (x1, y2)], True, 1.25, 5, f))
+    return im
+
+
+SETS = {"uiframediamondmetalheader2xc60": plate_title, "dragonbreath": breath, "split": splitter, **{n: micro_face for n in MICRO}, "loot-card": card, "cs_helptextures": nav, "cs_helptextures_tile": nav, **{n: compact_dragon for n in DRAGONS}, "coin-ring": tracking, "cast-thin": thin, "compact-rim": compact, "bubble-tail": tail, "aura": aura, "aura-tint": aura, "raid-rim": raid, "swing-frame": swing, "plate-edge": plate, "plate-rim": plate, "chat-button": chat, "chat-tab": chat, "minimalcheckboxc60": check, "minimalsliderbarc60": slider, "minimalscrollbarproportionalc60": scroll, "minimalscrollbarverticalc60": scroll}
 
 REDS = [("_" if p == "center" else "") + "128-redbutton-" + p + s + "-c60" for p in ("left", "center", "right") for s in ("", "-pressed", "-disabled")]
 

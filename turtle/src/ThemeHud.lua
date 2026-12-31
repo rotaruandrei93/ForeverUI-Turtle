@@ -383,7 +383,7 @@ end
 local rolls = {}
 local HIDE = { wildwood = { 0.95, 0.62, 0.36 }, crypt = { 1, 0.88, 0.66 } }
 -- the cross of the client's: the theme's while there is one
-local function passing(b, on)
+function W.Cross(b, on)
 	if not b or not on and not b.foreverCross then return end
 	for state, name in pairs({ Normal = "redbutton-exit", Pushed = "redbutton-exit-pressed" }) do
 		local t = b["Get" .. state .. "Texture"](b)
@@ -422,7 +422,7 @@ local function roll()
 		if f then
 			rolls[f] = rolls[f] or on and W.Edged(f) or nil
 			if on then W.Line(rolls[f], f, f, 28, 5) elseif rolls[f] then rolls[f]:Hide() end
-			passing(_G["GroupLootFrame" .. i .. "PassButton"], on)
+			W.Cross(_G["GroupLootFrame" .. i .. "PassButton"], on)
 			-- the dragon of what binds when it is picked up: before the edge, in the color of the theme's own
 			local dragon, o = _G["GroupLootFrame" .. i .. "Decoration"], rolls[f]
 			if dragon and o then

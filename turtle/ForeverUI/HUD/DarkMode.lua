@@ -134,6 +134,7 @@ local function texture(t)
 	put(t, rec, mix(rec.base))
 end
 -- one that has just been given its art and that art's own colors (Skin.lua)
+K.Bronze = bronze
 function K.Now(t)
 	if not on then return end
 	if mine[t] then mine[t].path = nil end

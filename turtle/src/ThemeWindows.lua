@@ -134,6 +134,14 @@ function W.Thin(frame, out)
 	thinly(frame, w)
 end
 
+-- the line of a tooltip that says nothing by its color: in the color of the theme's buttons
+local LINES = { wildwood = { 0.50, 0.62, 0.27 }, crypt = { 0.36, 0.56, 0.64 } }
+function W.TipLine(r, g, b)
+	local c = LINES[Skin.Which() or ""]
+	if c and (math.max(r, g, b) - math.min(r, g, b) < 0.15 or ForeverUI.DarkMode and ForeverUI.DarkMode.Bronze(r, g, b)) then return c[1], c[2], c[3] end
+	return r, g, b
+end
+
 -- the buttons of the menu, and those of the bags at the bar
 local BAGS = { "MainMenuBarBackpackButton", "CharacterBag0Slot", "CharacterBag1Slot", "CharacterBag2Slot", "CharacterBag3Slot" }
 local function over(b, name)
@@ -288,5 +296,10 @@ function W.Apply()
 	for _, name in ipairs(BAGS) do over(_G[name], "button") end
 	chat()
 	W.Hud()
+	W.Popups()
+	for frame in pairs(thin) do
+		local c = frame.foreverSaid
+		if c then ForeverUI.Tooltips.Tint(frame, false, c[1], c[2], c[3], c[4]) end
+	end
 	if ForeverUI.Effects and ForeverUI.Effects.PlatesTheme then ForeverUI.Effects.PlatesTheme() end
 end

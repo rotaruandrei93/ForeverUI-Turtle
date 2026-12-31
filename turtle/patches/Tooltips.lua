@@ -48,6 +48,21 @@ end
 
 >>>>
 <<<<
+	if not p or not r then return end
+====
+	if not p or not r then return end
+	if not center then
+		tooltipFrame.foreverSaid = { r, g, b, a }
+		r, g, b = ForeverUI.ThemeWindows.TipLine(r, g, b)
+	end
+>>>>
+<<<<
+function T.Skin(tooltipFrame)
+====
+T.Tint = applyTint
+function T.Skin(tooltipFrame)
+>>>>
+<<<<
 			t:SetVertexColor(r, g, b, a or 1)
 		end
 ====
