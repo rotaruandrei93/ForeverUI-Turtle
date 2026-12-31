@@ -82,6 +82,39 @@ local function lay(prefix, m)
 	ForeverUI.ThemeWindows.Pages()
 end
 
+-- the strip of stone the level stands on at the character's own page: here for the two tabs
+local function ledge(page, host, tab, x, y)
+	local strip = CreateFrame("Frame", nil, page)
+	strip:SetFrameLevel(page:GetFrameLevel())
+	strip:SetPoint("TOPLEFT", host, "TOPLEFT", 0, 0)
+	strip:SetPoint("TOPRIGHT", host, "TOPRIGHT", 0, 0)
+	strip:SetHeight(36)
+	local rock = _M.CreateTexture(strip, nil, "BORDER")
+	_M.SetTexture(rock, "Interface\\AddOns\\ForeverUI\\art\\framegeneral\\ui-background-rock")
+	rock:SetTexCoord(0, PANE_W / 1024, 0, 36 / 1024)
+	rock:SetAllPoints(strip)
+	local edge = _M.CreateTexture(strip, nil, "ARTWORK")
+	ForeverUI.SetAtlas(edge, "_ui-frame-innertoptile", true)
+	edge:SetHeight(3)
+	edge:SetPoint("BOTTOMLEFT", strip, "BOTTOMLEFT", 0, 0)
+	edge:SetPoint("BOTTOMRIGHT", strip, "BOTTOMRIGHT", 0, 0)
+	if tab then
+		tab:ClearAllPoints()
+		tab:SetPoint("TOPLEFT", page, "TOPLEFT", x, y)
+	end
+end
+
+function ForeverUI.ArenaTab.Build(host)
+	local page = _G["ArenaFrame"]
+	if not page then return nil, {} end
+	page:ClearAllPoints()
+	page:SetWidth(384)
+	page:SetHeight(512)
+	page:SetPoint("TOPLEFT", host, "TOPLEFT", 14, 30)
+	ledge(page, host, _G["ArenaFrameTab1"], 71, -42)
+	return nil, { page }
+end
+
 function H.Build(host)
 	local page = _G["HonorFrame"]
 	if not page then return nil, {} end
@@ -89,12 +122,8 @@ function H.Build(host)
 	page:SetWidth(PANE_W)
 	page:SetHeight(512)
 	page:SetPoint("TOPLEFT", host, "TOPLEFT", 0, 0)
-	local tab = _G["HonorFrameTab1"]
-	if tab then
-		tab:ClearAllPoints()
-		tab:SetPoint("TOPLEFT", page, "TOPLEFT", 85, -10)
-	end
-	lay("HonorFrame", { left = 26, top = -48, width = 346, head = 28, row = ROW, gap = 7 })
+	ledge(page, host, _G["HonorFrameTab1"], 85, -12)
+	lay("HonorFrame", { left = 26, top = -52, width = 346, head = 28, row = ROW, gap = 7 })
 	return nil, { page }
 end
 
@@ -108,7 +137,7 @@ local function ring(dial)
 	for i, q in ipairs(QUARTERS) do
 		local both = {}
 		for n, file in ipairs({ "honorfill", "honorfillhalf" }) do
-			local t = _M.CreateTexture(dial, nil, "ARTWORK")
+			local t = _M.CreateTexture(dial, nil, "OVERLAY")
 			_M.SetTexture(t, ART .. file)
 			t:SetTexCoord(q[1], q[2], q[3], q[4])
 			t:SetPoint("TOPLEFT", dial, "TOPLEFT", q[1] * DIAL, -q[3] * DIAL)
@@ -161,9 +190,10 @@ local function round(p, scale)
 		t:SetPoint("CENTER", dial, "CENTER", 0, y or 0)
 		return t
 	end
+	-- (each in a layer of its own: within one the client draws them in any order)
 	piece("BACKGROUND", "ui-character-info-honor-bar-bg-glow", 260, 280)
 	dial.cloth = piece("BORDER", nil, 115, 115)
-	piece("BORDER", "ui-character-info-honor-bar-bg", 235, 209, -1)
+	piece("ARTWORK", "ui-character-info-honor-bar-bg", 235, 209, -1)
 	dial.quarters = ring(dial)
 	dial.crest = piece("OVERLAY", nil, 72, 80)
 	return dial
