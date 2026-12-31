@@ -30,6 +30,7 @@ Hold Ctrl + Shift + Alt: every element shows its outline and name.
 - Mouse wheel: size, for the elements that have one. Drag the corner of those that show a grip.
 - Right-click: back to its own place.
 - `/fui list` names the elements, `/fui reset <element>` puts one back, `/fui reset` all of them.
+- `/fui tooltip`, typed with the mouse on an item, names the addon frames whose texts lie on its tooltip.
 
 Places saved with the layout editor of older versions or with ShaguTweaks are kept.
 

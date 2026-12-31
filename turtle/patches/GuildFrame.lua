@@ -41,3 +41,9 @@
 	-- (below the round picture in the corner of the window)
 	entry = { h = 68, y = -34 },
 >>>>
+<<<<
+	local emblem = e:CreateTexture(nil, "ARTWORK")
+====
+	-- (a layer above the cloth: in one layer the client is free to lay the cloth over it)
+	local emblem = e:CreateTexture(nil, "OVERLAY")
+>>>>

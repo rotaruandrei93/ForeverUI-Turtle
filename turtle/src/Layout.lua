@@ -238,6 +238,8 @@ SlashCmdList["FOREVERUI"] = function(message)
 		if percent then ForeverUI.Scale.Set(percent) end
 		say(string.format(L.SCALE_NOW, ForeverUI.Scale.Get()))
 		say(ForeverUI.Scale.Report())
+	elseif command == "tooltip" then
+		ForeverUI.Tooltips.Who()
 	elseif command == "cooldowns" then
 		ForeverUI.Cooldowns.Toggle()
 	elseif command == "list" then

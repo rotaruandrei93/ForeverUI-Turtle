@@ -3,7 +3,7 @@
 TOC = """## Interface: 11200
 ## Title: ForeverUI
 ## Notes: One modern interface with all of ShaguTweaks' options, for 1.12 (Turtle WoW). /fui: settings, Ctrl+Shift+Alt: move
-## Version: 3.9-turtle.85
+## Version: 3.9-turtle.86
 ## OptionalDeps: !!!ClassicAPI, BetterCharacterStats, Questline, ShaguDPS, ShaguTweaks
 ## SavedVariables: ForeverUIDB, ShaguTweaks_player_cache, ShaguTweaks_social_cache
 ## SavedVariablesPerCharacter: ShaguTweaks_config, ShaguTweaks_cache
@@ -27,7 +27,7 @@ GuildTabard.lua GuildFrame.lua GuildRoster.lua GuildInfo.lua GameMenu.lua Bindin
 DressUp.lua Inspect.lua Merchant.lua Trade.lua Mail.lua Bank.lua AuctionHouse.lua NpcDialog.lua Trainer.lua Taxi.lua Stable.lua
 PvPScoreboard.lua Dialogs.lua TradeSkill.lua ProfessionsBook.lua Loot.lua OptionsTexts.lua ExtrasTexts.lua Tweaks.lua Kit.lua Effects.lua
 Extras.lua MinimapExtras.lua UnitExtras.lua Compact.lua Modern.lua Casting.lua KeyBind.lua AddOnList.lua BagExtras.lua Services.lua Fading.lua Layouts.lua MicroMenu.lua
-PanelTexts.lua Panel.lua More.lua MoreBars.lua MainBar.lua MorePlates.lua MoreFrames.lua RaidExtras.lua SwingExtras.lua Bubbles.lua ChatNames.lua MapPinsData.lua MapPins.lua BagSections.lua MoreBags.lua Homes.lua Skins.lua GameOptions.lua MailAddons.lua Profiles.lua SpellRanks.lua TalentBuilds.lua Rolls.lua Unlocks.lua Poisons.lua Mounts.lua AuraRows.lua BuffArrow.lua SortLocks.lua MinimapRings.lua BarRings.lua DarkMode.lua VaultTemplates.lua Themes.lua Welcome.lua MapBar.lua Recipes.lua OptionsPlan.lua Options.lua NewItems.lua Dragons.lua""".split()
+PanelTexts.lua Panel.lua More.lua MoreBars.lua MainBar.lua MorePlates.lua MoreFrames.lua RaidExtras.lua SwingExtras.lua Bubbles.lua ChatNames.lua MapPinsData.lua MapPins.lua BagSections.lua MoreBags.lua Homes.lua Skins.lua GameOptions.lua MailAddons.lua Profiles.lua SpellRanks.lua TalentBuilds.lua Rolls.lua Unlocks.lua Poisons.lua Mounts.lua AuraRows.lua BuffArrow.lua SortLocks.lua MinimapRings.lua BarRings.lua DarkMode.lua VaultTemplates.lua TipExtras.lua Themes.lua Welcome.lua MapBar.lua Recipes.lua OptionsPlan.lua Options.lua NewItems.lua Dragons.lua""".split()
 
 # where each file goes in the addon; only the .toc and Bindings.xml have to be in its first folder
 FOLDERS = {
@@ -37,7 +37,7 @@ FOLDERS = {
              " UIAtlas_05_character_sheet UIAtlas_06_extras UIAtlas_07_cutouts",
     "Texts": "Texts Texts_enUS Texts_frFR Texts_deDE Texts_esES Texts_ruRU MoverTexts OptionsTexts ExtrasTexts PanelTexts",
     "Settings": "GameOptions Panel More OptionsPlan Options AddOnList KeyBind Tweaks Welcome",
-    "HUD": "Bars Eagles Dragons Cooldowns MicroMenu Fading MoreBars MainBar UnitExtras Modern MoreFrames MorePlates Compact Casting MinimapExtras Bubbles ChatNames BuffArrow MinimapRings BarRings DarkMode Themes"
+    "HUD": "Bars Eagles Dragons Cooldowns MicroMenu Fading MoreBars MainBar TipExtras UnitExtras Modern MoreFrames MorePlates Compact Casting MinimapExtras Bubbles ChatNames BuffArrow MinimapRings BarRings DarkMode Themes"
            " ObjectiveTracker Tooltips Chat NewItems RaidFrame RaidExtras SwingExtras Rolls Unlocks Poisons AuraRows",
     "Windows": "Bags BagExtras MoreBags Bank CharacterFrame ReputationTab SkillsTab PvPTab HonorTab PetTab Inspect DressUp SpellBook SpellBookSearch"
                " Talents Social SocialWho SocialRaid GuildFrame GuildRoster GuildInfo TabardFrame TabardColors GuildTabard GameMenu Bindings Macros"
