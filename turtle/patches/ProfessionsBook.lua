@@ -77,3 +77,9 @@ local SPELLS = {
 	PB.book = f
 	return f
 >>>>
+<<<<
+	c.backgroundAtlas = name
+====
+	c.backgroundAtlas = name
+	ForeverUI.ThemeWindows.Panel(c)
+>>>>

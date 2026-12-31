@@ -53,6 +53,7 @@ local function panel(parent, name)
 	local e = ForeverUI.CreateInset(parent, name)
 	_M.SetTexture(e.background, GUILD_SHEET)
 	e.background:SetTexCoord(SHEET.background[1], SHEET.background[2], SHEET.background[3], SHEET.background[4])
+	ForeverUI.ThemeWindows.Ground(e.background)
 	if e.background.SetHorizTile then
 		_M.SetHorizTile(e.background, false)
 		_M.SetVertTile(e.background, false)

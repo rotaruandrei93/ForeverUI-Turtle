@@ -1040,7 +1040,53 @@ INSIDE = {
     "talentsc60": ("talentframe", 1, {r"-divider-(left|right)-c60$": ("ground", 2.1), r"-divider-vertical-c60$": ("tone",), r"-inner-frame-c60$": ("box", 2.6, 25, 25),
         r"-main-ring-c60$": ("ring", 21.5), r"-main-ring-box-c60$": ("rim", 1.3), r"-small-divider-c60$": ("tone",)}),
     "commonsearch": ("common", 2, {}),
+    # professions
+    "professionsbookc60": ("professions", 2, {r"^profession-square-frame-c60$": ("box", 2.1, 15, 15), r"^profession-progressbar-frame-c60$": ("box", 1.4, 28, 0)}),
+    "professions-slot-frame": ("professions", 2, {"^all": ("rim", 1.7)}, {"all": (0, 0, 40, 40)}),
+    **{"professions-slot-frame-" + c: ("professions", 2, {"^all": ("sign", 1.7)}, {"all": (0, 0, 40, 40)}) for c in ("green", "blue", "epic", "legendary")},
+    "professions-skillbar-frame": ("professions", 2, {"^all": ("box", 1.6, 40, 0)}, {"all": (0, 0, 451, 29)}),
+    "professions_recipe_active": ("professions", 1, {"^all": ("light",)}, {"all": (0, 0, 267, 19)}),
+    "commoninsideframec60": ("common", 2, {r"common-insideframe": ("box", 2.2, 50, 50)}),
+    # the thin lines around lists and pages, and between them
+    "uiframe": ("framegeneral", 1, {r"^ui-frame-inner": ("tone",)}),
+    "uiframehorizontal": ("framegeneral", 1, {r"^_ui-frame-inner": ("tone",)}),
+    "uiframevertical": ("framegeneral", 1, {r"^!ui-frame-inner": ("tone",)}),
+    # the column of the guild: its pieces are cut out by the window itself
+    "bluemenu-main": ("common", 1, {r"^(ground|leaf)": ("dusk",), r"^corner": ("tone",), r"^entry": ("dusk",), r"^chosen": ("light",)}, {
+        "ground": (1, 190, 211, 604), "leaf1": (1, 133, 186, 188), "leaf2": (67, 67, 252, 122), "corner1": (1, 1, 65, 65), "corner2": (67, 1, 131, 65),
+        "corner3": (133, 1, 197, 65), "entry": (1, 769, 225, 850), "chosen": (1, 606, 225, 687)}),
+    "bluemenu-vert": ("common", 1, {"^all": ("tone",)}, {"all": (0, 0, 128, 128)}),
+    "bluemenu-goldborder-horiz": ("common", 1, {"^all": ("tone",)}, {"all": (0, 0, 64, 128)}),
 }
+
+
+def dusk(im, T):
+    """dark ground: as dark as it was, in the shade of the theme"""
+    p = np.asarray(im).astype(float)
+    v = p[..., :3] @ [.3, .4, .3]
+    p[..., :3] = v[..., None] * ((.88, 1.12, .55) if T is Wildwood else (.82, 1.02, 1.12))
+    return Image.fromarray(p.clip(0, 255).astype(np.uint8))
+
+
+def fold(T, name, src):
+    """the small button that opens and shuts a group of a list"""
+    f = 4
+    im = groove(16, 16, 1.6, 1.6, 14.4, 14.4, 1.5, f, (26, 24, 21) if "down" not in name else (14, 13, 12), 250)
+    im.alpha_composite(rim(T, 16, 16, [(2, 2), (14, 2), (14, 14), (2, 14)], True, .85, 5, f))
+    d = ImageDraw.Draw(im)
+    for c, o in (((0, 0, 0, 255), 3), ((255, 209, 0, 255), 0)):
+        d.rectangle([18 - o // 2, 29 - o // 2, 45 + o // 2, 34 + o // 2], fill=c)
+        if "plus" in name: d.rectangle([29 - o // 2, 18 - o // 2, 34 + o // 2, 45 + o // 2], fill=c)
+    if "plus" in name: d.rectangle([18, 29, 45, 34], fill=(255, 209, 0, 255))
+    return im
+
+
+def column(T, name, src):
+    """over a column of a list (64 by 32, cut at 5, 58 and 62; 24 of it are seen)"""
+    f = 4
+    im = groove(64, 32, 1.2, 1.2, 60.8, 60, 2, f, (34, 31, 27), 235)
+    im.alpha_composite(even(rim(T, 64, 32, [(1.6, 36), (1.6, 2), (60.4, 2), (60.4, 36)], False, 1, 5, f), 8 * f, 55 * f, 2 * f))
+    return im
 
 
 def glowing(im, T):
@@ -1072,14 +1118,15 @@ def leafy(im, T, f, r):
 
 
 def inside(T, name, src):
-    folder, f, ways = INSIDE[name]
+    folder, f, ways = INSIDE[name][:3]
     A = sheets()
     im = A.file(folder + "/" + name).convert("RGBA")
     W, H = im.size
     if f > 1: im = im.convert("RGBa").resize((W * f, H * f), Image.LANCZOS).convert("RGBA")
     if name.startswith("commonframediv"): im = Image.new("RGBA", im.size)
     done = set()
-    for n, e in sorted(A.entries.items()):
+    places = {n: (folder + "/" + name, b[0] / W, b[2] / W, b[1] / H, b[3] / H) for n, b in INSIDE[name][3].items()} if len(INSIDE[name]) > 3 else A.entries
+    for n, e in sorted(places.items()):
         if e[0].lower().replace("\\", "/") != folder + "/" + name: continue
         do = next((v for k, v in ways.items() if re.search(k, n)), None)
         box = tuple(round(v) for v in (e[1] * W, e[3] * H, e[2] * W, e[4] * H))
@@ -1089,6 +1136,8 @@ def inside(T, name, src):
         piece = im.crop([v * f for v in box])
         kind = do[0]
         if kind == "leafy": out = leafy(piece, T, f, do[1])
+        elif kind == "light": out = glowing(piece, T)
+        elif kind == "dusk": out = dusk(piece, T)
         elif kind == "ground":
             # (the light only: its own line and flourish go, and it leaves the frame above free)
             p = np.asarray(glowing(piece, T)).astype(float)
@@ -1210,7 +1259,7 @@ def splitter(T, name, src):
     return im
 
 
-SETS = {**{n: inside for n in INSIDE}, "uiframediamondmetalheader2xc60": plate_title, "dragonbreath": breath, "split": splitter, **{n: micro_face for n in MICRO}, "loot-card": card, "cs_helptextures": nav, "cs_helptextures_tile": nav, **{n: compact_dragon for n in DRAGONS}, "coin-ring": tracking, "cast-thin": thin, "compact-rim": compact, "bubble-tail": tail, "aura": aura, "aura-tint": aura, "raid-rim": raid, "swing-frame": swing, "plate-edge": plate, "plate-rim": plate, "chat-button": chat, "chat-tab": chat, "minimalcheckboxc60": check, "minimalsliderbarc60": slider, "minimalscrollbarproportionalc60": scroll, "minimalscrollbarverticalc60": scroll}
+SETS = {**{n: inside for n in INSIDE}, **{"fold-" + n: fold for n in ("minus", "plus", "minus-down", "plus-down")}, "column-tabs": column, "uiframediamondmetalheader2xc60": plate_title, "dragonbreath": breath, "split": splitter, **{n: micro_face for n in MICRO}, "loot-card": card, "cs_helptextures": nav, "cs_helptextures_tile": nav, **{n: compact_dragon for n in DRAGONS}, "coin-ring": tracking, "cast-thin": thin, "compact-rim": compact, "bubble-tail": tail, "aura": aura, "aura-tint": aura, "raid-rim": raid, "swing-frame": swing, "plate-edge": plate, "plate-rim": plate, "chat-button": chat, "chat-tab": chat, "minimalcheckboxc60": check, "minimalsliderbarc60": slider, "minimalscrollbarproportionalc60": scroll, "minimalscrollbarverticalc60": scroll}
 
 REDS = [("_" if p == "center" else "") + "128-redbutton-" + p + s + "-c60" for p in ("left", "center", "right") for s in ("", "-pressed", "-disabled")]
 

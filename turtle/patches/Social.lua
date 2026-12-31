@@ -155,3 +155,8 @@ for panelName, panelTab in pairs({ ShowFriendsPanel = 1, ShowIgnorePanel = 2 }) 
 	c.text:SetJustifyH("LEFT")
 	c.text:SetWidth((c.text:GetStringWidth() or 0) + 12)
 >>>>
+<<<<
+			s:SetVertexColor(G.highlightTint[1], G.highlightTint[2], G.highlightTint[3])
+====
+			ForeverUI.ThemeWindows.Light(s, G.highlightTint[1], G.highlightTint[2], G.highlightTint[3])
+>>>>

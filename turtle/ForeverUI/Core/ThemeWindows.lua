@@ -75,6 +75,7 @@ local function dress(frame, w)
 end
 -- a picture got this piece of the atlas (AtlasUtil.lua, Templates.lua)
 function W.Took(texture, name)
+	if W.Inner then W.Inner(texture, name) end
 	local left, right = LEFT[name], RIGHT[name]
 	if not left and not right then return end
 	local frame = texture:GetParent()

@@ -15,3 +15,9 @@
 	I.noNews:SetText(L.GUILD_NO_EVENTS)
 	news:Hide()
 >>>>
+<<<<
+	e.background:SetTexCoord(SHEET.background[1], SHEET.background[2], SHEET.background[3], SHEET.background[4])
+====
+	e.background:SetTexCoord(SHEET.background[1], SHEET.background[2], SHEET.background[3], SHEET.background[4])
+	ForeverUI.ThemeWindows.Ground(e.background)
+>>>>

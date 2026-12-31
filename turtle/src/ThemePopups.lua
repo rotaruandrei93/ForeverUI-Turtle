@@ -11,6 +11,8 @@ local WINDOWS = {}
 for name in string.gmatch([[StackSplitFrame CoinPickupFrame TutorialFrame LFTRoleCheckFrame LFTGroupReadyFrame LFTGroupReadyStatusFrame
 	OptionsFrame SoundOptionsFrame UIOptionsFrame KeyBindingFrame HelpFrame GuildBankFrame GuildInfoFrame GuildMemberDetailFrame
 	GuildControlPopupFrame GuildEventLogFrame RaidInfoFrame ReputationDetailFrame CharacterFrame WorldStateScoreFrame ScriptErrors
+	QuestFrame GossipFrame ClassTrainerFrame QuestLogFrame FriendsFrame TradeSkillFrame CraftFrame MerchantFrame MailFrame OpenMailFrame TradeFrame
+	PetStableFrame PetitionFrame GuildRegistrarFrame TabardFrame DressUpFrame AuctionFrame BankFrame InspectFrame BattlefieldFrame TaxiFrame
 	NewTransmogAlertFrame ReadyCheckFrame PetRenamePopup ItemTextFrame MacroPopupFrame QuestTimerFrame GMSurveyFrame]], "%S+") do WINDOWS[#WINDOWS + 1] = name end
 
 -- an edge over the one they have: how wide, and how far inside its line runs
@@ -100,6 +102,116 @@ local function insides()
 	end
 end
 
+-- quests, professions, friends and guild. The pages of parchment and the cards of the professions come out of
+-- the atlas: an edge around each, and the paper in the theme's tone
+local sheets = {}
+local function page(texture, p)
+	local on, parent = Skin.Has("window"), p.paper and texture:GetParent() or texture
+	if not on and not p.edge then return end
+	if not p.edge then
+		p.edge = above(W.Edged(parent), parent)
+		-- (the page can go without its window)
+		if p.paper then
+			hooksecurefunc(texture, "Hide", function() p.edge:Hide() end)
+			hooksecurefunc(texture, "Show", function() if Skin.Has("window") then p.edge:Show() end end)
+		end
+	end
+	if p.paper then
+		local c = PAPER[Skin.Which() or ""] or { 1, 1, 1 }
+		texture:SetVertexColor(c[1], c[2], c[3])
+	end
+	-- (beside a quest giver the words begin where the page does)
+	if on then W.Line(p.edge, texture, texture, p.paper and 22 or 26, not p.paper and 4 or parent == _G["QuestLogFrame"] and 1.5 or -1.5) else p.edge:Hide() end
+	if on and not texture:IsShown() then p.edge:Hide() end
+end
+-- the brown ground behind the words of the guild
+local GROUND = { wildwood = { 0.72, 1, 0.45, 1 }, crypt = { 0.80, 0.98, 1, 1 } }
+local grounds = {}
+local function ground(texture)
+	local c = GROUND[Skin.Which() or ""]
+	if not c and not texture.foreverGround then return end
+	texture.foreverGround = c and true or nil
+	texture:SetDesaturated(c and c[4] or nil)
+	if c then texture:SetVertexColor(c[1], c[2], c[3]) else texture:SetVertexColor(1, 1, 1) end
+end
+function W.Ground(texture)
+	grounds[texture] = true
+	ground(texture)
+end
+function W.Inner(texture, name)
+	if name ~= "questbg-parchment" then return end
+	sheets[texture] = sheets[texture] or { paper = true }
+	page(texture, sheets[texture])
+end
+function W.Panel(frame)
+	sheets[frame] = sheets[frame] or {}
+	page(frame, sheets[frame])
+end
+-- the light under the friend who is chosen: blue without a theme
+local LIGHT = { wildwood = { 0.42, 0.72, 0.22 }, crypt = { 0.30, 0.60, 0.72 } }
+local lights = {}
+function W.Light(texture, r, g, b)
+	lights[texture] = lights[texture] or { r, g, b }
+	local c = LIGHT[Skin.Which() or ""] or lights[texture]
+	texture:SetVertexColor(c[1], c[2], c[3])
+end
+
+-- the pictures of what a quest gives or wants, and what a recipe needs
+local function icons()
+	for _, kind in ipairs({ "QuestLogItem", "QuestDetailItem", "QuestRewardItem", "QuestProgressItem", "ForeverUITradeSkillReagent" }) do
+		for i = 1, 10 do
+			local b = _G[kind .. i]
+			local icon = b and (_G[kind .. i .. "IconTexture"] or b.icon)
+			if icon then
+				W.Over(b, "aura")
+				if b.foreverTheme then
+					-- (a colored outline of what it is worth lies over it)
+					b.foreverTheme:SetDrawLayer(kind == "ForeverUITradeSkillReagent" and "ARTWORK" or "OVERLAY")
+					b.foreverTheme:ClearAllPoints()
+					b.foreverTheme:SetPoint("TOPLEFT", icon, "TOPLEFT", -2, 2)
+					b.foreverTheme:SetPoint("BOTTOMRIGHT", icon, "BOTTOMRIGHT", 2, -2)
+				end
+			end
+		end
+	end
+end
+
+-- what the client opens and shuts its groups with gets its picture anew each time
+local function folds()
+	if not Skin.Which() then return end
+	Skin.Button(_G["QuestLogCollapseAllButton"])
+	for i = 1, _G["QUESTS_DISPLAYED"] or 6 do
+		if _G["QuestLogTitle" .. i] then Skin.Button(_G["QuestLogTitle" .. i]) end
+	end
+	for i = 1, 14 do
+		if _G["ClassTrainerSkill" .. i] then Skin.Button(_G["ClassTrainerSkill" .. i]) end
+	end
+	if _G["ClassTrainerCollapseAllButton"] then Skin.Button(_G["ClassTrainerCollapseAllButton"]) end
+end
+local folding = {}
+local function lists()
+	for _, name in ipairs({ "QuestLog_Update", "ClassTrainerFrame_Update" }) do
+		if _G[name] and not folding[name] then
+			folding[name] = true
+			hooksecurefunc(name, folds)
+		end
+	end
+	folds()
+	icons()
+	for texture, p in pairs(sheets) do page(texture, p) end
+	for texture, c in pairs(lights) do W.Light(texture, c[1], c[2], c[3]) end
+	for texture in pairs(grounds) do ground(texture) end
+	for _, name in ipairs({ "roster", "info" }) do W.Over(_G["ForeverUIGuildSideTab" .. name], "aura") end
+	local column = _G["ForeverUIGuildList"]
+	if column and (Skin.Has("window") or column.foreverEdge) then
+		if not column.foreverEdge then
+			column.foreverEdge = W.Edged(column)
+			column.foreverEdge:SetFrameLevel(column:GetFrameLevel() + 8)
+		end
+		if Skin.Has("window") then W.Line(column.foreverEdge, column, column, 26, 5) else column.foreverEdge:Hide() end
+	end
+end
+
 function W.Popups()
 	local on = Skin.Has("window")
 	if not on and not used then return end
@@ -132,6 +244,7 @@ function W.Popups()
 		for _, part in ipairs(BOXES) do input(_G["StaticPopup" .. i .. part], on) end
 	end
 	insides()
+	lists()
 	if ForeverUI.Dragons and ForeverUI.Dragons.Theme then ForeverUI.Dragons.Theme() end
 end
 

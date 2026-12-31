@@ -258,11 +258,12 @@ ForeverUI.Skin.Art = art
 local SHEETS, sheeted = {}, setmetatable({}, { __mode = "k" })
 for folder, names in pairs({
 	buttons = "128-redbutton-left-c60 128-redbutton-left-pressed-c60 128-redbutton-left-disabled-c60 _128-redbutton-center-c60 _128-redbutton-center-pressed-c60 _128-redbutton-center-disabled-c60 128-redbutton-right-c60 128-redbutton-right-pressed-c60 128-redbutton-right-disabled-c60 128-redbutton-highlight redbuttonsc60 minimalsliderbarc60 minimalscrollbarproportionalc60 minimalscrollbarverticalc60",
-	framegeneral = "uiframetabsc60 uiframetabs uiframediamondmetalheader2xc60",
-	common = "commondropdownc60 commondropdown commonsidetabc60 minimalcheckboxc60 commonframedividerc60 commonbuttonlistc60 commonstatbarc60 commonsearch",
+	framegeneral = "uiframetabsc60 uiframetabs uiframediamondmetalheader2xc60 uiframe uiframehorizontal uiframevertical",
+	common = "commondropdownc60 commondropdown commonsidetabc60 minimalcheckboxc60 commonframedividerc60 commonbuttonlistc60 commonstatbarc60 commonsearch commoninsideframec60 bluemenu-main bluemenu-vert bluemenu-goldborder-horiz",
 	spellbook = "spellbooktabsc60 spellbookelements spellbookelementsc60",
 	paperdollinfoframe = "paperdollinfopart1c60",
 	talentframe = "talents talentsc60",
+	professions = "professionsbookc60 professions-slot-frame professions-slot-frame-green professions-slot-frame-blue professions-slot-frame-epic professions-slot-frame-legendary professions-skillbar-frame professions_recipe_active",
 	helpframe = "cs_helptextures cs_helptextures_tile",
 }) do
 	for name in string.gmatch(names, "%S+") do SHEETS["Interface\\AddOns\\ForeverUI\\art\\" .. folder .. "\\" .. name] = name end
@@ -273,6 +274,11 @@ for _, state in ipairs({ "Up", "Down", "Disabled", "Highlight" }) do
 	SHEETS["Interface\\Buttons\\UI-DialogBox-Button-" .. state] = "popup-" .. string.lower(state)
 end
 SHEETS["Interface\\MoneyFrame\\UI-MoneyFrame"] = "split"
+SHEETS["Interface\\FriendsFrame\\WhoFrame-ColumnTabs"] = "column-tabs"
+for _, sign in ipairs({ "Plus", "Minus" }) do
+	SHEETS["Interface\\Buttons\\UI-" .. sign .. "Button-Up"] = "fold-" .. string.lower(sign)
+	SHEETS["Interface\\Buttons\\UI-" .. sign .. "Button-Down"] = "fold-" .. string.lower(sign) .. "-down"
+end
 -- (two files of ours for one picture: always the finer one)
 local FINER = "Interface\\AddOns\\ForeverUI\\art\\buttons\\minimalsliderbarc60-hd"
 SHEETS[FINER] = "minimalsliderbarc60"

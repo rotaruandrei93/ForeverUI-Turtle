@@ -372,7 +372,7 @@ local function layoutRow(l, e)
 		l.name:SetPoint("TOPRIGHT", l, "TOPRIGHT", -4, G.nameY)
 		if s then
 			_M.SetTexture(s, G.highlight)
-			s:SetVertexColor(G.highlightTint[1], G.highlightTint[2], G.highlightTint[3])
+			ForeverUI.ThemeWindows.Light(s, G.highlightTint[1], G.highlightTint[2], G.highlightTint[3])
 		end
 	elseif ignore then
 		-- FriendsFrameIgnoreButtonTemplate: GameFontNormal at (10, 1)

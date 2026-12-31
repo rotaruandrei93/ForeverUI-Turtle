@@ -500,6 +500,7 @@ local function placeBackground(c, name)
 	local e = ForeverUI.AtlasEntry(name)
 	if not e then return false end
 	c.backgroundAtlas = name
+	ForeverUI.ThemeWindows.Panel(c)
 	local W, H, B = e[6], e[7], N.trim
 	local l, h = _M.GetWidth(c), _M.GetHeight(c)
 	local du, dv = (e[3] - e[2]) / W, (e[5] - e[4]) / H
