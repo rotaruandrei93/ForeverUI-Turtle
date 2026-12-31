@@ -1101,9 +1101,14 @@ function shop()
 		ForeverUI.Templates.Bar(bar)
 		-- (the round pictures of the kinds stood on the line around them)
 		list:SetPoint("TOPLEFT", f, "TOPLEFT", 26, -74)
+		-- (the slim bar lies in the middle of its frame: the list runs on into the free half)
+		-- (not in a theme, whose bar has a frame of its own there)
+		local MORE = Skin.Has("window") and 0 or 8
+		list:SetWidth(181 + MORE)
+		_G["ShopFrameCategoriesScrollFrameChild"]:SetWidth(181 + MORE)
 		bar:ClearAllPoints()
-		bar:SetPoint("TOPLEFT", list, "TOPRIGHT", 3, -16)
-		bar:SetPoint("BOTTOMLEFT", list, "BOTTOMRIGHT", 3, 16)
+		bar:SetPoint("TOPLEFT", list, "TOPRIGHT", 3 - MORE, -16)
+		bar:SetPoint("BOTTOMLEFT", list, "BOTTOMRIGHT", 3 - MORE, 16)
 	end
 	for i = 1, 8 do
 		local b = _G["ShopFrameEntryFrame" .. i]
@@ -1112,7 +1117,13 @@ function shop()
 	for _, name in ipairs({ "ShopFramePreviousButton", "ShopFrameNextButton" }) do W.Over(_G[name], "page") end
 	local kinds = _G["ShopFrameCategoriesScrollFrameChild"]
 	for _, b in ipairs({ kinds:GetChildren() }) do
-		if b:GetObjectType() == "Button" then kind(b) end
+		if b:GetObjectType() == "Button" then
+			kind(b)
+			-- as far as the scroll bar; the ones below another start further in
+			local _, _, _, x = _M.GetPoint(b, 1)
+			b.foreverWide = b.foreverWide or _M.GetWidth(b)
+			b:SetWidth(on and _M.GetWidth(list) - (x or 2) or b.foreverWide)
+		end
 	end
 	w.known = kinds:GetNumChildren()
 	-- (the server names them when the shop is first opened)

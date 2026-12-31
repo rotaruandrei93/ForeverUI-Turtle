@@ -101,20 +101,53 @@ local function move(from, to)
 		if to.bag ~= from.bag and to.bag > 0 then Sort.refused[to.bag] = true end
 		return false
 	end
+	Sort.touched[from.bag .. ":" .. from.slot] = from
+	Sort.touched[to.bag .. ":" .. to.slot] = to
 	ClearCursor()
 	PickupContainerItem(from.bag, from.slot)
 	PickupContainerItem(to.bag, to.slot)
 	return true
 end
 
-local AT_ONCE = 6
+-- An answer of the server that never came: the client keeps the item gray and locked until one leaves the game.
+-- Only ClassicAPI can free it. Not what lies in a trade, a letter or an auction, unless the sort had it itself.
+local function release()
+	local free = _G["C_Item"] and _G["C_Item"].UnlockItem
+	if not free or CursorHasItem() then return 0 end
+	local all, n = Sort.touched, 0
+	local open = false
+	for _, name in ipairs({ "TradeFrame", "MailFrame", "AuctionFrame" }) do
+		if _G[name] and _G[name]:IsShown() then open = true end
+	end
+	if not open then
+		all = {}
+		for key, cell in pairs(Sort.touched) do all[key] = cell end
+		for _, bag in ipairs(Sort.bags or BAGS) do
+			for slot = 1, (GetContainerNumSlots(bag) or 0) do all[bag .. ":" .. slot] = { bag = bag, slot = slot } end
+		end
+	end
+	for _, cell in pairs(all) do
+		local _, _, isLocked = GetContainerItemInfo(cell.bag, cell.slot)
+		if isLocked and pcall(free, { bagID = cell.bag, slotIndex = cell.slot }) then n = n + 1 end
+	end
+	return n
+end
+
+local LONGEST = 400
+-- how many moves at once: none after the bank is closed (the server does not even refuse those), or when it
+-- takes too long; what is still under way is waited for then
+local function most()
+	if Sort.steps > LONGEST then return 0 end
+	if Sort.bags and not (BankFrame and BankFrame:IsShown()) then return 0 end
+	return 6
+end
 
 -- Makes the moves that do not touch each other; returns true while work remains, and how many it made.
 -- A slot stays locked until the server has confirmed its move.
 local function doStep()
 	if CursorHasItem() then ClearCursor() end
 	local cells = collect()
-	local moved, busy = 0, false
+	local moved, busy, AT_ONCE = 0, false, most()
 	for _, cell in ipairs(cells) do busy = busy or cell.busy end
 
 	-- 1. merge partial stacks of the same item
@@ -177,15 +210,18 @@ end
 
 	Sort.steps = (Sort.steps or 0) + 1
 	local more, moved = doStep()
-	-- three seconds without a move: something is in the way
+	-- three seconds without a move: something is in the way, or was never answered
 	Sort.idle = moved > 0 and 0 or Sort.idle + 1
-	if Sort.steps > MAX_STEPS or Sort.idle > 30 or not more then
+	if Sort.idle > 30 and release() > 0 and Sort.freed < 3 then
+		Sort.freed, Sort.idle = Sort.freed + 1, 0
+	end
+	if Sort.idle > 30 or not more then
 >>>>
 <<<<
 	Sort.steps = 0
 	timeSinceStep = 0
 ====
-	Sort.steps, Sort.idle, Sort.refused, Sort.tries, Sort.merging = 0, 0, {}, {}, false
+	Sort.steps, Sort.idle, Sort.refused, Sort.tries, Sort.merging, Sort.touched, Sort.freed = 0, 0, {}, {}, false, {}, 0
 	timeSinceStep = 0
 >>>>
 <<<<
