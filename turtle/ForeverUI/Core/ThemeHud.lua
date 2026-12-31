@@ -383,7 +383,7 @@ end
 
 -- the windows in which the group rolls for one: ours, and the client's
 local rolls = {}
-local HIDE = { wildwood = { 0.95, 0.62, 0.36 }, crypt = { 0.58, 0.55, 0.54 } }
+local HIDE = Skin.Colors("roll")
 -- the cross of the client's: the theme's while there is one
 function W.Cross(b, on)
 	if not b or not on and not b.foreverCross then return end

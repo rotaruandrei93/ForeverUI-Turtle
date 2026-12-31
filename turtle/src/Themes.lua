@@ -11,7 +11,9 @@ R.Add("general", D["Theme"], function(key)
 	if key then ForeverUI.Skin.Theme() end
 end, {
 	{ "choice", "theme", D["Theme"], D["The art of the bars, statues, minimap, unit frames, raid frames, buffs, swing timer, cast bars, nameplates, chat, speech bubbles, windows, bags, buttons, sliders and tooltips."], "none",
-		{ { "none", "WoW Forever" }, { "wildwood", D["Wildwood"] }, { "crypt", D["Crypt"] } } },
+		{ { "none", "WoW Forever" }, { "wildwood", D["Wildwood"] }, { "crypt", D["Crypt"] },
+			{ "frost", D["Frost"] }, { "molten", D["Molten"] }, { "moonlight", D["Moonlight"] }, { "titan", D["Titan"] }, { "fel", D["Fel"] }, { "tide", D["Tide"] },
+			{ "horde", D["Horde"] }, { "alliance", D["Alliance"] }, { "holy", D["Holy"] } } },
 })
 
 -- where it is to be seen: a part without it has the look of WoW Forever

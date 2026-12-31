@@ -116,7 +116,7 @@ end
 local BUTTONS = { "CharacterModelFrameRotateLeftButton", "CharacterModelFrameRotateRightButton", "PetModelFrameRotateLeftButton", "PetModelFrameRotateRightButton",
 	"InspectModelRotateLeftButton", "InspectModelRotateRightButton", "ForeverUICharacterRightPaneToggle", "ForeverUISpellBookNextPage", "ForeverUISpellBookPrevPage",
 	"InboxPrevPageButton", "InboxNextPageButton", "MerchantPrevPageButton", "MerchantNextPageButton" }
-local PAPER = { wildwood = { 0.88, 0.97, 0.80 }, crypt = { 0.92, 0.86, 0.82 } }
+local PAPER = Skin.Colors("paper")
 local function insides()
 	for _, name in ipairs(BUTTONS) do W.Over(_G[name], "page") end
 	for i = 1, 5 do
@@ -152,13 +152,13 @@ local function page(texture, p)
 	if on and not texture:IsShown() then p.edge:Hide() end
 end
 -- the brown ground behind the words of the guild
-local GROUND = { wildwood = { 0.72, 1, 0.45, 1 }, crypt = { 1, 0.92, 0.88, 1 } }
+local GROUND = Skin.Colors("ground")
 local grounds = {}
 local function ground(texture)
 	local c = GROUND[Skin.Which("window") or ""]
 	if not c and not texture.foreverGround then return end
 	texture.foreverGround = c and true or nil
-	texture:SetDesaturated(c and c[4] or nil)
+	texture:SetDesaturated(c and 1 or nil)
 	if c then texture:SetVertexColor(c[1], c[2], c[3]) else texture:SetVertexColor(1, 1, 1) end
 end
 function W.Ground(texture)
@@ -175,7 +175,7 @@ function W.Panel(frame)
 	page(frame, sheets[frame])
 end
 -- the light under the friend who is chosen: blue without a theme
-local LIGHT = { wildwood = { 0.42, 0.72, 0.22 }, crypt = { 0.70, 0.24, 0.14 } }
+local LIGHT = Skin.Colors("light")
 local lights = {}
 function W.Light(texture, r, g, b)
 	lights[texture] = lights[texture] or { r, g, b }
@@ -350,7 +350,7 @@ local function stores()
 end
 
 -- a card: a dark ground with the theme's edge, in the place of what the client draws there
-local CARD = { wildwood = { 0.055, 0.075, 0.03 }, crypt = { 0.055, 0.05, 0.05 } }
+local CARD = Skin.Colors("card")
 local cards = {}
 local function card(key, parent, edge, inset, lay)
 	local on, c = Skin.Has("window"), cards[key]

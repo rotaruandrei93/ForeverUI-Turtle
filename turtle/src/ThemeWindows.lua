@@ -194,7 +194,7 @@ function W.Thin(frame, out)
 end
 
 -- the line of a tooltip that says nothing by its color: in the color of the theme's buttons
-local LINES = { wildwood = { 0.50, 0.62, 0.27 }, crypt = { 0.52, 0.42, 0.38 } }
+local LINES = Skin.Colors("line")
 function W.TipLine(r, g, b)
 	local c = LINES[Skin.Which("tips") or ""]
 	if c and (math.max(r, g, b) - math.min(r, g, b) < 0.15 or ForeverUI.DarkMode and ForeverUI.DarkMode.Bronze(r, g, b)) then return c[1], c[2], c[3] end

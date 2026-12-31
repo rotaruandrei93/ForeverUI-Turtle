@@ -2,7 +2,7 @@
 material each, and lit at the end from the upper left. All sizes are pixels of the client's file."""
 import math
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 from scipy import ndimage as nd
 
 S = 6            # points per pixel of the client's file while working
@@ -85,6 +85,9 @@ def leather(u, v, seed):
     return ramp(n * 1.1 - 0.05, (18, 10, 9), (45, 22, 17), (74, 38, 29)) * (1 - 0.5 * crack)[..., None], (n - 0.5) * 0.2 - crack * 0.12, 0.10
 
 
+WIDE = [1.5]      # how thick the thing is that a material is asked for, for those with a grain as fine on all
+
+
 class Relief:
     grit = 0                                 # how worn everything is
     def __init__(self, w, h, scale=S):
@@ -95,6 +98,7 @@ class Relief:
         self.gloss = np.zeros(n)
         self.light = np.zeros(n + (3,))      # what shines by itself
         self.a = np.zeros(n)
+        self.back = None                     # what is painted behind all of it: fire
 
     def window(self, x1, y1, x2, y2):
         k = self.k
@@ -145,8 +149,9 @@ class Relief:
             U[sub] = np.where(on, t[i] + ex * dx[i] + ey * dy[i], U[sub])
             V[sub] = np.where(on, (ex * -dy[i] + ey * dx[i]) / r0, V[sub])
             R[sub] = np.where(on, r0, R[sub])
-        rgb, bump, gloss = material(U, V, seed)
-        self.lay(at, z + bump * np.minimum(R, 1.6), z > -900, rgb, gloss)
+        WIDE[0] = float(q[:, 3].max())
+        rgb, bump, gloss, *light = material(U, V, seed)               # (light: what of it shines)
+        self.lay(at, z + bump * np.minimum(R, 1.6), z > -900, rgb, gloss, *light)
 
     def leaf(self, x, y, angle, size, z=2.0, tone=0.5, wide=0.42, colors=None):
         """from its stem at x, y"""
@@ -172,7 +177,7 @@ class Relief:
         c = c + (vein * 14 + rib * 34)[..., None] * np.array([1.0, 1.05, 0.5])
         self.lay(at, h, inside, c, 0.22)
 
-    def gem(self, x, y, angle, long, wide, z=2.0, color=(255, 170, 50), seed=0):
+    def gem(self, x, y, angle, long, wide, z=2.0, color=(255, 170, 50), seed=0, shine=1.0, flaws=0):
         """a crystal: a prism with a point"""
         r = long + wide
         w = self.window(x - r, y - r, x + r, y + r)
@@ -189,7 +194,13 @@ class Relief:
         c = np.array(color, float)
         tone = np.array([0.55, 1.0, 0.40, 1.15, 0.65, 0.35])[facet] + 0.3 * rough(u * 1.5 + seed, v * 2, 1)
         rgb = c * tone[..., None] * 0.62 + line[..., None] * 70
-        self.lay(at, z + h * 0.8, h > 0, rgb, 0.9, light=c * (0.28 + 0.2 * line[..., None]) * tone[..., None])
+        if flaws:
+            # cracks and clouds within, clearer towards its point
+            t = np.clip((u / long + .35) / 1.35, 0, 1)
+            crack = np.clip(1 - np.abs(rough(u * .22 + seed, v * .5 + u * .12, 2) - .5) * 34, 0, 1)
+            cloud = rough(u * .16 + seed * 3, v * .30, 3)
+            rgb = rgb * (.42 + .75 * t + .75 * (cloud - .45))[..., None] * (1 - .30 * crack)[..., None] + (crack * 38 + np.clip(cloud - .58, 0, 1) * 190)[..., None] * flaws
+        self.lay(at, z + h * 0.8, h > 0, rgb, 0.9, light=shine * c * (0.28 + 0.2 * line[..., None]) * tone[..., None])
 
     def stamp(self, sprite, x, y, size, z=0.0, flip=False, angle=0):
         """a sculpture of tools/sculpt.py, with its middle at x, y and as wide as size"""
@@ -212,6 +223,38 @@ class Relief:
         self.lay(at, z + (scaled(sprite["z"] * sprite["a"]) / aa)[cut] * size, a[cut] > 0.5,
                  (scaled(sprite["rgb"] * sprite["a"][..., None]) / aa[..., None])[cut], (scaled(sprite["gloss"]))[cut],
                  (scaled(sprite["light"] * sprite["a"][..., None]) / aa[..., None])[cut])
+
+    def fire(self, x, y, w, h, colors, seed=0, lean=0.0, thick=1.0):
+        """burns up from x, y, w to each side and h high; behind all else"""
+        k = self.k
+        Y, X = np.mgrid[0:self.z.shape[0], 0:self.z.shape[1]] / k
+        v = (y - Y) / h
+        t = np.clip(v, 0, 1)
+        n1 = rough(X / w * 1.1 + seed * 7, Y / h * 2.4 + seed * 3, 0) - .5
+        n2 = rough(X / w * 3.4 + seed * 5 + n1 * 2, Y / h * 6 + seed, 2) - .5
+        u = (X - x - lean * h * t ** 1.4) / w + (n1 * .9 + n2 * .55) * t ** .7
+        # tongues of their own height, each narrowing to its tip
+        heat = np.zeros(u.shape)
+        rnd = np.random.default_rng(seed)
+        for i in range(9):
+            mid = (i - 4) / 4 * .82 + rnd.uniform(-.08, .08)
+            top = (1 - .55 * abs(mid) ** 1.3) * rnd.uniform(.62, 1.0)
+            s = np.clip(t / top, 0, 1)
+            wide = rnd.uniform(.20, .32) * (1 - s) ** .75 * (.75 + .9 * s)
+            off = mid * (1 - .45 * s) + .10 * np.sin(s * rnd.uniform(3, 7) + rnd.uniform(0, 6)) * s
+            heat = np.maximum(heat, np.clip(1 - np.abs(u - off) / np.maximum(wide, .012), 0, 1) ** .8 * (1.06 - .62 * s) * (t < top))
+        # strands in it
+        grain = rough(u * 7 + seed, t * 2.4, 1)
+        heat = np.clip(heat * thick * (.72 + .56 * grain) + .12 * (1 - t) * (heat > .05), 0, 1.3) * np.clip(v * 9 + .7, 0, 1)
+        a = np.clip((heat - .08) * 3.2, 0, 1) * (v < 1)
+        c = ramp(np.clip((heat - .06) * 1.05, 0, 1), *colors)
+        one = np.dstack([c, a * 255])
+        if self.back is None: self.back = one
+        else:
+            b, a0 = self.back, self.back[..., 3:] / 255
+            a1 = one[..., 3:] / 255
+            aa = a1 + a0 * (1 - a1)
+            self.back = np.dstack([(one[..., :3] * a1 + b[..., :3] * a0 * (1 - a1)) / np.maximum(aa, 1e-4), aa * 255])
 
     def shade(self, out=2, shadow=0.55):
         """lit, with a soft shadow below, out points per pixel"""
@@ -272,4 +315,11 @@ class Relief:
             tone = glow / np.maximum(g, 1)[..., None] * 255
             gi = Image.merge("RGBA", (*Image.fromarray(np.clip(tone, 0, 255).astype(np.uint8)).split(), Image.fromarray(np.clip(g * 0.55, 0, 150).astype(np.uint8)))).resize(im.size, Image.BOX)
             low.alpha_composite(gi)
+        if self.back is not None:
+            behind = Image.fromarray(self.back.clip(0, 255).astype(np.uint8)).convert("RGBa").resize(low.size, Image.BOX).convert("RGBA")
+            soft = behind.filter(ImageFilter.GaussianBlur(3.2 * out))
+            soft.putalpha(soft.getchannel("A").point(lambda v: int(v * .45)))
+            soft.alpha_composite(behind)
+            soft.alpha_composite(low)
+            return soft
         return low

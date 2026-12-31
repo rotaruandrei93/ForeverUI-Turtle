@@ -12,7 +12,24 @@ local ART = "Interface\\AddOns\\ForeverUI\\art\\skin\\"
 
 -- A theme is another art for the same places, in a folder of its own (tools/theme_art.py); what it does
 -- not have stays ours
-local THEMES, OLD = { wildwood = true, crypt = true }, { elfwood = "wildwood", undead = "crypt" }
+-- What is no picture of its own takes a color of the theme:
+-- metal, what is bronze without one (nil: it stays that); plate, the lines at a nameplate; roll, the frames in which the
+-- group rolls; paper and ground, of books and quests and behind the words of the guild; light, under who is chosen;
+-- card, behind the client's own cards; line, around a tooltip
+local THEMES = {
+	wildwood = { plate = { 0.4, 0.27, 0.15 }, roll = { 0.95, 0.62, 0.36 }, paper = { 0.88, 0.97, 0.8 }, ground = { 0.72, 1, 0.45 }, light = { 0.42, 0.72, 0.22 }, card = { 0.055, 0.075, 0.03 }, line = { 0.5, 0.62, 0.27 } },
+	crypt = { metal = { 0.62, 0.61, 0.62 }, plate = { 0.34, 0.33, 0.33 }, roll = { 0.58, 0.55, 0.54 }, paper = { 0.92, 0.86, 0.82 }, ground = { 1, 0.92, 0.88 }, light = { 0.7, 0.24, 0.14 }, card = { 0.055, 0.05, 0.05 }, line = { 0.52, 0.42, 0.38 } },
+	frost = { metal = { 0.6, 0.7, 0.8 }, plate = { 0.26, 0.36, 0.46 }, roll = { 0.55, 0.72, 0.88 }, paper = { 0.84, 0.93, 1 }, ground = { 0.72, 0.9, 1 }, light = { 0.28, 0.58, 0.8 }, card = { 0.035, 0.05, 0.065 }, line = { 0.42, 0.58, 0.7 } },
+	molten = { metal = { 0.66, 0.56, 0.5 }, plate = { 0.36, 0.22, 0.15 }, roll = { 0.8, 0.46, 0.26 }, paper = { 0.97, 0.85, 0.76 }, ground = { 1, 0.8, 0.64 }, light = { 0.86, 0.34, 0.08 }, card = { 0.065, 0.045, 0.035 }, line = { 0.66, 0.36, 0.18 } },
+	moonlight = { metal = { 0.68, 0.7, 0.82 }, plate = { 0.32, 0.32, 0.44 }, roll = { 0.66, 0.64, 0.88 }, paper = { 0.9, 0.89, 1 }, ground = { 0.84, 0.8, 1 }, light = { 0.46, 0.34, 0.8 }, card = { 0.048, 0.044, 0.068 }, line = { 0.54, 0.52, 0.74 } },
+	titan = { metal = { 0.72, 0.64, 0.52 }, plate = { 0.38, 0.31, 0.22 }, roll = { 0.8, 0.64, 0.42 }, paper = { 0.96, 0.91, 0.82 }, ground = { 1, 0.92, 0.78 }, light = { 0.24, 0.56, 0.72 }, card = { 0.055, 0.05, 0.042 }, line = { 0.56, 0.48, 0.34 } },
+	fel = { metal = { 0.52, 0.57, 0.46 }, plate = { 0.22, 0.3, 0.16 }, roll = { 0.54, 0.72, 0.34 }, paper = { 0.9, 0.95, 0.8 }, ground = { 0.8, 1, 0.58 }, light = { 0.34, 0.78, 0.1 }, card = { 0.04, 0.055, 0.03 }, line = { 0.4, 0.6, 0.2 } },
+	tide = { metal = { 0.58, 0.68, 0.66 }, plate = { 0.3, 0.36, 0.32 }, roll = { 0.52, 0.74, 0.72 }, paper = { 0.86, 0.95, 0.93 }, ground = { 0.74, 0.98, 1 }, light = { 0.16, 0.58, 0.6 }, card = { 0.035, 0.052, 0.055 }, line = { 0.4, 0.58, 0.54 } },
+	horde = { metal = { 0.64, 0.56, 0.5 }, plate = { 0.34, 0.24, 0.18 }, roll = { 0.78, 0.48, 0.36 }, paper = { 0.97, 0.88, 0.78 }, ground = { 1, 0.82, 0.7 }, light = { 0.76, 0.18, 0.1 }, card = { 0.062, 0.046, 0.038 }, line = { 0.62, 0.36, 0.26 } },
+	alliance = { metal = { 0.72, 0.74, 0.8 }, plate = { 0.36, 0.34, 0.28 }, roll = { 0.86, 0.74, 0.42 }, paper = { 0.92, 0.93, 1 }, ground = { 0.8, 0.86, 1 }, light = { 0.2, 0.4, 0.82 }, card = { 0.04, 0.046, 0.065 }, line = { 0.62, 0.54, 0.32 } },
+	holy = { metal = { 0.92, 0.8, 0.58 }, plate = { 0.52, 0.42, 0.24 }, roll = { 1, 0.84, 0.5 }, paper = { 1, 0.96, 0.86 }, ground = { 1, 0.91, 0.74 }, light = { 0.8, 0.62, 0.22 }, card = { 0.068, 0.058, 0.04 }, line = { 0.74, 0.62, 0.36 } },
+}
+local OLD = { elfwood = "wildwood", undead = "crypt" }
 local THEMED = {}
 for name in string.gmatch([[bar bar-keys button button-free reputation maxlevel pill level gryphon minimap tracking cast
 	frame frame-elite frame-rare frame-big frame-big-elite frame-big-rare pet tot party
@@ -438,6 +455,11 @@ function ForeverUI.Skin.Left(path)
 	return without[part] or false
 end
 -- the theme; with a name only where that has it
+function ForeverUI.Skin.Colors(what)
+	local out = {}
+	for t, colors in pairs(THEMES) do out[t] = colors[what] end
+	return out
+end
 function ForeverUI.Skin.Which(name)
 	if name and not has(name) then return nil end
 	return theme

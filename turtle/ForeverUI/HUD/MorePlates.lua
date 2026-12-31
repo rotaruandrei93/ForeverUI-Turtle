@@ -148,7 +148,7 @@ local function text(parent, size)
 end
 
 -- in the tone of a theme's wood or bone
-local TONE = { wildwood = { 0.40, 0.27, 0.15 }, crypt = { 0.34, 0.33, 0.33 } }
+local TONE = ForeverUI.Skin.Colors("plate")
 local function lines(d)
 	local which = ForeverUI.Skin.Which("plate-edge") or ""
 	if d.toned == which then return end

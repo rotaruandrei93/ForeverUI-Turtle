@@ -86,8 +86,23 @@ Sound and video stay in the game's own options.
 - AtlasLoot, Outfitter, TurtleMail, Postal, TrinketMenu, LazyPig and other addons with the client's dialog frame get the Forever look (Enhancements > Other AddOns).
 - *Swing Timer*, *Wand Timer*, *Personal Resource Display* and *Minimap Square* are off until you turn them on.
 
-**Themes**: General, at the bottom. *Wildwood* (twisted roots, leaves, blossoms, a root that
-curls up at each end of the bar) and *Crypt* (worn iron, leather straps, spikes, chains, notched blades and a skull) grow over the action bars, unit frames, minimap, cast bars, windows, bags,
+**Themes**: General, at the bottom. There are eleven, each with something of its own at both ends of the main bar:
+
+| Theme | What it is made of | At the ends of the bar |
+|---|---|---|
+| Wildwood | twisted roots, leaves, blossoms | a root that curls up |
+| Crypt | worn iron, leather straps, chains, notched blades | a blade wing with a skull |
+| Frost | cold steel with rime, icicles, clear ice | a rune sword frozen in the ground |
+| Molten | black rock with glowing cracks | rock claws around a burning heart |
+| Moonlight | night elf silver, violet glass | a crescent moon |
+| Titan | hewn stone, bronze, blue runes | a rune wheel |
+| Fel | twisted black metal, green fire | burning horns |
+| Tide | wet rope, coral, shells, pearls | an old anchor |
+| Horde | dark timber, hide, tusks | a red war banner |
+| Alliance | steel, gold, blue cloth | a blue banner, shield and swords |
+| Holy | gold, marble, white feathers | a wing over a small sun |
+
+They grow over the action bars, unit frames, minimap, cast bars, windows, bags,
 buttons, tabs, dropdowns, checkboxes, sliders, scroll bars, tooltips, nameplates, the
 chat, the quest tracker, the raid frames, the buffs, the swing timer, the cast bars,
 the speech bubbles and the compact frames. Elite and rare targets have a dragon of the theme, the buttons at the

@@ -276,7 +276,7 @@ for _, name in ipairs({ "OpenAllBags", "OpenBackpack", "ToggleBackpack", "OpenBa
 end
 
 -- theme -> what its metal is, instead of bronze
-local METAL = { crypt = { 0.62, 0.61, 0.62 } }
+local METAL = ForeverUI.Skin.Colors("metal")
 local function apply(key)
 	local want = R.Get("dark") and true or false
 	local v, c = 1 - R.Get("darkStrength") / 100 * 0.85, R.Get("darkColor")
