@@ -39,3 +39,9 @@ end)
 	ForeverUI.ThemeWindows.Thin(list, 0)
 
 >>>>
+<<<<
+	if opener.foreverFloor and list.foreverContent then
+====
+	-- (and one that is opened by an arrow alone, without a box, has nothing to be as wide as: Outfitter)
+	if (opener.foreverFloor or wantedValue < 80) and list.foreverContent then
+>>>>

@@ -122,7 +122,8 @@ local function fitWidth(list)
 	end
 	-- A ForeverUI menu can ask for camelot's rule as is: the button as a floor, the list
 	-- growing with its content (SetMinimumWidth)
-	if opener.foreverFloor and list.foreverContent then
+	-- (and one that is opened by an arrow alone, without a box, has nothing to be as wide as: Outfitter)
+	if (opener.foreverFloor or wantedValue < 80) and list.foreverContent then
 		wantedValue = math.max(wantedValue, list.foreverContent + LIST_MARGIN)
 	end
 	applyWidth(list, wantedValue)
