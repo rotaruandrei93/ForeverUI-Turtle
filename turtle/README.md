@@ -86,6 +86,10 @@ Sound and video stay in the game's own options.
 - AtlasLoot, Outfitter, TurtleMail, Postal, TrinketMenu, LazyPig and other addons with the client's dialog frame get the Forever look (Enhancements > Other AddOns).
 - *Swing Timer*, *Wand Timer*, *Personal Resource Display* and *Minimap Square* are off until you turn them on.
 
+**Themes**: General, at the bottom. *Wildwood* (roots, leaves, amber, an old tree at each end of the bar) and *Crypt*
+(bones, linen, skulls and candles) grow over the action bars, unit frames, minimap and cast bars. Their art is made
+for this addon, by `tools/theme_art.py`.
+
 ## ShaguTweaks inside
 
 The addon contains ShaguTweaks (ClassicAPI edition 3.13.3, in the folder `ShaguTweaks` with its licenses and credits),

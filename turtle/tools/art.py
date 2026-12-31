@@ -146,6 +146,8 @@ def main(root, out):
     have |= status_icons(dst)
     have |= health_fills(src, dst)
     have |= skin.make(atlas, dst)
+    import theme_art
+    have |= {os.path.normpath(p) for p in theme_art.make(os.path.join(dst, "skin"))}
     import kit
     have |= kit.make(os.path.join(dst, "ui"))
     for d, _, files in os.walk(dst):

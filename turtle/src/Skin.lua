@@ -9,17 +9,22 @@ local Bars = ForeverUI.Bars
 
 local ART = "Interface\\AddOns\\ForeverUI\\art\\skin\\"
 
--- Another art for the same places, from an addon beside this one (tools/theme.py): what it has is
--- taken from there, the rest is ours
+-- A theme is another art for the same places, in a folder of its own (tools/theme_art.py); what it does
+-- not have stays ours
+local THEMES, OLD = { wildwood = true, crypt = true }, { elfwood = "wildwood", undead = "crypt" }
+local THEMED = {}
+for name in string.gmatch([[bar bar-keys button button-free reputation maxlevel pill level gryphon minimap tracking cast
+	frame frame-elite frame-rare frame-big frame-big-elite frame-big-rare pet tot party
+	modern-player modern-target modern-elite modern-rare modern-pet modern-tot modern-party]], "%S+") do THEMED[name] = true end
 local theme
 local function art(name)
-	if theme and theme.files[name] then return "Interface\\AddOns\\ForeverUI_Themes\\" .. theme.key .. "\\" .. name end
+	if theme and THEMED[name] then return ART .. theme .. "\\" .. name end
 	return ART .. name
 end
 local function choose()
-	local key = ((ForeverUIDB or {}).more or {}).theme
-	theme = key and (_G["ForeverUI_Themes"] or {})[key] or nil
-	if theme then theme.key = key end
+	local more = (ForeverUIDB or {}).more or {}
+	if more.theme and OLD[more.theme] then more.theme = OLD[more.theme] end
+	theme = more.theme and THEMES[more.theme] and more.theme or nil
 end
 choose()
 
@@ -241,7 +246,7 @@ end
 
 -- a picture of ours, or the theme's in its place
 ForeverUI.Skin.Art = art
-function ForeverUI.Skin.Has(name) return theme and theme.files[name] or false end
+function ForeverUI.Skin.Has(name) return theme and THEMED[name] or false end
 -- The theme that is chosen now, at once
 function ForeverUI.Skin.Theme()
 	local was = theme

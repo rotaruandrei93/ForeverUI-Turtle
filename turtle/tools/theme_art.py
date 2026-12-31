@@ -1,0 +1,408 @@
+"""The themes: ForeverUI's own bars, frames and buttons, overgrown. "wildwood": roots, leaves and amber, an
+old tree at each end of the bar. "crypt": bones, linen and candles. Everything is drawn here, on the shapes
+that tools/skin.py made before (all sizes are pixels of the client's file, as there).
+
+    python3 tools/theme_art.py <art/skin folder> [theme ...]
+"""
+import math, os, random, sys
+from multiprocessing import Pool
+import numpy as np
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
+import art, sculpt
+from relief import Relief, bark, bone, linen, ramp, rough
+
+Z = 2
+RING = (181, 45)
+SMALL = {"pet": ((24, 23.5), 112.5, 20, 38), "tot": ((24, 23), 118.5, 14, 32), "party": ((25, 24), 114.5, 9, 27)}
+BIG = ("frame", "frame-elite", "frame-rare", "frame-big", "frame-big-elite", "frame-big-rare",
+       "modern-player", "modern-target", "modern-elite", "modern-rare")
+PLAIN = ("reputation", "maxlevel", "pill", "level")          # only in the theme's tone
+
+
+def line(points):
+    """many points along straight pieces, and their length"""
+    p = np.array(points, float)
+    d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(p[:, :2], axis=0).T))])
+    t = np.linspace(0, d[-1], max(8, int(d[-1] * 2.2)))
+    return np.stack([np.interp(t, d, p[:, 0]), np.interp(t, d, p[:, 1])], 1), d[-1]
+
+
+def rounded(cx, cy, w, h, r):
+    """the way around a box, from its upper left"""
+    out = []
+    for x, y, a in ((cx - w + r, cy - h + r, 180), (cx + w - r, cy - h + r, 270), (cx + w - r, cy + h - r, 0), (cx - w + r, cy + h - r, 90)):
+        out += [(x + r * math.cos(math.radians(a + b)), y + r * math.sin(math.radians(a + b))) for b in range(0, 91, 15)]
+    return out + out[:1]
+
+
+def arc(cx, cy, r, a1, a2):
+    return [(cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a))) for a in np.linspace(a1, a2, int(abs(a2 - a1) / 3) + 2)]
+
+
+PAGE = (89.6, 103)          # on a statue: where the bar's page number and its arrows are
+
+
+def hole(R, x, y, inside, color, z, stone=False):
+    """a dark ground for the page number. inside: more than 0 within, 1 where its edge ends"""
+    at, X, Y = R.window(x - 12, y - 16, x + 12, 125)
+    d = inside(X, Y)
+    n = rough(X * .35, Y * .35, 1)
+    fine = rough(X * 1.3, Y * 1.3, 2)
+    if stone:
+        crack = np.clip(1 - np.abs(rough(X * .11 + 3, Y * .11, 3) - .5) * 70, 0, 1)
+        c = np.array(color, float) * (.62 + .75 * n + .25 * fine)[..., None] * (1 - .5 * crack)[..., None]
+        moss = np.clip((rough(X * .2, Y * .2 + 5, 4) + (Y - y) * .012 - .62) * 7, 0, 1)[..., None]
+        c = c * (1 - moss) + np.array((62, 74, 38)) * moss
+        # an edge that catches the light, the middle a little deeper
+        h = z + np.minimum(d, 1) * 2.0 - np.clip(d - 1.15, 0, .25) * 3.2 + (n - .5) * .8 + (fine - .5) * .35 - crack * .4
+        c = c * np.where(d > 1.3, .62, 1)[..., None]
+    else:
+        c = np.array(color, float) * (.6 + .8 * n)[..., None]
+        h = z - np.clip(d, 0, .4) * 4
+    R.lay(at, h, d > 0, c, .12)
+
+
+# =================================================================== wildwood
+
+class Wildwood:
+    tone = ((12, 8, 5), (66, 43, 25), (136, 98, 60), (216, 176, 116))
+
+    def __init__(self, R, seed=1):
+        self.R, self.r = R, random.Random(seed)
+
+    def strand(self, points, size=1.0, strands=2, taper=(1, 1), closed=False, turns=None):
+        """roots twisted around each other. taper: how thick the ends are"""
+        p, long = line(points)
+        n = len(p)
+        t = np.linspace(0, 1, n)
+        dx, dy = np.gradient(p[:, 0]), np.gradient(p[:, 1])
+        l = np.hypot(dx, dy) + 1e-9
+        turns = turns or max(1, round(long / (15 * size)))
+        for s in range(strands):
+            phase = s * 2 * math.pi / strands + self.r.random() * 0.7
+            w = t * turns * 2 * math.pi + phase
+            amp = 0.62 * size
+            wob = 0 if closed else 0.35 * size * np.sin(t * long / 6.5 + phase * 3)
+            off = amp * np.sin(w) + wob
+            rad = size * (0.95, 0.72, 0.5)[s] * (1 + 0.10 * np.sin(t * long / 3 + phase))
+            if not closed:
+                rad = rad * np.interp(t, (0, 0.5, 1), (taper[0], 1, taper[1]))
+            self.R.tube(np.stack([p[:, 0] - dy / l * off, p[:, 1] + dx / l * off, 0.6 + amp * np.cos(w), np.maximum(rad, 0.18)], 1),
+                        bark, self.r.randrange(90))
+
+    def leaves(self, x, y, angle, n, size, spread=2.2, z=1.8):
+        for i in range(n):
+            a = angle + (i - (n - 1) / 2) * spread / max(1, n - 1) + self.r.uniform(-.16, .16)
+            self.R.leaf(x + self.r.uniform(-.5, .5), y + self.r.uniform(-.5, .5), a, size * self.r.uniform(.72, 1.08),
+                        z=z + self.r.random() * 1.6, tone=self.r.random())
+
+    def crest(self, x, y, size, side=-1):
+        """where a frame begins: amber among leaves"""
+        self.leaves(x, y, -2.3 if side < 0 else -0.8, 6, size * .62, 3.9)
+        self.leaves(x, y + size * .1, 2.0, 2, size * .5, 1.4)
+        for a, l, w, dx in ((-1.75, .62, .20, 0), (-1.18, .46, .155, .16), (-2.45, .42, .145, -.13)):
+            self.R.gem(x + dx * size, y + size * .16, a, size * l, size * w, z=3.4 + size * .1, color=(255, 160, 44), seed=self.r.randrange(50))
+
+    def corner(self, x, y, angle, size): self.leaves(x, y, angle, 4, size, 3.2)
+    def sprig(self, x, y, angle, size): self.leaves(x, y, angle, 2, size, 1.3)
+
+    def ring(self, x, y, r, a1, a2, size):
+        self.strand(arc(x, y, r, a1, a2), size, 3, (.45, .45))
+        for a in np.arange(a1 + 24, a2 - 10, 47 if r < 40 else 31):
+            a += self.r.uniform(-9, 9)
+            c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+            self.sprig(x + (r + size * .8) * c, y + (r + size * .8) * s, math.atan2(s, c) + self.r.choice((-.7, .7)), size * 3.4)
+
+    def rail(self, points, size, ends=(1, .2)):
+        self.strand(points, size, 2, ends)
+        p, long = line(points)
+        for d in np.arange(16, long - 6, 21):
+            d += self.r.uniform(-4, 4)
+            i = min(len(p) - 2, int(d / long * len(p)))
+            a = math.atan2(p[i + 1, 1] - p[i, 1], p[i + 1, 0] - p[i, 0])
+            self.sprig(p[i, 0], p[i, 1], a + self.r.choice((-.75, -.75, .6)), size * 4.0 * (1 - .35 * d / long))
+
+    def button(self, x, y, half, k=1.0):
+        self.strand(rounded(x, y, half, half, 4 * k), 1.22 * k, 3, closed=True, turns=9)
+        for cx, cy, a, n, s in ((-1, -1, -2.36, 4, 5.6), (1, 1, .78, 3, 5.0), (1, -1, -.78, 2, 3.8), (-1, 1, 2.36, 1, 3.6)):
+            self.leaves(x + cx * (half - 1.0 * k), y + cy * (half - 1.0 * k), a, n, s * k, 3.0 if n > 2 else 1.3)
+
+    def statue(self):
+        self.R.stamp(sculpt.spirit(620), 51.5, 64, 128)
+        at = lambda X, Y: ((X + 1.77) / 3.1 * 128 - 12.5, (2.03 - Y) / 3.1 * 128)
+        for X, Y, a, n, s in ((-.55, 1.06, -1.6, 4, 7), (-.80, 1.08, -2.2, 3, 6), (-1.16, .90, 3.0, 4, 7), (.56, .92, -1.0, 4, 7), (-.70, .70, -2.8, 2, 5.5),
+                              (-.94, .80, -1.4, 2, 5), (.44, .62, .2, 2, 5), (-.36, .50, -1.9, 3, 6), (.10, .52, -1.4, 3, 5), (-.05, .50, -2.2, 2, 5)):
+            self.leaves(*at(X, Y), a, n, s, 3.0, z=36)
+        # ivy up the trunk
+        p = [at(X, Y) for X, Y in ((-.52, -.70), (-.40, -.42), (-.44, -.16), (-.30, .08), (-.36, .30))]
+        for (x, y), (x2, y2) in zip(p, p[1:]):
+            for t in (0.1, .45, .8):
+                self.leaves(x + (x2 - x) * t, y + (y2 - y) * t, self.r.choice((-.4, 3.4)) - .4, 1, 4.6, z=36)
+        # a hollow in the wood
+        (x, y), (w, h) = PAGE, (7.4, 11.6)
+        hole(self.R, x, y, lambda X, Y: 1 - np.hypot((X - x) / w, (Y - y) / h), (20, 12, 7), 50)
+        way = [(x + w * math.cos(a), y + h * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 50)]
+        p, _ = line(way)
+        for k, r, o in ((0, 1.9, .4), (2.4, 1.3, 1.5)):
+            t = np.linspace(0, 2 * math.pi, len(p))
+            f = 1 + (o + .5 * np.sin(t * 5 + k)) / 11
+            self.R.tube(np.stack([x + (p[:, 0] - x) * f, y + (p[:, 1] - y) * f, 51 - .5 * k + 0 * t, r * (1 + .15 * np.sin(t * 4 + k))], 1), bark, 11 + int(k))
+        self.leaves(x - 5.5, y - 9.5, -2.4, 3, 5.4, 2.6, z=53)
+        self.leaves(x + 6, y + 9, .5, 2, 4.4, 1.6, z=53)
+
+
+# =================================================================== crypt
+
+class Crypt:
+    tone = ((11, 10, 10), (62, 56, 48), (138, 126, 102), (222, 210, 178))
+    small = None
+
+    def __init__(self, R, seed=1):
+        self.R, self.r = R, random.Random(seed)
+
+    def head(self):
+        if Crypt.small is None: Crypt.small = sculpt.skull(260, 0, 4, jaw=.0)
+        return Crypt.small
+
+    def bone(self, a, b, r, z=0.6):
+        """from knuckle to knuckle"""
+        p, long = line((a, b))
+        t = np.linspace(0, 1, len(p))
+        rad = r * (0.74 + 0.30 * np.abs(2 * t - 1) ** 3)
+        bend = np.sin(t * math.pi) * r * self.r.uniform(-.3, .3)
+        dx, dy = (b[0] - a[0]) / long, (b[1] - a[1]) / long
+        s = self.r.randrange(90)
+        self.R.tube(np.stack([p[:, 0] - dy * bend, p[:, 1] + dx * bend, z + 0 * t, rad], 1), bone, s)
+        for (x, y), e in ((a, -1), (b, 1)):
+            for side in (-1, 1):
+                x1, y1 = x - dy * side * r * .62, y + dx * side * r * .62
+                self.R.tube([(x1 - dx * e * r * .5, y1 - dy * e * r * .5, z + .1, r * .86), (x1 + dx * e * r * .3, y1 + dy * e * r * .3, z + .1, r * .92)], bone, s + side)
+
+    def wrap(self, x, y, angle, r, n=4):
+        """linen around a bone"""
+        c, s = math.cos(angle), math.sin(angle)
+        for i in range(n):
+            d = (i - (n - 1) / 2) * r * .62
+            lean = self.r.uniform(-.25, .25)
+            cx, cy = x + c * d, y + s * d
+            pts = [(cx - s * k * r * 1.25 + c * lean * k * r, cy + c * k * r * 1.25 + s * lean * k * r, .7 + r * 1.05 * math.sqrt(max(0, 1 - k * k)), r * .42) for k in np.linspace(-1, 1, 9)]
+            self.R.tube(pts, linen, self.r.randrange(90))
+
+    def crest(self, x, y, size, side=-1):
+        for a in (math.radians(28), math.radians(152)):
+            c, s = math.cos(a) * size * .62, math.sin(a) * size * .62
+            self.bone((x - c, y - s + size * .08), (x + c, y + s + size * .08), size * .085, z=.8)
+        self.R.stamp(self.head(), x, y, size * .84, z=1.6)
+
+    def corner(self, x, y, angle, size): self.wrap(x, y, angle, size * .26, 5)
+    def sprig(self, x, y, angle, size): self.wrap(x, y, angle, size * .3, 3)
+
+    def ring(self, x, y, r, a1, a2, size):
+        """a spine"""
+        step = math.degrees(size * 2.75 / r)
+        n = int(abs(a2 - a1) / step)
+        for i in range(n + 1):
+            t = i / max(1, n)
+            a = math.radians(a1 + (a2 - a1) * t)
+            k = size * (0.72 + 0.28 * math.sin(math.pi * min(1, max(0, t))) ** .5)
+            c, s = math.cos(a), math.sin(a)
+            px, py = x + r * c, y + r * s
+            seed = self.r.randrange(90)
+            # the thorn outwards, bent back
+            self.R.tube([(px + c * k * .5, py + s * k * .5, .8, k * .56), (px + c * k * 1.6 - s * k * .5, py + s * k * 1.6 + c * k * .5, .7, k * .40),
+                         (px + c * k * 2.45 - s * k * 1.25, py + s * k * 2.45 + c * k * 1.25, .5, k * .12)], bone, seed)
+            for side in (-1, 1):
+                self.R.tube([(px - s * side * k * .15 - c * k * .9, py + c * side * k * .15 - s * k * .9, .4, k * .5),
+                             (px - s * side * k * .55 + c * k * .75, py + c * side * k * .55 + s * k * .75, .55, k * .55)], bone, seed + 1)
+            self.R.tube([(px - s * k * .8, py + c * k * .8, .9, k * .80), (px, py, 1.05, k * .68), (px + s * k * .8, py - c * k * .8, .9, k * .80)], bone, seed + 2)
+
+    def rail(self, points, size, ends=(1, 1)):
+        """bones, one behind the other, bound together"""
+        for a, b in zip(points, points[1:]):
+            a, b = np.array(a, float), np.array(b, float)
+            long = np.hypot(*(b - a))
+            n = max(1, round(long / (30 * size)))
+            for i in range(n):
+                p, q = a + (b - a) * (i + .03) / n, a + (b - a) * (i + .97) / n
+                self.bone(tuple(p), tuple(q), size * 1.02)
+                if i: self.wrap(*(a + (b - a) * i / n), math.atan2(*(b - a)[::-1]), size * 1.05, 4)
+
+    def button(self, x, y, half, k=1.0):
+        h, r = half, 1.30 * k
+        o = 1.3 * k
+        self.bone((x - h - .3, y - h + o), (x - h, y + h - o), r, .5)
+        self.bone((x + h, y - h + o), (x + h + .3, y + h - o), r, .5)
+        self.bone((x - h + o, y - h), (x + h - o, y - h - .3), r, 1.1)
+        self.bone((x - h + o, y + h + .3), (x + h - o, y + h), r, 1.1)
+        for cx, cy in ((-1, -1), (1, 1)):
+            self.wrap(x + cx * (h - 4.6 * k), y + cy * h, .0, r * 1.02, 4)
+        self.wrap(x + h, y - h + 6.5 * k, math.pi / 2, r * 1.02, 3)
+
+    def statue(self):
+        self.R.stamp(sculpt.crypt(620), 49, 64, 128)
+        # a gravestone
+        (x, y), w = PAGE, 8.4
+        def inside(X, Y):
+            top = w - np.hypot(X - x, Y - (y - 4.5))
+            return np.where(Y < y - 4.5, top, w - np.abs(X - x)) / 2.4
+        hole(self.R, x, y, inside, (58, 60, 62), 46, stone=True)
+
+
+THEMES = {"wildwood": Wildwood, "crypt": Crypt}
+
+
+# ------------------------------------------------------------------- on ForeverUI's shapes
+
+def toned(im, tone):
+    a = np.asarray(im.convert("RGBA")).astype(float)
+    l = a[..., :3].max(2) / 255
+    c = ramp(np.clip(l * 1.04, 0, 1), *tone)
+    c = np.where((l < 0.03)[..., None], a[..., :3], c)
+    return Image.fromarray(np.dstack([c, a[..., 3]]).clip(0, 255).astype(np.uint8))
+
+
+def big(T, name, src):
+    # (the player's has a square corner, which the ring here would stand in front of)
+    base, modern = src(name.replace("player", "target")), name.startswith("modern")
+    dragon = name.split("-")[-1] in ("elite", "rare")
+    plain = src({"modern": "modern-target", "frame": "frame-big" if "big" in name else "frame"}[name.split("-")[0]]) if dragon else base
+    R = Relief(256, 128)
+    t = T(R, 4)
+    top, left, low = (21.2, 25.6, 69.3) if modern else (21.4, 28.3, 66.2)
+    t.rail([(left, low + 1), (left, top)], 1.15, (.35, 1))
+    t.rail([(left, top), (114, top)], 1.12, (1, .15))
+    t.rail([(150, low), (106, low)], .95, (1, .15))
+    t.ring(*RING, 29.4, 86, 364, 1.35)
+    t.corner(left + .6, top + .4, -2.36, 7.6)
+    t.corner(left, low, 2.36, 5)
+    if not dragon: t.crest(155, 27.5, 15.5)
+    out = toned(plain, T.tone)
+    # the circle of the level lies on the ring
+    over = R.shade(Z)
+    hole = Image.new("L", over.size, 255)
+    ImageDraw.Draw(hole).ellipse([(203.5 - 13.5) * Z, (65.5 - 13.5) * Z, (203.5 + 13.5) * Z, (65.5 + 13.5) * Z], fill=0)
+    over.putalpha(ImageChops.multiply(over.getchannel("A"), hole.filter(ImageFilter.GaussianBlur(.6))))
+    out.alpha_composite(over)
+    if dragon:
+        a, b = np.asarray(base).astype(int), np.asarray(plain).astype(int)
+        other = np.abs(a[..., :3] * a[..., 3:] // 255 - b[..., :3] * b[..., 3:] // 255).max(2) + np.abs(a[..., 3] - b[..., 3])
+        m = Image.fromarray(((other > 14) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(.5))
+        piece = base.copy()
+        piece.putalpha(ImageChops.multiply(base.getchannel("A"), m))
+        out.alpha_composite(piece)
+    return out
+
+
+def small(T, name, src):
+    kind = name.replace("modern-", "")
+    (cx, cy), right, top, low = SMALL[kind]
+    R = Relief(128, 64)
+    t = T(R, len(kind) + 3)
+    r = {"pet": 18.0, "tot": 19.2, "party": 18.0}[kind]
+    t.rail([(cx + r + 1, top), (right + 2.2, top)], .82, (1, .7))
+    t.rail([(right + 2.2, top), (right + 2.2, low)], .82, (.7, .9))
+    t.rail([(right + 2.2, low), (right - 34, low)], .72, (1, .2))
+    t.ring(cx, cy, r, 20, 330, 1.05)
+    t.corner(right + 2, low, .78, 4.6)
+    t.crest(cx + r * .82, cy + r * .48, 8.6, 1)
+    out = toned(src(name), T.tone)
+    out.alpha_composite(R.shade(Z))
+    return out
+
+
+def button(T, name, src):
+    R = Relief(64, 64, 8)
+    T(R, 7).button(32, 32, 18.7, .97)
+    return R.shade(4)
+
+
+def bar(T, name, src):
+    """as tools/skin.py lays it out: strips of 256 from the last to the first, each under its piece of the experience bar"""
+    out = toned(src(name), T.tone)
+    n = 2 if name == "bar-keys" else 4
+    for i in range(n):
+        strip = 3 - i
+        x0 = strip * 256
+        R = Relief(256 + 16, 43)                       # a little more at both sides, so that nothing ends at a seam
+        for b in range(12):
+            x = 8 + 42 * b + 18 - x0 + 8
+            if -24 < x < 296: T(R, 7).button(x, 21, 19.3)
+        for a, b in ((514.2, 803.8), (808.2, 1021.8)):
+            for y in (2.4, 40.8):
+                t = T(R, int(a + y))
+                pts = [(a - x0 + 8, y), (b - x0 + 8, y)]
+                # only what can be seen of it
+                if pts[1][0] > -4 and pts[0][0] < 276: t.rail(pts, .92, (1, 1))
+            for x in (a, b):
+                X = x - x0 + 8
+                if -8 < X < 280:
+                    t = T(R, int(x))
+                    t.rail([(X, 2.4), (X, 40.8)], .92, (1, 1))
+                    side = 1 if x == a else -1
+                    t.corner(X, 2.6, -2.36 if side > 0 else -.78, 5.4)
+                    t.corner(X, 40.4, 2.36 if side > 0 else .78, 4.6)
+        im = R.shade(Z).crop((8 * Z, 0, 264 * Z, 43 * Z))
+        out.alpha_composite(im, (0, (i * 64 + 21) * Z))
+    return out
+
+
+def minimap(T, name, src):
+    R = Relief(256, 256, 4)
+    t = T(R, 9)
+    t.ring(168, 105.5, 67.2, -78, 262, 1.7)
+    for x, a in ((86, -2.36), (237, -.78)): t.corner(x, 4.5, a, 7)
+    for x, a in ((86, 2.36), (237, .78)): t.corner(x, 22, a, 5.5)
+    t.crest(168, 37.5, 19)
+    out = toned(src(name), T.tone)
+    out.alpha_composite(R.shade(Z))
+    return out
+
+
+def tracking(T, name, src):
+    return toned(src(name), T.tone)
+
+
+def cast(T, name, src):
+    R = Relief(256, 64)
+    t = T(R, 3)
+    for x, s in ((28, 1), (228, -1)):
+        t.rail([(x, 44), (x, 25.4)], .95, (.5, 1))
+        t.rail([(x, 25.4), (x + s * 52, 25.4)], .92, (1, .12))
+        t.rail([(x, 43.6), (x + s * 34, 43.6)], .82, (1, .12))
+        t.corner(x, 25.6, -2.36 if s > 0 else -.78, 6.6)
+        t.corner(x, 43.4, 2.36 if s > 0 else .78, 5)
+    out = toned(src(name), T.tone)
+    out.alpha_composite(R.shade(Z))
+    return out
+
+
+def gryphon(T, name, src):
+    R = Relief(128, 128, 8)
+    T(R, 5).statue()
+    return R.shade(4)
+
+
+JOBS = {**{n: big for n in BIG}, **{n: small for k in SMALL for n in (k, "modern-" + k)}, "button": button, "button-free": button,
+        "bar": bar, "bar-keys": bar, "minimap": minimap, "tracking": tracking, "cast": cast, "gryphon": gryphon, **{n: tracking for n in PLAIN}}
+
+
+def one(job):
+    folder, theme, name = job
+    src = lambda n: Image.open(os.path.join(folder, n + ".tga")).convert("RGBA")
+    if name in PLAIN and not os.path.exists(os.path.join(folder, name + ".tga")): return None
+    im = JOBS[name](THEMES[theme], name, src)
+    os.makedirs(os.path.join(folder, theme), exist_ok=True)
+    path = os.path.join(folder, theme, name + ".tga")
+    art.tga(im, path)
+    return path
+
+
+def make(folder, themes=None, names=None):
+    jobs = [(folder, t, n) for n in (names or JOBS) for t in (themes or THEMES)]
+    with Pool(min(4, os.cpu_count() or 1)) as p:
+        return [n for n in p.map(one, jobs, 1) if n]
+
+
+if __name__ == "__main__":
+    a = sys.argv[2:]
+    print(len(make(sys.argv[1], [x for x in a if x in THEMES] or None, [x for x in a if x in JOBS] or None)), "pictures")

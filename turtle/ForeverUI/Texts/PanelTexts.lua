@@ -600,6 +600,8 @@ TEXTS.frFR = {
 	["The edge travels slowly around the bars."] = "Le bord se déplace lentement autour des barres.",
 	["Theme"] = "Thème",
 	["The art of the action bars, statues, minimap and cast bars, and of the unit frames."] = "L'apparence des barres d'action, des statues, de la minicarte, des barres d'incantation et des cadres d'unités.",
+	["Wildwood"] = "Bois sauvage",
+	["Crypt"] = "Crypte",
 }
 TEXTS.deDE = {
 	["Core"] = "Grundlagen",
@@ -1199,6 +1201,8 @@ TEXTS.deDE = {
 	["The edge travels slowly around the bars."] = "Der Rand wandert langsam um die Leisten.",
 	["Theme"] = "Thema",
 	["The art of the action bars, statues, minimap and cast bars, and of the unit frames."] = "Das Aussehen der Aktionsleisten, Statuen, Minikarte und Zauberleisten sowie der Einheitenfenster.",
+	["Wildwood"] = "Wildholz",
+	["Crypt"] = "Gruft",
 }
 TEXTS.esES = {
 	["Core"] = "Principal",
@@ -1800,6 +1804,8 @@ TEXTS.esES = {
 	["The edge travels slowly around the bars."] = "El borde se desplaza despacio alrededor de las barras.",
 	["Theme"] = "Tema",
 	["The art of the action bars, statues, minimap and cast bars, and of the unit frames."] = "El aspecto de las barras de acción, las estatuas, el minimapa, las barras de lanzamiento y los marcos de unidad.",
+	["Wildwood"] = "Bosque salvaje",
+	["Crypt"] = "Cripta",
 }
 TEXTS.ruRU = {
 	["Core"] = "Основное",
@@ -2404,6 +2410,8 @@ TEXTS.ruRU = {
 	["The edge travels slowly around the bars."] = "Кромка медленно движется вокруг панелей.",
 	["Theme"] = "Тема",
 	["The art of the action bars, statues, minimap and cast bars, and of the unit frames."] = "Вид панелей действий, статуй, миникарты, полос заклинаний и рамок персонажей.",
+	["Wildwood"] = "Дикий лес",
+	["Crypt"] = "Склеп",
 }
 
 local own = TEXTS[GetLocale()] or {}

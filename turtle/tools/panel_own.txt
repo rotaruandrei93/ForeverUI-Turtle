@@ -370,3 +370,5 @@ Flowing|En mouvement|Fließend|En movimiento|В движении
 The edge travels slowly around the bars.|Le bord se déplace lentement autour des barres.|Der Rand wandert langsam um die Leisten.|El borde se desplaza despacio alrededor de las barras.|Кромка медленно движется вокруг панелей.
 Theme|Thème|Thema|Tema|Тема
 The art of the action bars, statues, minimap and cast bars, and of the unit frames.|L'apparence des barres d'action, des statues, de la minicarte, des barres d'incantation et des cadres d'unités.|Das Aussehen der Aktionsleisten, Statuen, Minikarte und Zauberleisten sowie der Einheitenfenster.|El aspecto de las barras de acción, las estatuas, el minimapa, las barras de lanzamiento y los marcos de unidad.|Вид панелей действий, статуй, миникарты, полос заклинаний и рамок персонажей.
+Wildwood|Bois sauvage|Wildholz|Bosque salvaje|Дикий лес
+Crypt|Crypte|Gruft|Cripta|Склеп
