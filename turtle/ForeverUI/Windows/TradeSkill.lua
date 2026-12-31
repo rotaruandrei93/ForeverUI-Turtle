@@ -1013,6 +1013,20 @@ local function suppress(f)
 	end
 end
 
+-- ClassicAPI puts a link button and the name of a linked profession's owner beside the client's
+-- title, which lies unseen under ours; the window has both of its own. They are made when the
+-- client's window is loaded, before or after us, and placed anew with every title
+local function doubles()
+	for _, name in ipairs({ "TradeSkillFrameLinkButton", "TradeSkillFrameLinkNameButton" }) do
+		local b = _G[name]
+		if b and not b.foreverSuppressed then
+			ForeverUI.Suppress(b)
+			b:EnableMouse(false)
+			b:SetAlpha(0)
+		end
+	end
+end
+
 -- After TradeSkillFrame_Update: title, portrait, rank, list. Below 75 skill (unless linked),
 -- TradeSkillFrame_Update clears the name filter on each update, so the search box is hidden
 -- as in 3.3.5 (forcing it would update forever).
@@ -1021,6 +1035,7 @@ function M.Update()
 	local h = f and f.foreverSkin
 	if not h then return end
 	local name = GetTradeSkillLine()
+	doubles()
 	local linked, player = IsTradeSkillLinked()
 	if truthy(linked) and player then
 		h.title:SetText(string.format("%s %s[%s]|r", string.format(TRADE_SKILL_TITLE, name or ""), HIGHLIGHT_FONT_COLOR_CODE, player))

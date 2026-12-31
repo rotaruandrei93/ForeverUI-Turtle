@@ -116,3 +116,28 @@
 	result = { 21, -28, 37, icon = 37, outline = 47, glow = 37, count = { -4, 1 } },
 	name = { 10, 11 },
 >>>>
+<<<<
+-- After TradeSkillFrame_Update: title, portrait, rank, list. Below 75 skill (unless linked),
+====
+-- ClassicAPI puts a link button and the name of a linked profession's owner beside the client's
+-- title, which lies unseen under ours; the window has both of its own. They are made when the
+-- client's window is loaded, before or after us, and placed anew with every title
+local function doubles()
+	for _, name in ipairs({ "TradeSkillFrameLinkButton", "TradeSkillFrameLinkNameButton" }) do
+		local b = _G[name]
+		if b and not b.foreverSuppressed then
+			ForeverUI.Suppress(b)
+			b:EnableMouse(false)
+			b:SetAlpha(0)
+		end
+	end
+end
+
+-- After TradeSkillFrame_Update: title, portrait, rank, list. Below 75 skill (unless linked),
+>>>>
+<<<<
+	local linked, player = IsTradeSkillLinked()
+====
+	doubles()
+	local linked, player = IsTradeSkillLinked()
+>>>>

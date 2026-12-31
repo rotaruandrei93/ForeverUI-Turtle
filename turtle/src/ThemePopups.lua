@@ -791,6 +791,27 @@ local function portrayed(f, y1, x2, y2, name, picture, unit, cross)
 	end
 	return w, fresh
 end
+-- What ClassicAPI puts beside the client's title and places anew with every text: beside ours, over the window
+local function beside(b, f, w)
+	if not b or not w then return end
+	local on = Skin.Has("window")
+	if not b.foreverBeside then
+		b.foreverBeside = { level = b:GetFrameLevel() - f:GetFrameLevel(), at = { b:GetPoint(1) } }
+		local set = b.SetPoint
+		b.SetPoint = function(self, point, to, other, x, y)
+			self.foreverBeside.at = { point, to, other, x, y }
+			if Skin.Has("window") then
+				set(self, "LEFT", w.skin.title, "CENTER", (w.skin.title:GetStringWidth() or 0) / 2 + 5, 0)
+			else
+				set(self, point, to, other, x, y)
+			end
+		end
+	end
+	b:SetFrameLevel(f:GetFrameLevel() + (on and 22 or b.foreverBeside.level))
+	local at = b.foreverBeside.at
+	b:ClearAllPoints()
+	if at[1] then b:SetPoint(at[1], at[2], at[3], at[4], at[5]) end
+end
 local QUEUE = "Interface\\BattlefieldFrame\\UI-Battlefield-Icon"
 local contest
 function contest()
@@ -994,6 +1015,8 @@ function others()
 		for _, name in ipairs({ "CraftExpandTabLeft", "CraftExpandTabMiddle", "CraftExpandTabRight", "CraftDetailScrollFrameTop", "CraftDetailScrollFrameBottom" }) do clear(_G[name]) end
 		pictures(_G["CraftListScrollFrame"], "ui-classtrainer-scrollbar")
 		local w, fresh = portrayed(f, -13, 689, -438, _G["CraftFrameTitleText"], QUEUE, "player", _G["CraftFrameCloseButton"])
+		beside(_G["CraftFrameLinkButton"], f, w)
+		beside(_G["CraftFrameLinkNameButton"], f, w)
 		field(w, "list", 6, -81, -335, 32)
 		field(w, "craft", 340, -81, -6, 32)
 		boxed(_G["CraftRankFrameBorder"])
