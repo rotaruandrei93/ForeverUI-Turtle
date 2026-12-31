@@ -351,3 +351,27 @@ local MODEL_Y = -6
 			if frame.SetUserPlaced then frame:SetUserPlaced(false) end
 			local point, _, relativePoint, x, y = frame:GetPoint(1)
 >>>>
+<<<<
+local WIDTH, HEIGHT = 631, 484
+====
+-- (60 more in height: the client fits a figure to the height of its frame, and those of the tall
+-- races reached from the arrows into the weapons)
+local WIDTH, HEIGHT = 631, 544
+>>>>
+<<<<
+local VERTICAL_GAP = GAP - 2
+====
+local VERTICAL_GAP = GAP + 5
+>>>>
+<<<<
+	model:SetPoint("BOTTOMRIGHT", leftPane, "BOTTOMRIGHT", 0, MODEL_Y)
+====
+	-- as large as in a window of camelot's height, in the middle between arrows and weapons
+	model:SetPoint("BOTTOMRIGHT", leftPane, "TOPRIGHT", 0, MODEL_Y - STRIP_HEIGHT - 428)
+>>>>
+<<<<
+	backgroundLeft:SetPoint("TOPLEFT", leftPane, "TOPLEFT", 0, 0)
+====
+	backgroundLeft:SetPoint("TOPLEFT", leftPane, "TOPLEFT", 0, 0)
+	backgroundLeft:SetPoint("BOTTOMRIGHT", leftPane, "BOTTOMRIGHT", 0, 0)
+>>>>

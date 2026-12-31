@@ -32,7 +32,7 @@ local ATLAS_LIGHT_BACKGROUND = "ui-character-info-line-bounce"
 
 -- Default pane sizes: a content may be built on first open, before the window is laid out.
 local PANE_W = 233
-local LEFT_PANE_W, LEFT_PANE_H = 398, 464
+local LEFT_PANE_W, LEFT_PANE_H = 398, 524
 
 local panel, detail
 

@@ -767,7 +767,15 @@ local function topCenter(frame)
 	local cx, ux = frame:GetCenter(), UIParent:GetCenter()
 	local top, uiTop = frame:GetTop(), UIParent:GetTop()
 	if not cx or not ux or not top or not uiTop then return end
-	return cx - ux, top - uiTop
+	-- (a window has a size of its own: its numbers are not the screen's)
+	local k = _M.GetEffectiveScale(frame) / _M.GetEffectiveScale(UIParent)
+	return cx * k - ux, top * k - uiTop
+end
+-- x, y in the screen's units
+local function dropAt(frame, x, y)
+	local k = _M.GetEffectiveScale(frame) / _M.GetEffectiveScale(UIParent)
+	frame:ClearAllPoints()
+	frame:SetPoint("TOP", UIParent, "TOP", x / k, y / k)
 end
 
 local function isLocked(f)
@@ -777,8 +785,7 @@ end
 function PB.Reposition(f)
 	local p = positions()[POSITION_KEY]
 	if not p or not f or not f:IsShown() or isLocked(f) then return end
-	f:ClearAllPoints()
-	f:SetPoint("TOP", UIParent, "TOP", p.x, p.y)
+	dropAt(f, p.x, p.y)
 end
 
 local function makeMovable(f, handle)
@@ -795,8 +802,7 @@ local function makeMovable(f, handle)
 		f:StopMovingOrSizing()
 		local x, y = topCenter(f)
 		if x then
-			f:ClearAllPoints()
-			f:SetPoint("TOP", UIParent, "TOP", x, y)
+			dropAt(f, x, y)
 			-- we save the position ourselves: the client must not save it too
 			if f.SetUserPlaced then f:SetUserPlaced(false) end
 			positions()[POSITION_KEY] = { x = x, y = y }

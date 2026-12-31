@@ -66,7 +66,7 @@ local ATLAS_HOVER_SIDE = "charactercreate-customize-dropdown-linemouseover-side"
 local ATLAS_HOVER_MIDDLE = "charactercreate-customize-dropdown-linemouseover-middle"
 
 -- Fixed pane size: a tab can be built before the window is laid out, when GetHeight is 0.
-local PANE_W, PANE_H = 398, 464
+local PANE_W, PANE_H = 398, 524
 
 local rows = {}
 local panel, offset = nil, 0

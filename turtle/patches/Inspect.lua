@@ -55,7 +55,7 @@ end
 ====
 	f:SetHeight(N.window[2])
 	-- as high as the character sheet beside it
-	f:SetScale(484 / N.window[2])
+	f:SetScale(544 / N.window[2])
 	-- and what opens beside it stays clear of its tabs
 	local panel = UIPanelWindows["InspectFrame"]
 	if panel then panel.width = N.window[1] * f:GetScale() + 62 end
@@ -150,7 +150,7 @@ end
 ====
 	-- The client fits the figure to the height of its frame, half of which stays empty: ours goes
 	-- from under the title bar to below the weapons, so that it is as large as on the character sheet
-	model = { x = 4, y = -22, l = 328, h = 410, top = 44, arrowsY = -68, arrowsGap = 4 },
+	model = { x = 4, y = -50, l = 328, h = 410, top = 16, arrowsY = -68, arrowsGap = 4 },
 >>>>
 <<<<
 	place(left, "TOP", model, "TOP", -half, M.arrowsY)
@@ -210,4 +210,16 @@ end
 	end
 	local _, race = UnitRace(unit)
 	I.veil:SetAlpha(({ HUMAN = 1, DWARF = 0.93, GNOME = 0.93, NIGHTELF = 0.5, TROLL = 0.85, ORC = 0.75, SCOURGE = 0.2 })[string.upper(race or "")] or 0.85)
+>>>>
+<<<<
+	window = { 338, 424 },
+====
+	-- (taller than camelot's 424, as is the character sheet: the figures of the tall races fit
+	-- between the arrows and the weapons)
+	window = { 338, 476 },
+>>>>
+<<<<
+	slot = 37, gap = 4, left = { 4, -2 }, right = { -4, -2 },
+====
+	slot = 37, gap = 9, left = { 4, -2 }, right = { -4, -2 },
 >>>>

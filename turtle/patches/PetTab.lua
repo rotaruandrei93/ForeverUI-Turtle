@@ -63,3 +63,8 @@ end
         table.insert(blocks, 1, { name = PET, rows = training })
     end
 >>>>
+<<<<
+local LEFT_PANE_W, LEFT_PANE_H = 398, 464
+====
+local LEFT_PANE_W, LEFT_PANE_H = 398, 524
+>>>>

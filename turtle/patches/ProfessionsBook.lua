@@ -83,3 +83,34 @@ local SPELLS = {
 	c.backgroundAtlas = name
 	ForeverUI.ThemeWindows.Panel(c)
 >>>>
+<<<<
+	local top, uiTop = frame:GetTop(), UIParent:GetTop()
+	if not cx or not ux or not top or not uiTop then return end
+	return cx - ux, top - uiTop
+end
+====
+	local top, uiTop = frame:GetTop(), UIParent:GetTop()
+	if not cx or not ux or not top or not uiTop then return end
+	-- (a window has a size of its own: its numbers are not the screen's)
+	local k = frame:GetEffectiveScale() / UIParent:GetEffectiveScale()
+	return cx * k - ux, top * k - uiTop
+end
+-- x, y in the screen's units
+local function dropAt(frame, x, y)
+	local k = frame:GetEffectiveScale() / UIParent:GetEffectiveScale()
+	frame:ClearAllPoints()
+	frame:SetPoint("TOP", UIParent, "TOP", x / k, y / k)
+end
+>>>>
+<<<<
+	f:ClearAllPoints()
+	f:SetPoint("TOP", UIParent, "TOP", p.x, p.y)
+====
+	dropAt(f, p.x, p.y)
+>>>>
+<<<<
+			f:ClearAllPoints()
+			f:SetPoint("TOP", UIParent, "TOP", x, y)
+====
+			dropAt(f, x, y)
+>>>>

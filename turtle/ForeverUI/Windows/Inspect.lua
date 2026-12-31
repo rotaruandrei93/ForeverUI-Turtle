@@ -19,7 +19,9 @@ local PARTS = "Interface\\AddOns\\ForeverUI\\art" .. SEP .. "characterframe" .. 
 local PVP = "Interface" .. SEP .. "PVPFrame" .. SEP
 
 local N = {
-	window = { 338, 424 },
+	-- (taller than camelot's 424, as is the character sheet: the figures of the tall races fit
+	-- between the arrows and the weapons)
+	window = { 338, 476 },
 	-- 48, centered on the ring hole: (-13 + 38 - 24, 16 - 38.5 + 24); larger, the disc goes past
 	-- the opaque metal
 	portrait = { side = 48, x = 1, y = 1.5 },
@@ -29,11 +31,11 @@ local N = {
 	talents = { l = 102, h = 20, y = -39, minLevel = 10 },
 	-- The client fits the figure to the height of its frame, half of which stays empty: ours goes
 	-- from under the title bar to below the weapons, so that it is as large as on the character sheet
-	model = { x = 4, y = -22, l = 328, h = 410, top = 44, arrowsY = -68, arrowsGap = 4 },
+	model = { x = 4, y = -50, l = 328, h = 410, top = 16, arrowsY = -68, arrowsGap = 4 },
 	background = { l = 212, h = 245, right = 19, down = 128, veil = 52,
 		uLeft = { 0.171875, 1 }, uRight = { 0, 0.296875 }, vTop = 0.0392156862745098 },
 	edges = { corner = 7, rule = 5, x = 46, xRight = -47, y = -4, yBottom = 31 },
-	slot = 37, gap = 4, left = { 4, -2 }, right = { -4, -2 },
+	slot = 37, gap = 9, left = { 4, -2 }, right = { -4, -2 },
 	weapons = { 116, 16 }, weaponsGap = 5,
 }
 
@@ -640,7 +642,7 @@ function I.Skin()
 	f:SetWidth(N.window[1])
 	f:SetHeight(N.window[2])
 	-- as high as the character sheet beside it
-	f:SetScale(484 / N.window[2])
+	f:SetScale(544 / N.window[2])
 	-- and what opens beside it stays clear of its tabs
 	local panel = UIPanelWindows["InspectFrame"]
 	if panel then panel.width = N.window[1] * f:GetScale() + 62 end

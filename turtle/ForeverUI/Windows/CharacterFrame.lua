@@ -5,7 +5,9 @@ ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- never in combat.
 
 -- camelot: CHARACTER_FRAME_WIDTH/HEIGHT; LeftPaneHost 398 (the collapsed width), RightPaneHost 233
-local WIDTH, HEIGHT = 631, 484
+-- (60 more in height: the client fits a figure to the height of its frame, and those of the tall
+-- races reached from the arrows into the weapons)
+local WIDTH, HEIGHT = 631, 544
 local LEFT_PANE, RIGHT_PANE = 398, 233
 local L = ForeverUI.L
 
@@ -45,7 +47,7 @@ local SLOT_SIZE = 40
 -- BOTTOM (-60, 30), the variant used when a ranged slot is shown (always, in 3.3.5).
 -- The source gap is 6 both ways; the columns use 2 px less, the weapon row keeps 6.
 local GAP = 6
-local VERTICAL_GAP = GAP - 2
+local VERTICAL_GAP = GAP + 5
 local LEFT_X, LEFT_Y = 24, -60
 local RIGHT_X, RIGHT_Y = -20, -60
 local WEAPON_X, WEAPON_Y = -60, 30
@@ -469,6 +471,7 @@ local function setupPanes(frame)
 	local backgroundLeft = _M.CreateTexture(leftPane, nil, "BACKGROUND")
 	ForeverUI.SetAtlas(backgroundLeft, ATLAS.backgroundLeft)
 	backgroundLeft:SetPoint("TOPLEFT", leftPane, "TOPLEFT", 0, 0)
+	backgroundLeft:SetPoint("BOTTOMRIGHT", leftPane, "BOTTOMRIGHT", 0, 0)
 	createRaceBackground(leftPane)
 
 	rightPane = CreateFrame("Frame", "ForeverUICharacterRightPane", frame)
@@ -932,7 +935,8 @@ local function placeModel()
 	-- camelot 70450: the model scene starts under the level strip
 	model:ClearAllPoints()
 	model:SetPoint("TOPLEFT", leftPane, "TOPLEFT", 0, MODEL_Y - STRIP_HEIGHT)
-	model:SetPoint("BOTTOMRIGHT", leftPane, "BOTTOMRIGHT", 0, MODEL_Y)
+	-- as large as in a window of camelot's height, in the middle between arrows and weapons
+	model:SetPoint("BOTTOMRIGHT", leftPane, "TOPRIGHT", 0, MODEL_Y - STRIP_HEIGHT - 428)
 
 	-- Now, then every frame until the model has loaded
 	applyModelSetting()

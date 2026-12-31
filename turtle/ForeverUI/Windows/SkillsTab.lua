@@ -61,7 +61,7 @@ local DESCRIPTION_X2 = -14
 local DESCRIPTION_Y2 = 6
 
 -- Pane size, used while the host has no size yet.
-local PANE_W, PANE_H = 398, 464
+local PANE_W, PANE_H = 398, 524
 
 local rows = {}
 local panel, offset = nil, 0

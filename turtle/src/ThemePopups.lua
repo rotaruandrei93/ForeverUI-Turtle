@@ -114,7 +114,7 @@ end
 
 -- inside the character window and the spellbook: small buttons, resistances, and the paper of the book
 local BUTTONS = { "CharacterModelFrameRotateLeftButton", "CharacterModelFrameRotateRightButton", "PetModelFrameRotateLeftButton", "PetModelFrameRotateRightButton",
-	"InspectModelRotateLeftButton", "InspectModelRotateRightButton", "ForeverUICharacterRightPaneToggle", "ForeverUISpellBookNextPage", "ForeverUISpellBookPrevPage",
+	"InspectModelRotateLeftButton", "InspectModelRotateRightButton", "InspectModelFrameRotateLeftButton", "InspectModelFrameRotateRightButton", "ForeverUICharacterRightPaneToggle", "ForeverUISpellBookNextPage", "ForeverUISpellBookPrevPage",
 	"InboxPrevPageButton", "InboxNextPageButton", "MerchantPrevPageButton", "MerchantNextPageButton" }
 local PAPER = { wildwood = { 0.88, 0.97, 0.80 }, crypt = { 0.92, 0.86, 0.82 } }
 local function insides()
