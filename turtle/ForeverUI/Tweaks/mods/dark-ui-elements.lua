@@ -507,6 +507,9 @@ local function DarkenFrame(frame, r, g, b, a, scan)
     else capture.seen[frame] = true; capture.uniqueFrames = capture.uniqueFrames + 1 end
   end
 
+  -- the art of a ForeverUI theme has its own colors
+  if frame and frame.foreverTheme == true then return end
+
   -- set defaults
   if tint and not r and not g and not b then
     r, g, b, a = tint.r, tint.g, tint.b, tint.a

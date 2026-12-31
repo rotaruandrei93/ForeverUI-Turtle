@@ -599,7 +599,7 @@ TEXTS.frFR = {
 	["Flowing"] = "En mouvement",
 	["The edge travels slowly around the bars."] = "Le bord se déplace lentement autour des barres.",
 	["Theme"] = "Thème",
-	["The art of the action bars, statues, minimap and cast bars, and of the unit frames."] = "L'apparence des barres d'action, des statues, de la minicarte, des barres d'incantation et des cadres d'unités.",
+	["The art of the action bars, statues, minimap, unit frames, windows and bags."] = "L'apparence des barres d'action, des statues, de la minicarte, des cadres d'unités, des fenêtres et des sacs.",
 	["Wildwood"] = "Bois sauvage",
 	["Crypt"] = "Crypte",
 }
@@ -1200,7 +1200,7 @@ TEXTS.deDE = {
 	["Flowing"] = "Fließend",
 	["The edge travels slowly around the bars."] = "Der Rand wandert langsam um die Leisten.",
 	["Theme"] = "Thema",
-	["The art of the action bars, statues, minimap and cast bars, and of the unit frames."] = "Das Aussehen der Aktionsleisten, Statuen, Minikarte und Zauberleisten sowie der Einheitenfenster.",
+	["The art of the action bars, statues, minimap, unit frames, windows and bags."] = "Das Aussehen der Aktionsleisten, Statuen, Minikarte, Einheitenfenster, Fenster und Taschen.",
 	["Wildwood"] = "Wildholz",
 	["Crypt"] = "Gruft",
 }
@@ -1803,7 +1803,7 @@ TEXTS.esES = {
 	["Flowing"] = "En movimiento",
 	["The edge travels slowly around the bars."] = "El borde se desplaza despacio alrededor de las barras.",
 	["Theme"] = "Tema",
-	["The art of the action bars, statues, minimap and cast bars, and of the unit frames."] = "El aspecto de las barras de acción, las estatuas, el minimapa, las barras de lanzamiento y los marcos de unidad.",
+	["The art of the action bars, statues, minimap, unit frames, windows and bags."] = "El aspecto de las barras de acción, las estatuas, el minimapa, los marcos de unidad, las ventanas y las bolsas.",
 	["Wildwood"] = "Bosque salvaje",
 	["Crypt"] = "Cripta",
 }
@@ -2409,7 +2409,7 @@ TEXTS.ruRU = {
 	["Flowing"] = "В движении",
 	["The edge travels slowly around the bars."] = "Кромка медленно движется вокруг панелей.",
 	["Theme"] = "Тема",
-	["The art of the action bars, statues, minimap and cast bars, and of the unit frames."] = "Вид панелей действий, статуй, миникарты, полос заклинаний и рамок персонажей.",
+	["The art of the action bars, statues, minimap, unit frames, windows and bags."] = "Вид панелей действий, статуй, миникарты, рамок персонажей, окон и сумок.",
 	["Wildwood"] = "Дикий лес",
 	["Crypt"] = "Склеп",
 }

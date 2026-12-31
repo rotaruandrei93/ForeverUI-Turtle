@@ -122,6 +122,48 @@ class Wildwood:
             a = math.atan2(p[i + 1, 1] - p[i, 1], p[i + 1, 0] - p[i, 0])
             self.sprig(p[i, 0], p[i, 1], a + self.r.choice((-.75, -.75, .6)), size * 4.0 * (1 - .35 * d / long))
 
+    def band(self, way, i):
+        """along a piece of a window's edge: what leaves it is where the next one goes on"""
+        p, long = line(way)
+        n = len(p)
+        d = np.linspace(0, long, n) - M
+        dx, dy = np.gradient(p[:, 0]), np.gradient(p[:, 1])
+        l = np.hypot(dx, dy) + 1e-9
+        for turns, phase, rad, amp in ((2, 0, 1.25, .85), (2, math.pi, 1.0, .85), (3, 0, .6, 1.25)):
+            w = d / CELL * turns * 2 * math.pi + phase
+            off = amp * np.sin(w)
+            self.R.tube(np.stack([p[:, 0] - dy / l * off, p[:, 1] + dx / l * off, .8 + amp * np.cos(w), rad * (1 + .12 * np.sin(d / CELL * 4 * math.pi))], 1),
+                        bark, 3 + turns + int(phase))
+        if len(way) == 2:
+            a = math.atan2(way[1][1] - way[0][1], way[1][0] - way[0][0])
+            out = {0: math.pi, 1: 0, 2: -math.pi / 2, 3: math.pi / 2}[i]
+            for t, turn, size in ((.30, .8, 6.2), (.72, 2.3, 5.0)):
+                x, y = way[0][0] + (way[1][0] - way[0][0]) * t, way[0][1] + (way[1][1] - way[0][1]) * t
+                self.sprig(x, y, out + (turn - math.pi / 2) * (1 if i in (1, 2) else -1), size)
+            return
+        x, y = way[1]
+        right, low = i in (5, 7), i in (6, 7)
+        a = math.atan2(1 if low else -1, 1 if right else -1)
+        if i == 4:
+            self.leaves(x, y, a, 7, 10.5, 4.6)
+            self.leaves(x + 10, y - .5, -.7, 3, 7, 1.8)
+            self.leaves(x - .5, y + 10, 2.3, 3, 7, 1.8)
+            self.crest(x + .5, y + .5, 13)
+        elif i == 5:                                             # (inside is the button that closes)
+            self.leaves(x, y, a, 4, 8, 2.4)
+        elif i == 6:
+            self.leaves(x, y, a, 5, 9, 3.6)
+            self.leaves(x + 9, y, .8, 2, 6, 1.2)
+        else:
+            self.leaves(x, y, a, 7, 10.5, 4.8)
+            self.leaves(x - 11, y, 2.4, 3, 7, 1.8)
+            self.leaves(x, y - 11, -.8, 3, 7, 1.8)
+
+    def box(self, x, y, w, h):
+        self.strand(rounded(x, y, w, h, 2.6), .78, 2, closed=True, turns=8)
+        self.leaves(x - w + .6, y - h + .6, -2.36, 3, 4.0, 2.4)
+        self.leaves(x + w - .6, y + h - .6, .78, 3, 4.0, 2.4)
+
     def button(self, x, y, half, k=1.0):
         self.strand(rounded(x, y, half, half, 4 * k), 1.22 * k, 3, closed=True, turns=9)
         for cx, cy, a, n, s in ((-1, -1, -2.36, 4, 5.6), (1, 1, .78, 3, 5.0), (1, -1, -.78, 2, 3.8), (-1, 1, 2.36, 1, 3.6)):
@@ -164,12 +206,12 @@ class Crypt:
         if Crypt.small is None: Crypt.small = sculpt.skull(260, 0, 4, jaw=.0)
         return Crypt.small
 
-    def bone(self, a, b, r, z=0.6):
+    def bone(self, a, b, r, z=0.6, bent=.3):
         """from knuckle to knuckle"""
         p, long = line((a, b))
         t = np.linspace(0, 1, len(p))
         rad = r * (0.74 + 0.30 * np.abs(2 * t - 1) ** 3)
-        bend = np.sin(t * math.pi) * r * self.r.uniform(-.3, .3)
+        bend = np.sin(t * math.pi) * r * self.r.uniform(-bent, bent)
         dx, dy = (b[0] - a[0]) / long, (b[1] - a[1]) / long
         s = self.r.randrange(90)
         self.R.tube(np.stack([p[:, 0] - dy * bend, p[:, 1] + dx * bend, z + 0 * t, rad], 1), bone, s)
@@ -227,6 +269,50 @@ class Crypt:
                 self.bone(tuple(p), tuple(q), size * 1.02)
                 if i: self.wrap(*(a + (b - a) * i / n), math.atan2(*(b - a)[::-1]), size * 1.05, 4)
 
+    def band(self, way, i):
+        """along a piece of a window's edge: the next one goes on in the middle of a bone"""
+        r = 1.75
+        ends = [np.array(p, float) for p in way]
+        if len(way) == 2:
+            u = (ends[1] - ends[0]) / np.hypot(*(ends[1] - ends[0]))
+            mid = (ends[0] + ends[1]) / 2
+            a = math.atan2(u[1], u[0])
+            for s in (-1, 1):
+                self.r.seed(3)
+                self.bone(tuple(mid + u * s * CELL / 2 - u * (CELL / 2 - 1)), tuple(mid + u * s * CELL / 2 + u * (CELL / 2 - 1)), r, bent=0)
+            self.wrap(*mid, a, r * 1.08, 6)
+            return
+        c = ends[1]
+        for e, z in ((ends[0], .4), (ends[2], .9)):
+            u = (e - c) / np.hypot(*(e - c))
+            self.r.seed(3)
+            near = 1.2
+            self.bone(tuple(c + u * near), tuple(c + u * (2 * (CELL - RAIL) - near)), r, z, 0)
+        x, y = c
+        right, low = i in (5, 7), i in (6, 7)
+        sx, sy = (-1 if right else 1), (-1 if low else 1)
+        if i in (4, 7):
+            self.wrap(x + sx * 13, y, 0, r * 1.08, 5)
+            self.wrap(x, y + sy * 13, math.pi / 2, r * 1.08, 5)
+            self.crest(x + sx * .5, y + sy * .5, 19 if i == 4 else 16)
+        else:
+            self.wrap(x + sx * 7, y, 0, r * 1.08, 5)
+            self.wrap(x, y + sy * 7, math.pi / 2, r * 1.08, 5)
+            # a claw over the corner
+            d = np.array([-sx, -sy]) / 1.414
+            n = np.array([-d[1], d[0]])
+            for k, long in ((-1, 6.5), (0, 8.5), (1, 6.5)):
+                b = c - d * 1.5 + n * k * 2.0
+                self.R.tube([(*(b), 2.0, 1.25), (*(b + d * long * .5 + n * k * 1.6), 2.4, .95), (*(b + d * long + n * k * 1.4), 1.2, .15)], bone, 40 + k)
+
+    def box(self, x, y, w, h):
+        r = .85
+        for a, b, z in (((x - w, y - h + 1), (x - w, y + h - 1), .4), ((x + w, y - h + 1), (x + w, y + h - 1), .4),
+                        ((x - w + 1, y - h), (x + w - 1, y - h), .9), ((x - w + 1, y + h), (x + w - 1, y + h), .9)):
+            self.bone(a, b, r, z)
+        self.wrap(x - w, y - h + 6, math.pi / 2, r, 3)
+        self.wrap(x + w, y + h - 6, math.pi / 2, r, 3)
+
     def button(self, x, y, half, k=1.0):
         h, r = half, 1.30 * k
         o = 1.3 * k
@@ -249,6 +335,50 @@ class Crypt:
 
 
 THEMES = {"wildwood": Wildwood, "crypt": Crypt}
+
+
+# ------------------------------------------------------------------- around windows
+
+CELL, RAIL = 48, 12        # a piece of the edge, and how far from its outer side the frame's metal is
+M = 10                     # drawn beyond each side, and cut off
+
+
+def cell(T, draw):
+    """one piece, as it is on the screen; draw(theme, how a place in the piece is on the canvas)"""
+    R = Relief(CELL + 2 * M, CELL + 2 * M, 8)
+    draw(T(R, 21), lambda x, y: (x + M, y + M))
+    return R.shade(8).crop((M * 8, M * 8, (M + CELL) * 8, (M + CELL) * 8)).resize((128, 128), Image.LANCZOS)
+
+
+def window(T, name, src):
+    """the client's order: left, right, top, bottom, the four corners; top and bottom lie on their left side"""
+    a, b, e = RAIL, CELL - RAIL, CELL
+    sides = [((a, -M), (a, e + M)), ((b, -M), (b, e + M)), ((-M, a), (e + M, a)), ((-M, b), (e + M, b))]
+    turns = [((a, e + M), (a, a), (e + M, a)), ((b, e + M), (b, a), (-M, a)), ((a, -M), (a, b), (e + M, b)), ((b, -M), (b, b), (-M, b))]
+    out = Image.new("RGBA", (1024, 128))
+    for i, way in enumerate(sides + turns):
+        if i == 4 and name.endswith("-ring"): continue           # the portrait is there
+        def draw(t, at):
+            t.band([at(*p) for p in way], i)
+        im = cell(T, draw)
+        out.paste(im.transpose(Image.ROTATE_90) if i in (2, 3) else im, (i * 128, 0))
+    return out
+
+
+def portrait(T, name, src):
+    """72 pixels, for a ring of 27.2"""
+    R = Relief(72, 72, 8)
+    t = T(R, 12)
+    t.ring(36, 36, 27.2, 0, 360, 1.55)
+    t.crest(36 + 27 * math.cos(math.radians(222)), 36 + 27 * math.sin(math.radians(222)), 13)
+    return R.shade(8).resize((256, 256), Image.LANCZOS)
+
+
+def micro(T, name, src):
+    """a small button of the menu: its box is 27 by 36 in the client's 32 by 64"""
+    R = Relief(32, 64, 8)
+    T(R, 7).box(14.5, 42, 12.4, 16.9)
+    return R.shade(4)
 
 
 # ------------------------------------------------------------------- on ForeverUI's shapes
@@ -383,7 +513,8 @@ def gryphon(T, name, src):
 
 
 JOBS = {**{n: big for n in BIG}, **{n: small for k in SMALL for n in (k, "modern-" + k)}, "button": button, "button-free": button,
-        "bar": bar, "bar-keys": bar, "minimap": minimap, "tracking": tracking, "cast": cast, "gryphon": gryphon, **{n: tracking for n in PLAIN}}
+        "bar": bar, "bar-keys": bar, "minimap": minimap, "tracking": tracking, "cast": cast, "gryphon": gryphon, **{n: tracking for n in PLAIN},
+        "window": window, "window-ring": window, "portrait": portrait, "micro-frame": micro}
 
 
 def one(job):

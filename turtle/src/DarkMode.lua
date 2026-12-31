@@ -136,7 +136,7 @@ function K.Now(t)
 	texture(t)
 end
 local function edge(f)
-	if not f.GetBackdropBorderColor or not f:GetBackdrop() then return end
+	if f.foreverTheme == true or not f.GetBackdropBorderColor or not f:GetBackdrop() then return end
 	local r, g, b, a = f:GetBackdropBorderColor()
 	if not r or edges[f] and near(r, g, b, edges[f].set) or not bronze(r, g, b) then return end
 	local base = { r, g, b, a }
@@ -249,10 +249,15 @@ for _, name in ipairs({ "OpenAllBags", "OpenBackpack", "ToggleBackpack", "OpenBa
 	if type(_G[name]) == "function" then hooksecurefunc(name, bags) end
 end
 
+-- theme -> what its metal is, instead of bronze
+local METAL = { crypt = { 0.84, 0.80, 0.70 } }
 local function apply(key)
 	local want = R.Get("dark") and true or false
-	if not want and not on then return end
 	local v, c = 1 - R.Get("darkStrength") / 100 * 0.85, R.Get("darkColor")
+	-- a theme can have a metal of its own, which dark mode goes before
+	local own = not want and METAL[ForeverUI.Skin.Which() or ""]
+	if own then want, v, c = true, 1, own end
+	if not want and not on then return end
 	tone = { v * c[1], v * c[2], v * c[3] }
 	ForeverUI.MicroMenu.Rims(want)
 	if want then

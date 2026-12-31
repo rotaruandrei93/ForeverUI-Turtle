@@ -15,7 +15,8 @@ local THEMES, OLD = { wildwood = true, crypt = true }, { elfwood = "wildwood", u
 local THEMED = {}
 for name in string.gmatch([[bar bar-keys button button-free reputation maxlevel pill level gryphon minimap tracking cast
 	frame frame-elite frame-rare frame-big frame-big-elite frame-big-rare pet tot party
-	modern-player modern-target modern-elite modern-rare modern-pet modern-tot modern-party]], "%S+") do THEMED[name] = true end
+	modern-player modern-target modern-elite modern-rare modern-pet modern-tot modern-party
+	window window-ring portrait micro-frame]], "%S+") do THEMED[name] = true end
 local theme
 local function art(name)
 	if theme and THEMED[name] then return ART .. theme .. "\\" .. name end
@@ -246,6 +247,7 @@ end
 
 -- a picture of ours, or the theme's in its place
 ForeverUI.Skin.Art = art
+function ForeverUI.Skin.Which() return theme end
 function ForeverUI.Skin.Has(name) return theme and THEMED[name] or false end
 -- The theme that is chosen now, at once
 function ForeverUI.Skin.Theme()
@@ -259,6 +261,8 @@ function ForeverUI.Skin.Theme()
 		for name, file in pairs(b[2]) do b[1]["Set" .. name .. "Texture"](b[1], file) end
 	end
 	ForeverUI.MainBar.Art()
+	ForeverUI.ThemeWindows.Apply()
+	ForeverUI.DarkMode.Apply()
 	ForeverUI.Eagles.Apply()
 	Bars.Apply()
 end

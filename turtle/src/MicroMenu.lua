@@ -103,10 +103,16 @@ if KeyRingButton then
 end
 
 -- the metal alone, laid over that of the picture: dark mode colors it (DarkMode.lua)
+function M.All()
+	local list = {}
+	if KeyRingButton then list[1] = KeyRingButton end
+	for _, b in ipairs(ORDER) do
+		if b then list[#list + 1] = b end
+	end
+	return list
+end
 function M.Rims(on)
-	local list = { KeyRingButton or false }
-	for _, b in ipairs(ORDER) do list[#list + 1] = b end
-	for _, b in ipairs(list) do
+	for _, b in ipairs(M.All()) do
 		if b then
 			if on and not b.foreverRim then
 				b.foreverRim = b:CreateTexture(nil, "OVERLAY")

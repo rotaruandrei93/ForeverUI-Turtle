@@ -32,3 +32,30 @@
 ====
 	title = { x1 = 58, x2 = -24, y = -1, h = 20, textY = -4.5 },
 >>>>
+<<<<
+	texture:SetTexture(e[1])
+	texture:SetTexCoord(e[2], e[3], e[4], e[5])
+	if size then
+		texture:SetWidth(e[6])
+		texture:SetHeight(e[7])
+	end
+	return e
+====
+	texture:SetTexture(e[1])
+	texture:SetTexCoord(e[2], e[3], e[4], e[5])
+	if size then
+		texture:SetWidth(e[6])
+		texture:SetHeight(e[7])
+	end
+	ForeverUI.ThemeWindows.Took(texture, name)
+	return e
+>>>>
+<<<<
+	f:SetPoint("TOP", parent, "TOP", 0, 11)
+	local g = f:CreateTexture(nil, "ARTWORK")
+====
+	f:SetPoint("TOP", parent, "TOP", 0, 11)
+	-- over the edge a theme lays on the dialog (ThemeWindows.lua)
+	f:SetFrameLevel(parent:GetFrameLevel() + 11)
+	local g = f:CreateTexture(nil, "ARTWORK")
+>>>>

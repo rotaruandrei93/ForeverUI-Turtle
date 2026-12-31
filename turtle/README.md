@@ -87,8 +87,8 @@ Sound and video stay in the game's own options.
 - *Swing Timer*, *Wand Timer*, *Personal Resource Display* and *Minimap Square* are off until you turn them on.
 
 **Themes**: General, at the bottom. *Wildwood* (roots, leaves, amber, an old tree at each end of the bar) and *Crypt*
-(bones, linen, skulls and candles) grow over the action bars, unit frames, minimap and cast bars. Their art is made
-for this addon, by `tools/theme_art.py`.
+(bones, linen, skulls and candles) grow over the action bars, unit frames, minimap, cast bars, windows, bags and menu
+buttons. Their art is made for this addon, by `tools/theme_art.py`.
 
 ## ShaguTweaks inside
 

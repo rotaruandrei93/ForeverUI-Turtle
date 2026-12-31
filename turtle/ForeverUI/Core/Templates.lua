@@ -111,6 +111,7 @@ function Tpl.Place(texture, name, size)
 		texture:SetWidth(e[6])
 		texture:SetHeight(e[7])
 	end
+	ForeverUI.ThemeWindows.Took(texture, name)
 	return e
 end
 
@@ -327,6 +328,8 @@ function Tpl.Header(parent, text, font, margin)
 	f:SetWidth(200)
 	f:SetHeight(39)
 	f:SetPoint("TOP", parent, "TOP", 0, 11)
+	-- over the edge a theme lays on the dialog (ThemeWindows.lua)
+	f:SetFrameLevel(parent:GetFrameLevel() + 11)
 	local g = _M.CreateTexture(f, nil, "ARTWORK")
 	Tpl.Place(g, "ui-frame-diamondmetal-header-cornerleft", true)
 	g:SetPoint("LEFT", f, "LEFT")
