@@ -359,14 +359,14 @@ local OWNERS = { AtlasLoot = "^AtlasLoot", Outfitter = "^Outfitter", LazyPig = "
 	SW_Stats = "^SW_", SuperMacro = "^SuperMacro", WIM = "^WIM_", DPSMate = "^DPSMate", MyRolePlay = "^mrp", TurtleRP = "^TurtleRP", NoteIt = "^NoteInput",
 	FlightMap = "^FlightMap" }
 -- its folder, "_LazyPig", or its name
-local function known(name) return (string.gsub(name, "^_", "")) end
+local function plainName(name) return (string.gsub(name, "^_", "")) end
 function Sk.Looks(name)
-	return R.Get("look_" .. known(name)) ~= false
+	return R.Get("look_" .. plainName(name)) ~= false
 end
 function Sk.SetLooks(name, on)
 	local v
 	if not on then v = false end
-	R.Set("look_" .. known(name), v)
+	R.Set("look_" .. plainName(name), v)
 end
 -- what was in force when the windows were dressed
 local started = {}
@@ -386,11 +386,34 @@ local function allowed(frame)
 	return R.Get("skinAddons") and true or false
 end
 
+-- The tooltips of a library many addons share (Tablet 2.0: BoW-EPGP, FuBar and others): plain frames, made
+-- when they are first needed. They get the frame of the other tooltips, and as dark a ground: three
+-- quarters is what the library starts with, so another value has been chosen and stays.
+local function tablet(f)
+	local T = ForeverUI.Tooltips
+	if f.foreverNineSlice then return end
+	known(f)
+	T.Skin(f)
+	local function strength(a) return a and math.abs(a - 0.75) > 0.01 and a or 1 end
+	function f.SetBackdropColor(self, r, g, b, a)
+		local c = _G["TOOLTIP_DEFAULT_BACKGROUND_COLOR"]
+		if (r or 0) + (g or 0) + (b or 0) == 0 then r, g, b = c.r, c.g, c.b end
+		T.Tint(self, true, r, g, b, strength(a))
+	end
+	function f.SetBackdropBorderColor(self, r, g, b, a)
+		local c = _G["TOOLTIP_DEFAULT_COLOR"]
+		T.Tint(self, false, c.r, c.g, c.b, strength(a))
+	end
+	f:SetBackdropColor(f.r, f.g, f.b, f.transparency)
+	f:SetBackdropBorderColor(1, 1, 1, f.transparency)
+end
+
 -- one frame: dressed when it stands in the client's dialog border
 function Sk.Try(frame)
 	if frame.foreverWindow or frame.foreverTried or frame.foreverKeep or not frame.GetBackdrop then return end
 	local name = frame:GetName()
 	if not name or ours(name) then return end
+	if string.find(name, "^Tablet20") then return tablet(frame) end
 	if not string.find(edge(frame), "ui-dialogbox", 1, true) then return end
 	frame.foreverTried = true
 	-- only an edge, around something that lies below it: a ground of ours would hide that

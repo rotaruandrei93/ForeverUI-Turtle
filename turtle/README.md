@@ -132,6 +132,7 @@ All optional; nothing of theirs is included here. Each goes in its own folder in
 - **SuperWoW** (a DLL): the target's cast bar when ClassicAPI is absent.
 - **BetterCharacterStats**: its statistics and menus fill the character sheet, three groups at once.
 - **Questline**: its quest tracker takes the place of this one.
+- **BoW-EPGP** and other addons with the Tablet library: their tooltips have the frame of the others.
 - **ShaguDPS**: its window takes these colors, its settings have the frame, boxes and sliders of ours.
 
 If Turtle's *Compact Group Frame* option is on, turn it off, or two sets of raid frames show.

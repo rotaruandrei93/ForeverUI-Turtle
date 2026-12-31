@@ -1145,6 +1145,47 @@ function shop()
 end
 shop = always(shop)
 
+-- The small map of a battleground, as faint as one has made it: a window as small as it, whose title bar is
+-- what one drags and clicks with the right button. That was a tab which came with the mouse.
+local battlemap = always(function()
+	local f, tab = _G["BattlefieldMinimap"], _G["BattlefieldMinimapTab"]
+	if not f or not tab then return end
+	local cross, fresh = _G["BattlefieldMinimapCloseButton"], not frames[f]
+	away(_G["BattlefieldMinimapBackground"])
+	away(_G["BattlefieldMinimapCorner"])
+	-- (the pictures of a map end before its 225 by 150)
+	local w = framed(f, -8, 26, 227, -153, tab:GetText())
+	field(w, "map", 7, -25, -7, 6, 20)
+	crossed(cross, w)
+	if not fresh then return end
+	cross:ClearAllPoints()
+	cross:SetPoint("CENTER", w, "TOPRIGHT", -14, -11)
+	for _, r in ipairs({ _M.GetRegions(tab) }) do r:SetAlpha(0) end
+	-- a map is 1002 by 668 of its twelve pictures' 1024 by 768: the last column and row end with it, not on the frame
+	for i = 1, 12 do
+		local t = _G["BattlefieldMinimap" .. i]
+		local x, y = math.mod(i, 4) == 0 and 234 / 256 or 1, i > 8 and 156 / 256 or 1
+		t:SetWidth(56 * x)
+		t:SetHeight(56 * y)
+		t:SetTexCoord(0, x, 0, y)
+	end
+	local function sit()
+		cross:SetFrameLevel(w:GetFrameLevel() + 14)
+		-- the tab stays where the client keeps it, 5 above the map, and takes the mouse over the title bar
+		local by = _M.GetEffectiveScale(f) / _M.GetEffectiveScale(tab)
+		tab:SetHitRectInsets(-8 * by, _M.GetWidth(tab) - 200 * by, _M.GetHeight(tab) + 5 - 26 * by, -5)
+	end
+	local function fade()
+		local alpha = _G["BattlefieldMinimapBackground"]:GetAlpha()
+		-- (never so faint that one does not find it with the mouse)
+		if alpha < 0.4 and MouseIsOver(w) then alpha = 0.4 end
+		if math.abs(w:GetAlpha() - alpha) > 0.01 then w:SetAlpha(alpha) end
+	end
+	w.foreverEach = fade
+	_M.HookScript(f, "OnShow", sit)
+	sit()
+	fade()
+end)
 function others()
 	local on = Skin.Has("window")
 	-- merchants whose goods cost tokens
@@ -1236,25 +1277,7 @@ function others()
 		boxed(_G["GMSurveyCommentFrame"])
 		again(f, fresh, others)
 	end
-	-- the small map of a battleground, as faint as one has made it
-	f = _G["BattlefieldMinimap"]
-	if f and (on or f.foreverPlace) then
-		if not f.foreverPlace then
-			f.foreverPlace = _M.CreateTexture(f, nil, "BACKGROUND")
-			f.foreverPlace.foreverTheme = true
-			_M.SetTexture(f.foreverPlace, 0, 0, 0, 0)
-			f.foreverPlace:SetPoint("TOPLEFT", f, "TOPLEFT", -2, 2)
-			f.foreverPlace:SetPoint("BOTTOMRIGHT", f, "TOPLEFT", 226, -151)
-			hooksecurefunc("BattlefieldMinimap_SetOpacity", function()
-				if views[f] then views[f]:SetAlpha(_G["BattlefieldMinimapBackground"]:GetAlpha()) end
-			end)
-		end
-		away(_G["BattlefieldMinimapBackground"])
-		away(_G["BattlefieldMinimapCorner"])
-		view(f, f, f.foreverPlace, f.foreverPlace, 24, 0)
-		if views[f] then views[f]:SetAlpha(_G["BattlefieldMinimapBackground"]:GetAlpha()) end
-		W.Cross(_G["BattlefieldMinimapCloseButton"], on)
-	end
+	battlemap()
 end
 
 -- the group finder is Turtle's, one picture with holes in it: with a theme it gets the frame our windows have
@@ -1538,6 +1561,7 @@ _M.SetScript(later, "OnEvent", function(self) self:Show() end)
 _M.SetScript(later, "OnUpdate", function(self)
 	self:Hide()
 	W.Popups()
+	battlemap()
 	W.Ticks()
 end)
 later:Hide()
