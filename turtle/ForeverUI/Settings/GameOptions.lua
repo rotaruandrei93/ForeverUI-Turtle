@@ -91,6 +91,7 @@ local inset = CreateFrame("Frame", nil, f)
 inset:SetPoint("TOPLEFT", f, "TOPLEFT", P.margin.side, -P.margin.top)
 inset:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -P.margin.side, P.margin.bottom)
 -- drawn by the window itself, over its ground and under all it holds
+f.foreverInset = inset
 P.Slices(inset, "options_innerframe", { 212, 40, 88, 168 }, "BORDER", nil, host)
 
 local function place(frame, ...)

@@ -27,8 +27,30 @@ local BOXES = { "EditBox", "WideEditBox", "MoneyInputFrameGold", "MoneyInputFram
 
 local used = false       -- a theme was on since the login: only then there is something to take back
 
+-- a button of three pieces (UIPanelButtonTemplate2): the client gives them their picture anew at each click
+local function pieces(b)
+	-- (by what it is made of, not by name: the client has two with the same)
+	local parts = b.foreverPieces
+	if not parts then
+		parts = {}
+		for _, r in ipairs({ _M.GetRegions(b) }) do
+			if r:GetObjectType() == "Texture" and string.find(string.lower(r:GetName() or ""), "[te]$") and string.find(string.lower(r:GetTexture() or ""), "ui-panel-button-", 1, true) then parts[_len(parts) + 1] = r end
+		end
+		if _len(parts) ~= 3 then return end
+		b.foreverPieces = parts
+		local function dress()
+			for _, t in ipairs(parts) do Skin.Client(t) end
+		end
+		_M.HookScript(b, "OnMouseDown", dress)
+		_M.HookScript(b, "OnMouseUp", dress)
+	end
+	for _, t in ipairs(parts) do Skin.Client(t) end
+end
 local function buttonsIn(frame, depth)
-	if frame:GetObjectType() == "Button" then Skin.Button(frame) end
+	if frame:GetObjectType() == "Button" then
+		Skin.Button(frame)
+		pieces(frame)
+	end
 	if depth == 0 then return end
 	for _, child in ipairs({ frame:GetChildren() }) do buttonsIn(child, depth - 1) end
 end
@@ -56,7 +78,7 @@ local function input(box, on)
 		i = { old = {} }
 		for _, r in ipairs({ _M.GetRegions(box) }) do
 			local file = r:GetObjectType() == "Texture" and string.lower(r:GetTexture() or "") or ""
-			if string.find(file, "chatinputborder", 1, true) or string.find(file, "common-input-border", 1, true) then
+			if string.find(file, "chatinputborder", 1, true) or string.find(file, "common-input-border", 1, true) or string.find(file, "trainer-filterborder", 1, true) then
 				i.old[_len(i.old) + 1] = r
 				local name = string.lower(r:GetName() or "")
 				if string.find(name, "left$") or string.find(file, "left$") then i.left = r
@@ -70,8 +92,10 @@ local function input(box, on)
 		i.ground.foreverTheme = true
 		_M.SetTexture(i.ground, 0.03, 0.03, 0.03, 0.9)
 		-- (the chat's picture is 32 high, its line far inside)
-		i.wide = string.find(string.lower(i.left:GetTexture() or ""), "chatinputborder", 1, true) and 1 or nil
-		local inside = i.wide and 5 or 1
+		local file = string.lower(i.left:GetTexture() or "")
+		i.wide = string.find(file, "chatinputborder", 1, true) and 1 or nil
+		i.low = string.find(file, "filterborder", 1, true) and 1 or nil
+		local inside = i.wide and 5 or i.low and 4 or 1
 		i.ground:SetPoint("TOPLEFT", i.left, "TOPLEFT", inside, -inside)
 		i.ground:SetPoint("BOTTOMRIGHT", i.right, "BOTTOMRIGHT", -inside, inside)
 	end
@@ -79,7 +103,7 @@ local function input(box, on)
 		if on then r:Hide() else r:Show() end
 	end
 	if on then
-		W.Line(i.edge, i.left, i.right, i.wide and 13 or 11, i.wide and 5 or 1.5)
+		W.Line(i.edge, i.left, i.right, i.wide and 13 or i.low and 10 or 11, i.wide and 5 or i.low and 4 or 1.5)
 		i.ground:Show()
 	else
 		i.edge:Hide()
@@ -569,6 +593,154 @@ local function keys()
 	input(_G["KeyBindingFrameSearchBox"], Skin.Has("window"))
 end
 
+-- the client's cross in the corner of a frame of ours
+local function crossed(b, frame)
+	local on = Skin.Has("window")
+	W.Cross(b, on)
+	for _, state in ipairs(on and b and { "Normal", "Pushed" } or {}) do
+		local t = b["Get" .. state .. "Texture"](b)
+		t:ClearAllPoints()
+		t:SetWidth(24)
+		t:SetHeight(24)
+		t:SetPoint("CENTER", frame, "TOPRIGHT", -14, -11)
+	end
+end
+
+-- a window of the client's with a theme: the frame ours have, one level below it, so that all its words
+-- stay above. Its places are counted from the upper left of the client's window.
+local frames = {}
+local function framed(f, x1, y1, x2, y2, title)
+	local on, w = Skin.Has("window"), frames[f]
+	if not on then
+		if w then w:Hide() end
+		return w
+	end
+	if not w then
+		w = CreateFrame("Frame", nil, f)
+		frames[f] = w
+		w:SetPoint("TOPLEFT", f, "TOPLEFT", x1, y1)
+		w:SetPoint("BOTTOMRIGHT", f, "TOPLEFT", x2, y2)
+		w:SetFrameLevel(math.max(0, f:GetFrameLevel() - 1))
+		w.skin = ForeverUI.Templates.Window(w, title)
+		w.skin.background.foreverTheme = true
+		w.skin.stripes:Hide()
+		-- (what is clicked comes to the front, and does not always take all of this along)
+		_M.SetScript(w, "OnUpdate", function(self)
+			local level = math.max(0, f:GetFrameLevel() - 1)
+			local by = level - self:GetFrameLevel()
+			if by == 0 then return end
+			local at = {}
+			for _, c in ipairs({ self:GetChildren() }) do at[c] = c:GetFrameLevel() end
+			self:SetFrameLevel(level)
+			for c, was in pairs(at) do c:SetFrameLevel(was + by) end
+		end)
+	end
+	local g = CARD[Skin.Which() or ""]
+	_M.SetTexture(w.skin.background, g[1] * 1.4, g[2] * 1.4, g[3] * 1.4, 0.96)
+	w:Show()
+	return w
+end
+-- a darker field in it, with a line around
+local function field(w, key, x1, y1, x2, y2)
+	if not w then return end
+	w.fields = w.fields or {}
+	local t = w.fields[key]
+	if not t then
+		t = _M.CreateTexture(w, nil, "BORDER")
+		t.foreverTheme = true
+		_M.SetTexture(t, 0, 0, 0, 0.5)
+		t:SetPoint("TOPLEFT", w, "TOPLEFT", x1, y1)
+		t:SetPoint("BOTTOMRIGHT", w, "BOTTOMRIGHT", x2, y2)
+		w.fields[key] = t
+	end
+	view(key, w, t, t, 24, 0)
+end
+local function clear(t)
+	if t and (Skin.Has("window") or t.foreverClear) then
+		t.foreverClear = Skin.Has("window") or nil
+		t:SetAlpha(t.foreverClear and 0 or 1)
+	end
+end
+
+-- the guild's bank: its places lie in one picture, which goes; each gets its own ground and rim
+local vault
+function vault()
+	local f, on = _G["GuildBankFrame"], Skin.Has("window")
+	if not f or not on and not frames[f] then return end
+	local fresh = not frames[f]
+	pictures(f, "ui-guildbankframe-")
+	field(framed(f, 12, -13, 766, -434, ""), "vault", 10, -49, -11, 53)
+	crossed(_G["GuildBankFrameCloseButton"], frames[f])
+	for _, name in ipairs({ "TabTitle", "WithdrawalsTitle" }) do
+		for _, part in ipairs({ "", "Left", "Right" }) do clear(_G["GuildBankFrame" .. name .. "Background" .. part]) end
+	end
+	pictures(_G["GuildBankFrameSlots"], "ui-guildbankframe-slots")
+	for i = 1, 98 do
+		local b = _G["GuildBankFrameItem" .. i]
+		if b then
+			if on and not b.foreverHole then
+				b.foreverHole = _M.CreateTexture(b, nil, "BACKGROUND")
+				b.foreverHole.foreverTheme = true
+				_M.SetTexture(b.foreverHole, "Interface\\Buttons\\UI-EmptySlot-Disabled")
+				b.foreverHole:SetWidth(64)
+				b.foreverHole:SetHeight(64)
+				b.foreverHole:SetPoint("CENTER", b, "CENTER", 0, -1)
+			end
+			if b.foreverHole then
+				if on then b.foreverHole:Show() else b.foreverHole:Hide() end
+			end
+			around(b, b, "ARTWORK")
+		end
+	end
+	for i = 1, 5 do
+		local b = _G["GuildBankFrameGuildTab" .. i]
+		pictures(b, "ui-guildbankframe-tab")
+		around(b, b, "ARTWORK")
+	end
+	-- the choice of name and picture for one of its tabs
+	local set = _G["GuildBankFrameTabSettings"]
+	if set then
+		pictures(set, "ui-guildbankframe-tabconfig")
+		floor(set, -3, 1, 229, -369)
+		crossed(_G["GuildBankFrameTabSettingsCloseButton"], floors[set])
+		input(_G["GuildBankFrameTabSettingsTabNameEditBox"], on)
+		trough("vaulticons", _G["GuildBankFrameTabSettingsScrollFrame"])
+		for i = 1, 30 do around(_G["GuildBankFrameIcon" .. i], _G["GuildBankFrameIcon" .. i], "ARTWORK") end
+	end
+	if fresh then
+		for _, o in ipairs({ f, set }) do
+			_M.HookScript(o, "OnShow", function() if Skin.Has("window") then vault() end end)
+		end
+	end
+end
+
+-- help, and the options
+local help
+function help()
+	local f, on = _G["HelpFrame"], Skin.Has("window")
+	if f and (on or frames[f]) then
+		local fresh = not frames[f]
+		pictures(f, "\\helpframe-")
+		away(_G["HelpFrameHeader"])
+		for _, r in ipairs({ _M.GetRegions(f) }) do
+			if r:GetObjectType() == "FontString" and r:GetText() and r:GetText() == _G["HELP_FRAME_TITLE"] then away(r) end
+		end
+		field(framed(f, 7, -7, 593, -497, _G["HELP_FRAME_TITLE"]), "help", 10, -44, -11, 34)
+		crossed(_G["HelpFrameCloseButton"], frames[f])
+		for _, name in ipairs({ "HelpFrameGMScrollFrame", "HelpFrameOpenTicketScrollFrame" }) do
+			pictures(_G[name], "ui-character-scrollbar")
+			trough(name, _G[name])
+		end
+		if fresh then _M.HookScript(f, "OnShow", function() if Skin.Has("window") then help() end end) end
+	end
+	boxed(_G["TicketStatusFrame"])
+	local o = _G["OptionsFrame"]
+	if o and o.foreverInset then
+		view("options", o, o.foreverInset, o.foreverInset, 26, 2)
+		input(_G["OptionsFrameSearchBox"], on)
+	end
+end
+
 -- the group finder is Turtle's, one picture with holes in it: with a theme it gets the frame our windows have
 local finder
 local LFT = "Interface\\FrameXML\\LFT\\images\\"
@@ -624,14 +796,7 @@ function finding()
 		end
 	end
 	if on then finder:Show() else finder:Hide() end
-	W.Cross(finder.cross, on)
-	for _, state in ipairs(on and finder.cross and { "Normal", "Pushed" } or {}) do
-		local t = finder.cross["Get" .. state .. "Texture"](finder.cross)
-		t:ClearAllPoints()
-		t:SetWidth(24)
-		t:SetHeight(24)
-		t:SetPoint("CENTER", finder, "TOPRIGHT", -14, -11)
-	end
+	crossed(finder.cross, finder)
 	if warning then
 		warning:SetAlpha(on and 0 or 1)
 		finder.said:SetText(warning:GetText() or "")
@@ -699,6 +864,8 @@ function W.Pages()
 	macros()
 	keys()
 	finding()
+	vault()
+	help()
 	for texture in pairs(maps) do W.Chart(texture) end
 end
 
@@ -823,11 +990,12 @@ local function checks()
 	end
 	if _G["LFTNewGroupUseRolesButton"] then Sk.Check(_G["LFTNewGroupUseRolesButton"]) end
 	-- its lists and tabs too
-	for _, name in ipairs({ "LFTFrameDropDown", "LFTNewGroupFramePresetDropDown" }) do
+	for _, name in ipairs({ "LFTFrameDropDown", "LFTNewGroupFramePresetDropDown", "GuildBankFrameTabSettingsAccessDropdown", "GuildBankFrameTabSettingsWithdrawalsDropdown" }) do
 		if _G[name] then Sk.Drop(_G[name]) end
 	end
-	for i = 1, 2 do
+	for i = 1, 3 do
 		if _G["LFTFrameTab" .. i] then Sk.Tab(_G["LFTFrameTab" .. i]) end
+		if _G["GuildBankFrameTab" .. i] then Sk.Tab(_G["GuildBankFrameTab" .. i]) end
 	end
 end
 local first = CreateFrame("Frame")
