@@ -150,6 +150,12 @@ local function UpdateAnimatedPortrait(frame, force, unavailable)
   if not frame or not frame.unit or not frame.portrait then return end
   local unit, portrait = frame.unit, frame.portrait
   local model = frame.ShaguTweaksPortraitModel
+  -- (ForeverUI's frames without a portrait have none that moves either)
+  if ForeverUI_NoPortrait and ForeverUI_NoPortrait(frame) then
+    if model then UseNativePortrait(model) end
+    portrait:Hide()
+    return
+  end
   if unavailable or not CanAnimate(unit) then
     if model then UseNativePortrait(model) end
     return

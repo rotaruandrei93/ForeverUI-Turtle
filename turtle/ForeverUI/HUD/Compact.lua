@@ -19,6 +19,9 @@ function P.Usable()
 end
 function P.On() return db().compact and P.Usable() and true or false end
 
+-- the animated portrait is a model of its own over the client's picture (Tweaks: unitframes-classportrait.lua)
+_G["ForeverUI_NoPortrait"] = function(frame) return (frame == PlayerFrame or frame == TargetFrame) and P.On() end
+
 local homes = {}
 -- region at this place while the plate is on, at its own otherwise
 local function move(region, on, point, relative, relativePoint, x, y)
@@ -130,6 +133,11 @@ function P.Apply()
 	for _, name in ipairs({ "PlayerPortrait", "PlayerFrameTexture", "PlayerFrameBackground",
 		"TargetPortrait", "TargetFrameTexture", "TargetFrameBackground" }) do
 		if _G[name] then X.Shown(_G[name], not on) end
+	end
+	local animate = _G["ShaguTweaks"] and _G["ShaguTweaks"].ApplyUnitFramePortrait
+	if animate and _G["ShaguTweaks_config"].unitFramePortraitStyle == "animated" then
+		animate(PlayerFrame)
+		animate(TargetFrame)
 	end
 	local FX, U = ForeverUI.Effects, ForeverUI.UnitExtras
 	-- the client's light sets ours; both follow the same event
