@@ -58,7 +58,6 @@ Of a hunter's pet.|Du familier d'un chasseur.|Des Begleiters eines Jägers.|De l
 Side by Side|Côte à côte|Nebeneinander|Uno al lado del otro|В ряд
 Members in a row instead of a column. One you have moved stays where it is.|Les membres en ligne au lieu d'une colonne. Un cadre que vous avez déplacé reste où il est.|Mitglieder in einer Reihe statt untereinander. Verschobene Rahmen bleiben, wo sie sind.|Miembros en fila en vez de en columna. Los que hayas movido se quedan donde están.|Участники в ряд, а не в столбик. Перемещённые рамки остаются на месте.
 Fade Out in Combat|Estomper en combat|Im Kampf ausblenden|Atenuar en combate|Скрывать в бою
-Opacity When Faded|Opacité une fois estompé|Deckkraft im ausgeblendeten Zustand|Opacidad al atenuar|Непрозрачность в скрытом виде
 The map picture itself stays; its frame, buttons and texts fade.|L'image de la carte reste ; son cadre, ses boutons et ses textes s'estompent.|Das Kartenbild selbst bleibt; Rahmen, Knöpfe und Texte verblassen.|La imagen del mapa se queda; su marco, botones y textos se atenúan.|Сама карта остаётся; рамка, кнопки и надписи исчезают.
 Show Zone Name|Afficher le nom de la zone|Zonennamen anzeigen|Mostrar el nombre de la zona|Показывать название зоны
 Tooltip Scale|Échelle des infobulles|Größe der Tooltips|Escala de las descripciones|Масштаб подсказок
@@ -233,7 +232,6 @@ Deadly Poison|Poison mortel|Tödliches Gift|Veneno mortal|Смертельный
 Crippling Poison|Poison affaiblissant|Verkrüppelndes Gift|Veneno entorpecedor|Калечащий яд
 Mind-numbing Poison|Poison de distraction mentale|Gedankenbenebelndes Gift|Veneno de aturdimiento mental|Дурманящий яд
 Wound Poison|Poison douloureux|Wundgift|Veneno hiriente|Нейтрализующий яд
-Number of Buffs|Nombre d'améliorations|Anzahl der Stärkungszauber|Número de beneficios|Число положительных эффектов
 Only Buffs I Can Cast|Seulement celles que je peux lancer|Nur Zauber, die ich wirken kann|Solo los que puedo lanzar|Только те, что я могу наложить
 Only Debuffs I Can Remove|Seulement ceux que je peux dissiper|Nur Schwächungen, die ich entfernen kann|Solo los que puedo disipar|Только те, что я могу снять
 World|Monde|Welt|Mundo|Мир
@@ -372,3 +370,320 @@ Theme|Thème|Thema|Tema|Тема
 The art of the bars, statues, minimap, unit frames, raid frames, buffs, swing timer, cast bars, nameplates, chat, speech bubbles, windows, bags, buttons, sliders and tooltips.|L'apparence des barres, des statues, de la minicarte, des cadres d'unités et de raid, des améliorations, de la barre de coups, des barres d'incantation, des barres d'info, du chat, des bulles, des fenêtres, des sacs, des boutons, des curseurs et des infobulles.|Das Aussehen der Leisten, Statuen, Minikarte, Einheitenfenster, Schlachtzugsfenster, Stärkungszauber, Schlagtimer, Zauberleisten, Namensplaketten, Chat, Sprechblasen, Fenster, Taschen, Schaltflächen, Regler und Tooltips.|El aspecto de las barras, las estatuas, el minimapa, los marcos de unidad y de banda, los beneficios, el temporizador de golpes, las barras de lanzamiento, las placas de nombre, el chat, los bocadillos, las ventanas, las bolsas, los botones, los deslizadores y las descripciones.|Вид панелей, статуй, миникарты, рамок персонажей и рейда, эффектов, таймера ударов, полос применения, индикаторов здоровья, чата, облачков речи, окон, сумок, кнопок, ползунков и подсказок.
 Wildwood|Bois sauvage|Wildholz|Bosque salvaje|Дикий лес
 Crypt|Crypte|Gruft|Cripta|Склеп
+Basics|Essentiel|Grundlegendes|Básico|Основное
+Start|Accueil|Start|Inicio|Начало
+The quickest way to what most players change.|Le chemin le plus court vers ce que la plupart des joueurs changent.|Der schnellste Weg zu dem, was die meisten ändern.|El camino más rápido a lo que cambia la mayoría.|Самый короткий путь к тому, что меняет большинство игроков.
+First Steps|Premiers pas|Erste Schritte|Primeros pasos|Первые шаги
+Move the Interface|Déplacer l'interface|Oberfläche verschieben|Mover la interfaz|Двигать интерфейс
+Set Key Bindings|Définir les raccourcis|Tasten belegen|Asignar teclas|Назначить клавиши
+What Would You Like to Do?|Que voulez-vous faire ?|Was möchten Sie tun?|¿Qué quieres hacer?|Что вы хотите сделать?
+Look & Theme|Apparence et thème|Aussehen & Thema|Aspecto y tema|Вид и тема
+The art and colors of the whole interface.|Le style et les couleurs de toute l'interface.|Gestaltung und Farben der ganzen Oberfläche.|El estilo y los colores de toda la interfaz.|Оформление и цвета всего интерфейса.
+Modern Class Colors|Couleurs de classe modernes|Moderne Klassenfarben|Colores de clase modernos|Современные цвета классов
+Modern shades and smooth bars for unit frames and tooltips. Unit frames use them once Class Colors is chosen for them.|Teintes modernes et barres lisses pour les cadres d'unités et les infobulles. Les cadres les utilisent dès que Couleurs de classe y est choisi.|Moderne Farbtöne und glatte Leisten für Einheitenfenster und Tooltips. Einheitenfenster nutzen sie, sobald dort Klassenfarben gewählt sind.|Tonos modernos y barras lisas para los marcos de unidad y las descripciones. Los marcos los usan cuando se eligen allí los colores de clase.|Современные оттенки и гладкие полосы для рамок и подсказок. Рамки используют их, если там выбраны цвета классов.
+Animations|Animations|Animationen|Animaciones|Анимация
+Size & Position|Taille et position|Größe & Position|Tamaño y posición|Размер и место
+Make things bigger or smaller, and put them where you want them.|Agrandissez ou réduisez les éléments, et placez-les où vous voulez.|Alles größer oder kleiner machen und dorthin stellen, wo Sie es haben wollen.|Agranda o reduce los elementos y ponlos donde quieras.|Сделайте элементы больше или меньше и поставьте их куда угодно.
+Move Things|Déplacer les éléments|Dinge verschieben|Mover elementos|Перемещение элементов
+Saved Layouts|Dispositions enregistrées|Gespeicherte Layouts|Distribuciones guardadas|Сохранённые раскладки
+Profiles & Reset|Profils et réinitialisation|Profile & Zurücksetzen|Perfiles y restablecer|Профили и сброс
+Portrait, health and power of you, your pet and your target.|Portrait, vie et ressource : vous, votre familier et votre cible.|Porträt, Leben und Ressource von Ihnen, Ihrem Begleiter und Ihrem Ziel.|Retrato, salud y recurso: tú, tu mascota y tu objetivo.|Портрет, здоровье и ресурс: вы, ваш питомец и ваша цель.
+All Frames|Tous les cadres|Alle Fenster|Todos los marcos|Все рамки
+What holds for you, your pet and your target alike.|Ce qui vaut à la fois pour vous, votre familier et votre cible.|Was für Sie, Ihren Begleiter und Ihr Ziel gleichermaßen gilt.|Lo que vale igual para ti, tu mascota y tu objetivo.|Общее для вас, вашего питомца и вашей цели.
+Style|Style|Stil|Estilo|Стиль
+Frame Style|Style des cadres|Fensterstil|Estilo de los marcos|Стиль рамок
+Portrait|Portrait|Porträt|Retrato|Портрет
+Numbers on the Bars|Chiffres sur les barres|Zahlen auf den Leisten|Números en las barras|Числа на полосах
+Always Show the Numbers|Toujours afficher les chiffres|Zahlen immer zeigen|Mostrar siempre los números|Всегда показывать числа
+As Percentages|En pourcentage|In Prozent|En porcentaje|В процентах
+Shorten Large Numbers|Abréger les grands nombres|Große Zahlen kürzen|Abreviar números grandes|Сокращать большие числа
+White Numbers|Chiffres blancs|Weiße Zahlen|Números blancos|Белые числа
+Energy and Mana Tick|Impulsion d'énergie et de mana|Energie- und Manatakt|Pulso de energía y maná|Такт энергии и маны
+Your own frame.|Votre propre cadre.|Ihr eigenes Fenster.|Tu propio marco.|Ваша собственная рамка.
+Player Frame|Cadre du joueur|Spielerfenster|Marco del jugador|Рамка игрока
+Frame Size|Taille du cadre|Fenstergröße|Tamaño del marco|Размер рамки
+The frame of your pet.|Le cadre de votre familier.|Das Fenster Ihres Begleiters.|El marco de tu mascota.|Рамка вашего питомца.
+Pet Frame|Cadre du familier|Begleiterfenster|Marco de la mascota|Рамка питомца
+The frame of who you have selected.|Le cadre de l'unité sélectionnée.|Das Fenster dessen, den Sie ausgewählt haben.|El marco de quien has seleccionado.|Рамка того, кого вы выбрали.
+Target Frame|Cadre de la cible|Zielfenster|Marco del objetivo|Рамка цели
+Shorten Long Names|Abréger les noms longs|Lange Namen kürzen|Abreviar nombres largos|Сокращать длинные имена
+The frame of who your target has selected.|Le cadre de l'unité que votre cible a sélectionnée.|Das Fenster dessen, den Ihr Ziel ausgewählt hat.|El marco de quien tu objetivo ha seleccionado.|Рамка того, кого выбрала ваша цель.
+Buffs|Améliorations|Stärkungszauber|Beneficios|Положительные эффекты
+A second target that you keep an eye on: /focus sets it.|Une seconde cible à garder à l'œil : /focus la choisit.|Ein zweites Ziel, das Sie im Auge behalten: /focus legt es fest.|Un segundo objetivo que vigilas: /focus lo elige.|Вторая цель, за которой вы следите: её задаёт /focus.
+Focus Frame|Cadre de focalisation|Fokusfenster|Marco del foco|Рамка фокуса
+Show the Focus Frame|Afficher le cadre de focalisation|Fokusfenster zeigen|Mostrar el marco del foco|Показывать рамку фокуса
+Party & Raid|Groupe et raid|Gruppe & Schlachtzug|Grupo y banda|Группа и рейд
+The frames of the people you play with.|Les cadres de ceux qui jouent avec vous.|Die Fenster derer, mit denen Sie spielen.|Los marcos de la gente con la que juegas.|Рамки тех, с кем вы играете.
+The frames of your party.|Les cadres de votre groupe.|Die Fenster Ihrer Gruppe.|Los marcos de tu grupo.|Рамки вашей группы.
+Party Frames|Cadres de groupe|Gruppenfenster|Marcos de grupo|Рамки группы
+Size of Each Member|Taille de chaque membre|Größe jedes Mitglieds|Tamaño de cada miembro|Размер каждого участника
+The frames of your raid.|Les cadres de votre raid.|Die Fenster Ihres Schlachtzugs.|Los marcos de tu banda.|Рамки вашего рейда.
+Raid Frames for My Party Too|Cadres de raid aussi pour mon groupe|Schlachtzugsfenster auch für meine Gruppe|Marcos de banda también para mi grupo|Рамки рейда и для моей группы
+What Each Frame Shows|Ce que montre chaque cadre|Was jedes Fenster zeigt|Lo que muestra cada marco|Что показывает каждая рамка
+Names and health bars over heads.|Noms et barres de vie au-dessus des têtes.|Namen und Lebensbalken über den Köpfen.|Nombres y barras de salud sobre las cabezas.|Имена и полосы здоровья над головами.
+Which names and bars you see, and how large.|Quels noms et barres vous voyez, et leur taille.|Welche Namen und Balken Sie sehen und wie groß.|Qué nombres y barras ves, y su tamaño.|Какие имена и полосы вы видите и какого размера.
+Names Over Heads|Noms au-dessus des têtes|Namen über den Köpfen|Nombres sobre las cabezas|Имена над головами
+Whose Nameplates|Plaques de qui|Wessen Namensplaketten|Placas de quién|Чьи индикаторы
+Distance and Opacity|Distance et opacité|Entfernung und Deckkraft|Distancia y opacidad|Расстояние и непрозрачность
+Names & Health|Noms et vie|Namen & Leben|Nombres y salud|Имена и здоровье
+What stands on the bars, and in which color.|Ce qui est écrit sur les barres, et en quelle couleur.|Was auf den Balken steht und in welcher Farbe.|Lo que hay en las barras y de qué color.|Что написано на полосах и каким цветом.
+Name|Nom|Name|Nombre|Имя
+Bar Colors|Couleurs des barres|Balkenfarben|Colores de las barras|Цвета полос
+Only the Name, Without a Bar|Le nom seul, sans barre|Nur der Name, ohne Balken|Solo el nombre, sin barra|Только имя, без полосы
+How your target stands out, and who is attacking you.|Comment votre cible se distingue, et qui vous attaque.|Wie Ihr Ziel hervortritt und wer Sie angreift.|Cómo destaca tu objetivo y quién te ataca.|Как выделяется ваша цель и кто вас атакует.
+Your Target|Votre cible|Ihr Ziel|Tu objetivo|Ваша цель
+Threat|Menace|Bedrohung|Amenaza|Угроза
+Cast & Power|Sorts et ressource|Zauber & Ressource|Hechizos y recurso|Заклинания и ресурс
+Bars under the health bar.|Les barres sous la barre de vie.|Balken unter dem Lebensbalken.|Barras bajo la barra de salud.|Полосы под полосой здоровья.
+Debuffs|Affaiblissements|Schwächungszauber|Perjuicios|Отрицательные эффекты
+The effects on enemies, over their nameplates.|Les effets sur les ennemis, au-dessus de leurs plaques.|Die Effekte auf Gegnern, über ihren Namensplaketten.|Los efectos en los enemigos, sobre sus placas.|Эффекты на врагах, над их индикаторами.
+Size and Number|Taille et nombre|Größe und Anzahl|Tamaño y cantidad|Размер и количество
+Chosen Debuffs|Affaiblissements choisis|Ausgewählte Schwächungszauber|Perjuicios elegidos|Выбранные эффекты
+Raid markers, quests and totems.|Marques de raid, quêtes et totems.|Schlachtzugsmarkierungen, Quests und Totems.|Marcas de banda, misiones y tótems.|Метки рейда, задания и тотемы.
+Raid Markers|Marques de raid|Schlachtzugsmarkierungen|Marcas de banda|Метки рейда
+Quests|Quêtes|Quests|Misiones|Задания
+Totems|Totems|Totems|Tótems|Тотемы
+Buffs & Debuffs|Effets|Stärkungen & Schwächungen|Beneficios y perjuicios|Эффекты
+The effects on you and on your target.|Les effets sur vous et sur votre cible.|Die Effekte auf Ihnen und auf Ihrem Ziel.|Los efectos en ti y en tu objetivo.|Эффекты на вас и на вашей цели.
+Yours|Les vôtres|Ihre|Los tuyos|Ваши
+At the top right of the screen, unless you move them.|En haut à droite de l'écran, sauf si vous les déplacez.|Oben rechts auf dem Bildschirm, wenn Sie sie nicht verschieben.|Arriba a la derecha de la pantalla, salvo que los muevas.|Вверху справа, если вы их не переместили.
+Your Buffs and Debuffs|Vos améliorations et affaiblissements|Ihre Stärkungs- und Schwächungszauber|Tus beneficios y perjuicios|Ваши эффекты
+Improved Buffs|Améliorations étendues|Erweiterte Stärkungszauber|Beneficios mejorados|Расширенные эффекты
+Replaces your buff, debuff and weapon enchant icons. Everything below needs it.|Remplace vos icônes d'améliorations, d'affaiblissements et d'enchantements d'arme. Tout ce qui suit en a besoin.|Ersetzt die Symbole Ihrer Stärkungs-, Schwächungs- und Waffenzauber. Alles darunter braucht es.|Sustituye los iconos de tus beneficios, perjuicios y encantamientos de arma. Todo lo de abajo lo necesita.|Заменяет значки ваших эффектов и чар на оружие. Нужно для всего, что ниже.
+Show Test Buffs|Afficher des effets d'essai|Testeffekte zeigen|Mostrar efectos de prueba|Показать пробные эффекты
+Shows buffs, debuffs and weapon enchants for a try, also before Improved Buffs is on. They stay until you stop them.|Affiche des effets pour essayer, même avant d'activer les améliorations étendues. Ils restent jusqu'à ce que vous les arrêtiez.|Zeigt Effekte zum Ausprobieren, auch bevor die erweiterten Stärkungszauber an sind. Sie bleiben, bis Sie sie beenden.|Muestra efectos de prueba, incluso antes de activar los beneficios mejorados. Se quedan hasta que los detengas.|Показывает эффекты для пробы, даже если расширенные эффекты ещё выключены. Остаются, пока вы их не уберёте.
+Size and Rows|Taille et rangées|Größe und Reihen|Tamaño y filas|Размер и ряды
+Buff Size|Taille des améliorations|Größe der Stärkungszauber|Tamaño de los beneficios|Размер положительных
+Debuff Size|Taille des affaiblissements|Größe der Schwächungszauber|Tamaño de los perjuicios|Размер отрицательных
+Weapon Enchant Size|Taille des enchantements|Größe der Waffenzauber|Tamaño de los encantamientos|Размер чар на оружие
+In a group of their own. In the buff row they are as large as the buffs.|Dans leur propre groupe. Dans la rangée des améliorations, ils en ont la taille.|In einer eigenen Gruppe. In der Reihe der Stärkungszauber sind sie so groß wie diese.|En un grupo propio. En la fila de beneficios tienen su mismo tamaño.|В собственной группе. В ряду эффектов они того же размера, что и эффекты.
+Buffs per Row|Améliorations par rangée|Stärkungszauber pro Reihe|Beneficios por fila|Положительных в ряду
+Debuffs per Row|Affaiblissements par rangée|Schwächungszauber pro Reihe|Perjuicios por fila|Отрицательных в ряду
+Most Rows of Buffs|Rangées au maximum|Höchstzahl der Reihen|Máximo de filas|Рядов не больше
+Extra Row Spacing|Espace entre les rangées|Mehr Abstand der Reihen|Espacio extra entre filas|Добавка между рядами
+Order|Ordre|Reihenfolge|Orden|Порядок
+Soonest First|Les plus courts d'abord|Bald endende zuerst|Primero los que acaban antes|Сначала скоро истекающие
+Grow to the Right|S'étendre vers la droite|Nach rechts wachsen|Crecer hacia la derecha|Расти вправо
+Weapon Enchants in the Buff Row|Enchantements d'arme dans la rangée|Waffenzauber in der Reihe|Encantamientos de arma en la fila|Чары на оружие в ряду эффектов
+Time Left|Temps restant|Restzeit|Tiempo restante|Оставшееся время
+Show the Time Left|Afficher le temps restant|Restzeit zeigen|Mostrar el tiempo restante|Показывать оставшееся время
+Time Inside the Icon|Temps dans l'icône|Zeit im Symbol|Tiempo dentro del icono|Время внутри значка
+Cooldown Sweeps|Balayage du temps|Ablaufanzeige im Symbol|Barrido de tiempo|Круговая заливка времени
+Flash Before They End|Clignoter avant la fin|Vor dem Ende blinken|Parpadear antes de acabar|Мигать перед окончанием
+Red Below (Seconds)|Rouge en dessous de (secondes)|Rot unter (Sekunden)|Rojo por debajo de (segundos)|Красным меньше (секунд)
+Buffs in One Icon|Améliorations en une icône|Stärkungszauber in einem Symbol|Beneficios en un icono|Эффекты в одном значке
+Collect Buffs in One Icon|Réunir des améliorations en une icône|Stärkungszauber in einem Symbol sammeln|Reunir beneficios en un icono|Собрать эффекты в один значок
+In the Buff Row|Dans la rangée des améliorations|In der Reihe der Stärkungszauber|En la fila de beneficios|В ряду эффектов
+Show Missing Buffs|Montrer les améliorations manquantes|Fehlende Stärkungszauber zeigen|Mostrar beneficios que faltan|Показывать недостающие эффекты
+Icons per Row|Icônes par rangée|Symbole pro Reihe|Iconos por fila|Значков в ряду
+Cancel by Itself|Annulation automatique|Von selbst abbrechen|Cancelar solo|Автоотмена
+Cancel Buffs on My List|Annuler les améliorations de ma liste|Stärkungszauber meiner Liste abbrechen|Cancelar los beneficios de mi lista|Отменять эффекты из моего списка
+Cancel List|Liste d'annulation|Abbruchliste|Lista de cancelación|Список отмены
+Your Target's|Ceux de la cible|Die Ihres Ziels|Los de tu objetivo|Вашей цели
+Under the frame of your target.|Sous le cadre de votre cible.|Unter dem Fenster Ihres Ziels.|Bajo el marco de tu objetivo.|Под рамкой вашей цели.
+Target's Buffs and Debuffs|Effets de la cible|Effekte des Ziels|Efectos del objetivo|Эффекты цели
+Improved Target Buffs|Effets de cible étendus|Erweiterte Zieleffekte|Efectos del objetivo mejorados|Расширенные эффекты цели
+More buffs and debuffs on the target frame, with the time left. Everything below needs it.|Plus d'effets sur le cadre de la cible, avec le temps restant. Tout ce qui suit en a besoin.|Mehr Effekte am Zielfenster, mit Restzeit. Alles darunter braucht es.|Más efectos en el marco del objetivo, con el tiempo restante. Todo lo de abajo lo necesita.|Больше эффектов на рамке цели, с оставшимся временем. Нужно для всего, что ниже.
+Mark Buffs I Can Remove|Signaler ce que je peux dissiper|Entfernbare markieren|Marcar los que puedo quitar|Отмечать снимаемые мной
+My Own in Another Size|Les miens dans une autre taille|Meine in anderer Größe|Los míos en otro tamaño|Мои — другого размера
+What you and your pet have cast gets a size of its own.|Ce que vous et votre familier avez lancé a sa propre taille.|Was Sie und Ihr Begleiter gewirkt haben, bekommt eine eigene Größe.|Lo que tú y tu mascota habéis lanzado tiene su propio tamaño.|Наложенное вами и вашим питомцем получает свой размер.
+Size of My Own|Taille des miens|Größe meiner eigenen|Tamaño de los míos|Размер моих
+Of what you and your pet have cast.|De ce que vous et votre familier avez lancé.|Von dem, was Sie und Ihr Begleiter gewirkt haben.|De lo que tú y tu mascota habéis lanzado.|Наложенного вами и вашим питомцем.
+Only My Own|Seulement les miens|Nur meine|Solo los míos|Только мои
+The buttons of your abilities.|Les boutons de vos techniques.|Die Tasten Ihrer Fähigkeiten.|Los botones de tus facultades.|Кнопки ваших способностей.
+Which bars you see, and how their buttons work.|Quelles barres vous voyez, et comment leurs boutons fonctionnent.|Welche Leisten Sie sehen und wie ihre Tasten arbeiten.|Qué barras ves y cómo funcionan sus botones.|Какие панели видны и как работают их кнопки.
+Which Bars to Show|Barres à afficher|Welche Leisten zeigen|Qué barras mostrar|Какие панели показывать
+Using the Buttons|Utiliser les boutons|Tasten benutzen|Usar los botones|Работа с кнопками
+Size & Layout|Taille et disposition|Größe & Anordnung|Tamaño y distribución|Размер и расположение
+How the bars stand together. Each one can also be moved by hand.|Comment les barres sont réunies. Chacune peut aussi être déplacée à la main.|Wie die Leisten beieinander stehen. Jede lässt sich auch von Hand verschieben.|Cómo se juntan las barras. Cada una también se puede mover a mano.|Как панели стоят вместе. Каждую можно двигать и вручную.
+Arrangement|Agencement|Anordnung|Disposición|Расстановка
+Main Bar, Menu and Bags|Barre principale, menu et sacs|Hauptleiste, Menü und Taschen|Barra principal, menú y bolsas|Основная панель, меню и сумки
+Both Bottom Bars at Once|Les deux barres du bas ensemble|Beide unteren Leisten zugleich|Las dos barras inferiores a la vez|Обе нижние панели сразу
+Buttons & Text|Boutons et textes|Tasten & Text|Botones y texto|Кнопки и текст
+What is written on the buttons, and their colors.|Ce qui est écrit sur les boutons, et leurs couleurs.|Was auf den Tasten steht und ihre Farben.|Lo que está escrito en los botones y sus colores.|Что написано на кнопках и их цвета.
+On the Buttons|Sur les boutons|Auf den Tasten|En los botones|На кнопках
+Cooldown Numbers|Chiffres de recharge|Abklingzeit in Zahlen|Números de reutilización|Числа восстановления
+Range and Procs|Portée et déclenchements|Reichweite und Auslöser|Alcance y activaciones|Дальность и срабатывания
+Behind the Buttons|Derrière les boutons|Hinter den Tasten|Detrás de los botones|За кнопками
+Show & Hide|Afficher et masquer|Zeigen & Verbergen|Mostrar y ocultar|Показ и скрытие
+Bars that show only when you need them.|Des barres qui ne se montrent qu'au besoin.|Leisten, die sich nur bei Bedarf zeigen.|Barras que solo aparecen cuando las necesitas.|Панели, видимые только когда нужны.
+When to Show|Quand afficher|Wann zeigen|Cuándo mostrar|Когда показывать
+Right Bar Only Under the Mouse|Barre de droite seulement au survol|Rechte Leiste nur unter der Maus|Barra derecha solo bajo el ratón|Правая панель только под курсором
+Right Bar 2 Only Under the Mouse|Barre de droite 2 seulement au survol|Rechte Leiste 2 nur unter der Maus|Barra derecha 2 solo bajo el ratón|Правая панель 2 только под курсором
+A light around the bars.|Une lueur autour des barres.|Ein Licht um die Leisten.|Una luz alrededor de las barras.|Свечение вокруг панелей.
+XP, Pet & Stance Bars|XP, familier et postures|EP, Begleiter & Haltung|Exp., mascota y actitud|Опыт, питомец и стойки
+Experience, reputation, and the bars of pets, stances and forms.|Expérience, réputation, et les barres de familier, de postures et de formes.|Erfahrung, Ruf und die Leisten für Begleiter, Haltungen und Gestalten.|Experiencia, reputación y las barras de mascotas, actitudes y formas.|Опыт, репутация и панели питомцев, стоек и обликов.
+Cast & Swing Bars|Incantation et coups|Zauber- & Schlagleisten|Hechizos y golpes|Заклинания и удары
+What is being cast, and when the next blow falls.|Ce qui est incanté, et quand tombe le prochain coup.|Was gerade gewirkt wird und wann der nächste Schlag fällt.|Qué se está lanzando y cuándo cae el próximo golpe.|Что произносится и когда будет следующий удар.
+Your Cast Bar|Votre incantation|Ihre Zauberleiste|Tu barra de lanzamiento|Ваша полоса
+The bar that fills while you cast.|La barre qui se remplit pendant l'incantation.|Die Leiste, die sich beim Zaubern füllt.|La barra que se llena mientras lanzas.|Полоса, которая заполняется, пока вы произносите заклинание.
+Cast Bar|Barre d'incantation|Zauberleiste|Barra de lanzamiento|Полоса заклинаний
+Spell Icon and Time Left|Icône du sort et temps restant|Zaubersymbol und Restzeit|Icono del hechizo y tiempo restante|Значок заклинания и время
+Bar Size|Taille de la barre|Leistengröße|Tamaño de la barra|Размер полосы
+Size of the Bar|Taille de la barre|Größe der Leiste|Tamaño de la barra|Размер полосы
+Target's Cast Bar|Incantation de la cible|Zauberleiste des Ziels|Lanzamiento del objetivo|Полоса цели
+What your target is casting.|Ce que votre cible incante.|Was Ihr Ziel gerade wirkt.|Lo que está lanzando tu objetivo.|Что произносит ваша цель.
+The time until your next blow, shot or wand.|Le temps avant votre prochain coup, tir ou trait de baguette.|Die Zeit bis zum nächsten Schlag, Schuss oder Zauberstabtreffer.|El tiempo hasta tu próximo golpe, disparo o varita.|Время до следующего удара, выстрела или жезла.
+Show the Swing Timer|Afficher le minuteur de frappe|Schlagtimer zeigen|Mostrar el temporizador de golpes|Показывать таймер ударов
+Show the Wand Timer|Afficher le minuteur de baguette|Zauberstabtimer zeigen|Mostrar el temporizador de varita|Показывать таймер жезла
+Border of Cast and Swing Bars|Bordure de ces barres|Rand dieser Leisten|Borde de estas barras|Рамка этих полос
+The small buttons for your windows.|Les petits boutons de vos fenêtres.|Die kleinen Knöpfe für Ihre Fenster.|Los botones pequeños de tus ventanas.|Маленькие кнопки ваших окон.
+Look|Apparence|Aussehen|Aspecto|Вид
+Which Buttons to Show|Boutons à afficher|Welche Knöpfe zeigen|Qué botones mostrar|Какие кнопки показывать
+The small map and what is around it.|La petite carte et ce qui l'entoure.|Die kleine Karte und was um sie herum ist.|El mapa pequeño y lo que lo rodea.|Маленькая карта и всё вокруг неё.
+Shape and Size|Forme et taille|Form und Größe|Forma y tamaño|Форма и размер
+Square Minimap|Minicarte carrée|Quadratische Minikarte|Minimapa cuadrado|Квадратная миникарта
+Silver Border|Bordure argentée|Silberner Rand|Borde plateado|Серебряная рамка
+Darker Backgrounds|Fonds plus sombres|Dunklere Hintergründe|Fondos más oscuros|Более тёмный фон
+Minimap Size|Taille de la minicarte|Größe der Minikarte|Tamaño del minimapa|Размер миникарты
+On the Minimap|Sur la minicarte|Auf der Minikarte|En el minimapa|На миникарте
+Clock|Horloge|Uhr|Reloj|Часы
+Frame Rate and Latency|Images par seconde et latence|Bildrate und Latenz|Fotogramas y latencia|Частота кадров и задержка
+Your Speed|Votre vitesse|Ihre Geschwindigkeit|Tu velocidad|Ваша скорость
+Size of the Speed|Taille de la vitesse|Größe der Geschwindigkeit|Tamaño de la velocidad|Размер скорости
+Buttons of AddOns|Boutons des addons|Knöpfe von Addons|Botones de addons|Кнопки модификаций
+Collect Them in a Panel|Les réunir dans un panneau|In einem Feld sammeln|Reunirlos en un panel|Собрать их на панели
+Hide Them Until You Point There|Les masquer sauf au survol|Verbergen, bis Sie darauf zeigen|Ocultarlos hasta que apuntes ahí|Скрывать, пока не наведён курсор
+Zoom with the Mouse Wheel|Zoom à la molette|Zoom mit dem Mausrad|Zoom con la rueda del ratón|Масштаб колесом мыши
+Hide by Itself|Masquage automatique|Von selbst verbergen|Ocultarse solo|Автоскрытие
+Glowing Rings|Anneaux lumineux|Leuchtende Ringe|Anillos brillantes|Светящиеся кольца
+The large map and its pins.|La grande carte et ses repères.|Die große Karte und ihre Markierungen.|El mapa grande y sus marcas.|Большая карта и её метки.
+The Map|La carte|Die Karte|El mapa|Карта
+Movable Map|Carte déplaçable|Verschiebbare Karte|Mapa móvil|Подвижная карта
+Show Unexplored Areas|Afficher les zones inexplorées|Unerforschte Gebiete zeigen|Mostrar zonas sin explorar|Показывать неизведанные места
+Coordinates|Coordonnées|Koordinaten|Coordenadas|Координаты
+No Zoom Hint|Sans l'indication de zoom|Kein Zoomhinweis|Sin aviso de zoom|Без подсказки масштаба
+No Yellow Pulse|Sans pulsation jaune|Kein gelbes Pulsieren|Sin pulso amarillo|Без жёлтой пульсации
+What the Map Shows|Ce que montre la carte|Was die Karte zeigt|Lo que muestra el mapa|Что показывает карта
+Levels of the Zones|Niveaux des zones|Stufen der Gebiete|Niveles de las zonas|Уровни зон
+Group in Class Colors|Groupe en couleurs de classe|Gruppe in Klassenfarben|Grupo en colores de clase|Группа в цветах классов
+Your Own Notes|Vos propres notes|Eigene Notizen|Tus propias notas|Ваши заметки
+Boats and Zeppelins|Bateaux et zeppelins|Schiffe und Zeppeline|Barcos y zepelines|Корабли и дирижабли
+Ways to the Next Zones|Passages vers les zones voisines|Wege in die Nachbargebiete|Pasos a las zonas vecinas|Переходы в соседние зоны
+The list of your quests on screen.|La liste de vos quêtes à l'écran.|Die Liste Ihrer Quests auf dem Bildschirm.|La lista de tus misiones en pantalla.|Список ваших заданий на экране.
+Chat|Discussion|Chat|Chat|Чат
+Chat windows, names and speech bubbles.|Fenêtres de discussion, noms et bulles.|Chatfenster, Namen und Sprechblasen.|Ventanas de chat, nombres y bocadillos.|Окна чата, имена и облачка речи.
+Lines of Chat|Lignes de discussion|Chatzeilen|Líneas del chat|Строки чата
+Names in Class Colors|Noms en couleurs de classe|Namen in Klassenfarben|Nombres en colores de clase|Имена в цветах классов
+Levels of Players|Niveaux des joueurs|Stufen der Spieler|Niveles de los jugadores|Уровни игроков
+Time of Each Line|Heure de chaque ligne|Uhrzeit jeder Zeile|Hora de cada línea|Время каждой строки
+Text Shadow|Ombre du texte|Textschatten|Sombra del texto|Тень текста
+Chat Window|Fenêtre de discussion|Chatfenster|Ventana de chat|Окно чата
+Button to Copy the Chat|Bouton pour copier la discussion|Knopf zum Kopieren des Chats|Botón para copiar el chat|Кнопка копирования чата
+Text Box in the Middle|Zone de saisie au milieu|Eingabefeld in der Mitte|Cuadro de texto en el centro|Поле ввода посередине
+Hide Messages|Masquer des messages|Nachrichten ausblenden|Ocultar mensajes|Скрыть сообщения
+Guild|Guilde|Gilde|Hermandad|Гильдия
+Bags & Bank|Sacs et banque|Taschen & Bank|Bolsas y banco|Сумки и банк
+One big bag or several, how large, and how they are sorted.|Un grand sac ou plusieurs, leur taille et leur tri.|Eine große Tasche oder mehrere, wie groß und wie sortiert.|Una bolsa grande o varias, su tamaño y cómo se ordenan.|Одна большая сумка или несколько, их размер и порядок.
+The gear on your bags opens these beside them.|La roue dentée des sacs ouvre ces réglages à côté d'eux.|Das Zahnrad an den Taschen öffnet dies daneben.|El engranaje de las bolsas abre esto a su lado.|Шестерёнка на сумках открывает это рядом с ними.
+Filters and Tabs|Filtres et onglets|Filter und Reiter|Filtros y pestañas|Фильтры и вкладки
+Items|Objets|Gegenstände|Objetos|Предметы
+Sorting|Tri|Sortieren|Ordenar|Сортировка
+Position|Position|Position|Posición|Место
+The gear on the bank opens these beside it.|La roue dentée de la banque ouvre ces réglages à côté d'elle.|Das Zahnrad an der Bank öffnet dies daneben.|El engranaje del banco abre esto a su lado.|Шестерёнка на банке открывает это рядом с ним.
+Character sheet, spellbook and the other windows.|Feuille de personnage, grimoire et autres fenêtres.|Charakterfenster, Zauberbuch und die anderen Fenster.|Hoja de personaje, libro de hechizos y las demás ventanas.|Окно персонажа, книга заклинаний и другие окна.
+All Windows|Toutes les fenêtres|Alle Fenster|Todas las ventanas|Все окна
+Character Window|Fenêtre du personnage|Charakterfenster|Ventana del personaje|Окно персонажа
+Size of the Durability Figure|Taille du mannequin de durabilité|Größe der Haltbarkeitsfigur|Tamaño de la figura de durabilidad|Размер фигурки прочности
+What the small texts at the mouse tell you.|Ce que disent les petits textes près de la souris.|Was die kleinen Texte an der Maus verraten.|Lo que dicen los textos junto al ratón.|Что говорят подсказки у курсора.
+Tooltips at the Mouse|Infobulles près de la souris|Tooltips an der Maus|Descripciones junto al ratón|Подсказки у курсора
+Hide in Combat|Masquer en combat|Im Kampf verbergen|Ocultar en combate|Скрывать в бою
+Tooltip Size|Taille des infobulles|Größe der Tooltips|Tamaño de las descripciones|Размер подсказок
+What They Tell|Ce qu'elles disent|Was sie verraten|Lo que dicen|Что в них сказано
+Sell Prices|Prix de vente|Verkaufspreise|Precios de venta|Цены продажи
+Compare with What You Wear|Comparer avec votre équipement|Mit dem Angelegten vergleichen|Comparar con lo que llevas|Сравнивать с надетым
+Playing|En jeu|Spielen|Jugar|Игра
+Combat|Combat|Kampf|Combate|Бой
+Warnings and numbers while you fight.|Alertes et chiffres pendant le combat.|Warnungen und Zahlen im Kampf.|Avisos y números mientras luchas.|Предупреждения и числа в бою.
+Alerts|Alertes|Warnungen|Avisos|Предупреждения
+What you should not miss.|Ce qu'il ne faut pas manquer.|Was Sie nicht verpassen sollten.|Lo que no debes pasar por alto.|Что нельзя пропустить.
+Low Health|Vie basse|Wenig Leben|Salud baja|Мало здоровья
+Loss of Control|Perte de contrôle|Kontrollverlust|Pérdida de control|Потеря контроля
+Health & Power Bars|Barres de vie et ressource|Lebens- & Ressourcenbalken|Barras de salud y recurso|Здоровье и ресурс
+Your own bars once more, near your character.|Vos propres barres une seconde fois, près du personnage.|Ihre eigenen Balken noch einmal, nahe bei Ihrem Charakter.|Tus propias barras otra vez, cerca de tu personaje.|Ваши полосы ещё раз, рядом с персонажем.
+Combat Text|Texte de combat|Kampftext|Texto de combate|Текст боя
+Numbers that rise over you and your target.|Les chiffres qui montent au-dessus de vous et de votre cible.|Zahlen, die über Ihnen und Ihrem Ziel aufsteigen.|Números que suben sobre ti y tu objetivo.|Числа, всплывающие над вами и вашей целью.
+Over Your Target|Au-dessus de votre cible|Über Ihrem Ziel|Sobre tu objetivo|Над вашей целью
+Over Yourself|Au-dessus de vous|Über Ihnen|Sobre ti|Над вами
+Loot & Items|Butin et objets|Beute & Gegenstände|Botín y objetos|Добыча и предметы
+Loot windows, group rolls and item colors.|Fenêtres de butin, jets de groupe et couleurs des objets.|Beutefenster, Gruppenwürfe und Gegenstandsfarben.|Ventanas de botín, tiradas de grupo y colores de objetos.|Окна добычи, броски группы и цвета предметов.
+Group Rolls|Jets de groupe|Gruppenwürfe|Tiradas de grupo|Броски группы
+Time Savers|Gain de temps|Zeitsparer|Ahorra tiempo|Экономия времени
+Things ForeverUI can do for you.|Ce que ForeverUI peut faire pour vous.|Was ForeverUI Ihnen abnehmen kann.|Lo que ForeverUI puede hacer por ti.|Что ForeverUI может сделать за вас.
+Group Invitations|Invitations de groupe|Gruppeneinladungen|Invitaciones a grupo|Приглашения в группу
+On the Way|En chemin|Unterwegs|Por el camino|В пути
+Controls & Camera|Contrôles et caméra|Steuerung & Kamera|Controles y cámara|Управление и камера
+Mouse, camera and targeting. These are the game's own settings.|Souris, caméra et ciblage. Ce sont les réglages du jeu lui-même.|Maus, Kamera und Zielauswahl. Das sind Einstellungen des Spiels selbst.|Ratón, cámara y selección de objetivos. Son ajustes del propio juego.|Мышь, камера и выбор цели. Это настройки самой игры.
+Targeting|Ciblage|Zielauswahl|Selección de objetivos|Выбор цели
+Mouse|Souris|Maus|Ratón|Мышь
+Camera|Caméra|Kamera|Cámara|Камера
+AddOns & System|Addons et système|Addons & System|Addons y sistema|Модификации и система
+Other addons, error messages and compatibility.|Autres addons, messages d'erreur et compatibilité.|Andere Addons, Fehlermeldungen und Kompatibilität.|Otros addons, mensajes de error y compatibilidad.|Другие модификации, сообщения об ошибках и совместимость.
+AddOns|Addons|Addons|Addons|Модификации
+The addons ForeverUI works with.|Les addons avec lesquels ForeverUI fonctionne.|Die Addons, mit denen ForeverUI arbeitet.|Los addons con los que funciona ForeverUI.|Модификации, с которыми работает ForeverUI.
+System|Système|System|Sistema|Система
+Messages, help and compatibility.|Messages, aide et compatibilité.|Meldungen, Hilfe und Kompatibilität.|Mensajes, ayuda y compatibilidad.|Сообщения, помощь и совместимость.
+Messages|Messages|Meldungen|Mensajes|Сообщения
+Compatibility|Compatibilité|Kompatibilität|Compatibilidad|Совместимость
+Make everything bigger or smaller|Tout agrandir ou réduire|Alles größer oder kleiner machen|Hacer todo más grande o más pequeño|Сделать всё больше или меньше
+Move something on the screen|Déplacer un élément à l'écran|Etwas auf dem Bildschirm verschieben|Mover algo en la pantalla|Передвинуть что-нибудь на экране
+Give everything another look|Donner un autre style à l'ensemble|Allem ein anderes Aussehen geben|Dar otro aspecto a todo|Сменить оформление
+Make everything darker|Tout assombrir|Alles dunkler machen|Oscurecerlo todo|Сделать всё темнее
+Show or hide an action bar|Afficher ou masquer une barre d'action|Eine Aktionsleiste zeigen oder verbergen|Mostrar u ocultar una barra de acción|Показать или скрыть панель команд
+Put the action bars in the middle|Placer les barres d'action au milieu|Die Aktionsleisten in die Mitte stellen|Poner las barras de acción en el centro|Поставить панели команд посередине
+Put my keys on the buttons|Attribuer mes touches aux boutons|Meine Tasten auf die Knöpfe legen|Asignar mis teclas a los botones|Назначить кнопкам мои клавиши
+See health as numbers|Voir la vie en chiffres|Leben als Zahl sehen|Ver la salud en números|Видеть здоровье числами
+All my bags in one window|Tous mes sacs en une fenêtre|Alle Taschen in einem Fenster|Todas mis bolsas en una ventana|Все сумки в одном окне
+Set up party and raid frames|Régler les cadres de groupe et de raid|Gruppen- und Schlachtzugsfenster einrichten|Ajustar los marcos de grupo y banda|Настроить рамки группы и рейда
+See debuffs over my enemies|Voir les affaiblissements sur mes ennemis|Schwächungszauber über Gegnern sehen|Ver los perjuicios sobre mis enemigos|Видеть эффекты над врагами
+Repair my gear by itself|Réparer mon équipement automatiquement|Ausrüstung von selbst reparieren|Reparar mi equipo automáticamente|Чинить снаряжение автоматически
+Full channel names in the chat|Noms complets des canaux|Volle Kanalnamen im Chat|Nombres completos de canales en el chat|Полные названия каналов в чате
+Fewer settings|Moins de réglages|Weniger Einstellungen|Menos ajustes|Меньше настроек
+Show %d settings|Afficher %d réglages|%d Einstellungen zeigen|Mostrar %d ajustes|Показать настройки: %d
+%d more settings|%d autres réglages|%d weitere Einstellungen|%d ajustes más|Ещё настройки: %d
+Click one to go there.|Cliquez sur l'un d'eux pour y aller.|Klicken Sie auf eines, um dorthin zu gehen.|Haz clic en uno para ir allí.|Нажмите, чтобы перейти.
+Try another or a shorter word.|Essayez un autre mot, ou plus court.|Versuchen Sie ein anderes oder kürzeres Wort.|Prueba con otra palabra o una más corta.|Попробуйте другое или более короткое слово.
+Set everything on this page back to its default? Other pages stay as they are.|Remettre toute cette page par défaut ? Les autres pages ne changent pas.|Alles auf dieser Seite auf Standard setzen? Die anderen Seiten bleiben, wie sie sind.|¿Restablecer todo lo de esta página? Las demás páginas no cambian.|Вернуть всё на этой странице к исходному? Другие страницы не изменятся.
+Reset This Page|Réinitialiser la page|Seite zurücksetzen|Restablecer página|Сбросить страницу
+Bag Size|Taille des sacs|Taschengröße|Tamaño de las bolsas|Размер сумок
+Of all bags, on top of Window Size. They get smaller by themselves when the screen has no room.|De tous les sacs, en plus de la taille des fenêtres. Ils rétrécissent d'eux-mêmes si l'écran manque de place.|Aller Taschen, zusätzlich zur Fenstergröße. Sie werden von selbst kleiner, wenn der Bildschirm keinen Platz hat.|De todas las bolsas, además del tamaño de las ventanas. Se reducen solas cuando no caben en la pantalla.|Всех сумок, в дополнение к размеру окон. Они сами уменьшаются, если на экране не хватает места.
+Rows|Rangées|Reihen|Filas|Ряды
+0: as many as the slots per row make. Otherwise the slots are spread over this many rows.|0 : selon le nombre de cases par rangée. Sinon, les cases sont réparties sur ce nombre de rangées.|0: so viele, wie die Plätze pro Reihe ergeben. Sonst werden die Plätze auf so viele Reihen verteilt.|0: según las ranuras por fila. Si no, las ranuras se reparten en este número de filas.|0: сколько получится по числу ячеек в ряду. Иначе ячейки распределяются на столько рядов.
+Slot Size|Taille des cases|Größe der Plätze|Tamaño de las ranuras|Размер ячеек
+Slot Spacing|Espacement des cases|Abstand der Plätze|Espacio entre ranuras|Расстояние между ячейками
+Weapons|Armes|Waffen|Armas|Оружие
+Armor|Armures|Rüstung|Armaduras|Доспехи
+Potions|Potions|Tränke|Pociones|Зелья
+Food & Drink|Nourriture et boissons|Essen & Trinken|Comida y bebida|Еда и напитки
+Reagents|Composants|Reagenzien|Componentes|Реагенты
+Recipes|Recettes|Rezepte|Recetas|Рецепты
+Ammunition|Munitions|Munition|Munición|Боеприпасы
+All Free Slots|Tous les emplacements libres|Alle freien Plätze|Todas las casillas libres|Все свободные ячейки
+Otherwise only one of them is shown.|Sinon, un seul est affiché.|Sonst wird nur einer davon gezeigt.|Si no, solo se muestra una.|Иначе показывается только одна.
+Bank Size|Taille de la banque|Bankgröße|Tamaño del banco|Размер банка
+On top of Window Size. It gets smaller by itself when the screen has no room.|En plus de la taille des fenêtres. Elle rétrécit d'elle-même si l'écran manque de place.|Zusätzlich zur Fenstergröße. Sie wird von selbst kleiner, wenn der Bildschirm keinen Platz hat.|Además del tamaño de las ventanas. Se reduce solo cuando no cabe en la pantalla.|В дополнение к размеру окон. Он сам уменьшается, если на экране не хватает места.
+Short Row at the Bottom|Rangée incomplète en bas|Kurze Reihe unten|Fila incompleta abajo|Неполный ряд внизу
+The row that is not full comes last instead of first.|La rangée incomplète vient en dernier et non en premier.|Die nicht volle Reihe kommt zuletzt statt zuerst.|La fila que no está llena va la última en lugar de la primera.|Неполный ряд идёт последним, а не первым.
+Next Rank|Rang suivant|Nächster Rang|Siguiente rango|Следующее звание
+Progress|Progression|Fortschritt|Progreso|Прогресс
+Buffs and Debuffs|Améliorations et affaiblissements|Stärkungs- und Schwächungszauber|Beneficios y perjuicios|Положительные и отрицательные эффекты
+Tooltips and Menus|Infobulles et menus|Tooltips und Menüs|Descripciones y menús|Подсказки и меню
+Windows and Bags|Fenêtres et sacs|Fenster und Taschen|Ventanas y bolsas|Окна и сумки
+Buttons, Checkboxes and Sliders|Boutons, cases et curseurs|Schaltflächen, Kästchen und Regler|Botones, casillas y deslizadores|Кнопки, флажки и ползунки
+Where the Theme Is Shown|Où le thème apparaît|Wo das Thema zu sehen ist|Dónde se ve el tema|Где видна тема
+Show the Target's Cast Bar|Afficher la barre de la cible|Zauberleiste des Ziels zeigen|Mostrar la barra del objetivo|Показывать полосу цели
+Friendly NPC Color|Couleur PNJ allie|Freundliche NPCs|Color de PNJ aliado|Дружественные NPC
+Friendly Player Color|Couleur joueur allie|Freundliche Spieler|Color de jugador aliado|Дружественные игроки
+Hold Time (Interrupt)|Maintien (interruption)|Haltezeit (Unterbrechung)|Retención (interrupción)|Задержка (Прерывание)
+Hotkey Shadow Color|Ombre des raccourcis|Hotkey-Schattenfarbe|Color de Sombra del Atajo|Тень клавиш
+Hotkey Text Color|Texte des raccourcis|Hotkey-Textfarbe|Color de Texto de Atajo|Текст клавиш
+Keep all your settings under a name, use them on another character, or start over.|Gardez tous vos réglages sous un nom, utilisez-les sur un autre personnage, ou repartez de zéro.|Einstellungen unter einem Namen sichern, übertragen oder neu anfangen.|Guarda todos tus ajustes con un nombre, úsalos en otro personaje o empieza de cero.|Сохраните настройки под именем, перенесите их или начните заново.
+Larger Health Bar|Barre de vie plus grande|Größerer Lebensbalken|Barra de salud más grande|Большая полоса здоровья
+Macro Text Color|Texte des macros|Makrotext-Farbe|Color de Texto de Macro|Цвет текста макросов
+Most Buffs Shown|Améliorations au maximum|Höchstzahl Stärkungen|Máximo de beneficios|Положительных не больше
+Most Debuffs Shown|Affaiblissements au maximum|Höchstzahl Schwächungen|Máximo de perjuicios|Отрицательных не больше
+Number of Buffs|Nombre d'améliorations|Anzahl der Stärkungszauber|Número de beneficios|Число эффектов
+Opacity When Faded|Opacité une fois estompé|Deckkraft ausgeblendet|Opacidad al atenuar|Непрозрачность скрытого
+Spell Name Font Size|Taille de police du nom du sort|Schriftgröße des Zaubernamens|Tamaño del nombre|Размер названия
+Use my settings on another character|Utiliser mes réglages sur un autre personnage|Meine Einstellungen übertragen|Usar mis ajustes en otro personaje|Перенести мои настройки
+Zone Text Font Size|Taille de police du texte de zone|Zonentext-Schriftgröße|Tamaño del texto de zona|Размер шрифта текста зоны

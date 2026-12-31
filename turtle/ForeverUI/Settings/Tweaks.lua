@@ -82,7 +82,7 @@ local function blocked(mod)
 	local reason = mod.unavailable and mod.unavailable(config())
 	if reason then return reason end
 	for _, title in ipairs(mod.requires or {}) do
-		if config()[title] ~= 1 then return string.format(T.needs, title) end
+		if config()[title] ~= 1 then return string.format(T.needs, S.names[title] or title) end
 	end
 	return nil
 end
@@ -147,6 +147,7 @@ local function lines(mod, list)
 	for _, d in ipairs(mod.sliders or {}) do list[_len(list) + 1] = slider(mod, d, d.label or d.key) end
 	local usable = function() return not blocked(mod) end
 	first.usable, first.why = usable, function() return blocked(mod) end
+	first.module = mod.title
 end
 
 -- ------------------------------------------------------------------- Categories
@@ -180,6 +181,9 @@ local function gather(st)
 	for _, mods in pairs(by) do table.sort(mods, before) end
 	return by
 end
+
+-- title of a module -> its name in the settings window, where that is another
+S.names = {}
 
 local taken = {}
 function S.Begin() taken = {} end

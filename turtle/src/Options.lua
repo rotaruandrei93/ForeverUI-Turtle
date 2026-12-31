@@ -1,4 +1,5 @@
--- The settings window: DragonUI's panel (its categories, tabs, sections and controls: Panel.lua) with
+-- The settings window: DragonUI's panel (its categories, tabs, sections and controls: Panel.lua), arranged by
+-- OptionsPlan.lua, with
 -- what ForeverUI has to choose: its own options, those of its modules (Tweaks.lua), those of the game
 -- that matter with it, and the addons it works with. What can take effect at once does; what needs a
 -- reload is orange and waits in the footer.
@@ -136,7 +137,8 @@ local function client(name)
 		end
 		return option.defaultValue
 	end
-	local o = { kind = kind, label = _G[name], tip = option.desc, note = option.requirement, client = option,
+	-- (one of them has a line break of its own)
+	local o = { kind = kind, label = _G[name], tip = option.desc and (string.gsub(option.desc, "%s*\n%s*", " ")), note = option.requirement, client = option, id = name,
 		usable = function() return usable(option) end }
 	if kind == "check" then
 		o.get = function() return truthy(read(option)) ~= (option.inverted or false) end
@@ -308,7 +310,7 @@ local function secondsText(v) return string.format("%.2f s", v) end
 local function section(list, text) add(list, { kind = "section", text = text }) end
 
 local function check(list, name, get, set, default, usable)
-	add(list, { kind = "check", label = T[name], tip = T[name .. "Tip"], get = get, set = set, default = default, usable = usable })
+	add(list, { kind = "check", id = name, label = T[name], tip = T[name .. "Tip"], get = get, set = set, default = default, usable = usable })
 end
 
 -- one that is on only when chosen
@@ -319,15 +321,15 @@ local function wish(list, name, key, after, usable)
 	end, false, usable)
 end
 
-local function button(list, label, tip, click, usable)
-	add(list, { kind = "button", label = label, tip = tip, click = click, usable = usable })
+local function button(list, label, tip, click, usable, id)
+	add(list, { kind = "button", id = id, label = label, tip = tip, click = click, usable = usable })
 end
 
 -- the size of something that can be moved
 local function size(list, id, label)
 	local element = ForeverUI_Movables.byID[id]
 	if not element or not element.scale then return end
-	add(list, { kind = "slider", label = label or element.label, min = 50, max = 200, step = 5, format = percentText,
+	add(list, { kind = "slider", id = id, label = label or element.label, min = 50, max = 200, step = 5, format = percentText,
 		get = function() return element.scale.get() * 100 end,
 		set = function(v) element.scale.set(v / 100) end, default = 100,
 		usable = function() return not (ForeverUI.MainBar and ForeverUI.MainBar.Follows(id)) end })
@@ -339,6 +341,21 @@ local function edit()
 end
 local function bind() ForeverUI.KeyBind.Start() end
 
+-- a question over this window, which has the same strata and may have been clicked to the front
+local function ask(name, argument)
+	local f = StaticPopup_Show(name, argument)
+	if type(f) ~= "table" then return end
+	if not f.foreverOver then
+		f.foreverOver = true
+		local hide = f:GetScript("OnHide")
+		f:SetScript("OnHide", function(...)
+			if hide then hide(...) end
+			f:SetFrameStrata("DIALOG")
+		end)
+	end
+	f:SetFrameStrata("FULLSCREEN_DIALOG")
+end
+
 local function general(list)
 	section(list, D["About"])
 	add(list, { kind = "note", text = "|cffffd100ForeverUI|r |cffffffff" .. (GetAddOnMetadata("ForeverUI", "Version") or "") .. "|r" })
@@ -347,37 +364,36 @@ local function general(list)
 	add(list, { kind = "note", text = string.format("|cffffd100/fui|r  %s      |cffffd100/fui move|r  %s      |cffffd100/kb|r  %s",
 		D["open these settings"], D["move the interface"], D["bind keys"]) })
 	section(list, D["UI Scale"])
-	add(list, { kind = "slider", label = T.scale, tip = T.scaleTip, min = ForeverUI.Scale.min, max = ForeverUI.Scale.max,
+	add(list, { kind = "slider", id = "scale", label = T.scale, tip = T.scaleTip, min = ForeverUI.Scale.min, max = ForeverUI.Scale.max,
 		step = ForeverUI.Scale.step, format = percentText, release = true,
 		get = ForeverUI.Scale.Get, set = ForeverUI.Scale.Set, default = ForeverUI.Scale.standard })
 	if not _G["ForeverUI_OtherTweaks"] then
-		add(list, { kind = "slider", label = D["Action Bar Size"], tip = D["Of all action bars, the menu and the bag bar, on top of Interface Size."],
+		add(list, { kind = "slider", id = "barScale", label = D["Action Bar Size"], tip = D["Of all action bars, the menu and the bag bar, on top of Interface Size."],
 			min = ForeverUI.Scale.min, max = ForeverUI.Scale.max, step = ForeverUI.Scale.step, format = percentText, release = true,
 			get = ForeverUI.Scale.GetBars, set = ForeverUI.Scale.SetBars, default = ForeverUI.Scale.standard })
 	end
-	add(list, { kind = "slider", label = D["Settings Window"], min = 60, max = 150, step = 5, format = percentText, release = true,
+	add(list, { kind = "slider", id = "panelScale", label = D["Settings Window"], min = 60, max = 150, step = 5, format = percentText, release = true,
 		get = function() return db().optionsScale or 100 end, set = function(v)
 			db().optionsScale = v ~= 100 and v or nil
 			O.Fit()
 		end, default = 100 })
 	section(list, D["Quick Actions"])
-	if not _G["ForeverUI_OtherTweaks"] then button(list, D["Editor Mode"], T.moveNote, edit) end
-	button(list, D["KeyBind Mode"], T.bindTip, bind)
+	if not _G["ForeverUI_OtherTweaks"] then button(list, D["Editor Mode"], T.moveNote, edit, nil, "editor") end
 	button(list, D["Setup Window"], D["Bars, colors, frames, bags and size on one page, as at the first login."], function()
 		O.Close()
 		ForeverUI.Welcome.Open()
-	end)
+	end, nil, "setup")
 	button(list, T.addonList, T.addonListTip, function()
 		O.Close()
 		ForeverUI.AddOnList.Open()
-	end)
+	end, nil, "addonList")
 	if _G["OptionsFrame"] then
 		button(list, T.game, T.gameTip, function()
 			O.Close()
 			ShowUIPanel(_G["OptionsFrame"])
-		end)
+		end, nil, "game")
 	end
-	button(list, T.reload, T.reloadNote, function() ReloadUI() end)
+	button(list, T.reload, T.reloadNote, function() ReloadUI() end, nil, "reload")
 
 	local L = ForeverUI.Layouts
 	local some = function() return L.Chosen() ~= nil end
@@ -387,9 +403,9 @@ local function general(list)
 		for _, name in ipairs(L.Names()) do lines[#lines + 1] = { text = name, value = name } end
 		return lines, L.Chosen()
 	end, pick = function(name) L.chosen = name end })
-	button(list, T.layoutSave, T.layoutSaveTip, function() StaticPopup_Show("FOREVERUI_LAYOUT_SAVE") end)
-	button(list, T.layoutLoad, T.layoutLoadTip, function() if some() then StaticPopup_Show("FOREVERUI_LAYOUT_LOAD", L.Chosen()) end end, some)
-	button(list, T.layoutDelete, T.layoutDeleteTip, function() if some() then StaticPopup_Show("FOREVERUI_LAYOUT_DELETE", L.Chosen()) end end, some)
+	button(list, T.layoutSave, T.layoutSaveTip, function() ask("FOREVERUI_LAYOUT_SAVE") end)
+	button(list, T.layoutLoad, T.layoutLoadTip, function() if some() then ask("FOREVERUI_LAYOUT_LOAD", L.Chosen()) end end, some)
+	button(list, T.layoutDelete, T.layoutDeleteTip, function() if some() then ask("FOREVERUI_LAYOUT_DELETE", L.Chosen()) end end, some)
 	button(list, T.layoutExport, T.layoutExportTip, function() L.Show(true) end)
 	button(list, T.layoutImport, T.layoutImportTip, function() L.Show(false) end)
 
@@ -404,7 +420,6 @@ end
 
 local function modules(list)
 	section(list, D["Modules"])
-	add(list, { kind = "note", text = D["These modules change how the whole interface works; most start after a reload."] })
 	takes(list, { "Action Bar 6", "Action Bar 7", "Player Auras", "Target Auras", "Focus Frame", "World Map Window",
 		"Addon Button Panel", "Improved Castbar", "Loss of Control Alert", "Turtle WoW Compatibility", "Skip Gossip Text" })
 	S.Others(list)
@@ -426,7 +441,7 @@ local function enhancements(list)
 	local on = function() return truthy(db().lowHealth) end
 	wish(list, "lowHealth", "lowHealth", U.LowHealth)
 	check(list, "lowHealthSound", hiddenGet("lowHealthQuiet"), hiddenSet("lowHealthQuiet"), true, on)
-	add(list, { kind = "slider", label = T.lowHealthAt, tip = T.lowHealthAtTip, min = 5, max = 90, step = 5, format = percentText,
+	add(list, { kind = "slider", id = "lowHealthAt", label = T.lowHealthAt, tip = T.lowHealthAtTip, min = 5, max = 90, step = 5, format = percentText,
 		get = U.Threshold, set = function(v)
 			db().lowHealthAt = v
 			U.LowHealth()
@@ -497,19 +512,19 @@ local function profiles(list)
 		for _, name in ipairs(P.Names()) do lines[#lines + 1] = { text = name, value = name } end
 		return lines, P.Chosen()
 	end, pick = function(name) P.chosen = name end })
-	button(list, D["Save as Profile"], D["Keeps the settings you have now under a name."], function() StaticPopup_Show("FOREVERUI_PROFILE_SAVE") end)
-	button(list, D["Use the Chosen Profile"], D["The interface reloads."], function() if some() then StaticPopup_Show("FOREVERUI_PROFILE_LOAD", P.Chosen()) end end, some)
-	button(list, D["Delete Profile"], nil, function() if some() then StaticPopup_Show("FOREVERUI_PROFILE_DELETE", P.Chosen()) end end, some)
+	button(list, D["Save as Profile"], D["Keeps the settings you have now under a name."], function() ask("FOREVERUI_PROFILE_SAVE") end)
+	button(list, D["Use the Chosen Profile"], D["The interface reloads."], function() if some() then ask("FOREVERUI_PROFILE_LOAD", P.Chosen()) end end, some)
+	button(list, D["Delete Profile"], nil, function() if some() then ask("FOREVERUI_PROFILE_DELETE", P.Chosen()) end end, some)
 	section(list, D["Reset"])
-	button(list, D["Reset Positions"], T.resetTip, function() StaticPopup_Show("FOREVERUI_OPTIONS_RESET") end)
-	button(list, D["Reset All Settings"], nil, function() StaticPopup_Show("FOREVERUI_OPTIONS_WIPE") end)
+	button(list, D["Reset Positions"], T.resetTip, function() ask("FOREVERUI_OPTIONS_RESET") end)
+	button(list, D["Reset All Settings"], nil, function() ask("FOREVERUI_OPTIONS_WIPE") end)
 end
 
 local FRAMES = {
 	{ id = "general", name = D["Style"], build = function(list)
 		local L, U = ForeverUI.UnitLook, ForeverUI.UnitExtras
 		section(list, D["Style"])
-		add(list, { kind = "choice", label = T.look, tip = T.lookTip, values = L.styles,
+		add(list, { kind = "choice", id = "look", label = T.look, tip = T.lookTip, values = L.styles,
 			labels = { T.lookClassic, T.lookModern, T.compact }, default = "classic", get = L.Style, set = L.SetStyle, usable = L.Usable })
 		takes(list, { "Unit Frame Portrait Style", "Unit Frame Big Health", "Unit Frame Class Colors" })
 		check(list, "pvpBadge", hiddenGet("noPvpBadge"), hiddenSet("noPvpBadge", U.Badges), true)
@@ -596,9 +611,9 @@ local ACTIONBARS = {
 	{ id = "general", name = D["General"], build = function(list)
 		local E = ForeverUI.Eagles
 		section(list, D["Eagles and Vultures"])
-		add(list, { kind = "choice", label = T.statues, tip = T.statuesTip, values = E.styles,
+		add(list, { kind = "choice", id = "statues", label = T.statues, tip = T.statuesTip, values = E.styles,
 			labels = { T.faction, T.eagle, T.vulture, T.hidden }, default = "faction", get = E.Style, set = E.SetStyle })
-		add(list, { kind = "slider", label = T.statuesSize, tip = T.statuesSizeTip, min = 50, max = 150, step = 5, format = percentText,
+		add(list, { kind = "slider", id = "statuesSize", label = T.statuesSize, tip = T.statuesSizeTip, min = 50, max = 150, step = 5, format = percentText,
 			get = function() return E.Scale() * 100 end, set = function(v) E.SetScale(v / 100) end, default = 100,
 			usable = function() return E.Style() ~= "hidden" end })
 		section(list, D["Buttons"])
@@ -610,7 +625,7 @@ local ACTIONBARS = {
 			check(list, "macros", hiddenGet("hideMacroNames"), hiddenSet("hideMacroNames", O.ApplyBars), true)
 		end
 		check(list, "keys", hiddenGet("hideHotkeys"), hiddenSet("hideHotkeys", O.ApplyKeys), true)
-		button(list, D["KeyBind Mode"], T.bindTip, bind)
+		button(list, D["KeyBind Mode"], T.bindTip, bind, nil, "keybind")
 		list[#list + 1] = { kind = "rest", category = "Action Bar", plain = true }
 	end },
 	{ id = "layout", name = D["Layout"], build = function(list)
@@ -678,7 +693,7 @@ local CASTBARS = {
 		section(list, D["Player"])
 		size(list, "castbar", D["Scale"])
 		check(list, "castArt", hiddenGet("noCastArt"), hiddenSet("noCastArt", ForeverUI.Casting.Apply), true)
-		add(list, { kind = "check", label = D["Latency on the Cast Bar"], tip = D["A red end as long as your delay: a new spell can be started there."],
+		add(list, { kind = "check", id = "castLate", label = D["Latency on the Cast Bar"], tip = D["A red end as long as your delay: a new spell can be started there."],
 			get = function() return truthy(db().castLate) end, set = function(on) db().castLate = on or nil end, default = false,
 			usable = function() return not db().noCastArt end })
 		wish(list, "gcd", "gcd", ForeverUI.Casting.ApplyGCD)
@@ -717,18 +732,18 @@ local function questtracker(list)
 	local tracker = ForeverUI.ObjectiveTracker
 	section(list, D["Quest Tracker"])
 	size(list, "tracking", D["Scale"])
-	add(list, { kind = "slider", label = D["Font Size"], min = 9, max = 18, step = 1, get = function() return 12 + (db().trackerFont or 0) end,
+	add(list, { kind = "slider", id = "trackerFont", label = D["Font Size"], min = 9, max = 18, step = 1, get = function() return 12 + (db().trackerFont or 0) end,
 		set = function(v)
 			db().trackerFont = v ~= 12 and v - 12 or nil
 			tracker.Look()
 		end, default = 12 })
-	add(list, { kind = "slider", label = D["Custom Height"], tip = D["Quests that do not fit are reached with the mouse wheel. 0: as high as needed."], min = 0, max = 700, step = 20,
+	add(list, { kind = "slider", id = "trackerHeight", label = D["Custom Height"], tip = D["Quests that do not fit are reached with the mouse wheel. 0: as high as needed."], min = 0, max = 700, step = 20,
 		get = function() return db().trackerHeight or 0 end,
 		set = function(v)
 			db().trackerHeight = v > 0 and math.max(100, v) or nil
 			tracker.Update()
 		end, default = 0 })
-	add(list, { kind = "check", label = D["Show Header Background"], get = hiddenGet("noTrackerHeader"), set = hiddenSet("noTrackerHeader", tracker.Look),
+	add(list, { kind = "check", id = "trackerHeader", label = D["Show Header Background"], get = hiddenGet("noTrackerHeader"), set = hiddenSet("noTrackerHeader", tracker.Look),
 		default = true })
 	check(list, "questColors", hiddenGet("noQuestColors"), hiddenSet("noQuestColors", function() tracker.Update() end), true)
 	clients(list, { "AUTO_QUEST_WATCH_TEXT" })
@@ -746,11 +761,11 @@ local function micromenu(list)
 	local M = ForeverUI.MicroMenu
 	section(list, D["Micro Menu"])
 	do
-		add(list, { kind = "check", label = D["Grayscale Icons"], get = function() return truthy(db().grayMenu) end, set = function(on)
+		add(list, { kind = "check", id = "grayMenu", label = D["Grayscale Icons"], get = function() return truthy(db().grayMenu) end, set = function(on)
 			db().grayMenu = on or nil
 			M.Look()
 		end, default = false })
-		add(list, { kind = "check", label = D["Latency Line"], tip = D["The line under the last button: green, yellow or red."],
+		add(list, { kind = "check", id = "latencyLine", label = D["Latency Line"], tip = D["The line under the last button: green, yellow or red."],
 			get = hiddenGet("noLatency"), set = hiddenSet("noLatency", M.Look), default = true })
 	end
 end
@@ -843,8 +858,9 @@ do
 	ForeverUI.Extras.Late(function() ForeverUI.Skins.Started(names) end)
 end
 
--- the list at the left, as DragonUI has it, and one group of the game's own options
-local GROUPS = {
+-- What there is, by where it is declared: the files after More.lua add to these pages by their ids. Where
+-- it all stands in the window is said by OptionsPlan.lua.
+local SOURCES = {
 	{ D["Core"], { { id = "general", name = D["General"], build = general }, { id = "modules", name = D["Modules"], build = modules },
 		{ id = "enhancements", name = D["Enhancements"], build = enhancements }, { id = "profiles", name = D["Profiles"], build = profiles } } },
 	{ D["Frames"], { { id = "unitframes", name = D["Unit Frames"], tabs = FRAMES }, { id = "nameplates", name = D["Nameplates"], build = nameplates },
@@ -858,13 +874,10 @@ local GROUPS = {
 		{ id = "addons", name = T.addons, build = addons } } },
 }
 
--- ids of the window before this one, still asked for by others
-local FORMER = { layout = "general", bars = "actionbars", units = "unitframes", names = "nameplates", playerAuras = "auras", tooltip = "enhancements",
-	loot = "panels", merchant = "enhancements", macro = "enhancements", mods = "modules" }
-
 -- A view is what shows at once: a page, or one tab of it. Their options are listed at the first
--- opening, all of them: the search needs them, and one page takes what the others left.
-local PAGES, VIEWS = {}, {}
+-- opening, all of them: the search needs them, and the last page takes what no other has.
+local Plan = ForeverUI.OptionsPlan
+local GROUPS, PAGES, VIEWS = {}, {}, {}
 function O.Views() return VIEWS end
 
 -- What the files after More.lua declare for a page: under the heading they name, or under a new one
@@ -889,7 +902,7 @@ local function extend(list, id, only)
 		end
 		for _, o in ipairs(group.list) do local o = o
 			local kind, key, usable = o[1], o[2], o.usable
-			local option = { kind = kind, label = o[3], tip = o[4], usable = group.usable and usable and function() return group.usable() and usable() end
+			local option = { kind = kind, id = kind ~= "button" and key or nil, label = o[3], tip = o[4], usable = group.usable and usable and function() return group.usable() and usable() end
 				or usable or group.usable }
 			if kind == "button" then
 				option.click = key
@@ -935,42 +948,250 @@ local function extend(list, id, only)
 	end
 end
 
-local function gather()
+-- everything there is, by the page it is declared for: { path, name, options }
+local function declared()
+	local sources = {}
 	S.Begin()
-	for _, group in ipairs(GROUPS) do
+	for _, group in ipairs(SOURCES) do
 		for _, page in ipairs(group[2]) do
-			PAGES[#PAGES + 1] = page
 			for _, view in ipairs(page.tabs or { page }) do
-				view.page, view.options = page, {}
-				if not page.tabs then page.view = page end
-				view.build(view.options)
-			extend(view.options, page.tabs and page.id .. "/" .. view.id or page.id)
-				VIEWS[#VIEWS + 1] = view
+				local source = { path = page.tabs and page.id .. "/" .. view.id or page.id, page = page.id,
+					name = page.name .. (page.tabs and " " .. view.name or ""), options = {} }
+				view.build(source.options)
+				extend(source.options, source.path)
+				sources[#sources + 1] = source
 			end
-			page.view = page.view or page.tabs[1]
 		end
 	end
-	for _, view in ipairs(VIEWS) do
-		local list = {}
-		for _, option in ipairs(view.options) do
+	for _, source in ipairs(sources) do
+		local list, heading = {}, nil
+		for _, option in ipairs(source.options) do
 			if option.kind == "rest" then
 				S.Rest(list, option.category, option.part, option.plain)
 			else
 				list[#list + 1] = option
 			end
 		end
-		-- a heading with nothing under it
-		for i = #list, 1, -1 do
-			local next = list[i + 1]
-			if list[i].kind == "section" and (not next or next.kind == "section") then table.remove(list, i) end
-		end
-		local heading
+		source.options = {}
 		for _, option in ipairs(list) do
-			if option.kind == "section" then heading = option.text end
-			option.heading = heading
+			if option.kind == "section" then
+				heading = option.text
+			else
+				option.source, option.from = source, heading
+				source.options[#source.options + 1] = option
+			end
 		end
-		view.options = list
 	end
+	return sources
+end
+
+-- Every option at the place that OptionsPlan.lua gives it. What that does not know, as a module of
+-- another addon, stays under its own heading, on the page nearest to it.
+local function gather()
+	local sources = declared()
+	local st = S.There()
+	local byID, byButton, byModule, placed = {}, {}, {}, {}
+	for _, source in ipairs(sources) do
+		for _, option in ipairs(source.options) do
+			if option.id then byID[option.id] = option end
+			if option.kind == "button" then byButton[option.label] = option end
+			if option.module then byModule[option.module] = option end
+		end
+	end
+	local function find(id) return st and byModule[st.T[id]] or byID[id] or byButton[D[id]] end
+	-- what is named on its own is not for those that take the rest of a page
+	local function claim(items)
+		for _, item in ipairs(items) do
+			local own = type(item) == "table" and item or nil
+			local id = own and own[1] or item
+			local option = string.sub(id, 1, 1) ~= "@" and not (own and own.twin) and find(id)
+			if option then
+				placed[option] = true
+				if own then
+					option.before = option.label
+					option.label, option.tip = D[own[2]], own[3] and D[own[3]] or option.tip
+					if option.module then S.names[option.module] = option.label end
+				end
+			end
+		end
+	end
+	for _, group in ipairs(Plan.groups) do
+		for p = 2, #group do
+			for _, view in ipairs(group[p].tabs or { group[p] }) do
+				for i = 4, #view do
+					local section = view[i]
+					if type(section) == "table" then
+						local items = {}
+						for n = 2, #section do items[#items + 1] = section[n] end
+						claim(items)
+						claim(section.more or {})
+					end
+				end
+			end
+		end
+	end
+
+	-- the options that an item stands for
+	local function items(list, item, view)
+		local id = type(item) == "table" and item[1] or item
+		if string.sub(id, 1, 1) == "@" then
+			local _, _, path, heading = string.find(id, "^@([^#]+)#?(.*)$")
+			for _, source in ipairs(sources) do
+				if source.path == path then
+					for _, option in ipairs(source.options) do
+						if not placed[option] and (heading == "" or option.from == D[heading] or option.from == T[heading]) then
+							placed[option] = true
+							list[#list + 1] = option
+						end
+					end
+				end
+			end
+			return
+		end
+		local option = find(id)
+		if not option then return end
+		if type(item) == "table" and item.twin then
+			local copy = {}
+			for k, v in pairs(option) do copy[k] = v end
+			copy.twin, option = true, copy
+			if item[2] then copy.label = D[item[2]] end
+		end
+		list[#list + 1] = option
+	end
+	local function put(view, option, heading, words)
+		option.view, option.heading = view, heading
+		option.words = (words or "") .. " " .. (option.source and option.source.name or "")
+		view.options[#view.options + 1] = option
+	end
+	local function box(view, title, list, more, words)
+		if #list + #more == 0 then return end
+		-- one alone needs no fold
+		if #more == 1 then
+			list[#list + 1] = more[1]
+			more = {}
+		end
+		view.options[#view.options + 1] = { kind = "section", text = title }
+		for _, option in ipairs(list) do put(view, option, title, words) end
+		if #more > 0 then
+			local fold = { kind = "more", count = #more, alone = #list == 0, key = view.page.id .. "/" .. view.id .. "/" .. title }
+			view.options[#view.options + 1] = fold
+			for _, option in ipairs(more) do
+				option.fold = fold
+				put(view, option, title, words)
+			end
+		end
+	end
+	-- under the headings they come with
+	local function rest(view, list)
+		local at, title = {}, nil
+		for i = 1, #list + 1 do
+			local option = list[i]
+			if i > 1 and (not option or (option.from or D["More"]) ~= title) then
+				box(view, title, at, {})
+				at = {}
+			end
+			if option then
+				title = option.from or D["More"]
+				at[#at + 1] = option
+			end
+		end
+	end
+
+	local byPath, links = {}, nil
+	for g, group in ipairs(Plan.groups) do
+		GROUPS[g] = { D[group[1]], {} }
+		for p = 2, #group do
+			local plan = group[p]
+			local page = { id = plan[1], name = D[plan[2]], about = plan[3] and D[plan[3]] }
+			local views = {}
+			for _, tab in ipairs(plan.tabs or { plan }) do
+				local view = { id = tab[1], name = D[tab[2]], about = tab[3] and D[tab[3]], page = page, options = {}, plan = tab }
+				byPath[plan.tabs and page.id .. "/" .. view.id or page.id] = view
+				views[#views + 1] = view
+			end
+			page.views = views
+			table.insert(GROUPS[g][2], page)
+			PAGES[#PAGES + 1] = page
+		end
+	end
+	for _, page in ipairs(PAGES) do
+		for _, view in ipairs(page.views) do
+			for i = 4, #view.plan do
+				local section = view.plan[i]
+				local list, more = {}, {}
+				if type(section) == "string" then
+					items(list, section)
+					rest(view, list)
+				elseif section.links then
+					links = { kind = "section", text = D[section[1]] }
+					view.options[#view.options + 1] = links
+				else
+					for n = 2, #section do items(list, section[n]) end
+					for _, item in ipairs(section.more or {}) do items(more, item) end
+					local first = section.needs and find(section.needs)
+					if first then
+						for _, all in ipairs({ list, more }) do
+							for _, option in ipairs(all) do
+								local usable, why = option.usable, option.why
+								option.usable = function() return first.get() and (not usable or usable()) end
+								option.why = function() return not first.get() and string.format(T.needs, first.label) or why and why() end
+							end
+						end
+					end
+					box(view, D[section[1]], list, more, section.words)
+				end
+			end
+		end
+	end
+	-- not in the plan
+	for _, source in ipairs(sources) do
+		local list = {}
+		for _, option in ipairs(source.options) do
+			if not placed[option] then list[#list + 1] = option end
+		end
+		rest(byPath[Plan.rest[source.page] or Plan.last], list)
+	end
+	-- what the start page leads to
+	for _, page in ipairs(PAGES) do
+		for _, view in ipairs(page.views) do
+			for i, option in ipairs(view.options) do
+				if option == links then
+					local at = i
+					for _, link in ipairs(Plan.links) do
+						local to = find(link[2])
+						if to and to.view then
+							at = at + 1
+							table.insert(view.options, at, { kind = "link", label = D[link[1]], to = to })
+						end
+					end
+					links = nil
+				end
+			end
+		end
+	end
+	-- a tab with nothing in it, as without the modules, is none
+	for _, page in ipairs(PAGES) do
+		local shown = {}
+		for _, view in ipairs(page.views) do
+			if #view.options > 0 then
+				shown[#shown + 1] = view
+				VIEWS[#VIEWS + 1] = view
+			end
+		end
+		page.view = shown[1] or page.views[1]
+		page.tabs = #shown > 1 and shown or nil
+	end
+end
+
+-- what is folded away stays so until it is asked for
+function O.Unfolded(fold)
+	local open = db().optionsOpen
+	return open and open[fold.key] or false
+end
+function O.Fold(fold, away)
+	local d = db()
+	d.optionsOpen = d.optionsOpen or {}
+	d.optionsOpen[fold.key] = not away or nil
 end
 
 -- ------------------------------------------------------------------- Controls
@@ -980,6 +1201,7 @@ end
 --   option.wide          a line of its own; option.fit(width) then gives its height
 
 local BUILD = {}
+local window, scroll, content
 
 local function changed() O.Refresh() end
 
@@ -1086,6 +1308,66 @@ function BUILD.button(cell, option)
 	return b
 end
 
+-- leads to an option of another page
+function BUILD.link(cell, option)
+	local b = CreateFrame("Button", nil, cell)
+	b:SetPoint("TOPLEFT", cell, "TOPLEFT", 0, 0)
+	b:SetPoint("BOTTOMRIGHT", cell, "BOTTOMRIGHT", 0, 2)
+	local back = P.Art(b, "options_list_hover", "BACKGROUND", true)
+	back:SetAllPoints(b)
+	back:Hide()
+	local name, path = K.Text(b, 12, P.gold), K.Text(b, 11, P.gray)
+	name:SetPoint("TOPLEFT", b, "TOPLEFT", 8, -5)
+	path:SetPoint("TOPLEFT", b, "TOPLEFT", 8, -19)
+	option.half = function(width)
+		name:SetText((K.Wrap(option.label, 12, width - 14, 1)))
+		path:SetText((K.Wrap(O.Path(option.to), 11, width - 14, 1)))
+	end
+	b:SetScript("OnEnter", function()
+		back:Show()
+		name:SetTextColor(P.white[1], P.white[2], P.white[3])
+	end)
+	local function leave()
+		back:Hide()
+		name:SetTextColor(P.gold[1], P.gold[2], P.gold[3])
+	end
+	b:SetScript("OnLeave", leave)
+	b:SetScript("OnHide", leave)
+	b:SetScript("OnClick", function()
+		PlaySound("igMainMenuOptionCheckBoxOn")
+		O.Go(option.to.view, option.to)
+	end)
+	return b
+end
+
+-- "6 more settings": what only some need, under the others
+function BUILD.more(cell, option)
+	local b = CreateFrame("Button", nil, cell)
+	b:SetPoint("TOPLEFT", cell, "TOPLEFT", 0, 0)
+	local arrow = b:CreateTexture(nil, "ARTWORK")
+	arrow:SetWidth(16)
+	arrow:SetHeight(16)
+	arrow:SetPoint("LEFT", b, "LEFT", 5, 0)
+	local text = K.Text(b, 12, P.gray)
+	text:SetPoint("LEFT", b, "LEFT", 30, 0)
+	option.wide = true
+	option.fit = function()
+		local open = O.Unfolded(option)
+		arrow:SetTexture("Interface\\Buttons\\UI-" .. (open and "Minus" or "Plus") .. "Button-Up")
+		text:SetText(open and D["Fewer settings"] or string.format(option.alone and D["Show %d settings"] or D["%d more settings"], option.count))
+		b:SetWidth(30 + math.ceil(K.Measure(text:GetText(), 12)) + 10)
+		return 26
+	end
+	b:SetScript("OnEnter", function() text:SetTextColor(P.white[1], P.white[2], P.white[3]) end)
+	b:SetScript("OnLeave", function() text:SetTextColor(P.gray[1], P.gray[2], P.gray[3]) end)
+	b:SetScript("OnClick", function()
+		PlaySound("igMainMenuOptionCheckBoxOn")
+		O.Fold(option, O.Unfolded(option))
+		O.Show(O.view, scroll.At())
+	end)
+	return b
+end
+
 function BUILD.note(cell, option)
 	local text = K.Text(cell, 11, P.gray)
 	text:SetPoint("TOPLEFT", cell, "TOPLEFT", 0, -4)
@@ -1186,8 +1468,6 @@ end
 
 -- ------------------------------------------------------------------- One view: boxes with their controls
 
-local window, scroll, content
-
 local function default(option)
 	local v = option.default
 	if type(v) == "function" then v = v() end
@@ -1253,7 +1533,16 @@ local function arrange(view, width)
 			box:SetWidth(width)
 		else
 			local cell, w, h = option.row, nil, nil
-			if option.wide then
+			local away = option.fold and not O.Unfolded(option.fold)
+			if away then
+				cell:Hide()
+			else
+			cell:Show()
+			if option.half then
+				-- two beside each other
+				w, h = math.floor((room - 8) / 2), 36
+				option.half(w)
+			elseif option.wide then
 				w, h = room, option.fit(room)
 			else
 				w, h = option.control:GetWidth(), option.kind == "button" and 32 or option.control:GetHeight() + 4
@@ -1268,7 +1557,8 @@ local function arrange(view, width)
 			cell:SetPoint("TOPLEFT", box, "TOPLEFT", INSIDE + x, -top)
 			option.top = y + top
 			line = math.max(line, h)
-			x = option.wide and room + 1 or x + w + (option.kind == "button" and 10 or 2)
+			x = option.wide and room + 1 or x + w + (option.kind == "button" and 10 or option.half and 8 or 2)
+			end
 		end
 	end
 	close()
@@ -1320,10 +1610,30 @@ local function contentWidth()
 	return window:GetWidth() - 2 * P.margin.side - 198 - 44
 end
 
+local SIZE = { 920, 700, 760, 1400, 1000 }        -- width, height, least width, most
+local TABPAD = 14
+local function tabWidth(view) return math.ceil(K.Measure(view.name, 12)) end
+-- the narrowest window with all tabs of every page in it
+local function leastWidth()
+	local most = SIZE[3]
+	for _, page in ipairs(PAGES) do
+		if page.tabs then
+			local w = 2 * P.margin.side + 198 + 36
+			for _, view in ipairs(page.tabs) do w = w + tabWidth(view) + TABPAD + 2 end
+			most = math.max(most, w)
+		end
+	end
+	return math.min(most, SIZE[4])
+end
+
 -- the tabs over a page that has some; where the page itself begins under the title
 local function showTabs(page)
 	for _, b in ipairs(tabs) do b:Hide() end
 	local x = 0
+	-- closer together where the window is narrow
+	local pad, words = 40, 0
+	for _, view in ipairs(page.tabs or {}) do words = words + tabWidth(view) end
+	if page.tabs then pad = math.max(TABPAD, math.min(40, math.floor((window:GetWidth() - 2 * P.margin.side - 198 - 36 - words) / #page.tabs) - 2)) end
 	for i, view in ipairs(page.tabs or {}) do local view = view
 		if not view.button then
 			view.button = P.Tab(window.body, view.name, function() O.Show(view) end)
@@ -1332,6 +1642,7 @@ local function showTabs(page)
 		view.button:ClearAllPoints()
 		view.button:SetPoint("TOPLEFT", window.body, "TOPLEFT", 8 + x, -58)
 		view.button:SetFrameLevel(window.body:GetFrameLevel() + 3)
+		view.button:SetWidth(tabWidth(view) + pad)
 		view.button.Select(page.view == view)
 		view.button:Show()
 		x = x + view.button:GetWidth() + 2
@@ -1362,6 +1673,7 @@ function O.Show(view, at)
 	view.frame:SetPoint("TOPLEFT", content, "TOPLEFT", 0, 0)
 	view.frame:Show()
 	window.heading:SetText(page.name)
+	window.about:SetText((K.Wrap(view.about or page.about or "", 11, width - 100, 1)))
 	local resets
 	for _, option in ipairs(view.options) do
 		if option.default ~= nil then resets = true end
@@ -1375,10 +1687,15 @@ function O.Show(view, at)
 	O.Refresh()
 end
 
+-- id of a page, "page/tab", or one of the windows before this one
 function O.Select(id)
-	id = FORMER[id] or id
-	for _, page in ipairs(PAGES) do
-		if page.id == id and page ~= O.page then O.Show(page.view) end
+	id = Plan.former[id] or id
+	for _, view in ipairs(VIEWS) do
+		local page = view.page
+		if page.id == id and page ~= O.page or page.id .. "/" .. view.id == id and view ~= O.view then
+			O.Show(page.id == id and page.view or view)
+			return
+		end
 	end
 end
 
@@ -1410,11 +1727,18 @@ local function result(i)
 	return b
 end
 
+-- where an option stands, to read
+function O.Path(option)
+	local view = option.view
+	return view.page.name .. (view.page.tabs and " / " .. view.name or "") .. (option.heading and option.heading ~= view.name and option.heading ~= view.page.name and " / " .. option.heading or "")
+end
+
 function O.Go(view, option)
 	O.quiet = true
 	window.search:SetText("")
 	window.search:ClearFocus()
 	O.quiet = nil
+	if option.fold then O.Fold(option.fold, false) end
 	O.Show(view)
 	scroll.To(math.max(0, option.top - 40))
 	option.glow:Show()
@@ -1422,6 +1746,30 @@ function O.Go(view, option)
 end
 
 local function lower(text) return string.lower(text or "") end
+
+-- How well an option answers what is looked for: 0 best, nil not at all. Every word has to be found,
+-- in any order, or the word the texts use for it.
+local function rank(option, text, words)
+	if option.id and Plan.first[text] == option.id then return 0 end
+	local label = lower(option.label)
+	local first = string.find(label, text, 1, true)
+	-- the beginning of a word before its middle: "move" is not first of all "remove"
+	if first == 1 then return 1 end
+	if first and not string.find(string.sub(label, first - 1, first - 1), "%w") then return 2 end
+	local view = option.view
+	local place = lower((option.heading or "") .. " " .. view.page.name .. " " .. (view.name or "") .. " " .. (option.words or "") .. " " .. (option.before or ""))
+	local tip = lower(option.tip)
+	local best = 3
+	for _, word in ipairs(words) do
+		local other = Plan.words[word]
+		local function there(where) return string.find(where, word, 1, true) or other and string.find(where, other, 1, true) end
+		if there(label) then
+		elseif there(place) then best = math.max(best, 4)
+		elseif there(tip) then best = 5
+		else return nil end
+	end
+	return best
+end
 
 function O.Search(text)
 	if O.quiet then return end
@@ -1434,25 +1782,31 @@ function O.Search(text)
 	P.Shut()
 	if not FOUND.frame then FOUND.frame, FOUND.view, FOUND.page, FOUND.options = CreateFrame("Frame", nil, content), FOUND, FOUND, {} end
 	local width, y, n = contentWidth(), 0, 0
+	local words, hits = {}, {}
+	string.gsub(text, "%S+", function(word) words[#words + 1] = word end)
 	for _, view in ipairs(VIEWS) do
 		for _, option in ipairs(view.options) do
-			if option.label and option.kind ~= "section" and string.find(lower(option.label .. " " .. (option.tip or "") .. " " .. (option.heading or "")
-				.. " " .. view.page.name), text, 1, true) then
-				n = n + 1
-				local b = result(n)
-				b.view, b.option = view, option
-				b.label:SetText(option.label)
-				b.path:SetText(view.page.name .. (view.page.tabs and " / " .. view.name or "") .. (option.heading and " / " .. option.heading or ""))
-				local tip = option.tip and option.tip ~= "" and K.Wrap(option.tip, 11, width - 20, 1) or ""
-				b.desc:SetText(tip)
-				b:SetWidth(width)
-				b:SetHeight(tip ~= "" and 36 or 24)
-				b:ClearAllPoints()
-				b:SetPoint("TOPLEFT", FOUND.frame, "TOPLEFT", 0, -y)
-				b:Show()
-				y = y + b:GetHeight() + 2
-			end
+			-- each once: at the place that is its own
+			local how = option.label and option.view and not option.twin and rank(option, text, words)
+			if how then hits[#hits + 1] = { option = option, at = how * 10000 + #hits } end
 		end
+	end
+	table.sort(hits, function(a, b) return a.at < b.at end)
+	for _, hit in ipairs(hits) do
+		local option = hit.option
+		n = n + 1
+		local b = result(n)
+		b.view, b.option = option.view, option
+		b.label:SetText(option.label)
+		b.path:SetText(O.Path(option))
+		local tip = option.tip and option.tip ~= "" and K.Wrap(option.tip, 11, width - 20, 1) or ""
+		b.desc:SetText(tip)
+		b:SetWidth(width)
+		b:SetHeight(tip ~= "" and 36 or 24)
+		b:ClearAllPoints()
+		b:SetPoint("TOPLEFT", FOUND.frame, "TOPLEFT", 0, -y)
+		b:Show()
+		y = y + b:GetHeight() + 2
 	end
 	for i = n + 1, #FOUND.rows do FOUND.rows[i]:Hide() end
 	FOUND.count, FOUND.height = n, math.max(1, y)
@@ -1465,20 +1819,24 @@ function O.Search(text)
 	FOUND.frame:SetPoint("TOPLEFT", content, "TOPLEFT", 0, 0)
 	FOUND.frame:Show()
 	window.heading:SetText(n > 0 and string.format(T.found, n) or T.foundNone)
+	window.about:SetText(n > 0 and D["Click one to go there."] or D["Try another or a shorter word."])
 	window.defaults:Hide()
 	for _, page in ipairs(PAGES) do page.row.Select(false) end
 	fitScroll(FOUND)
 	scroll.To(0)
 end
 
-local function useDefaults()
+StaticPopupDialogs["FOREVERUI_OPTIONS_PAGE"] = {
+	text = D["Set everything on this page back to its default? Other pages stay as they are."], button1 = YES, button2 = NO, timeout = 0, whileDead = 1, hideOnEscape = 1,
+	OnAccept = function() O.PageDefaults() end,
+}
+
+function O.PageDefaults()
 	for _, option in ipairs(O.view.options) do useDefault(option) end
 	O.Refresh()
 end
 
 -- ------------------------------------------------------------------- The window
-
-local SIZE = { 920, 700, 760, 1400, 1000 }        -- width, height, least width, most
 
 local function resized()
 	db().optionsSize = { math.floor(window:GetWidth() + 0.5), math.floor(window:GetHeight() + 0.5) }
@@ -1514,16 +1872,18 @@ local function build()
 				if O.page ~= page then O.Show(page.view) end
 			end)
 			page.row:SetPoint("TOPLEFT", list, "TOPLEFT", 7, -y)
-			y = y + 20
+			page.row:SetHeight(19)
+			y = y + 19
 		end
 		y = y + 5
 	end
 	-- the list has no scroll bar of its own
-	local least = y + P.margin.top + P.margin.bottom
-	f:SetMinResize(SIZE[3], least)
+	local least = y + 6 + P.margin.top + P.margin.bottom
+	local narrow = leastWidth()
+	f:SetMinResize(narrow, least)
 	f:SetMaxResize(SIZE[4], SIZE[5])
 	local saved = db().optionsSize or SIZE
-	f:SetWidth(math.max(SIZE[3], math.min(SIZE[4], saved[1])))
+	f:SetWidth(math.max(narrow, math.min(SIZE[4], saved[1])))
 	f:SetHeight(math.max(least, math.min(SIZE[5], saved[2])))
 
 	-- the page
@@ -1532,14 +1892,16 @@ local function build()
 	body:SetPoint("TOPLEFT", list, "TOPRIGHT", 6, 0)
 	body:SetPoint("BOTTOMRIGHT", f.inset, "BOTTOMRIGHT", -4, 2)
 	f.heading = K.Text(body, 20, P.white)
-	f.heading:SetPoint("TOPLEFT", body, "TOPLEFT", 9, -18)
+	f.heading:SetPoint("TOPLEFT", body, "TOPLEFT", 9, -9)
+	f.about = K.Text(body, 11, P.gray)
+	f.about:SetPoint("TOPLEFT", body, "TOPLEFT", 9, -33)
 	local rule = P.Divider(body)
 	rule:SetPoint("TOPLEFT", body, "TOPLEFT", 0, -50)
 	rule:SetPoint("TOPRIGHT", body, "TOPRIGHT", 0, -50)
 	f.line = P.Divider(body)
 	f.line:SetPoint("TOPLEFT", body, "TOPLEFT", 6, -84)
 	f.line:SetPoint("TOPRIGHT", body, "TOPRIGHT", -24, -84)
-	f.defaults = P.Button(body, D["Defaults"], useDefaults, 96)
+	f.defaults = P.Button(body, D["Reset This Page"], function() ask("FOREVERUI_OPTIONS_PAGE") end, 96)
 	f.defaults:SetPoint("TOPRIGHT", body, "TOPRIGHT", -8, -16)
 	scroll = P.Scroll(body, "ForeverUIOptionsScroll")
 	content = scroll.child
@@ -1556,10 +1918,10 @@ local function build()
 	shut:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -20, 14)
 	local left
 	if not _G["ForeverUI_OtherTweaks"] then
-		left = P.Button(f, D["Editor Mode"], edit, 110)
+		left = P.Button(f, D["Move the Interface"], edit, 110)
 		left:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 20, 14)
 	end
-	local keys = P.Button(f, D["KeyBind Mode"], bind, 110)
+	local keys = P.Button(f, D["Set Key Bindings"], bind, 110)
 	if left then keys:SetPoint("LEFT", left, "RIGHT", 6, 0) else keys:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 20, 14) end
 	f.hint = K.Text(f, 10, P.off)
 	f.hint:SetPoint("LEFT", keys, "RIGHT", 14, 0)
@@ -1659,10 +2021,10 @@ end
 
 -- ------------------------------------------------------------------- Beside the window they are for
 -- The settings of a bag or of the bank in a small window of their own, to see at once what they do.
--- { page, headings, title }
+-- { page of the declarations, headings, title, where the others are }
 local PARTS = {
 	bags = { "bags", { D["One Window"], D["Bag Sort"], D["Position"] }, D["Bags"] },
-	bank = { "bags", { D["Bank"] }, D["Bank"] },
+	bank = { "bags", { D["Bank"] }, D["Bank"], "bags/bank" },
 }
 local function buildSmall(id)
 	local part = PARTS[id]
@@ -1692,7 +2054,7 @@ local function buildSmall(id)
 	s.Fit(view.height)
 	local all = P.Button(f, D["All Settings"], function()
 		f:Hide()
-		O.Open(part[1])
+		O.Open(part[4] or "bags/bags")
 	end, 130)
 	all:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -16, 14)
 	local back = P.Button(f, D["Defaults"], function()

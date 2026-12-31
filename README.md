@@ -63,7 +63,7 @@ Or mix them: 18 checkmarks decide which parts of the interface wear the theme.
 | ⚔️ **Made for fighting** | Swing timer, nameplates with cast bars, combo points, cooldown numbers, raid frames. |
 | 🌳 **Modern talents** | All three trees side by side. Plan, save and share your builds. |
 | 🗺️ **A better map** | Pins for flight points, inns, dungeons, raids and graveyards of the old zones. |
-| ⚙️ **More than 200 options** | In one searchable window, most of them applied at once, without a reload. |
+| ⚙️ **More than 200 options** | In one searchable window that starts with what you want to do. Most apply at once, without a reload. |
 | 💾 **Layouts and profiles** | Use one setup on all your characters, or give it to a friend as text. |
 | 🧩 **Plays well with others** | AtlasLoot, Outfitter, TurtleMail, Postal, TrinketMenu, LazyPig and others get the same look. |
 | 🔧 **ShaguTweaks inside** | Its features are built in, so the separate addon is no longer needed. |

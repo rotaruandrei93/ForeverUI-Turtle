@@ -52,9 +52,10 @@ gossip and quest dialogs, battleground score, macros, key bindings, game menu, m
 
 ## Settings
 
-One window, laid out as in DragonUI: categories on the left, tabs, boxes of options, a search box, and a corner to resize it by.
-Most options apply at once; those that need a reload turn orange and wait for *Apply and Reload*. *Defaults* puts a page back.
-*Editor Mode* shows the outlines without holding keys; *Done*, Esc or a fight ends it.
+One window. *Start* leads straight to what most players change. The other pages are sorted by what you see on screen, rarely used options are folded under
+*more settings*, and the search box also finds everyday words such as "hp" or "gryphon".
+Most options apply at once; those that need a reload turn orange and wait for *Apply and Reload*. *Reset This Page* puts a page back.
+*Move the Interface* shows the outlines without holding keys; *Done*, Esc or a fight ends it.
 Sound and video stay in the game's own options.
 
 - All action buttons, on every bar, are 36 pixels wide and 6 apart.
@@ -69,8 +70,8 @@ Sound and video stay in the game's own options.
 - Off until chosen: frames without portrait, party buffs, global cooldown bar, low health warning, rounded square minimap, speed,
   cast on key press, bars that fade, cheapest items in full bags, automatic repair, joining friends or guild mates.
 - *Nameplates*: size, texts, names only for friends, own debuffs, power bars, totem and quest icons (most of it needs ClassicAPI).
-- *Enhancements > Windows*: every window is dragged by its title and returns to its place once closed; turned off, it stays where it was dragged.
-- *General > Dark Mode*: windows, bars and frames in dark grey or any color, at once and without a reload. Micro buttons and the windows of the addons with our look follow.
+- *Windows*: every window is dragged by its title and returns to its place once closed; turned off, it stays where it was dragged.
+- *Look & Theme > Dark Mode*: windows, bars and frames in dark grey or any color, at once and without a reload. Micro buttons and the windows of the addons with our look follow.
 - *General > Setup Window* or `/fui setup`: bars, colors, frames, bags and size on one page. It opens by itself at the very first login.
 - *Nameplates*: colors by threat for damage or tank, threat in percent on the target (needs TWThreat or ShaguDPS), combo points,
   lists of debuffs to show, hide or highlight.
@@ -82,8 +83,8 @@ Sound and video stay in the game's own options.
   graveyards of the old zones (Turtle's own zones have none). *Profiles*: all settings under a name, for all characters.
 - The swing bars understand [SP_SwingTimer](https://github.com/MarcelineVQ/SP_SwingTimer) macros without that addon: `st_timer`, `st_timerMax`, `st_timerOff`, `st_timerRange`, `SP_ST_InRange()` and `/st`.
 - With [SuperCleveRoidMacros](https://github.com/brues-code/SuperCleveRoidMacros), extra bars run and show its macros, and raid frames count as `[@mouseover]`.
-- AtlasLoot, Outfitter, TurtleMail, Postal, TrinketMenu, LazyPig and other addons with the client's dialog frame get the Forever look (Enhancements > Other AddOns).
-- *Swing Timer*, *Wand Timer*, *Personal Resource Display* and *Minimap Square* are off until you turn them on.
+- AtlasLoot, Outfitter, TurtleMail, Postal, TrinketMenu, LazyPig and other addons with the client's dialog frame get the Forever look (AddOns & System).
+- *Swing Timer*, *Wand Timer*, *Personal Resource Display* and *Square Minimap* are off until you turn them on.
 
 **Themes**: General, at the bottom. *Wildwood* (twisted roots, leaves, blossoms, a root that
 curls up at each end of the bar) and *Crypt* (worn iron, leather straps, spikes, chains, notched blades and a skull) grow over the action bars, unit frames, minimap, cast bars, windows, bags,
@@ -124,7 +125,7 @@ ClassicAPI 1.25.3 or later; without it, its options are not there and the client
 ## With other addons
 
 All optional; nothing of theirs is included here. Each goes in its own folder in `Interface\AddOns`.
-*Settings > AddOns* shows which ones are on, turns them on or off and opens their settings.
+*Settings > AddOns & System* shows which ones are on, turns them on or off and opens their settings.
 
 - **ClassicAPI** (a DLL): time left on the target's and party's buffs and debuffs, cast bars of other units.
 - **SuperWoW** (a DLL): the target's cast bar when ClassicAPI is absent.

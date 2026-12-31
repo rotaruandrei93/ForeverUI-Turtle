@@ -128,6 +128,6 @@ _G["SlashCmdList"]["FOREVERUISWING"] = function(text)
 		say("/st " .. word .. " " .. Get(n[1]) / n[4])
 	else
 		say("/st move, reset, w, h, a, timers, names, offhand, range")
-		if word == "" and ForeverUI.Options then ForeverUI.Options.Open("castbars") end
+		if word == "" and ForeverUI.Options then ForeverUI.Options.Open("castbars/swing") end
 	end
 end
