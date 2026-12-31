@@ -598,7 +598,7 @@ TEXTS.frFR = {
 	["Flowing"] = "En mouvement",
 	["The edge travels slowly around the bars."] = "Le bord se déplace lentement autour des barres.",
 	["Theme"] = "Thème",
-	["The art of the action bars, statues, minimap and cast bars, and of the classic unit frames."] = "L'apparence des barres d'action, des statues, de la minicarte, des barres d'incantation et des cadres d'unités classiques.",
+	["The art of the action bars, statues, minimap and cast bars, and of the unit frames."] = "L'apparence des barres d'action, des statues, de la minicarte, des barres d'incantation et des cadres d'unités.",
 }
 TEXTS.deDE = {
 	["Core"] = "Grundlagen",
@@ -1197,7 +1197,7 @@ TEXTS.deDE = {
 	["Flowing"] = "Fließend",
 	["The edge travels slowly around the bars."] = "Der Rand wandert langsam um die Leisten.",
 	["Theme"] = "Thema",
-	["The art of the action bars, statues, minimap and cast bars, and of the classic unit frames."] = "Das Aussehen der Aktionsleisten, Statuen, Minikarte und Zauberleisten sowie der klassischen Einheitenfenster.",
+	["The art of the action bars, statues, minimap and cast bars, and of the unit frames."] = "Das Aussehen der Aktionsleisten, Statuen, Minikarte und Zauberleisten sowie der Einheitenfenster.",
 }
 TEXTS.esES = {
 	["Core"] = "Principal",
@@ -1798,7 +1798,7 @@ TEXTS.esES = {
 	["Flowing"] = "En movimiento",
 	["The edge travels slowly around the bars."] = "El borde se desplaza despacio alrededor de las barras.",
 	["Theme"] = "Tema",
-	["The art of the action bars, statues, minimap and cast bars, and of the classic unit frames."] = "El aspecto de las barras de acción, las estatuas, el minimapa, las barras de lanzamiento y los marcos de unidad clásicos.",
+	["The art of the action bars, statues, minimap and cast bars, and of the unit frames."] = "El aspecto de las barras de acción, las estatuas, el minimapa, las barras de lanzamiento y los marcos de unidad.",
 }
 TEXTS.ruRU = {
 	["Core"] = "Основное",
@@ -2402,7 +2402,7 @@ TEXTS.ruRU = {
 	["Flowing"] = "В движении",
 	["The edge travels slowly around the bars."] = "Кромка медленно движется вокруг панелей.",
 	["Theme"] = "Тема",
-	["The art of the action bars, statues, minimap and cast bars, and of the classic unit frames."] = "Вид панелей действий, статуй, миникарты, полос заклинаний и классических рамок персонажей.",
+	["The art of the action bars, statues, minimap and cast bars, and of the unit frames."] = "Вид панелей действий, статуй, миникарты, полос заклинаний и рамок персонажей.",
 }
 
 local own = TEXTS[GetLocale()] or {}

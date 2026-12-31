@@ -92,7 +92,7 @@ local function find(set, path, texture)
 	if type(path) ~= "string" then return nil end
 	path = string.gsub(string.lower(path), "%.%a%a%a$", "")
 	if modern and set == FILES.units and MODERN[set[path]] then
-		return ART .. (texture and texture == _G["PlayerFrameTexture"] and "modern-player" or MODERN[set[path]])
+		return art(texture and texture == _G["PlayerFrameTexture"] and "modern-player" or MODERN[set[path]])
 	end
 	return set[path] and art(set[path]) or nil
 end
