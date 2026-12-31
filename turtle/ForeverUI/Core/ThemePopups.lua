@@ -684,6 +684,35 @@ local function clear(t)
 	end
 end
 
+-- one of its places: a ground and a rim of its own
+local function place(b)
+	if not b then return end
+	local on = Skin.Has("window")
+	if on and not b.foreverHole then
+		b.foreverHole = _M.CreateTexture(b, nil, "BACKGROUND")
+		b.foreverHole.foreverTheme = true
+		_M.SetTexture(b.foreverHole, "Interface\\Buttons\\UI-EmptySlot-Disabled")
+		b.foreverHole:SetWidth(64)
+		b.foreverHole:SetHeight(64)
+		b.foreverHole:SetPoint("CENTER", b, "CENTER", 0, -1)
+	end
+	if b.foreverHole then
+		if on then b.foreverHole:Show() else b.foreverHole:Hide() end
+	end
+	around(b, b, "ARTWORK")
+end
+-- and what an addon adds to it: a second set of places, and one more button at the side (VaultTemplates.lua)
+function W.Templates()
+	local more = _G["GuildBankFrameRestockButton"]
+	if more then
+		pictures(more, "ui-guildbankframe-tab")
+		around(more, more, "ARTWORK")
+	end
+	local set = _G["GuildBankFrameTemplateSlots"]
+	if not set then return end
+	pictures(set, "ui-guildbankframe-slots")
+	for i = 1, 98 do place(_G["GuildBankTemplateSlot" .. i]) end
+end
 -- the guild's bank: its places lie in one picture, which goes; each gets its own ground and rim
 local vault
 function vault()
@@ -697,23 +726,8 @@ function vault()
 		for _, part in ipairs({ "", "Left", "Right" }) do clear(_G["GuildBankFrame" .. name .. "Background" .. part]) end
 	end
 	pictures(_G["GuildBankFrameSlots"], "ui-guildbankframe-slots")
-	for i = 1, 98 do
-		local b = _G["GuildBankFrameItem" .. i]
-		if b then
-			if on and not b.foreverHole then
-				b.foreverHole = _M.CreateTexture(b, nil, "BACKGROUND")
-				b.foreverHole.foreverTheme = true
-				_M.SetTexture(b.foreverHole, "Interface\\Buttons\\UI-EmptySlot-Disabled")
-				b.foreverHole:SetWidth(64)
-				b.foreverHole:SetHeight(64)
-				b.foreverHole:SetPoint("CENTER", b, "CENTER", 0, -1)
-			end
-			if b.foreverHole then
-				if on then b.foreverHole:Show() else b.foreverHole:Hide() end
-			end
-			around(b, b, "ARTWORK")
-		end
-	end
+	for i = 1, 98 do place(_G["GuildBankFrameItem" .. i]) end
+	W.Templates()
 	for i = 1, 5 do
 		local b = _G["GuildBankFrameGuildTab" .. i]
 		pictures(b, "ui-guildbankframe-tab")
@@ -1377,7 +1391,8 @@ local function checks()
 	for _, name in ipairs({ "LFTFrameDropDown", "LFTNewGroupFramePresetDropDown", "GuildBankFrameTabSettingsAccessDropdown", "GuildBankFrameTabSettingsWithdrawalsDropdown", "ArenaRegistrarFrameDropDown", "TransmogFrameOutfits" }) do
 		if _G[name] then Sk.Drop(_G[name]) end
 	end
-	for i = 1, 3 do
+	-- (an addon can give the guild bank a fourth)
+	for i = 1, 4 do
 		if _G["LFTFrameTab" .. i] then Sk.Tab(_G["LFTFrameTab" .. i]) end
 		if _G["GuildBankFrameTab" .. i] then Sk.Tab(_G["GuildBankFrameTab" .. i]) end
 	end

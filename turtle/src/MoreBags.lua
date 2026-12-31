@@ -632,7 +632,6 @@ R.Add("bags", D["One Window"], change, {
 	{ "slider", "bagSlot", D["Slot Size"], nil, 37, 24, 56, 1, usable = on },
 	{ "slider", "bagGap", D["Slot Spacing"], nil, 5, 0, 16, 1, usable = on },
 	{ "check", "bagShortLast", D["Short Row at the Bottom"], D["The row that is not full comes last instead of first."], false, usable = on },
-	{ "slider", "bankColumns", D["Slots per Row in the Bank"], D["More are taken when the bank would not fit the screen."], 14, 8, 24, 1 },
 	{ "check", "bagSections", D["Sections"], D["Items under headings: quest, equipment, consumables... A click on a heading folds it up."], false, usable = on },
 	{ "check", "bagQuality", D["Quality Filter Row"], D["Five colors above the slots: a click shows only the items of that quality."], false, usable = on },
 	{ "check", "bagTabAll", D["Show 'All' Tab"], nil, false, usable = on },
@@ -640,6 +639,19 @@ R.Add("bags", D["One Window"], change, {
 	{ "check", "bagTabUse", D["Show Usable Tab"], nil, false, usable = on },
 	{ "check", "bagTabGoods", D["Show Trade Goods Tab"], nil, false, usable = on },
 	{ "check", "bagTabQuest", D["Show Quest Tab"], nil, false, usable = on },
+})
+
+R.Add("bags", D["Bank"], function(key)
+	if key == "bankSize" then ForeverUI.WindowSize() elseif key and BankFrame:IsShown() then ForeverUI.Bank.Layout() end
+	-- (one that was as high as the screen goes back down when it is smaller again)
+	if key and BankFrame:IsShown() then UpdateUIPanelPositions() end
+end, {
+	{ "slider", "bankSize", D["Bank Size"], D["On top of Window Size. It gets smaller by itself when the screen has no room."], 125, 50, 200, 5, "%" },
+	{ "slider", "bankColumns", D["Slots per Row"], D["More are taken when the bank would not fit the screen."], 14, 8, 24, 1, usable = function() return Get("bankRows") == 0 end },
+	{ "slider", "bankRows", D["Rows"], D["0: as many as the slots per row make. Otherwise the slots are spread over this many rows."], 0, 0, 20, 1 },
+	{ "slider", "bankSlot", D["Slot Size"], nil, 37, 24, 56, 1 },
+	{ "slider", "bankGap", D["Slot Spacing"], nil, 4, 0, 16, 1 },
+	{ "check", "bankShortLast", D["Short Row at the Bottom"], D["The row that is not full comes last instead of first."], true },
 })
 
 R.Add("bags", D["Position"], nil, {

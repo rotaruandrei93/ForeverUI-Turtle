@@ -95,6 +95,9 @@ for _, name in ipairs(waiting) do SIZED[_len(SIZED) + 1] = name end
 local FITTED = { OptionsFrame = true, GameMenuFrame = true }
 for name in pairs(FITTED) do SIZED[_len(SIZED) + 1] = name end
 local sized = {}
+local function chosen(name)
+	return R.Get("windowSize") / 100 * (name == "BankFrame" and (R.Get("bankSize") or 100) / 100 or 1)
+end
 local function resize(name)
 	local f = _G[name]
 	if not f then return end
@@ -106,8 +109,8 @@ local function resize(name)
 	local W, H = ForeverUI.Scale.Size()
 	-- (the client hangs those at the left 104 of their own units below its top)
 	local info = UIPanelWindows and UIPanelWindows[name]
-	local above = type(info) == "table" and info.area ~= "center" and 104 or 20
-	local k = math.min(sized[name][1] * (FITTED[name] and 1 or R.Get("windowSize") / 100), H / math.max(1, _M.GetHeight(f) + above),
+	local above = type(info) == "table" and info.area ~= "center" and name ~= "BankFrame" and 104 or 20
+	local k = math.min(sized[name][1] * (FITTED[name] and 1 or chosen(name)), H / math.max(1, _M.GetHeight(f) + above),
 		(W - 20) / math.max(1, _M.GetWidth(f)))
 	if math.abs(f:GetScale() - k) > 0.001 then f:SetScale(k) end
 	-- the client keeps this much room for it beside another window
@@ -115,11 +118,15 @@ local function resize(name)
 		UIPanelWindows[name].width = sized[name][2] * (BASE[name] or 1) * k / sized[name][1]
 	end
 end
+-- the bank grows and shrinks with its slots: what size it is meant to have, and whether it has the room
+function ForeverUI.WindowWanted(name) return (BASE[name] or 1) * chosen(name) end
+ForeverUI.WindowFit = resize
 local function resizeAll()
 	for _, name in ipairs(SIZED) do resize(name) end
 	ForeverUI.WindowStack.size = LARGE * R.Get("windowSize") / 100
 	ForeverUI.WindowStack.refit()
 	ForeverUI.BagsScale(LARGE * R.Get("windowSize") / 100 * (R.Get("bagSize") or 100) / 100)
+	if ForeverUI.Bank and BankFrame:IsShown() then ForeverUI.Bank.Layout() end
 	local map = ForeverUI.WorldMap
 	if map and map.window and map.window:IsShown() then WorldMapFrame:SetScale(map.Scale()) end
 end

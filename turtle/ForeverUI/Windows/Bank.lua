@@ -172,17 +172,28 @@ function B.Layout()
 	if not f or not f.foreverSkin then return end
 	local cells = allCells()
 	local start, displayedCount = 0, _len(cells)
-	local stepX, stepY = N.cell + N.gapX, N.cell + N.gapY
-	local columns = ForeverUI.More and ForeverUI.More.Get("bankColumns") or N.columns
-	-- as high as the screen allows, then wider
-	local most = math.max(4, math.floor((_M.GetHeight(UIParent) / f:GetScale() - 40 + N.first[2] - N.bottom) / stepY))
-	while math.ceil(displayedCount / columns) > most do columns = columns + 1 end
+	-- as chosen: the size of a slot is a scale, so that its edges and numbers grow with it
+	local Get = ForeverUI.More.Get
+	local cell, gap, rows = Get("bankSlot"), Get("bankGap"), Get("bankRows")
+	local stepX, stepY, k = cell + gap, cell + gap, cell / N.cell
+	local columns = Get("bankColumns")
+	if rows > 0 then
+		columns = math.max(1, math.ceil(displayedCount / rows))
+	else
+		-- as high as the screen allows, then wider
+		local most = math.max(4, math.floor((_M.GetHeight(UIParent) / ForeverUI.WindowWanted("BankFrame") - 40 + N.first[2] - N.bottom) / stepY))
+		while math.ceil(displayedCount / columns) > most do columns = columns + 1 end
+	end
 	local ranks = math.ceil(displayedCount / columns)
 	-- (the row of the bags below needs its room too)
-	local width = math.max(400, 2 * N.first[1] + columns * stepX - N.gapX)
-	local left = (width - columns * stepX + N.gapX) / 2
+	local width = math.max(400, 2 * N.first[1] + columns * stepX - gap)
+	local left = (width - columns * stepX + gap) / 2
 	f:SetWidth(width)
-	f:SetHeight(-N.first[2] + ranks * stepY - N.gapY + N.bottom)
+	f:SetHeight(-N.first[2] + ranks * stepY - gap + N.bottom)
+	-- smaller when it is still too large for the screen
+	ForeverUI.WindowFit("BankFrame")
+	-- a row that is not full is the last one, or the first, at its right end
+	local before = Get("bankShortLast") and 0 or ranks * columns - displayedCount
 	local info = UIPanelWindows["BankFrame"]
 	if info then info.width = width * f:GetScale() + 16 end
 	-- Hide everything, then lay out the page
@@ -190,12 +201,13 @@ function B.Layout()
 	for _, p in pairs(B.carriers) do
 		for _, b in pairs(p.cells) do b:Hide() end
 	end
-	for k = start + 1, start + displayedCount do
-		local c = cells[k]
+	for at = start + 1, start + displayedCount do
+		local c = cells[at]
 		local b = cellOf(c.bag, c.i)
-		local n = k - start - 1
-		place(b, "TOPLEFT", f, "TOPLEFT", left + (_mod(n, columns)) * stepX,
-			N.first[2] - math.floor(n / columns) * stepY)
+		local n = at - start - 1 + before
+		b:SetScale(k)
+		place(b, "TOPLEFT", f, "TOPLEFT", (left + (_mod(n, columns)) * stepX) / k,
+			(N.first[2] - math.floor(n / columns) * stepY) / k)
 		b:Show()
 		if c.bag ~= BANK_CONTAINER then
 			updateCell(b, c.bag, c.i)
