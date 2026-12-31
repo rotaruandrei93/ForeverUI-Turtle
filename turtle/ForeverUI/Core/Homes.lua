@@ -85,9 +85,10 @@ end
 -- ------------------------------------------------------------------- Size
 -- The windows drawn for WoW Forever's large screens are a fifth smaller than the rest of the
 -- interface; those as narrow as the client's own, and what other addons open, keep its size.
+-- (not the auction house: its lists are written small already.)
 -- On top of that, everyone can choose. The three that WindowStack fits to the screen take the size from there.
 local LARGE = 0.8
-local BASE = { CharacterFrame = LARGE, InspectFrame = LARGE, TradeSkillFrame = LARGE, AuctionFrame = LARGE, BankFrame = LARGE }
+local BASE = { CharacterFrame = LARGE, InspectFrame = LARGE, TradeSkillFrame = LARGE, BankFrame = LARGE }
 local SIZED = { "FriendsFrame", "CharacterFrame", "InspectFrame", "TradeSkillFrame", "GuildBankFrame", "LFTFrame" }
 for _, name in ipairs(waiting) do SIZED[_len(SIZED) + 1] = name end
 -- these are not windows of the game world: only kept inside the screen

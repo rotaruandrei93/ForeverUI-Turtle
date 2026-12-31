@@ -517,12 +517,8 @@ local BAGS = { "MainMenuBarBackpackButton", "CharacterBag0Slot", "CharacterBag1S
 -- that is not under them (moved, faded, at the highest level) the fill stuck out below the frame.
 -- On the half bar both have a plain frame of their own, as wide as the buttons: the client's art is
 -- lost when it is made thin. Its lines are as fine as the screen allows, at any size.
-local function plain(bar, on)
+local function plain(bar)
 	local f = bar.foreverFrame
-	if not on then
-		if f then f:Hide() end
-		return
-	end
 	if not f then
 		f = CreateFrame("Frame", nil, bar)
 		f:SetAllPoints(bar)
@@ -538,7 +534,6 @@ local function plain(bar, on)
 		f.rim = {}
 		for i = 1, 3 do
 			local t = f:CreateTexture(nil, "OVERLAY")
-			t:SetTexture(ART .. "pill")
 			t:SetTexCoord(i == 1 and 0 or i == 2 and 0.25 or 0.75, i == 1 and 0.25 or i == 2 and 0.75 or 1, 0, 1)
 			f.rim[i] = t
 		end
@@ -550,6 +545,7 @@ local function plain(bar, on)
 	local high = h / 0.7
 	local out = (high - h) / 2
 	for i, t in ipairs(f.rim) do
+		t:SetTexture(ForeverUI.Skin.Art("pill"))
 		t:ClearAllPoints()
 		t:SetHeight(high)
 		t:SetWidth(i == 2 and w + 2 * out - high or high / 2)
@@ -596,7 +592,7 @@ local function progress()
 	end
 	-- on their own they are slimmer
 	local apart = more and Bars.Apart() or false
-	local slim = apart and 8 or 10
+	local slim = apart and 8 or 7
 	local h = more and more.Any("expHeight") and more.Get("expHeight") or slim
 	exp:SetHeight(h)
 	size("expWidth", { exp }, h, { { "MainMenuXPBarTexture", h, 0 } })
@@ -610,13 +606,31 @@ local function progress()
 		size("repWidth", { rep, _G["ReputationWatchBar"] }, h, { { "ReputationXPBarTexture", h, 0 }, { "ReputationWatchBarTexture", h * 11 / 8, h / 4 } })
 	elseif rep:GetHeight() > slim then
 		rep:SetHeight(slim)
-		if apart then _G["ReputationWatchBar"]:SetHeight(slim + 1) end
+		_G["ReputationWatchBar"]:SetHeight(slim + 1)
 	end
-	plain(exp, apart)
-	plain(rep, apart)
+	plain(exp)
+	plain(rep)
+	-- On the long bar the experience has 10 over the buttons, and the reputation lies on it or takes
+	-- its place (MainBar.lua places them on the half bar)
+	if not apart then
+		local outer, moved = _G["ReputationWatchBar"], ForeverUI_IsMoved or function() end
+		local function out(bar) return bar:GetHeight() * (1 / 0.7 - 1) / 2 end
+		if not moved("MainMenuExpBar") then
+			exp:ClearAllPoints()
+			exp:SetPoint("TOP", MainMenuBar, "TOP", 0, exp:GetHeight() + out(exp) - 10)
+		end
+		if not moved("ReputationWatchBar") then
+			outer:ClearAllPoints()
+			if exp:IsShown() and not moved("MainMenuExpBar") then
+				outer:SetPoint("TOP", exp, "TOP", 0, out(exp) + out(rep) + rep:GetHeight())
+			else
+				outer:SetPoint("TOP", MainMenuBar, "TOP", 0, rep:GetHeight() + out(rep) - 10)
+			end
+		end
+	end
 	if more then
 		for i = 0, 3 do
-			for _, piece in ipairs({ "MainMenuXPBarTexture", "ReputationXPBarTexture", "ReputationWatchBarTexture" }) do more.Hide(_G[piece .. i], apart) end
+			for _, piece in ipairs({ "MainMenuXPBarTexture", "ReputationXPBarTexture", "ReputationWatchBarTexture" }) do more.Hide(_G[piece .. i], true) end
 		end
 	end
 	-- its words over the border

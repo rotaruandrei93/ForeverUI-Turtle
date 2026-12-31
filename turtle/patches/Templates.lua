@@ -56,7 +56,11 @@
 ====
 	f:SetPoint("TOP", parent, "TOP", 0, 11)
 	-- over the edge a theme lays on the dialog (ThemeWindows.lua)
-	f:SetFrameLevel(parent:GetFrameLevel() + 11)
+	-- (each time: the client lifts a window that is shown and puts what is in it right over it,
+	-- so the edge, which counts anew as well, lay over the title)
+	local function level() f:SetFrameLevel(parent:GetFrameLevel() + 11) end
+	level()
+	f:SetScript("OnShow", level)
 	local g = f:CreateTexture(nil, "ARTWORK")
 >>>>
 <<<<
