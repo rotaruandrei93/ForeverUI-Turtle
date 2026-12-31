@@ -17,7 +17,7 @@ for name in string.gmatch([[bar bar-keys button button-free reputation maxlevel 
 	frame frame-elite frame-rare frame-big frame-big-elite frame-big-rare pet tot party
 	modern-player modern-target modern-elite modern-rare modern-pet modern-tot modern-party
 	window window-ring portrait micro-frame plate-edge plate-rim chat-button chat-tab aura aura-tint raid-rim swing-frame
-	cast-thin compact-rim bubble-tail]], "%S+") do THEMED[name] = true end
+	cast-thin compact-rim compact-gold compact-goldwinged compact-silverwinged bubble-tail coin-ring]], "%S+") do THEMED[name] = true end
 local theme
 local function art(name)
 	if theme and THEMED[name] then return ART .. theme .. "\\" .. name end
@@ -97,7 +97,7 @@ local modern = false
 
 local function find(set, path, texture)
 	if type(path) ~= "string" then return nil end
-	path = string.gsub(string.lower(path), "%.%a%a%a$", "")
+	path = string.gsub(string.gsub(string.lower(path), "%.%a%a%a$", ""), "[\\/]+", "\\")
 	if modern and set == FILES.units and MODERN[set[path]] then
 		return art(texture and texture == _G["PlayerFrameTexture"] and "modern-player" or MODERN[set[path]])
 	end
@@ -535,6 +535,11 @@ end
 function E.minimap()
 	walk({ "MinimapCluster" }, FILES.minimap, 6)
 	E.rounds()
+end
+
+-- (addons can make their buttons late)
+function ForeverUI.Skin.MapButtons()
+	walk({ "MinimapCluster", "ShaguTweaksAddonButtonDrawer", "AtlasCFMButtonFrame", "VCB_BF_MINIMAP_FRAME", "LFTMinimapButton" }, FILES.minimap, 6)
 end
 
 -- The battleground and dungeon buttons: one coin each, with its rim drawn in it

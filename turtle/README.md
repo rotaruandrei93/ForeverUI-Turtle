@@ -90,7 +90,8 @@ Sound and video stay in the game's own options.
 (bones, linen, skulls and candles) grow over the action bars, unit frames, minimap, cast bars, windows, bags,
 buttons, tabs, dropdowns, checkboxes, sliders, scroll bars, tooltips, nameplates, the
 chat, the quest tracker, the raid frames, the buffs, the swing timer, the cast bars,
-the speech bubbles and the compact frames. Their art is made for this addon, by `tools/theme_art.py`.
+the speech bubbles and the compact frames. Elite and rare targets have a dragon of the theme, the buttons at the
+minimap a ring of it. The art is made for this addon, by `tools/theme_art.py`.
 
 ## ShaguTweaks inside
 

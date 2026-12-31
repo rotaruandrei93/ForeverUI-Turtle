@@ -266,8 +266,90 @@ function W.Cooldown()
 	if wanted and not on then gcd.back:Show() else gcd.back:Hide() end
 end
 
+-- ------------------------------------------------------------------- Round buttons at the minimap
+
+-- Those that have a rim in their own picture: a ring over it. The middle of theirs from the middle of the
+-- button, and how far from there it runs
+local COINS = {
+	{ "LFTMinimapButton", 0, 0.3, 12.8 },
+	{ "MiniMapBattlefieldFrame", -0.5, 0, 12 },
+	{ "TWMiniMapBattlefieldFrame", -0.5, 0, 12 },
+	{ "MinimapZoomIn", 0, 1.2, 11.4 },
+	{ "MinimapZoomOut", 0, 1.2, 11.4 },
+	{ "OutfitterMinimapButton", 0.8, -0.8, 11.5 },
+	{ "TrinketMenu_IconFrame", 0.25, -0.25, 11 },
+	{ "ActionBarProfiles_IconFrame", 0, 0, 12.4 },
+	{ "ForeverUIDial", 0, 0, 16 },
+}
+local rings = {}
+function W.Map()
+	Skin.MapButtons()
+	local on = Skin.Has("coin-ring")
+	for _, c in ipairs(COINS) do
+		local button = _G[c[1]]
+		local f = rings[c[1]]
+		if button and on then
+			if not f then
+				-- (above whatever the button draws, but not in the way of the mouse)
+				f = CreateFrame("Frame", nil, button)
+				f.foreverTheme = true
+				f.texture = f:CreateTexture(nil, "OVERLAY")
+				f.texture.foreverTheme = true
+				f.texture:SetAllPoints(f)
+				rings[c[1]] = f
+			end
+			f:SetFrameLevel(button:GetFrameLevel() + 1)
+			-- the dial grows with the map
+			local k = c[1] == "ForeverUIDial" and button:GetWidth() / 42 or 1
+			f:SetWidth(c[4] * k * 48 / 14.7)
+			f:SetHeight(c[4] * k * 48 / 14.7)
+			f:SetPoint("CENTER", button, "CENTER", c[2] * k, c[3] * k)
+			f.texture:SetTexture(Skin.Art("coin-ring"))
+			f:Show()
+		elseif f then
+			f:Hide()
+		end
+		-- the rim that the dark mode of ShaguTweaks lays over some of them
+		local rim = button and button.stMinimapRim
+		if rim then
+			if on then rim:Hide() else rim:Show() end
+		end
+	end
+	-- the panel that collects them
+	plain(_G["ShaguTweaksAddonPanelButton"], nil, function(t)
+		local b = t:GetParent()
+		t:SetPoint("TOPLEFT", b, "TOPLEFT", -1.5, 1.5)
+		t:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", 1.5, -1.5)
+	end)
+	for _, name in ipairs({ "ShaguTweaksAddonButtonDrawer", "ShaguTweaksAddonButtonSettings", "ShaguTweaksAddonButtonOptions" }) do
+		local panel = _G[name]
+		if panel and not panel.foreverRim then
+			-- (the frame of a window here, not one picture: that is given no place)
+			plain(panel, nil, function() end)
+			W.Thin(panel, -3)
+		end
+	end
+	local dial = _G["ForeverUIDial"]
+	if dial and dial.ring then
+		if on then dial.ring:Hide() else dial.ring:Show() end
+	end
+end
+-- (addons can make their buttons at any time)
+local watch = CreateFrame("Frame")
+local children, passes, left = 0, 0, 2
+watch:SetScript("OnUpdate", function(self, elapsed)
+	left = left - elapsed
+	if left > 0 then return end
+	left = 2
+	local now = Minimap:GetNumChildren()
+	if now == children and passes > 2 then return end
+	children, passes = now, passes + 1
+	W.Map()
+end)
+
 function W.Hud()
 	auras()
+	W.Map()
 	for _, f in ipairs(ForeverUI.RaidFrame and ForeverUI.RaidFrame.buttons or {}) do W.Raid(f) end
 	swing()
 	W.Cooldown()

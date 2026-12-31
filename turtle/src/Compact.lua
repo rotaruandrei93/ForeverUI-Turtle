@@ -75,7 +75,9 @@ function P.Dragon()
 		dragon:Hide()
 		return
 	end
-	dragon:SetTexture(SKIN .. "compact-" .. d[1])
+	dragon:SetTexture(ForeverUI.Skin.Art("compact-" .. d[1]))
+	dragon:SetVertexColor(1, 1, 1)
+	ForeverUI.DarkMode.Now(dragon)
 	dragon:SetTexCoord(0, d[2] / 256, 0, d[3] / 256)
 	local k = 0.95
 	dragon:SetWidth(d[4] * k)
@@ -111,6 +113,7 @@ function P.Theme()
 		p.rim.foreverTheme = ForeverUI.Skin.Has("compact-rim")
 		ForeverUI.DarkMode.Now(p.rim)
 	end
+	P.Dragon()
 end
 
 function P.Apply()

@@ -422,6 +422,66 @@ def toned(im, tone):
     return Image.fromarray(np.dstack([c, a[..., 3]]).clip(0, 255).astype(np.uint8))
 
 
+# what a dragon is made of here: that of the elite in warm wood or old bone, of the rare in birch or frost
+HIDES = {"wildwood": (((20, 11, 6), (92, 53, 26), (176, 112, 54), (246, 200, 128)), ((16, 18, 17), (82, 86, 80), (168, 172, 160), (244, 246, 236))),
+         "crypt": (((20, 13, 7), (108, 78, 42), (200, 164, 102), (252, 236, 190)), ((12, 17, 24), (66, 84, 104), (146, 172, 194), (232, 244, 252)))}
+EYES = {"wildwood": ((255, 196, 60), (120, 235, 255)), "crypt": ((255, 96, 40), (90, 200, 255))}
+
+
+def beast(T, im, rare, eye, thorns, bands):
+    """eye, thorns (where they grow out of the back) and bands (x, y, the way the body goes there) in units: two pixels"""
+    kind = "wildwood" if T is Wildwood else "crypt"
+    a = np.asarray(im).astype(float)
+    l = a[..., :3].max(2) / 255
+    top = np.percentile(l[a[..., 3] > 200], 97)
+    out = Image.fromarray(np.dstack([ramp(np.clip(l / top, 0, 1) ** 1.12, *HIDES[kind][rare]), a[..., 3]]).clip(0, 255).astype(np.uint8))
+    w, h = im.width // 2, im.height // 2
+    R = Relief(w, h)
+    t = T(R, 8 + rare)
+    for x, y, angle in bands:
+        if kind == "crypt":
+            # linen all the way round: cut off below where the body ends
+            c, s = math.cos(angle), math.sin(angle)
+            for i in range(4):
+                d, lean = (i - 1.5) * 1.15, t.r.uniform(-.7, .7)
+                R.tube([(x + c * (d + lean * k * .5) - s * k * 9, y + s * (d + lean * k * .5) + c * k * 9, 1 + .8 * math.sqrt(1 - k * k), .72) for k in np.linspace(-1, 1, 11)], linen, t.r.randrange(90))
+            continue
+        # a vine that comes over the body from below and goes under it again
+        c, s = math.cos(angle), math.sin(angle)
+        t.strand([(x + c * u - s * v, y + s * u + c * v) for u, v in ((-3.4, -4.6), (-1.6, -1.6), (1.2, 1.4), (3.2, 4.6))], .7, 2, (.5, .5))
+        t.leaves(x + c * 1.2 - s * 1.4, y + s * 1.2 + c * 1.4, angle + .8, 2, 3.4, 1.8)
+    if kind == "wildwood":
+        for i, (x, y) in enumerate(thorns): t.leaves(x, y, -1.2 + .45 * i, 3, 4.4, 2.2)
+    over = R.shade(Z)
+    if kind == "crypt":
+        body = Image.fromarray(((a[..., 3] > 215) * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(.6))
+        over.putalpha(ImageChops.multiply(over.getchannel("A"), body))
+    if rare and kind == "wildwood":
+        # leaves with rime on them
+        p = np.asarray(over).astype(float)
+        green = (p[..., 1] > p[..., 0] * 1.12)[..., None]
+        v = p[..., :3].max(2, keepdims=True) / 255
+        p[..., :3] = np.where(green, np.clip(v * 1.25, 0, 1) * np.array([176., 222, 214]), p[..., :3])
+        over = Image.fromarray(p.clip(0, 255).astype(np.uint8))
+    out.alpha_composite(over)
+    y, x = np.mgrid[0:out.height, 0:out.width] / 2
+    d = np.hypot((x - eye[0]) / 1.25, y - eye[1])
+    glow = np.clip(1 - d / 2.6, 0, 1) ** 1.6
+    core = np.clip(1.15 - d, 0, 1)
+    c = np.array(EYES[kind][rare], float)
+    out.alpha_composite(Image.fromarray(np.dstack([c + (255 - c) * core[..., None] * .7, np.maximum(glow * 200, core * 255)]).clip(0, 255).astype(np.uint8)))
+    return out
+
+
+def compact_dragon(T, name, src):
+    return beast(T, src(name), "silver" in name, (13.4, 9.6) if "silver" in name else (11.6, 8.6), DRAGONS[name][0], DRAGONS[name][1])
+
+
+DRAGONS = {"compact-gold": (((36, 7), (53, 5), (60, 18), (60, 29), (60, 40), (60, 50)), ((30, 11, .1), (55, 25, 1.57), (55, 43, 1.57), (33, 66, .4))),
+           "compact-goldwinged": (((36, 7), (55, 6), (62, 40), (62, 50)), ((32, 11, .1), (57, 34, 1.57), (57, 50, 1.57), (34, 68, .4))),
+           "compact-silverwinged": (((36, 7), (55, 6), (62, 40), (62, 50)), ((32, 11, .1), (57, 34, 1.57), (57, 50, 1.57), (34, 68, .4)))}
+
+
 def big(T, name, src):
     # (the player's has a square corner, which the ring here would stand in front of)
     base, modern = src(name.replace("player", "target")), name.startswith("modern")
@@ -450,6 +510,9 @@ def big(T, name, src):
         m = Image.fromarray(((other > 14) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(.5))
         piece = base.copy()
         piece.putalpha(ImageChops.multiply(base.getchannel("A"), m))
+        d = 0 if modern else .4
+        piece = beast(T, piece, "rare" in name, (149.2, 15.8 + d), ((172, 7.5), (202, 8), (213, 18), (220, 31), (221.5, 47)),
+            ((181, 10.5, .1), (197, 10.5, .6), (209, 22, 1.15), (215.5, 38, 1.5), (183, 73.5, .35)))
         out.alpha_composite(piece)
     return out
 
@@ -520,7 +583,19 @@ def minimap(T, name, src):
 
 
 def tracking(T, name, src):
-    return toned(src(name), T.tone)
+    """the rings of the round buttons: the client's has its middle at 19 of 64; that of ours lies over what has a rim already"""
+    if name in PLAIN: return toned(src(name), T.tone)
+    size, at, r = (64, 19, 14.7) if name == "tracking" else (48, 24, 14.7)
+    f = 4
+    R = Relief(size, size, 12)
+    t = T(R, 6)
+    t.ring(at, at, r, -60, 300 - (0 if T is Wildwood else 9), 1.12)
+    y, x = np.mgrid[0:size * f, 0:size * f] / f + .5 / f
+    d = np.abs(np.hypot(x - at, y - at) - r)
+    # dark metal below, so that nothing shines through between the strands
+    base = Image.fromarray(np.dstack([np.zeros(d.shape + (3,)) + np.array(T.tone[1], float) * .55, np.clip(2.0 - d, 0, 1) * 255]).astype(np.uint8))
+    base.alpha_composite(R.shade(12).resize((size * f, size * f), Image.LANCZOS))
+    return base
 
 
 def cast(T, name, src):
@@ -893,7 +968,7 @@ def header(T, f):
     return im
 
 
-SETS = {"cast-thin": thin, "compact-rim": compact, "bubble-tail": tail, "aura": aura, "aura-tint": aura, "raid-rim": raid, "swing-frame": swing, "plate-edge": plate, "plate-rim": plate, "chat-button": chat, "chat-tab": chat, "minimalcheckboxc60": check, "minimalsliderbarc60": slider, "minimalscrollbarproportionalc60": scroll, "minimalscrollbarverticalc60": scroll}
+SETS = {**{n: compact_dragon for n in DRAGONS}, "coin-ring": tracking, "cast-thin": thin, "compact-rim": compact, "bubble-tail": tail, "aura": aura, "aura-tint": aura, "raid-rim": raid, "swing-frame": swing, "plate-edge": plate, "plate-rim": plate, "chat-button": chat, "chat-tab": chat, "minimalcheckboxc60": check, "minimalsliderbarc60": slider, "minimalscrollbarproportionalc60": scroll, "minimalscrollbarverticalc60": scroll}
 
 REDS = [("_" if p == "center" else "") + "128-redbutton-" + p + s + "-c60" for p in ("left", "center", "right") for s in ("", "-pressed", "-disabled")]
 

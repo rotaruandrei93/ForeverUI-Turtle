@@ -83,6 +83,7 @@ function M.Place()
 	dial:ClearAllPoints()
 	dial:SetPoint("CENTER", Minimap, "CENTER", at[1] * k, at[2] * k)
 	X.Shown(dial, not db().noDial)
+	if ForeverUI.ThemeWindows and ForeverUI.ThemeWindows.Map then ForeverUI.ThemeWindows.Map() end
 	M.Client()
 	tell()
 end
