@@ -13,7 +13,7 @@ for name in string.gmatch([[StackSplitFrame CoinPickupFrame TutorialFrame LFTRol
 	GuildControlPopupFrame GuildEventLogFrame RaidInfoFrame ReputationDetailFrame CharacterFrame WorldStateScoreFrame ScriptErrors
 	QuestFrame GossipFrame ClassTrainerFrame QuestLogFrame FriendsFrame TradeSkillFrame CraftFrame MerchantFrame MailFrame OpenMailFrame TradeFrame
 	PetStableFrame PetitionFrame GuildRegistrarFrame TabardFrame DressUpFrame AuctionFrame BankFrame InspectFrame BattlefieldFrame TaxiFrame
-	NewTransmogAlertFrame ReadyCheckFrame PetRenamePopup ItemTextFrame MacroPopupFrame QuestTimerFrame GMSurveyFrame]], "%S+") do WINDOWS[#WINDOWS + 1] = name end
+	NewTransmogAlertFrame ReadyCheckFrame PetRenamePopup ItemTextFrame MacroFrame MacroPopupFrame LFTFrame QuestTimerFrame GMSurveyFrame]], "%S+") do WINDOWS[#WINDOWS + 1] = name end
 
 -- an edge over the one they have: how wide, and how far inside its line runs
 local EDGES = {
@@ -342,7 +342,7 @@ local gone = {}
 local function away(t)
 	if not t then return end
 	if Skin.Has("window") then
-		if not gone[t] and t:IsShown() then
+		if t:IsShown() then
 			gone[t] = true
 			t:Hide()
 		end
@@ -441,6 +441,20 @@ local function view(key, parent, first, last, edge, inset)
 	views[key] = views[key] or above(W.Edged(parent), parent)
 	if on then W.Line(views[key], first, last, edge, inset) else views[key]:Hide() end
 end
+-- a line in the place of that of a box of the client's (a backdrop)
+local function boxed(f)
+	if not f then return end
+	view(f, f, f, f, 11, 2.5)
+	if Skin.Has("window") then
+		-- (it can have got a color since)
+		local r, g, b, a = f:GetBackdropBorderColor()
+		if not f.foreverRim or (a or 1) > 0 and (r or 0) + (g or 0) + (b or 0) > 0 then f.foreverRim = { r or 1, g or 1, b or 1 } end
+		f:SetBackdropBorderColor(0, 0, 0, 0)
+	elseif f.foreverRim then
+		f:SetBackdropBorderColor(f.foreverRim[1], f.foreverRim[2], f.foreverRim[3], 1)
+		f.foreverRim = nil
+	end
+end
 local OUTER = { "TopLeft", "Top", "TopRight", "LeftTop", "LeftBottom", "RightTop", "RightBottom", "BottomLeft", "Bottom", "BottomRight" }
 local function looks()
 	local scene, info = _G["ForeverUIPetStableScene"], _G["PetStablePetInfo"]
@@ -475,20 +489,172 @@ local function looks()
 		for _, way in ipairs({ "Left", "Right" }) do W.Over(_G["TabardCharacterModelRotate" .. way .. "Button"], "chat-button") end
 		local cost = _G["TabardFrameCostFrame"]
 		if cost then
-			view("cost", cost, cost, cost, 11, 2.5)
-			local on = Skin.Has("window")
-			if on then
-				if not cost.foreverRim then
-					local r, g, b = cost:GetBackdropBorderColor()
-					cost.foreverRim = { r or 1, g or 1, b or 1 }
-				end
-				cost:SetBackdropBorderColor(0, 0, 0, 0)
-			elseif cost.foreverRim then
-				cost:SetBackdropBorderColor(cost.foreverRim[1], cost.foreverRim[2], cost.foreverRim[3], 1)
-				cost.foreverRim = nil
+			boxed(cost)
+		end
+	end
+end
+
+-- the ground of a small window, below its own words, and the edge around it
+local floors = {}
+local function floor(f, x1, y1, x2, y2)
+	local on, t = Skin.Has("window"), floors[f]
+	if not on and not t then return end
+	if not t then
+		t = f:CreateTexture(nil, "BACKGROUND")
+		t.foreverTheme = true
+		t:SetPoint("TOPLEFT", f, "TOPLEFT", x1, y1)
+		t:SetPoint("BOTTOMRIGHT", f, "TOPLEFT", x2, y2)
+		floors[f] = t
+	end
+	if on then
+		local g = CARD[Skin.Which() or ""]
+		t:SetTexture(g[1], g[2], g[3], 0.96)
+		t:Show()
+	else
+		t:Hide()
+	end
+	view(f, f, t, t, 32, 2)
+end
+-- its scroll bar, where the client drew a trough
+local function trough(key, scroll)
+	local name = scroll and scroll:GetName() .. "ScrollBar"
+	local bar = name and _G[name]
+	if not bar then return end
+	card(key, scroll, 11, 0, function(c)
+		c:SetPoint("TOPLEFT", bar, "TOPLEFT", -3, 19)
+		c:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", 3, -19)
+	end)
+	for _, way in ipairs({ "Up", "Down" }) do around(_G[name .. "Scroll" .. way .. "Button"], _G[name .. "Scroll" .. way .. "Button"]) end
+end
+
+-- macros: their places and the pictures to choose from
+local function choices()
+	for i = 1, 20 do
+		local b = _G["MacroPopupButton" .. i]
+		if b and (Skin.Has("window") or b.foreverTheme) then around(b, b, "ARTWORK") end
+	end
+end
+local function macros()
+	local f, popup = _G["MacroFrame"], _G["MacroPopupFrame"]
+	if not f or not f.foreverSkin then return end
+	-- (the light on the chosen one stays over the rim)
+	for i = 1, 18 do around(_G["MacroButton" .. i], _G["MacroButton" .. i], "ARTWORK") end
+	around(_G["MacroFrameSelectedMacroButton"], _G["MacroFrameSelectedMacroButton"])
+	pictures(f, "ui-classtrainer-horizontalbar")
+	card("macros", f, 24, 0, function(c)
+		c:SetPoint("TOPLEFT", f, "TOPLEFT", 7, -64)
+		c:SetPoint("BOTTOMRIGHT", f, "TOPRIGHT", -9, -213)
+	end)
+	if not popup then return end
+	pictures(popup, "macropopup-")
+	floor(popup, 7, -6, 291, -291)
+	local scroll = _G["MacroPopupScrollFrame"]
+	pictures(scroll, "ui-classtrainer-scrollbar")
+	trough("macroicons", scroll)
+	-- (its pictures are made when it is first opened)
+	if not popup.foreverRims then
+		popup.foreverRims = true
+		popup:HookScript("OnShow", choices)
+	end
+	choices()
+	input(_G["MacroPopupEditBox"], Skin.Has("window"))
+	input(_G["MacroPopupFrameSearchBox"], Skin.Has("window"))
+end
+local function keys()
+	local f = _G["KeyBindingFrame"]
+	local skin = f and f.foreverSkin
+	if not skin or not skin.inner then return end
+	view("keys", skin.container:GetParent(), skin.inner[1], skin.inner[#skin.inner], 26, 2)
+	input(_G["KeyBindingFrameSearchBox"], Skin.Has("window"))
+end
+
+-- the group finder is Turtle's, one picture with holes in it: with a theme it gets the frame our windows have
+local finder
+local LFT = "Interface\\FrameXML\\LFT\\images\\"
+local finding
+function finding()
+	local f, on = _G["LFTFrame"], Skin.Has("window")
+	if not f or not on and not finder then return end
+	pictures(f, "\\lft\\images\\")
+	for _, r in ipairs({ f:GetRegions() }) do
+		if r:GetObjectType() == "FontString" and r:GetText() and r:GetText() == _G["LFT_MINIMAP_TOOLTIP_LINE_1"] then away(r) end
+	end
+	away(f.stTitleBar)
+	local scroll, warning = _G["LFTFrameScrollFrame"], _G["LFTFrameWarningText"]
+	if not finder then
+		local w = CreateFrame("Frame", nil, f)
+		finder = w
+		w:SetPoint("TOPLEFT", f, "TOPLEFT", 16, -14)
+		w:SetPoint("BOTTOMRIGHT", f, "TOPLEFT", 351, -437)
+		w:SetFrameLevel(f:GetFrameLevel())
+		ForeverUI.Templates.PortraitWindow(w, { portrait = LFT .. "ui-lfg-portrait", portraitSide = 60, portraitX = -6, portraitY = 8, title = _G["LFT_MINIMAP_TOOLTIP_LINE_1"] })
+		-- (over the ground of the window, below what stands on it)
+		w.roles = w:CreateTexture(nil, "BORDER")
+		w.roles.foreverTheme = true
+		w.roles:SetPoint("TOPLEFT", f, "TOPLEFT", 23, -40)
+		w.roles:SetPoint("BOTTOMRIGHT", f, "TOPLEFT", 345, -122)
+		w.wall = w:CreateTexture(nil, "BORDER")
+		w.wall.foreverTheme = true
+		w.wall:SetTexture(LFT .. "ui-lfg-background-dungeonwall")
+		w.wall:SetTexCoord(0, 300 / 512, 0, 1)
+		w.wall:SetPoint("TOPLEFT", f, "TOPLEFT", 22, -157)
+		w.wall:SetPoint("BOTTOMRIGHT", f, "TOPLEFT", 321, -409)
+		-- what the client says in the middle of the list lies in the window itself
+		w.words = CreateFrame("Frame", nil, w)
+		w.words:SetAllPoints(w)
+		w.words:SetFrameLevel(f:GetFrameLevel() + 2)
+		if warning then
+			w.said = w.words:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+			w.said:SetTextColor(1, 1, 1)
+			w.said:SetAllPoints(warning)
+			hooksecurefunc(warning, "SetText", function() w.said:SetText(warning:GetText() or "") end)
+		end
+		-- (ShaguTweaks gives title and boxes their tone some time after the login)
+		for _, name in ipairs({ "LFTFrame", "LFTNewGroupFrame" }) do
+			if _G[name] then _G[name]:HookScript("OnShow", function() if Skin.Has("window") then finding() end end) end
+		end
+		-- the cross of the client over the metal
+		for _, b in ipairs({ f:GetChildren() }) do
+			local t = b:GetObjectType() == "Button" and not b:GetName() and b:GetNormalTexture()
+			if t and string.find(string.lower(t:GetTexture() or ""), "minimizebutton-up", 1, true) then
+				w.cross = b
+				b:SetFrameLevel(f:GetFrameLevel() + 22)
 			end
 		end
 	end
+	if on then finder:Show() else finder:Hide() end
+	W.Cross(finder.cross, on)
+	for _, state in ipairs(on and finder.cross and { "Normal", "Pushed" } or {}) do
+		local t = finder.cross["Get" .. state .. "Texture"](finder.cross)
+		t:ClearAllPoints()
+		t:SetWidth(24)
+		t:SetHeight(24)
+		t:SetPoint("CENTER", finder, "TOPRIGHT", -14, -11)
+	end
+	if warning then
+		warning:SetAlpha(on and 0 or 1)
+		finder.said:SetText(warning:GetText() or "")
+	end
+	if on then
+		local g = CARD[Skin.Which() or ""]
+		finder.roles:SetTexture(g[1], g[2], g[3], 0.75)
+		local c = PAPER[Skin.Which() or ""]
+		finder.wall:SetVertexColor(c[1] * 0.9, c[2] * 0.9, c[3] * 0.9)
+	end
+	view("roles", finder.words, finder.roles, finder.roles, 24, 0)
+	view("wall", finder.words, finder.wall, finder.wall, 24, 0)
+	trough("finder", scroll)
+	W.Over(_G["LFTFrameRefreshButton"], "chat-button")
+	-- one's own group
+	local new = _G["LFTNewGroupFrame"]
+	if new then
+		pictures(new, "newgroupframe")
+		floor(new, 2, -4, 287, -353)
+		boxed(_G["LFTNewGroupTitleBackground"])
+		boxed(_G["LFTNewGroupDescriptionBackground"])
+		for i = 1, 3 do input(_G["LFTNewGroupRole" .. i .. "EditBox"], on) end
+	end
+	input(_G["LFTFrameSearch"], on)
 end
 
 -- the page of a map in the tone the others have
@@ -529,6 +695,9 @@ function W.Pages()
 	end
 	tree()
 	looks()
+	macros()
+	keys()
+	finding()
 	for texture in pairs(maps) do W.Chart(texture) end
 end
 
@@ -641,6 +810,23 @@ local function checks()
 	end
 	for _, name in ipairs({ "TutorialFrameCheckButton", "ReputationDetailAtWarCheckBox", "ReputationDetailInactiveCheckBox", "ReputationDetailMainScreenCheckBox" }) do
 		if _G[name] then Sk.Check(_G[name]) end
+	end
+	for i = 1, 3 do
+		local c, b, ground = _G["LFTFrameRole" .. i .. "CheckButton"], _G["LFTFrameRole" .. i], _G["LFTFrameRole" .. i .. "Background"]
+		if c then Sk.Check(c) end
+		if b and ground then ground.foreverGrey = function() return not ForeverUI.Templates.Truthy(b:IsEnabled()) and 1 or nil end end
+	end
+	for i = 1, 40 do
+		local c = _G["LFTFrameInstanceEntry" .. i .. "CheckButton"]
+		if c then Sk.Check(c) end
+	end
+	if _G["LFTNewGroupUseRolesButton"] then Sk.Check(_G["LFTNewGroupUseRolesButton"]) end
+	-- its lists and tabs too
+	for _, name in ipairs({ "LFTFrameDropDown", "LFTNewGroupFramePresetDropDown" }) do
+		if _G[name] then Sk.Drop(_G[name]) end
+	end
+	for i = 1, 2 do
+		if _G["LFTFrameTab" .. i] then Sk.Tab(_G["LFTFrameTab" .. i]) end
 	end
 end
 local first = CreateFrame("Frame")

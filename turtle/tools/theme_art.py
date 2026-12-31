@@ -941,6 +941,27 @@ def tab(T, name, src):
     return out if on else lit(out, .85)
 
 
+def silver(T, name, src):
+    """a key one binds (UI-Silver-Button-*): 80 by 26 in a file of 128 by 32, cut at 12 and 68 across, at 6 and 20 down"""
+    f, state = 4, name.split("-")[1]
+    if state == "highlight":
+        y, x = np.mgrid[0:128, 0:512]
+        l = np.clip(np.minimum(np.minimum(x, 511 - x) / 60, np.minimum(np.abs(y - 4), np.abs(92 - y)) / 34), 0, 1) ** 1.4 * .5 * (y > 4) * (y < 92)
+        p = np.zeros((128, 512, 4)); p[..., 3] = 255
+        p[..., :3] = l[..., None] * np.array(T.face[2], float) * (150 / max(T.face[2]))
+        return Image.fromarray(p.clip(0, 255).astype(np.uint8))
+    out = groove(128, 32, 1.5, 1.5, 78.5, 24.5, 2, f, (32, 30, 26) if state == "up" else (14, 13, 11), 240)
+    out.alpha_composite(rim(T, 128, 32, [(1.9, 2), (78.1, 2), (78.1, 24), (1.9, 24)], True, .62, 5, f))
+    return keep(out, 320)
+
+
+def keep(im, w):
+    """what is stretched is the same all along; the rest of the file stays empty"""
+    out = Image.new("RGBA", im.size)
+    out.paste(even(im.crop((0, 0, w, im.height)), 50, w - 50, 8), (0, 0))
+    return out
+
+
 def route(T, name, src):
     """the way of a flight: as wide as the client's black line, a dark rim on both sides of it, the same all along"""
     old = sheets().file("taxiframe/" + name).convert("RGBA")
@@ -1359,7 +1380,7 @@ def splitter(T, name, src):
     return im
 
 
-SETS = {**{n: inside for n in INSIDE}, "slot-rim": slot, "tab-on": tab, "tab-off": tab, "ui-taxi-line": route, "slot-tint": slot, **{n: boxes for n in BOXES}, **{"fold-" + n: fold for n in ("minus", "plus", "minus-down", "plus-down")}, "column-tabs": column, "uiframediamondmetalheader2xc60": plate_title, "dragonbreath": breath, "split": splitter, **{n: micro_face for n in MICRO}, "loot-card": card, "cs_helptextures": nav, "cs_helptextures_tile": nav, **{n: compact_dragon for n in DRAGONS}, "coin-ring": tracking, "cast-thin": thin, "compact-rim": compact, "bubble-tail": tail, "aura": aura, "aura-tint": aura, "raid-rim": raid, "swing-frame": swing, "plate-edge": plate, "plate-rim": plate, "chat-button": chat, "chat-tab": chat, "minimalcheckboxc60": check, "minimalsliderbarc60": slider, "minimalscrollbarproportionalc60": scroll, "minimalscrollbarverticalc60": scroll}
+SETS = {**{n: inside for n in INSIDE}, "slot-rim": slot, "silver-up": silver, "silver-down": silver, "silver-highlight": silver, "tab-on": tab, "tab-off": tab, "ui-taxi-line": route, "slot-tint": slot, **{n: boxes for n in BOXES}, **{"fold-" + n: fold for n in ("minus", "plus", "minus-down", "plus-down")}, "column-tabs": column, "uiframediamondmetalheader2xc60": plate_title, "dragonbreath": breath, "split": splitter, **{n: micro_face for n in MICRO}, "loot-card": card, "cs_helptextures": nav, "cs_helptextures_tile": nav, **{n: compact_dragon for n in DRAGONS}, "coin-ring": tracking, "cast-thin": thin, "compact-rim": compact, "bubble-tail": tail, "aura": aura, "aura-tint": aura, "raid-rim": raid, "swing-frame": swing, "plate-edge": plate, "plate-rim": plate, "chat-button": chat, "chat-tab": chat, "minimalcheckboxc60": check, "minimalsliderbarc60": slider, "minimalscrollbarproportionalc60": scroll, "minimalscrollbarverticalc60": scroll}
 
 REDS = [("_" if p == "center" else "") + "128-redbutton-" + p + s + "-c60" for p in ("left", "center", "right") for s in ("", "-pressed", "-disabled")]
 

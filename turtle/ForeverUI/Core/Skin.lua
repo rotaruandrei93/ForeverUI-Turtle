@@ -280,6 +280,7 @@ for _, state in ipairs({ "Up", "Down", "Disabled", "Highlight" }) do
 	SHEETS["Interface\\Buttons\\UI-Panel-Button-" .. state] = "panel-" .. string.lower(state)
 	SHEETS["Interface\\Buttons\\UI-DialogBox-Button-" .. state] = "popup-" .. string.lower(state)
 end
+for _, state in ipairs({ "Up", "Down", "Highlight" }) do SHEETS["Interface\\Buttons\\UI-Silver-Button-" .. state] = "silver-" .. string.lower(state) end
 SHEETS["Interface\\MoneyFrame\\UI-MoneyFrame"] = "split"
 SHEETS["Interface\\FriendsFrame\\WhoFrame-ColumnTabs"] = "column-tabs"
 SHEETS["Interface\\MerchantFrame\\UI-Merchant-LabelSlots"] = "label-slot"

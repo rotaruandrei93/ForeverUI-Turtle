@@ -81,10 +81,16 @@ local function untouched(t, set)
 	local r, g, b = t:GetVertexColor()
 	return r and near(r, g, b, set)
 end
+-- (some the client itself has in greys now and then: those stay as it wants them)
+local function grey(t, dark)
+	if not t.SetDesaturated then return end
+	if t.foreverGrey then dark = t.foreverGrey() end
+	t:SetDesaturated(dark)
+end
 local function release(t, rec)
 	if rec.own then t.SetVertexColor = nil end
 	if untouched(t, rec.set) then t:SetVertexColor(rec.base[1], rec.base[2], rec.base[3], t:GetAlpha()) end
-	if t.SetDesaturated then t:SetDesaturated(nil) end
+	grey(t)
 	mine[t] = nil
 end
 -- Some textures get their color anew all the time: those are told once what to make of it
@@ -117,7 +123,7 @@ local function texture(t)
 			-- it has become something else, and has its own color already
 			if rec then
 				if rec.own then t.SetVertexColor = nil end
-				if t.SetDesaturated then t:SetDesaturated(nil) end
+				grey(t)
 				mine[t] = nil
 			end
 			other[t] = path
@@ -129,7 +135,7 @@ local function texture(t)
 	end
 	rec.path = path
 	mine[t] = rec
-	if t.SetDesaturated then t:SetDesaturated(1) end
+	grey(t, 1)
 	put(t, rec, mix(rec.base))
 end
 -- one that has just been given its art and that art's own colors (Skin.lua)
