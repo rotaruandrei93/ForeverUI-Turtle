@@ -347,7 +347,7 @@ function H.Inspect()
 	-- the talents down to the edge of the window
 	local tree, scroll = _G["TWTalentFrame"], _G["TWTalentFrameScrollFrame"]
 	if tree and scroll then
-		local HIGH, WIDE = 406, 309
+		local HIGH, WIDE = 411, 314
 		tree:ClearAllPoints()
 		tree:SetPoint("TOPLEFT", _G["InspectTalentsFrame"], "TOPLEFT", 5, -37)
 		scroll:SetHeight(HIGH)

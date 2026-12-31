@@ -90,15 +90,38 @@ function B.Bare(frame) chrome(frame, B.Holds(frame) and frame:GetID() ~= 0) end
 
 -- ------------------------------------------------------------------- Layers and places
 
--- The client raises a bag that is clicked, with its slots: the ground of the backpack then lay over the
--- slots of the others. In one window none of them rises alone.
+-- The client raises what is clicked or opened, with its children, over all else. In one window only the
+-- backpack rises, and the others follow it: if none did, bags and a window showed through each other.
 local function rises(frame, on)
 	if frame.SetToplevel and frame.foreverFlat ~= not on then
 		frame.foreverFlat = not on
 		frame:SetToplevel(on)
 	end
 end
+local function covers(a, b)
+	return a and b and a[1] < b[3] - 1 and a[3] > b[1] + 1 and a[2] < b[4] - 1 and a[4] > b[2] + 1
+end
+local function box(frame)
+	if not frame:GetLeft() then return nil end
+	local k = frame:GetEffectiveScale() / UIParent:GetEffectiveScale()
+	return { frame:GetLeft() * k, frame:GetBottom() * k, frame:GetRight() * k, frame:GetTop() * k }
+end
+-- the windows in front of the backpack, where they lie over it
+local function ahead(main)
+	local list, own = {}, box(main)
+	for _, w in ipairs(ForeverUI.WindowStack.Open()) do
+		if w.frame:GetFrameLevel() > main:GetFrameLevel() and covers(w.box, own) then list[#list + 1] = w.frame end
+	end
+	table.sort(list, function(a, b) return a:GetFrameLevel() < b:GetFrameLevel() end)
+	return list
+end
+function B.Front()
+	local main = open()[0]
+	if on() and main and #ahead(main) > 0 then main:Raise() end
+end
 local function level(main, bags)
+	-- (the slots are set anew from here, and must not come up into a window in front of the bag)
+	local front = ahead(main)
 	B.level = main:GetFrameLevel()
 	if tabs then tabs:SetFrameLevel(B.level + 3) end
 	for bag = 0, 4 do
@@ -108,10 +131,30 @@ local function level(main, bags)
 			for i = 1, f.size do _G[f:GetName() .. "Item" .. i]:SetFrameLevel(B.level + 4) end
 		end
 	end
+	for _, f in ipairs(front) do f:Raise() end
 end
 
 -- Each window goes where it is dragged; the rest is stacked at the right as before
 local function key(frame) return on() and frame:GetID() == 0 and "one" or "bag" .. frame:GetID() end
+-- A bag that was dragged to where a window now lies gives way to it, to the corner of the bags, until
+-- that window is closed; unless there is no room for both, or it is put there while the window is open.
+local function yields(frame, own, w)
+	local was = frame.foreverAside
+	if was and was:IsVisible() then return true end
+	frame.foreverAside = nil
+	if frame.foreverStays and not frame.foreverStays:IsVisible() then frame.foreverStays = nil end
+	if frame.foreverMoving then return false end
+	local open, all = ForeverUI.WindowStack.Open(), 0
+	for _, o in ipairs(open) do all = all + o.room end
+	if 16 + all + w + 8 > UIParent:GetWidth() then return false end
+	for _, o in ipairs(open) do
+		if covers(o.box, own) and o.frame ~= frame.foreverStays then
+			frame.foreverAside = o.frame
+			return true
+		end
+	end
+	return false
+end
 local function place(frame, scale)
 	local p = (X.DB().bagPlaces or {})[key(frame)]
 	if not p then return false end
@@ -122,6 +165,7 @@ local function place(frame, scale)
 	local w, h = frame:GetWidth() * scale, frame:GetHeight() * scale
 	local right = math.max(math.min(w, W), math.min(W, p[1]))
 	local bottom = math.max(0, math.min(math.max(0, H - h), p[2]))
+	if yields(frame, { right - w, bottom, right, bottom + h }, w) then return false end
 	frame.foreverBox = { right / scale - frame:GetWidth(), bottom / scale, right / scale, bottom / scale + frame:GetHeight() }
 	frame:ClearAllPoints()
 	frame:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMLEFT", right / scale, bottom / scale)
@@ -147,6 +191,21 @@ function B.Placed(list, scale)
 		end
 	end
 	return rest
+end
+-- a window opened or closed: does a dragged bag have to go, or may it come back
+function B.Windows()
+	local places = X.DB().bagPlaces
+	if not places then return end
+	for _, f in ipairs(placed) do
+		if f:IsVisible() and places[key(f)] and not f.foreverMoving then
+			local was = f.foreverAside
+			local own = box(f)
+			if was and not was:IsVisible() or not was and own and yields(f, own, own[3] - own[1]) then
+				f.foreverAside = nil
+				return ForeverUI.BagsStack()
+			end
+		end
+	end
 end
 -- From the lower right corner upwards, then in columns to the left; around those that were dragged.
 -- All in units of the bags: x from the right end of the screen, y from its bottom.
@@ -222,6 +281,11 @@ for i = 1, NUM_CONTAINER_FRAMES do
 		if self.SetUserPlaced then self:SetUserPlaced(false) end
 		local db, scale = X.DB(), self:GetScale()
 		db.bagPlaces = db.bagPlaces or {}
+		-- (dropped on a window on purpose)
+		self.foreverAside, self.foreverStays = nil, nil
+		for _, o in ipairs(ForeverUI.WindowStack.Open()) do
+			if covers(o.box, box(self)) then self.foreverStays = o.frame end
+		end
 		if self:GetRight() then db.bagPlaces[key(self)] = { self:GetRight() * scale, self:GetBottom() * scale } end
 		if ForeverUI.BagsStack then ForeverUI.BagsStack() end
 	end
@@ -481,7 +545,7 @@ function B.Lay()
 		put(b, main, SIDE + (i - 1 - row * columns) * (SLOT + GAP), -top - row * (SLOT + GAP))
 	end
 	for bag = 0, 4 do
-		if bags[bag] then rises(bags[bag], false) end
+		if bags[bag] then rises(bags[bag], bag == 0) end
 	end
 	level(main, bags)
 	local purse = _G[main:GetName() .. "MoneyFrame"]
@@ -614,3 +678,5 @@ R.Add("bags", D["Position"], nil, {
 		if ForeverUI.BagsStack then ForeverUI.BagsStack() end
 	end, D["Reset Bag Positions"], D["Drag a bag by its frame to move it. This puts all of them back to the right edge."] },
 })
+-- a click on a slot brings the bags to the front too, whichever of them it is in
+if _G["ContainerFrameItemButton_OnClick"] then hooksecurefunc("ContainerFrameItemButton_OnClick", B.Front) end

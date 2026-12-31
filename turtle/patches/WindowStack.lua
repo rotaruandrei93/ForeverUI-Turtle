@@ -146,12 +146,29 @@ local bagged = CreateFrame("Frame")
 bagged:Hide()
 bagged:SetScript("OnUpdate", function(self)
 	self:Hide()
+	if ForeverUI.OneBag then ForeverUI.OneBag.Windows() end
 	chain()
 end)
 for _, name in ipairs({ "ContainerFrame_OnShow", "ContainerFrame_OnHide", "updateContainerFrameAnchors" }) do
 	if type(_G[name]) == "function" then hooksecurefunc(name, function() bagged:Show() end) end
 end
 function P.Bags() bagged:Show() end
+-- the windows that are open: where they lie on the screen, and the room they need
+function P.Open()
+	local list = {}
+	for name, info in pairs(UIPanelWindows) do
+		local frame = _G[name]
+		if (info.area == "left" or info.area == "doublewide") and frame and frame.IsVisible and frame:IsVisible() then
+			local body = seen(frame)
+			if body:GetLeft() then
+				local k = relativeScale(body)
+				table.insert(list, { frame = frame, room = roomOf(frame),
+					box = { body:GetLeft() * k, body:GetBottom() * k, body:GetRight() * k, body:GetTop() * k } })
+			end
+		end
+	end
+	return list
+end
 
 >>>>
 <<<<
@@ -165,6 +182,7 @@ function P.Bags() bagged:Show() end
 for _, name in ipairs({ "ShowUIPanel", "HideUIPanel", "UpdateUIPanelPositions" }) do
 	if type(_G[name]) == "function" then
 		hooksecurefunc(name, chain)
+		hooksecurefunc(name, P.Bags)
 	end
 end
 -- The delegate that places the panels is local to UIParent.lua; every placement goes through
