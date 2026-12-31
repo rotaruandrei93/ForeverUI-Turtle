@@ -94,6 +94,9 @@ function D.Skin()
 	place(DressUpModel, "TOPLEFT", scene, "TOPLEFT", 0, 0)
 	DressUpModel:SetPoint("BOTTOMRIGHT", scene, "BOTTOMRIGHT", 0, 0)
 	local left, right = DressUpModelRotateLeftButton, DressUpModelRotateRightButton
+	-- (the client draws the model at twice the scale, and what belongs to it too)
+	left:SetScale(1 / DressUpModel:GetScale())
+	right:SetScale(1 / DressUpModel:GetScale())
 	local half = _M.GetWidth(left) / 2 + N.arrows.gap / 2
 	place(left, "TOP", scene, "TOP", -half, N.arrows.y)
 	place(right, "TOP", scene, "TOP", half, N.arrows.y)

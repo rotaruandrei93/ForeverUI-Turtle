@@ -94,7 +94,8 @@ the speech bubbles and the compact frames. Elite and rare targets have a dragon 
 minimap a ring of it. The world map, the loot and roll windows and the faces of the menu's buttons follow it too, and so do the game menu with its dragons, questions, the stack splitter,
 the group finder's popups and the small side windows. Inside the character window, the spellbook and the talents the slots, headings, bars, spells and
 talents have the theme's frames, and so do the quest log, the professions, the friends and the guild, the merchant, the trainer, the mail,
-the bags, the bank, the trade window, the auction house, honor, the inspected player and the flight map.
+the bags, the bank, the trade window, the auction house, honor, the inspected player, the flight map,
+the stable, the tabards and the dressing room.
 The art is made for this addon, by `tools/theme_art.py`.
 
 ## ShaguTweaks inside

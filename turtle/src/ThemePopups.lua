@@ -433,6 +433,64 @@ local function tree()
 	end
 end
 
+-- the stable, the tabards and the dressing room: a line around what one looks at, rims on its buttons
+local views = {}
+local function view(key, parent, first, last, edge, inset)
+	local on = Skin.Has("window")
+	if not (parent and first and last) or not on and not views[key] then return end
+	views[key] = views[key] or above(W.Edged(parent), parent)
+	if on then W.Line(views[key], first, last, edge, inset) else views[key]:Hide() end
+end
+local OUTER = { "TopLeft", "Top", "TopRight", "LeftTop", "LeftBottom", "RightTop", "RightBottom", "BottomLeft", "Bottom", "BottomRight" }
+local function looks()
+	local scene, info = _G["ForeverUIPetStableScene"], _G["PetStablePetInfo"]
+	if scene and info then
+		-- (over the model lies what the pet eats, and what holds that)
+		view("stable", info:GetParent(), scene, scene, 24, 1)
+		around(info, info)
+		around(_G["PetStableCurrentPet"], _G["PetStableCurrentPet"])
+		for i = 1, 4 do around(_G["PetStableStabledPet" .. i], _G["PetStableStabledPet" .. i]) end
+		for _, name in ipairs({ "PetStableModelRotateLeftButton", "PetStableModelRotateRightButton", "ForeverUIPetStableResetButton" }) do W.Over(_G[name], "chat-button") end
+	end
+	local room = _G["DressUpFrame"]
+	local skin = room and room.foreverSkin
+	if skin and skin.scene then
+		view("dress", skin.scene, skin.scene, skin.scene, 24, 1)
+		for _, way in ipairs({ "Left", "Right" }) do W.Over(_G["DressUpModelRotate" .. way .. "Button"], "chat-button") end
+	end
+	local tabard, outer = _G["TabardFrame"], "TabardFrameOuterFrame"
+	local last = _G[outer .. "BottomRight"]
+	if tabard and last then
+		for _, part in ipairs(OUTER) do away(_G[outer .. part]) end
+		view("tabard", tabard, _G[outer .. "TopLeft"], last, 24, 3)
+		away(_G["TabardFrameCustomizationBorder"])
+		card("tabard", _G["TabardFrameCustomizationFrame"], 24, 0, function(c)
+			c:SetPoint("TOPLEFT", _G["TabardFrameCustomization1LeftButton"], "TOPLEFT", -1, 1)
+			c:SetPoint("BOTTOMRIGHT", last, "BOTTOMRIGHT", -3, 3)
+		end)
+		for i = 1, 5 do
+			for _, part in ipairs({ "Left", "Middle", "Right" }) do away(_G["TabardFrameCustomization" .. i .. part]) end
+			for _, way in ipairs({ "Left", "Right" }) do W.Over(_G["TabardFrameCustomization" .. i .. way .. "Button"], "chat-button") end
+		end
+		for _, way in ipairs({ "Left", "Right" }) do W.Over(_G["TabardCharacterModelRotate" .. way .. "Button"], "chat-button") end
+		local cost = _G["TabardFrameCostFrame"]
+		if cost then
+			view("cost", cost, cost, cost, 11, 2.5)
+			local on = Skin.Has("window")
+			if on then
+				if not cost.foreverRim then
+					local r, g, b = cost:GetBackdropBorderColor()
+					cost.foreverRim = { r or 1, g or 1, b or 1 }
+				end
+				cost:SetBackdropBorderColor(0, 0, 0, 0)
+			elseif cost.foreverRim then
+				cost:SetBackdropBorderColor(cost.foreverRim[1], cost.foreverRim[2], cost.foreverRim[3], 1)
+				cost.foreverRim = nil
+			end
+		end
+	end
+end
+
 -- the page of a map in the tone the others have
 local maps = {}
 function W.Chart(texture)
@@ -470,6 +528,7 @@ function W.Pages()
 		end
 	end
 	tree()
+	looks()
 	for texture in pairs(maps) do W.Chart(texture) end
 end
 
