@@ -253,9 +253,9 @@ ForeverUI.Skin.Art = art
 -- copies of those files, laid out the same; every texture that shows one is noted for the change of theme.
 local SHEETS, sheeted = {}, setmetatable({}, { __mode = "k" })
 for folder, names in pairs({
-	buttons = "128-redbutton-left-c60 128-redbutton-left-pressed-c60 128-redbutton-left-disabled-c60 _128-redbutton-center-c60 _128-redbutton-center-pressed-c60 _128-redbutton-center-disabled-c60 128-redbutton-right-c60 128-redbutton-right-pressed-c60 128-redbutton-right-disabled-c60 128-redbutton-highlight redbuttonsc60",
+	buttons = "128-redbutton-left-c60 128-redbutton-left-pressed-c60 128-redbutton-left-disabled-c60 _128-redbutton-center-c60 _128-redbutton-center-pressed-c60 _128-redbutton-center-disabled-c60 128-redbutton-right-c60 128-redbutton-right-pressed-c60 128-redbutton-right-disabled-c60 128-redbutton-highlight redbuttonsc60 minimalsliderbarc60 minimalscrollbarproportionalc60 minimalscrollbarverticalc60",
 	framegeneral = "uiframetabsc60 uiframetabs",
-	common = "commondropdownc60 commondropdown commonsidetabc60",
+	common = "commondropdownc60 commondropdown commonsidetabc60 minimalcheckboxc60",
 	spellbook = "spellbooktabsc60",
 }) do
 	for name in string.gmatch(names, "%S+") do SHEETS["Interface\\AddOns\\ForeverUI\\art\\" .. folder .. "\\" .. name] = name end
@@ -265,6 +265,9 @@ for _, state in ipairs({ "Up", "Down", "Disabled", "Highlight" }) do
 	SHEETS["Interface\\Buttons\\UI-Panel-Button-" .. state] = "panel-" .. string.lower(state)
 	SHEETS["Interface\\Buttons\\UI-DialogBox-Button-" .. state] = "popup-" .. string.lower(state)
 end
+-- (two files of ours for one picture: always the finer one)
+local FINER = "Interface\\AddOns\\ForeverUI\\art\\buttons\\minimalsliderbarc60-hd"
+SHEETS[FINER] = "minimalsliderbarc60"
 local TRACKER = "Interface\\AddOns\\ForeverUI\\art\\questframe\\questtrackerc60"
 SHEETS[TRACKER .. "#"] = "questtrackerc60"
 -- a theme's copy -> what it is one of: some textures are given again what they show
@@ -272,6 +275,7 @@ local plain = {}
 for path, name in pairs(SHEETS) do
 	for t in pairs(THEMES) do plain[ART .. t .. "\\" .. name] = path end
 end
+for t in pairs(THEMES) do plain[ART .. t .. "\\minimalsliderbarc60"] = FINER end
 -- the buttons of the client's questions, which nothing here has made anew
 function ForeverUI.Skin.Popups()
 	for i = 1, 4 do
@@ -288,6 +292,7 @@ end
 function ForeverUI.Skin.TrackerButton(texture) _M.SetTexture(texture, _M.Themed(texture, TRACKER .. "#")) end
 function _M.Themed(texture, path)
 	path = path and plain[path] or path
+	if path and SHEETS[path] == "minimalsliderbarc60" then path = FINER end
 	local name = path and SHEETS[path]
 	if not name then
 		if sheeted[texture] and sheeted[texture] ~= tostring(path) .. "#" then sheeted[texture] = nil end

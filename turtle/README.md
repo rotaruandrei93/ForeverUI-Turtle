@@ -88,7 +88,7 @@ Sound and video stay in the game's own options.
 
 **Themes**: General, at the bottom. *Wildwood* (roots, leaves, amber, an old tree at each end of the bar) and *Crypt*
 (bones, linen, skulls and candles) grow over the action bars, unit frames, minimap, cast bars, windows, bags,
-buttons, tabs, dropdowns and tooltips. Their art is made for this addon, by `tools/theme_art.py`.
+buttons, tabs, dropdowns, checkboxes, sliders, scroll bars and tooltips. Their art is made for this addon, by `tools/theme_art.py`.
 
 ## ShaguTweaks inside
 

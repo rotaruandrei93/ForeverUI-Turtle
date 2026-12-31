@@ -110,6 +110,7 @@ function Sk.Slider(s)
 		local e = ForeverUI.AtlasEntry("minimal_sliderbar_button")
 		s:SetThumbTexture(e[1])
 		thumb = s:GetThumbTexture()
+		_M.SetTexture(thumb, e[1])                    -- (through the function that knows the theme)
 		thumb:SetTexCoord(e[2], e[3], e[4], e[5])
 		thumb:SetWidth(20)
 		thumb:SetHeight(19)
@@ -955,5 +956,18 @@ X.Late(function()
 			if t.host:IsVisible() then follow(t.own, t.title) end
 		end
 	end)
+end)
+
+-- the box over the world map (worldmap-reveal.lua), which the client made
+local reveal = CreateFrame("Frame")
+_M.RegisterEvent(reveal, "PLAYER_ENTERING_WORLD")
+_M.SetScript(reveal, "OnEvent", function(self)
+	_M.UnregisterEvent(self, "PLAYER_ENTERING_WORLD")
+	local c = _G["shagutweaks_mapreveal_onmap"]
+	if c then
+		Sk.Check(c)
+		c:SetWidth(20)
+		c:SetHeight(19)
+	end
 end)
 end)

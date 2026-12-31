@@ -735,13 +735,93 @@ def sheet(T, name, src):
     return im if tuple(size) == im.size else im.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA")
 
 
+# ------------------------------------------------------------------- what is set: boxes to check, sliders, scroll bars
+# All in the units of the client's file, with the pieces where that has them.
+
+def groove(w, h, x1, y1, x2, y2, r, out, deep=(9, 8, 8), alpha=225):
+    """a dark hollow with round ends, a shadow under its upper edge"""
+    k = 4
+    y, x = np.mgrid[0:round(h * out * k), 0:round(w * out * k)] / (out * k)
+    dx = np.maximum(np.maximum(x1 + r - x, x - x2 + r), 0)
+    dy = np.maximum(np.maximum(y1 + r - y, y - y2 + r), 0)
+    a = np.clip((r - np.hypot(dx, dy)) * 4, 0, 1) * (x > x1) * (x < x2) * (y > y1) * (y < y2)
+    light = .55 + .9 * np.clip((y - y1) / (y2 - y1), 0, 1)
+    p = np.dstack([light * c for c in deep] + [a * alpha])
+    im = Image.fromarray(p.clip(0, 255).astype(np.uint8))
+    return im.convert("RGBa").resize((round(w * out), round(h * out)), Image.LANCZOS).convert("RGBA")
+
+
+def check(T, name, src):
+    f = 8
+    out = groove(32, 32, 5.2, 5, 27, 26.2, 2, f, (17, 16, 15), 240)
+    out.alpha_composite(rim(T, 32, 32, [(5.7, 5.5), (26.6, 5.5), (26.6, 25.7), (5.7, 25.7)], True, 1.12, 5, f))
+    return out
+
+
+def slider(T, name, src):
+    f = 4
+    out = Image.new("RGBA", (32 * f, 128 * f))
+    # the way it goes: made long, its middle the same all along
+    w, end = 120, [(1.6, 8.5), (4.8, 4.4), (115.2, 4.4), (118.4, 8.5), (115.2, 12.6), (4.8, 12.6)]
+    way = groove(w, 17, 2.4, 4.6, 117.6, 12.4, 3.9, f)
+    way.alpha_composite(rim(T, w, 17, end, True, .62, 5, f))
+    way = even(way, 11 * f, 109 * f, 4 * f)
+    out.paste(way.crop((40 * f, 0, 72 * f, 17 * f)), (0, 1 * f))
+    out.paste(way.crop((0, 0, 11 * f, 17 * f)), (14 * f, 41 * f))
+    out.paste(way.crop((109 * f, 0, 120 * f, 17 * f)), (1 * f, 62 * f))
+    src = sheets().file("buttons/minimalsliderbarc60-hd").convert("RGBA").resize(out.size, Image.LANCZOS)
+    cut = lambda x1, y1, x2, y2: src.crop([v * f for v in (x1, y1, x2, y2)])
+    # the stone that is moved
+    p = np.asarray(cut(1, 20, 21, 39)).astype(float)
+    l = p[..., :3].max(2)
+    stone = Image.fromarray(np.dstack([ramp(np.clip(l / 215, 0, 1), *T.face), p[..., 3]]).clip(0, 255).astype(np.uint8))
+    stone.alpha_composite(rim(T, 20, 19, [(10, 1.9), (17.6, 9.5), (10, 17.1), (2.4, 9.5)], True, .85, 5, f))
+    out.paste(stone, (1 * f, 20 * f))
+    for box in ((1, 41, 12, 60), (1, 81, 10, 99)): out.paste(faces(cut(*box), T), (box[0] * f, box[1] * f))
+    return out
+
+
+def scroller(T, end):
+    """the part that is moved, or the upper end of what it moves in: 8 wide, long enough for its middle"""
+    f = 4
+    if end == "track":
+        return even(groove(8, 60, .8, .6, 7.2, 70, 3, f, (9, 8, 8), 205), 24 * f, 60 * f, 8, True)
+    p = np.asarray(groove(8, 60, .9, .9, 7.1, 70, 1.6, f, (255, 255, 255), 255)).astype(float)
+    x = (np.arange(8 * f) + .5) / f
+    l = np.broadcast_to((.80 - .42 * np.abs(x - 3.2) / 4)[None], p.shape[:2])
+    im = Image.fromarray(np.dstack([ramp(l, *T.face), p[..., 3]]).clip(0, 255).astype(np.uint8))
+    im.alpha_composite(rim(T, 8, 90, [(1.25, 1.3), (6.75, 1.3), (6.75, 88), (1.25, 88)], True, .62, 5, f).crop((0, 0, 8 * f, 60 * f)))
+    return even(im, 24 * f, 60 * f, 17 * f, True)
+
+
+def scroll(T, name, src):
+    f = 4
+    if "vertical" in name:
+        # (every row the same: the client stretches it)
+        out = Image.new("RGBA", (64 * f, 16))
+        for x, end in ((1, "track"), (11, "thumb")):
+            out.paste(scroller(T, end).crop((0, 40 * f, 8 * f, 40 * f + 16)), (x * f, 0))
+        return out
+    im = sheets().file("buttons/" + name).convert("RGBA")
+    im = faces(im.convert("RGBa").resize((128 * f, 64 * f), Image.LANCZOS).convert("RGBA"), T)
+    for x1, y1, x2, y2 in ((69, 1, 86, 12), (107, 1, 124, 12)):
+        box = [v * f for v in (x1, y1, x2, y2)]
+        im.paste(lit(im.crop(box), 1.3, .1), box[:2])
+    for x, y, end, turned in ((1, 39, "thumb", 0), (21, 39, "track", 0), (11, 49, "track", 1)):
+        piece = scroller(T, end).crop((0, 0, 8 * f, 8 * f))
+        im.paste(piece.transpose(Image.FLIP_TOP_BOTTOM) if turned else piece, (x * f, y * f))
+    return im
+
+
+SETS = {"minimalcheckboxc60": check, "minimalsliderbarc60": slider, "minimalscrollbarproportionalc60": scroll, "minimalscrollbarverticalc60": scroll}
+
 REDS = [("_" if p == "center" else "") + "128-redbutton-" + p + s + "-c60" for p in ("left", "center", "right") for s in ("", "-pressed", "-disabled")]
 
 PANELS = [k + "-" + s for k in ("panel", "popup") for s in ("up", "down", "disabled", "highlight")]
 JOBS = {**{n: big for n in BIG}, **{n: small for k in SMALL for n in (k, "modern-" + k)}, "button": button, "button-free": button,
         "bar": bar, "bar-keys": bar, "minimap": minimap, "tracking": tracking, "cast": cast, "gryphon": gryphon, **{n: tracking for n in PLAIN},
         "window": window, "window-ring": window, "portrait": portrait, "micro-frame": micro,
-        **{n: red for n in REDS}, **{n: panel for n in PANELS}, "128-redbutton-highlight": glow, **{n: sheet for n in SHEETS}}
+        **{n: red for n in REDS}, **{n: panel for n in PANELS}, "128-redbutton-highlight": glow, **{n: sheet for n in SHEETS}, **SETS}
 
 
 def one(job):
