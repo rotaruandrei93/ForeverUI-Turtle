@@ -8,7 +8,7 @@ _G.ForeverUI = ForeverUI
 local R, D = ForeverUI.More, ForeverUI.PanelTexts
 
 R.Add("general", D["Theme"], function(key)
-	if key then ForeverUI.Skin.Theme() end
+	if key then ForeverUI.Skin.Theme() ForeverUI.UnitLook.Auras() end
 end, {
 	{ "choice", "theme", D["Theme"], D["The art of the bars, statues, minimap, unit frames, raid frames, buffs, swing timer, cast bars, nameplates, chat, speech bubbles, windows, bags, buttons, sliders and tooltips."], "none",
 		{ { "none", "WoW Forever" }, { "wildwood", D["Wildwood"] }, { "crypt", D["Crypt"] } } },
@@ -24,7 +24,7 @@ for _, p in ipairs({ { "Bars", "Action Bars" }, { "Ends", "Eagles and Vultures" 
 		usable = function() return R.Get("theme") ~= "none" end }
 end
 R.Add("general", D["Where the Theme Is Shown"], function(key)
-	if key then ForeverUI.Skin.Theme() end
+	if key then ForeverUI.Skin.Theme() ForeverUI.UnitLook.Auras() end
 end, parts)
 
 -- the small buttons are all there now

@@ -48,6 +48,40 @@ local function targetsName()
 	name:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", _G["ForeverUI"].UnitLook.On() and 4.3 or 1, -4)
 end
 
+-- The target's name: the client leaves it 100, the ground behind it is wider. A longer one is written
+-- smaller, and cut at the end only if that is not enough
+local letters
+local function targetName()
+	local font, size, flags = TargetName:GetFont()
+	if not font then return end
+	letters = letters or size
+	-- (the level is beside it on the plates)
+	local room = P.On() and 100 or 110
+	TargetName:SetWidth(0)
+	for size = letters, letters - 2.5, -0.5 do
+		TargetName:SetFont(font, size, flags)
+		if TargetName:GetStringWidth() <= room then break end
+	end
+	TargetName:SetWidth(room)
+end
+hooksecurefunc(TargetName, "SetText", targetName)
+
+-- Its buffs and debuffs: the client puts them so near under its own frame that they lay on the edge
+-- of this one, most of all on that of a theme
+local function drop()
+	return (O.On() and 4 or 0) + (ForeverUI.Skin.Has("modern-target") and 4 or 0)
+end
+local function auras()
+	local st = _G["ShaguTweaks"]
+	if st and st.DropTargetDebuffs then st.DropTargetDebuffs(drop()) end
+	if st and st.TargetAuraGroups then return end
+	local first = UnitIsFriend("player", "target") and _G["TargetFrameBuff1"] or _G["TargetFrameDebuff1"]
+	first:SetPoint("TOPLEFT", TargetFrame, "BOTTOMLEFT", 5, 32 - drop())
+end
+O.Auras = auras
+-- (ShaguTweaks' own rows put an empty function in its place)
+if TargetDebuffButton_Update then hooksecurefunc("TargetDebuffButton_Update", auras) end
+
 -- The small frames: the client's bars begin beside its wider ring, which left a black gap at this one, and
 -- end past the cut corner. left, lower: where the two begin, under the ring; right: where they end.
 local places = {}
@@ -169,12 +203,16 @@ function O.SetStyle(style)
 		P.Apply()
 	end
 	groupTab()
+	targetName()
+	auras()
 end
 
 X.Late(function()
 	targetsFrame(false)
 	O.Apply()
 	groupTab()
+	targetName()
+	auras()
 end)
 -- the client writes the name when the target chooses another one
 if TargetofTarget_Update then

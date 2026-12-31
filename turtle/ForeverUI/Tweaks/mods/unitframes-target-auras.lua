@@ -209,6 +209,12 @@ ShaguTweaks.LiftTargetBuffs = function(height)
   if driver and PositionRow(buffRow) then NotifyLayout() end
 end
 
+-- and the debuffs lower, under a frame that reaches further down
+ShaguTweaks.DropTargetDebuffs = function(height)
+  debuffRow.lift = -height
+  if driver and PositionRow(debuffRow) then NotifyLayout() end
+end
+
 -- The first icon of a row at a place of the screen: kept as an offset from the target frame
 local function MoveRow(row, left, top)
   local anchor = row.buttons[1]
