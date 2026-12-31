@@ -112,14 +112,17 @@ function M.All()
 	end
 	return list
 end
+function M.Rim(b)
+	if b.foreverRim then return end
+	b.foreverRim = _M.CreateTexture(b, nil, "OVERLAY")
+	_M.SetTexture(b.foreverRim, SKIN .. "rim")
+	b.foreverRim:SetAllPoints(b)
+	b.foreverRim:Hide()
+end
 function M.Rims(on)
 	for _, b in ipairs(M.All()) do
 		if b then
-			if on and not b.foreverRim then
-				b.foreverRim = _M.CreateTexture(b, nil, "OVERLAY")
-				_M.SetTexture(b.foreverRim, SKIN .. "rim")
-				b.foreverRim:SetAllPoints(b)
-			end
+			if on then M.Rim(b) end
 			if b.foreverRim then
 				if on then b.foreverRim:Show() else b.foreverRim:Hide() end
 			end

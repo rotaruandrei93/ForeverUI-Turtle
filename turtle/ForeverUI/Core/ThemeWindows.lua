@@ -145,6 +145,8 @@ local function over(b, name)
 		return
 	end
 	if not t then
+		-- (what is made later lies above: the theme's goes over the metal of dark mode)
+		if name == "micro-frame" then ForeverUI.MicroMenu.Rim(b) end
 		t = _M.CreateTexture(b, nil, "OVERLAY")
 		b.foreverTheme = t
 		if name == "button" then

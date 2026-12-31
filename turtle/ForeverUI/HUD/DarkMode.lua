@@ -77,10 +77,14 @@ local function put(t, rec, r, g, b)
 	rec.busy = nil
 	rec.set = { r, g, b }
 end
+-- still as it was painted here? Others may have given it a color since then, and that one is right
+local function untouched(t, set)
+	local r, g, b = t:GetVertexColor()
+	return r and near(r, g, b, set)
+end
 local function release(t, rec)
 	if rec.own then t.SetVertexColor = nil end
-	rec.busy = true
-	t:SetVertexColor(rec.base[1], rec.base[2], rec.base[3], t:GetAlpha())
+	if untouched(t, rec.set) then t:SetVertexColor(rec.base[1], rec.base[2], rec.base[3], t:GetAlpha()) end
 	if t.SetDesaturated then _M.SetDesaturated(t, nil) end
 	mine[t] = nil
 end
@@ -135,6 +139,12 @@ function K.Now(t)
 	if mine[t] then mine[t].path = nil end
 	other[t] = nil
 	texture(t)
+end
+-- a color that says something (quality, class) stays as it is; without one it is metal again
+function K.Says(t, r, g, b)
+	local yes = math.max(r, g, b) - math.min(r, g, b) > 0.15 and not bronze(r, g, b)
+	if yes and mine[t] then release(t, mine[t]) end
+	t.foreverKeep = yes or nil
 end
 local function edge(f)
 	if f.foreverTheme == true or not f.GetBackdropBorderColor or not f:GetBackdrop() then return end
@@ -262,11 +272,18 @@ local function apply(key)
 	tone = { v * c[1], v * c[2], v * c[3] }
 	ForeverUI.MicroMenu.Rims(want)
 	if want then
-		for t, rec in pairs(mine) do put(t, rec, mix(rec.base)) end
+		for t, rec in pairs(mine) do
+			if untouched(t, rec.set) then put(t, rec, mix(rec.base)) end
+		end
 		for f, e in pairs(edges) do
-			local r, g, b = mix(e.base)
-			e.set = { r, g, b }
-			f:SetBackdropBorderColor(r, g, b, e.base[4] or 1)
+			local r, g, b = f:GetBackdropBorderColor()
+			if r and near(r, g, b, e.set) then
+				r, g, b = mix(e.base)
+				e.set = { r, g, b }
+				f:SetBackdropBorderColor(r, g, b, e.base[4] or 1)
+			else
+				edges[f] = nil
+			end
 		end
 		for t in pairs(other) do other[t] = nil end
 		-- (a slider that is drawn changes only what is dark already)
@@ -281,7 +298,10 @@ local function apply(key)
 		local list = {}
 		for t, rec in pairs(mine) do list[_len(list) + 1] = { t, rec } end
 		for _, l in ipairs(list) do release(l[1], l[2]) end
-		for f, e in pairs(edges) do f:SetBackdropBorderColor(e.base[1], e.base[2], e.base[3], e.base[4] or 1) end
+		for f, e in pairs(edges) do
+			local r, g, b = f:GetBackdropBorderColor()
+			if r and near(r, g, b, e.set) then f:SetBackdropBorderColor(e.base[1], e.base[2], e.base[3], e.base[4] or 1) end
+		end
 		edges = {}
 	end
 end

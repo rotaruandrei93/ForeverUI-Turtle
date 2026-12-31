@@ -47,3 +47,14 @@ end
 	ForeverUI.ThemeWindows.Thin(tooltipFrame, 0.8)
 
 >>>>
+<<<<
+			t:SetVertexColor(r, g, b, a or 1)
+		end
+====
+			-- the line in an item's quality keeps its color in dark mode and in every theme
+			local dark = not center and ForeverUI.DarkMode
+			if dark then dark.Says(t, r, g, b) end
+			t:SetVertexColor(r, g, b, a or 1)
+			if dark and not t.foreverKeep then dark.Now(t) end
+		end
+>>>>

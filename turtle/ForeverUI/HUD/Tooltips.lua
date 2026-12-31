@@ -59,7 +59,11 @@ local function applyTint(tooltipFrame, center, r, g, b, a)
 	if not p or not r then return end
 	for name, t in pairs(p) do
 		if (name == "Center") == center then
+			-- the line in an item's quality keeps its color in dark mode and in every theme
+			local dark = not center and ForeverUI.DarkMode
+			if dark then dark.Says(t, r, g, b) end
 			t:SetVertexColor(r, g, b, a or 1)
+			if dark and not t.foreverKeep then dark.Now(t) end
 		end
 	end
 end
