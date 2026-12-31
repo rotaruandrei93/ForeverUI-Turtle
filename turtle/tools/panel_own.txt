@@ -687,3 +687,4 @@ Opacity When Faded|Opacité une fois estompé|Deckkraft ausgeblendet|Opacidad al
 Spell Name Font Size|Taille de police du nom du sort|Schriftgröße des Zaubernamens|Tamaño del nombre|Размер названия
 Use my settings on another character|Utiliser mes réglages sur un autre personnage|Meine Einstellungen übertragen|Usar mis ajustes en otro personaje|Перенести мои настройки
 Zone Text Font Size|Taille de police du texte de zone|Zonentext-Schriftgröße|Tamaño del texto de zona|Размер шрифта текста зоны
+Border: shown on the character|Bordure : visible sur le personnage|Rand: am Charakter zu sehen|Borde: se ve en el personaje|Кайма: видна на персонаже

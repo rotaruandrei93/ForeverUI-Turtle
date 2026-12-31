@@ -910,6 +910,7 @@ TEXTS.frFR = {
 	["Spell Name Font Size"] = "Taille de police du nom du sort",
 	["Use my settings on another character"] = "Utiliser mes réglages sur un autre personnage",
 	["Zone Text Font Size"] = "Taille de police du texte de zone",
+	["Border: shown on the character"] = "Bordure : visible sur le personnage",
 }
 TEXTS.deDE = {
 	["Core"] = "Grundlagen",
@@ -1818,6 +1819,7 @@ TEXTS.deDE = {
 	["Spell Name Font Size"] = "Schriftgröße des Zaubernamens",
 	["Use my settings on another character"] = "Meine Einstellungen übertragen",
 	["Zone Text Font Size"] = "Zonentext-Schriftgröße",
+	["Border: shown on the character"] = "Rand: am Charakter zu sehen",
 }
 TEXTS.esES = {
 	["Core"] = "Principal",
@@ -2728,6 +2730,7 @@ TEXTS.esES = {
 	["Spell Name Font Size"] = "Tamaño del nombre",
 	["Use my settings on another character"] = "Usar mis ajustes en otro personaje",
 	["Zone Text Font Size"] = "Tamaño del texto de zona",
+	["Border: shown on the character"] = "Borde: se ve en el personaje",
 }
 TEXTS.ruRU = {
 	["Core"] = "Основное",
@@ -3641,6 +3644,7 @@ TEXTS.ruRU = {
 	["Spell Name Font Size"] = "Размер названия",
 	["Use my settings on another character"] = "Перенести мои настройки",
 	["Zone Text Font Size"] = "Размер шрифта текста зоны",
+	["Border: shown on the character"] = "Кайма: видна на персонаже",
 }
 
 local own = TEXTS[GetLocale()] or {}

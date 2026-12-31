@@ -131,6 +131,13 @@ local function preview()
 		shown.ground, shown.edge = part("BORDER"), part("OVERLAY")
 		ForeverUI.SetAtlas(shown.ground, "communities-guildbanner-background", true)
 		ForeverUI.SetAtlas(shown.edge, "communities-guildbanner-border", true)
+		-- The client tells nobody which border a tabard has: a plain line, no white one that would look
+		-- like an answer to the arrows, and where to see it
+		shown.edge:SetVertexColor(0.42, 0.34, 0.22)
+		local note = shown:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+		note:SetPoint("TOP", shown, "BOTTOM", 0, 16)
+		note:SetWidth(150)
+		note:SetText(ForeverUI.PanelTexts["Border: shown on the character"])
 		shown.emblem = shown:CreateTexture(nil, "ARTWORK")
 		shown.emblem:SetTexture(SHEET)
 		shown.emblem:SetWidth(80)
@@ -154,11 +161,38 @@ local function preview()
 end
 if _G["TabardFrame"] then
 	hooksecurefunc("TabardFrame_UpdateTextures", preview)
+	-- When the client loads the figure again (something about it changed) it wears the guild's old tabard, not
+	-- the one being designed. One step on and back puts that on again; only once something was chosen.
+	local model, chosen, anew = _G["TabardModel"], nil, 0
+	for _, way in ipairs({ "Left", "Right" }) do
+		if _G["TabardCustomization_" .. way] then hooksecurefunc("TabardCustomization_" .. way, function() chosen = true end) end
+	end
+	local load, start = model.SetUnit, model.InitializeTabardColors
+	model.SetUnit = function(self, unit)
+		load(self, unit)
+		if chosen then anew = 2 end
+	end
+	model.InitializeTabardColors = function(self)
+		start(self)
+		chosen, anew = nil, 0
+	end
+	local function wear()
+		if anew == 0 or not chosen then return end
+		anew = anew - 1
+		model:CycleVariation(5, 1)
+		model:CycleVariation(5, -1)
+	end
 	-- (the model tells what it wears a moment after it is shown)
 	local since = 0
 	_G["TabardFrame"]:HookScript("OnShow", function() since = 0 preview() end)
 	_G["TabardFrame"]:HookScript("OnUpdate", function()
 		since = since + arg1
-		if since > 0.3 then since = 0 preview() end
+		-- (at once, and again when the figure had time to load)
+		if anew == 2 then wear() end
+		if since > 0.3 then
+			since = 0
+			wear()
+			preview()
+		end
 	end)
 end
