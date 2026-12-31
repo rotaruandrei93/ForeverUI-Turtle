@@ -825,6 +825,21 @@ local function portrayed(f, y1, x2, y2, name, picture, unit, cross)
 	end
 	return w, fresh
 end
+-- a search box of the client's: its hint in the letters of all else, its cross only when there is something to clear
+local function searched(box)
+	local cross = _G[box:GetName() .. "ClearButton"]
+	if box.foreverSearched or not dressed() then return end
+	box.foreverSearched = true
+	local label = _G[box:GetName() .. "Label"]
+	if label then label:SetFont(STANDARD_TEXT_FONT, 12) end
+	box:SetFont(STANDARD_TEXT_FONT, 12)
+	if not cross then return end
+	local function look()
+		if (box:GetText() or "") ~= "" then cross:Show() else cross:Hide() end
+	end
+	box:HookScript("OnTextChanged", look)
+	look()
+end
 -- What ClassicAPI puts beside the client's title and places anew with every text: beside ours, over the window
 local function beside(b, f, w)
 	if not b or not w then return end
@@ -934,21 +949,6 @@ local function wardrobeTabs()
 	end
 end
 wardrobeTabs = always(wardrobeTabs)
--- a search box of the client's: its hint in the letters of all else, its cross only when there is something to clear
-local function searched(box)
-	local cross = _G[box:GetName() .. "ClearButton"]
-	if box.foreverSearched or not dressed() then return end
-	box.foreverSearched = true
-	local label = _G[box:GetName() .. "Label"]
-	if label then label:SetFont(STANDARD_TEXT_FONT, 12) end
-	box:SetFont(STANDARD_TEXT_FONT, 12)
-	if not cross then return end
-	local function look()
-		if (box:GetText() or "") ~= "" then cross:Show() else cross:Hide() end
-	end
-	box:HookScript("OnTextChanged", look)
-	look()
-end
 local wardrobe
 function wardrobe()
 	local f, on = _G["TransmogFrame"], dressed()
@@ -1225,6 +1225,38 @@ local founding = themed(function()
 		for i = 1, 3 do input(_G["LFTNewGroupRole" .. i .. "EditBox"], Skin.Has("window")) end
 	end
 end)
+-- The two pages: that of the dungeons has no line for the search, and its list begins where that would be
+local function seat()
+	local f, scroll, queue = _G["LFTFrame"], _G["LFTFrameScrollFrame"], _G["LFTFrameMainButton"]
+	if not finder or not scroll or not queue then return end
+	local bar = _G["LFTFrameScrollFrameScrollBar"]
+	queue = queue:IsShown() and dressed()
+	local top = queue and -127 or -157
+	finder.wall:SetPoint("TOPLEFT", f, "TOPLEFT", 22, top)
+	local i = 1
+	while _G["LFTFrameInstanceEntry" .. i] do
+		local b = _G["LFTFrameInstanceEntry" .. i]
+		b:ClearAllPoints()
+		b:SetPoint("TOPLEFT", f, "TOPLEFT", queue and 27 or 25, queue and -131 - 23 * (i - 1) or -157 - 21 * (i - 1))
+		-- (the first rows stand above what the wheel reaches)
+		if i < 3 and not b.foreverWheel then
+			b.foreverWheel = true
+			b:EnableMouseWheel(true)
+			b:SetScript("OnMouseWheel", function(self, way) bar:SetValue(bar:GetValue() - way * bar:GetHeight() / 2) end)
+		end
+		i = i + 1
+	end
+	if not dressed() then return end
+	bar:ClearAllPoints()
+	bar:SetPoint("TOPLEFT", f, "TOPLEFT", 325, top - 15)
+	bar:SetPoint("BOTTOMLEFT", f, "TOPLEFT", 325, -394)
+	-- (nothing to scroll: no handle)
+	local v, thumb = bar.foreverBar, bar:GetThumbTexture()
+	for _, t in ipairs(v and v.cursor or {}) do
+		if thumb:IsShown() then t:Show() else t:Hide() end
+	end
+end
+seat = always(seat)
 function finding()
 	local f, on = _G["LFTFrame"], dressed()
 	if not f or not on and not finder then return end
@@ -1266,6 +1298,20 @@ function finding()
 		for _, name in ipairs({ "LFTFrame", "LFTNewGroupFrame" }) do
 			if _G[name] then _G[name]:HookScript("OnShow", function() finding() end) end
 		end
+		-- the bar of the other windows; the buttons in line with the list; what is chosen from the left
+		if on then
+			ForeverUI.Templates.Bar(_G["LFTFrameScrollFrameScrollBar"])
+			_G["LFTFrameNewGroupButton"]:ClearAllPoints()
+			_G["LFTFrameNewGroupButton"]:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 22, 80)
+			for _, name in ipairs({ "LFTFrameMainButton", "LFTFrameSendMessageButton" }) do
+				_G[name]:ClearAllPoints()
+				_G[name]:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -39, 80)
+			end
+			_G["LFTFrameDropDownText"]:SetJustifyH("LEFT")
+		end
+		for _, name in ipairs({ "LFT_Tab_OnClick", "LFT_UpdateGroupsList", "LFT_UpdateInstances" }) do
+			if _G[name] then hooksecurefunc(name, function() seat() end) end
+		end
 		-- the cross of the client over the metal
 		for _, b in ipairs({ f:GetChildren() }) do
 			local t = b:GetObjectType() == "Button" and not b:GetName() and b:GetNormalTexture()
@@ -1293,6 +1339,8 @@ function finding()
 	W.Over(_G["LFTFrameRefreshButton"], "page")
 	founding()
 	input(_G["LFTFrameSearch"], Skin.Has("window"))
+	if _G["LFTFrameSearch"] then searched(_G["LFTFrameSearch"]) end
+	seat()
 end
 finding = always(finding)
 

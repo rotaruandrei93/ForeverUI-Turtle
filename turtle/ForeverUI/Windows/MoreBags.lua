@@ -91,8 +91,9 @@ function B.Bare(frame) chrome(frame, B.Holds(frame) and frame:GetID() ~= 0) end
 
 -- ------------------------------------------------------------------- Layers and places
 
--- The client raises what is clicked or opened, with its children, over all else. In one window only the
--- backpack rises, and the others follow it: if none did, bags and a window showed through each other.
+-- The client raises what is clicked or opened, with its children, over all else. In one window none of the
+-- bags may do so while they are open: the ground of the backpack came to lie over the slots of the others as
+-- soon as it was dragged. The backpack rises as it opens, and by B.Front where a window lies over it.
 local function rises(frame, on)
 	if frame.SetToplevel and frame.foreverFlat ~= not on then
 		frame.foreverFlat = not on
@@ -118,7 +119,14 @@ local function ahead(main)
 end
 function B.Front()
 	local main = open()[0]
-	if on() and main and _len(ahead(main)) > 0 then _M.Raise(main) end
+	if not on() or not main or _len(ahead(main)) == 0 then return end
+	-- (only such a frame can be raised)
+	main:SetToplevel(true)
+	_M.Raise(main)
+	main:SetToplevel(false)
+	main.foreverFlat = true
+	-- all slots anew over it
+	B.Ask()
 end
 local function level(main, bags)
 	-- (the slots are set anew from here, and must not come up into a window in front of the bag)
@@ -289,8 +297,12 @@ for i = 1, NUM_CONTAINER_FRAMES do
 		end
 		if self:GetRight() then db.bagPlaces[key(self)] = { self:GetRight() * scale, self:GetBottom() * scale } end
 		if ForeverUI.BagsStack then ForeverUI.BagsStack() end
+		if on() then B.Ask() end
 	end
 	_M.SetScript(f, "OnDragStop", stop)
+	_M.HookScript(f, "OnMouseDown", function(self)
+		if self:GetID() == 0 then B.Front() end
+	end)
 	f.foreverStop = stop
 end
 
@@ -546,7 +558,7 @@ function B.Lay()
 		put(b, main, SIDE + (i - 1 - row * columns) * (SLOT + GAP), -top - row * (SLOT + GAP))
 	end
 	for bag = 0, 4 do
-		if bags[bag] then rises(bags[bag], bag == 0) end
+		if bags[bag] then rises(bags[bag], false) end
 	end
 	level(main, bags)
 	local purse = _G[main:GetName() .. "MoneyFrame"]
