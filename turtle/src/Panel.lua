@@ -110,6 +110,7 @@ function P.Window(name, title, plain)
 	local x = CreateFrame("Button", nil, f)
 	x:SetFrameLevel(f:GetFrameLevel() + 12)
 	Tpl.CloseButton(x, f)
+	x:SetScript("OnClick", function() f:Hide() end)
 	f.close = x
 	local inset = CreateFrame("Frame", nil, f)
 	inset:SetPoint("TOPLEFT", f, "TOPLEFT", MARGIN.side, -MARGIN.top)
