@@ -716,6 +716,70 @@ LIST["DPSMate"] = function()
 	end)
 end
 
+-- The settings of ShaguDPS, built when they are first opened; its meters are dressed in
+-- Integrations.lua. A choice between two arrows becomes a box with ours beside it.
+local function choice(f)
+	local wide = f.values and true or false
+	f:SetBackdrop(nil)
+	-- in line with its name
+	local point, other, to, x, y = f:GetPoint(1)
+	f:ClearAllPoints()
+	f:SetPoint(point, other, to, x, y - 2)
+	-- (the texture of the bars lies in the box, the words over it)
+	P.Slices(f, "common-dropdown-textholder-c60", { 16, 19, 12, 14 }, "BACKGROUND", { wide and -12 or -8, wide and -12 or -8, 6, 8 })
+	f.texture:ClearAllPoints()
+	f.texture:SetPoint("TOPLEFT", f, "TOPLEFT", 20, -3)
+	f.texture:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -20, 3)
+	for way, b in pairs({ left = f.left, right = f.right }) do
+		Tpl.ClearArt(b)
+		b:SetBackdrop(nil)
+		b:SetScript("OnEnter", nil)
+		b:SetScript("OnLeave", nil)
+		if b.caption then b.caption:Hide() end
+		b:SetWidth(16)
+		b:SetHeight(18)
+		local art = P.Art(b, "minimal_sliderbar_button_" .. way)
+		art:SetPoint("CENTER", b, "CENTER", 0, 0)
+		-- as those of our sliders: pale when there is nothing more that way
+		local function follow() art:SetAlpha(b:IsEnabled() and b:IsEnabled() ~= 0 and 1 or 0.35) end
+		hooksecurefunc(b, "Enable", follow)
+		hooksecurefunc(b, "Disable", follow)
+		follow()
+	end
+end
+local function meterSettings(f)
+	-- the plate of its title, or the bar of its flat theme
+	Sk.Strip(f, "ui-dialogbox-header")
+	for _, r in ipairs({ f:GetRegions() }) do
+		if r:GetObjectType() == "FontString" and string.find(r:GetText() or "", "^ShaguDPS$") then r:SetAlpha(0) end
+	end
+	hide(f.title)
+	if f.caption then f.caption:SetAlpha(0) end
+	if f.border then f.border:Hide() end
+	local close = f.btnClose or closeOf(f)
+	if f.btnClose then
+		close:SetBackdrop(nil)
+		close:SetScript("OnEnter", nil)
+		close:SetScript("OnLeave", nil)
+		close.caption:Hide()
+	end
+	local host = Sk.Window(f, { title = "ShaguDPS", close = close, sides = f.btnClose and { 9, 7, 4 } or nil })
+	-- the ground of its lines
+	local ground = host:CreateTexture(nil, "BORDER")
+	ground:SetTexture(0, 0, 0, 0.35)
+	ground:SetPoint("TOPLEFT", host, "TOPLEFT", 7, -25)
+	ground:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", -5, 5)
+	Tpl.NineSlice(host, "InsetFrameTemplate", ground, "ARTWORK")
+	Sk.Inside(f)
+	for _, child in ipairs({ f:GetChildren() }) do
+		if child.change and child.left and child.right and child.texture and child.caption then choice(child) end
+	end
+end
+LIST["ShaguDPS"] = function()
+	local f = _G["ShaguDPSSettings"]
+	if f then Sk.Opened(f, meterSettings) end
+end
+
 LIST["SuperMacro"] = function()
 	local f = _G["SuperMacroFrame"]
 	hide(_G["SuperMacroFramePortrait"])
