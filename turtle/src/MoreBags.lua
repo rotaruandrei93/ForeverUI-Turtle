@@ -621,6 +621,13 @@ _G["OpenAllBags"] = function(force)
 	end
 end
 hooksecurefunc("CloseBackpack", together)
+-- The client leaves the backpack open when it was before a merchant came, and closes the other bags: the one
+-- window stayed with the backpack's items only. All bags are the whole window.
+local closeAll = _G["CloseAllBags"]
+_G["CloseAllBags"] = function()
+	if on() then ContainerFrame1.backpackWasOpen = nil end
+	closeAll()
+end
 -- The button and the key of any bag open and close the one window: taken alone, its slots only went
 -- missing from it. (What opens the backpack and then each bag in one go has them all with the first.)
 local toggle = _G["ToggleBag"]
