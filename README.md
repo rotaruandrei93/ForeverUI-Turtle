@@ -1,51 +1,126 @@
-# ForeverUI-Turtle
+<p align="center"><img src="docs/showcase/banner.jpg" alt="ForeverUI: the modern interface for Turtle WoW" width="100%"></p>
 
-ForeverUI for World of Warcraft 1.12 (Turtle WoW 1.18.1). The addon is the folder [`turtle/ForeverUI`](turtle/ForeverUI); how to install and use it is in [`turtle/README.md`](turtle/README.md).
+<h3 align="center">Your favourite vanilla world. A brand-new interface.</h3>
 
-It is a port of [mod-forever-ui](https://github.com/Adrestie/mod-forever-ui), which is made for 3.3.5a, under the same licence (GPL version 2). Everything outside of `turtle/` is that project, kept as the source of this port (its `.toc` files are named `.toc.source` here, so that addon managers find only the finished addon: take the 3.3.5a version from its own repository). Its own description follows.
+<p align="center">
+<b>One addon. The whole interface. Three looks.</b><br>
+Made for <b>Turtle WoW 1.18.1</b> (the 1.12 client). Free and open source.
+</p>
+
+<p align="center">
+<a href="#install"><b>⬇ Install</b></a> &nbsp;•&nbsp;
+<a href="#wildwood">🌿 Wildwood</a> &nbsp;•&nbsp;
+<a href="#crypt">💀 Crypt</a> &nbsp;•&nbsp;
+<a href="#what-you-get">✨ Features</a> &nbsp;•&nbsp;
+<a href="turtle/README.md">📖 Manual</a>
+</p>
 
 ---
 
-# mod-forever-ui
+ForeverUI replaces the 2004 interface with the modern look of **WoW Forever**: action bars, unit frames, minimap, bags, talents, quest log, professions, auction house, map and more, all in one style.
 
-The modern World of Warcraft interface (the "camelot" client), rebuilt for a 3.3.5a client: an addon, its art, the login screens, and a small server part for the statistics.
+Then choose a **theme**, and everything on screen changes with it.
 
-## Key features
+![The main bar in all three looks](docs/showcase/looks-bars.jpg)
 
-- Unit frames, bars, minimap, chat, tooltips, buffs, quest tracker: the whole screen in the modern look.
-- Nearly every window: bags, character sheet, spellbook, talents, map and quest log, social, group finder, auction house, mail, professions, barber...
-- The login screens: login, character select and creation, realm list, AddOns list.
-- Customize UI: move and resize every element on a grid, with snapping.
-- With a server: 18 statistics of the modern client in the Statistics tab.
-- Texts in English, French, German, Spanish and Russian.
+![Unit frames and minimap in all three looks](docs/showcase/looks-frames.jpg)
 
-## Dependencies
+## Wildwood
 
-| Dependency | For |
+**The forest takes your interface back.** Twisted roots curl up at both ends of the bar, vines climb around the buttons, and leaves and blossoms grow on the windows. Growth is scattered by each window's size, so they don't all look the same.
+
+*For druids, hunters, and anyone who would rather live in Ashenvale.*
+
+![Wildwood](docs/showcase/wildwood.jpg)
+
+![Wildwood: talents and bags](docs/showcase/wildwood-talents.jpg)
+
+## Crypt
+
+**Dark. Worn. Built for war.** Scratched iron, leather straps, chains and spikes, with a skull and a fan of notched blades guarding each end of the bar.
+
+*For warriors, warlocks, and everyone who feels at home in the Scholomance.*
+
+![Crypt](docs/showcase/crypt.jpg)
+
+![Crypt: quest log and bags](docs/showcase/crypt-quests.jpg)
+
+## Forever
+
+**Prefer it classic-modern?** Leave the themes off and get the clean WoW Forever look, with eagles or vultures at the bar, by faction. Add **Dark Mode** in grey or any color you like.
+
+![Forever](docs/showcase/forever.jpg)
+
+Or mix them: 18 checkmarks decide which parts of the interface wear the theme.
+
+## What you get
+
+| | |
 |---|---|
-| [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk) (WotLK 3.3.5a) | optional: the 18 statistics, only if you run the server |
-| [mod-pvp-titles-ext](https://github.com/Adrestie/mod-pvp-titles-ext) | optional: rank thresholds and the Dishonored state in the PvP tab |
-| [WarcraftXL](https://github.com/WarcraftXL/core) (WXL: `Wow.exe` 3.3.5a build 12340 loading `WarcraftXL.dll`, extension ABI 1.1) | optional: the `wxl-forever-ui` extension, copied into `Extensions\wxl-forever-ui\` of the game folder, numbers the appearance choices at character creation and at the barber and shows their names. Without it everything else works: each setting shows only its name, and its arrows step through the choices without numbers or names |
+| 🎨 **One style everywhere** | From the action bars down to the mailbox, the flight map and the guild bank. |
+| 🖱️ **Move anything** | Hold **Ctrl + Shift + Alt** and drag. Mouse wheel to resize, right-click to put it back. |
+| 🎒 **All bags in one window** | With search, sorting, tabs or headings, and a filter by quality. |
+| ⚔️ **Made for fighting** | Swing timer, nameplates with cast bars, combo points, cooldown numbers, raid frames. |
+| 🌳 **Modern talents** | All three trees side by side. Plan, save and share your builds. |
+| 🗺️ **A better map** | Pins for flight points, inns, dungeons, raids and graveyards of the old zones. |
+| ⚙️ **More than 200 options** | In one searchable window, most of them applied at once, without a reload. |
+| 💾 **Layouts and profiles** | Use one setup on all your characters, or give it to a friend as text. |
+| 🧩 **Plays well with others** | AtlasLoot, Outfitter, TurtleMail, Postal, TrinketMenu, LazyPig and others get the same look. |
+| 🔧 **ShaguTweaks inside** | Its features are built in, so the separate addon is no longer needed. |
+| 🌍 **Five languages** | English, German, French, Spanish and Russian. |
 
-## How to install
+Some features need the free [ClassicAPI](turtle/README.md#with-other-addons) DLL, for example those from ShaguTweaks. The addon also runs without it.
 
-1. Download `installer.exe` from the [WoW-mods-installer releases](https://github.com/Adrestie/WoW-mods-installer/releases).
-2. Close the game, and stop the worldserver if you run it.
-3. Run `installer.exe`, give it this folder and the game folder (and the worldserver and MySQL folders only if you run the server), click **Check**, then **Install**.
-4. Start the game and check that **ForeverUI** is enabled in the AddOns list. Nothing to rebuild.
-5. Optional, with [WarcraftXL](https://github.com/WarcraftXL/core): copy `extension/wxl-forever-ui.dll` and `extension/wxl.json` into `Extensions\wxl-forever-ui\` in the game folder, game closed, so that character creation and the barber number the choices and list them by name (see `extension/README.md`). `Wow.exe` is not changed.
+![Settings](docs/showcase/settings.jpg)
 
-## How to update
+## Install
 
-Same steps with the new version's folder, choosing **Update** instead of **Install**.
+**With an addon manager (easiest)**
 
-## How to uninstall
+In Wuddle or GitAddonsManager, add this address:
 
-Same steps, choosing **Remove**, then remove `Extensions\wxl-forever-ui\` if you added it. The former `Wow.exe` patch (`ForeverUIPatcher.exe`) is no longer provided: if you used it, game closed, put back the copy it saved, `Wow.exe.foreverui.bak`, in place of `Wow.exe` (if WarcraftXL was installed after the patch, install it again), or run the patcher of an earlier release with **Restore**. The `wxl-forever-ui` extension stays out while `Wow.exe` is still patched, and says so in `Logs\wxl-core.log`. The addon's settings stay in `WTF\Account\<account>\SavedVariables\ForeverUI.lua`.
+```
+https://github.com/rotaruandrei93/ForeverUI-Turtle
+```
 
-## Commands
+**By hand**
 
-| Command | |
+1. Close the game.
+2. [Download the ZIP](https://github.com/rotaruandrei93/ForeverUI-Turtle/archive/refs/heads/main.zip) and unpack it. It is large, because it also holds the sources.
+3. Copy the folder `turtle/ForeverUI` into `Interface\AddOns\`, so that `Interface\AddOns\ForeverUI\ForeverUI.toc` exists.
+4. Start the game and tick **ForeverUI** in the AddOns list.
+
+Turn off addons that do the same job first (pfUI, Bartender, other bag or unit frame addons).
+
+**First steps in the game**
+
+| | |
 |---|---|
-| `/fui` | Customize UI (also Esc > Customize UI, or `/foreverui`) |
-| `/fui reset` | puts every element back to default |
+| Choose a theme | `/fui` → *General*, at the bottom |
+| Quick setup | `/fui setup` |
+| Move things | hold **Ctrl + Shift + Alt** |
+| Bind keys | `/kb` |
+
+**Updating:** close the game completely first. It finds new pictures only after a restart.
+
+Everything else is in the [manual](turtle/README.md).
+
+## In the real game
+
+Wildwood on a player's screen in Ironforge:
+
+![Wildwood in the game](docs/showcase/in-game.jpg)
+
+The other pictures on this page are **previews**: the interface in them is drawn from the addon's real files and art by a simulator, while the scenery, the portraits and the maps are computer-generated illustrations. Small details can look different in the game.
+
+## Found a bug? Have an idea?
+
+[Open an issue](https://github.com/rotaruandrei93/ForeverUI-Turtle/issues), best with a screenshot and the text of the error. **If you like the addon, give it a ⭐ so that other players find it.**
+
+## Credits
+
+ForeverUI for Turtle WoW is a port of [mod-forever-ui](https://github.com/Adrestie/mod-forever-ui) by Adrestie, under the same licence ([GPL version 2](LICENSE)). It includes a modified [ShaguTweaks](https://github.com/shagu/ShaguTweaks) by Shagu (ClassicAPI edition by Dusk) and art and ideas from [DragonUI](https://github.com/NeticSoul/DragonUI) by NeticSoul and contributors and from [EvilTactician's edition](https://github.com/EvilTactician/wow-addon-DragonUI) (all MIT). The full list is in the [manual](turtle/README.md#credits).
+
+Everything outside of `turtle/` and `docs/showcase/` belongs to the original project: [its description](docs/mod-forever-ui.md).
+
+*A fan project, not affiliated with Blizzard Entertainment or Turtle WoW. World of Warcraft and its artwork are (c) Blizzard Entertainment.*

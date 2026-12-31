@@ -45,7 +45,6 @@ gossip and quest dialogs, battleground score, macros, key bindings, game menu, m
 - Login, character selection and creation screens: these are not addon code.
 - Things 1.12 does not have: achievements, statistics, dungeon finder, vehicles, runes, glyphs, barber, sockets,
   mount and currency tabs, equipment sets, titles.
-- Left with the client's look: chat windows (only moved above the bars), options, enchanting window, guild bank, Turtle's own windows.
 - Texts new to this interface exist in English, French, German, Spanish and Russian.
 - The professions overview and the grouping of spells into menus go by English spell names
   (the professions follow the client's language if SuperWoW is installed).
