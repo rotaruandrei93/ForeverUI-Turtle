@@ -13,7 +13,8 @@ for name in string.gmatch([[StackSplitFrame CoinPickupFrame TutorialFrame LFTRol
 	GuildControlPopupFrame GuildEventLogFrame RaidInfoFrame ReputationDetailFrame CharacterFrame WorldStateScoreFrame ScriptErrors
 	QuestFrame GossipFrame ClassTrainerFrame QuestLogFrame FriendsFrame TradeSkillFrame CraftFrame MerchantFrame MailFrame OpenMailFrame TradeFrame
 	PetStableFrame PetitionFrame GuildRegistrarFrame TabardFrame DressUpFrame AuctionFrame BankFrame InspectFrame BattlefieldFrame TaxiFrame
-	NewTransmogAlertFrame ReadyCheckFrame PetRenamePopup ItemTextFrame MacroFrame MacroPopupFrame LFTFrame QuestTimerFrame GMSurveyFrame]], "%S+") do WINDOWS[#WINDOWS + 1] = name end
+	NewTransmogAlertFrame ReadyCheckFrame PetRenamePopup ItemTextFrame MacroFrame MacroPopupFrame LFTFrame QuestTimerFrame GMSurveyFrame
+	ArenaQueueFrame ArenaRegistrarFrame ArenaFrameDetailsFrame TransmogFrame]], "%S+") do WINDOWS[#WINDOWS + 1] = name end
 
 -- an edge over the one they have: how wide, and how far inside its line runs
 local EDGES = {
@@ -608,7 +609,7 @@ end
 -- a window of the client's with a theme: the frame ours have, one level below it, so that all its words
 -- stay above. Its places are counted from the upper left of the client's window.
 local frames = {}
-local function framed(f, x1, y1, x2, y2, title)
+local function framed(f, x1, y1, x2, y2, title, round)
 	local on, w = Skin.Has("window"), frames[f]
 	if not on then
 		if w then w:Hide() end
@@ -620,11 +621,18 @@ local function framed(f, x1, y1, x2, y2, title)
 		w:SetPoint("TOPLEFT", f, "TOPLEFT", x1, y1)
 		w:SetPoint("BOTTOMRIGHT", f, "TOPLEFT", x2, y2)
 		w:SetFrameLevel(math.max(0, f:GetFrameLevel() - 1))
-		w.skin = ForeverUI.Templates.Window(w, title)
-		w.skin.background.foreverTheme = true
-		w.skin.stripes:Hide()
+		if round then
+			w.skin = ForeverUI.Templates.PortraitWindow(w, { portrait = round, portraitSide = 60, portraitX = -6, portraitY = 8, title = title })
+			w.skin.portrait.foreverTheme = true
+			w.skin.portrait:SetVertexColor(1, 1, 1)
+		else
+			w.skin = ForeverUI.Templates.Window(w, title)
+			w.skin.background.foreverTheme = true
+			w.skin.stripes:Hide()
+		end
 		-- (what is clicked comes to the front, and does not always take all of this along)
 		w:SetScript("OnUpdate", function(self)
+			if self.foreverEach then self.foreverEach() end
 			local level = math.max(0, f:GetFrameLevel() - 1)
 			local by = level - self:GetFrameLevel()
 			if by == 0 then return end
@@ -634,13 +642,15 @@ local function framed(f, x1, y1, x2, y2, title)
 			for c, was in pairs(at) do c:SetFrameLevel(was + by) end
 		end)
 	end
-	local g = CARD[Skin.Which() or ""]
-	w.skin.background:SetTexture(g[1] * 1.4, g[2] * 1.4, g[3] * 1.4, 0.96)
+	if not round then
+		local g = CARD[Skin.Which() or ""]
+		w.skin.background:SetTexture(g[1] * 1.4, g[2] * 1.4, g[3] * 1.4, 0.96)
+	end
 	w:Show()
 	return w
 end
 -- a darker field in it, with a line around
-local function field(w, key, x1, y1, x2, y2)
+local function field(w, key, x1, y1, x2, y2, edge)
 	if not w then return end
 	w.fields = w.fields or {}
 	local t = w.fields[key]
@@ -652,7 +662,7 @@ local function field(w, key, x1, y1, x2, y2)
 		t:SetPoint("BOTTOMRIGHT", w, "BOTTOMRIGHT", x2, y2)
 		w.fields[key] = t
 	end
-	view(key, w, t, t, 24, 0)
+	view(t, w, t, t, edge or 24, 0)
 end
 local function clear(t)
 	if t and (Skin.Has("window") or t.foreverClear) then
@@ -737,6 +747,142 @@ function help()
 	if o and o.foreverInset then
 		view("options", o, o.foreverInset, o.foreverInset, 26, 2)
 		input(_G["OptionsFrameSearchBox"], on)
+	end
+end
+
+-- where one signs up for arenas and battlegrounds, where a team is founded, and where clothes change their looks
+local function lit(s)
+	if not s then return end
+	if Skin.Has("window") then
+		if not s.foreverInk then s.foreverInk = { s:GetTextColor() } end
+		s:SetTextColor(0.9, 0.88, 0.82)
+	elseif s.foreverInk then
+		s:SetTextColor(s.foreverInk[1], s.foreverInk[2], s.foreverInk[3])
+		s.foreverInk = nil
+	end
+end
+-- a window with a round picture; what it is called lies below our metal, so that says it again
+local function portrayed(f, y1, x2, y2, name, picture, unit, cross)
+	local fresh = not frames[f]
+	local w = framed(f, 16, y1, x2, y2, name:GetText() or "", picture)
+	if not w then return end
+	if Skin.Has("window") then
+		w.skin.title:SetText(name:GetText() or "")
+		if unit then SetPortraitTexture(w.skin.portrait, unit) end
+	end
+	name:SetAlpha(Skin.Has("window") and 0 or 1)
+	if fresh then hooksecurefunc(name, "SetText", function() w.skin.title:SetText(name:GetText() or "") end) end
+	if cross then
+		if not w.crossAt then w.crossAt = cross:GetFrameLevel() - f:GetFrameLevel() end
+		cross:SetFrameLevel(f:GetFrameLevel() + (Skin.Has("window") and 22 or w.crossAt))
+		crossed(cross, w)
+	end
+	return w, fresh
+end
+local QUEUE = "Interface\\BattlefieldFrame\\UI-Battlefield-Icon"
+local contest
+function contest()
+	local on = Skin.Has("window")
+	for _, name in ipairs({ "ArenaQueueFrame", "BattlefieldFrame" }) do
+		local f = _G[name]
+		if f and (on or frames[f]) then
+			pictures(f, "\\ui-battlefield-")
+			local w, fresh = portrayed(f, -13, 351, -438, _G[name .. "FrameLabel"], QUEUE, nil, _G[name .. "CloseButton"])
+			field(w, "list", 6, -58, -6, 155)
+			field(w, "words", 6, -275, -6, 27)
+			lit(_G[name .. "ArenaDescription"])
+			lit(_G[name .. "ZoneDescription"])
+			if fresh then f:HookScript("OnShow", function() if Skin.Has("window") then contest() end end) end
+		end
+	end
+	if _G["BattlefieldListScrollFrame"] then
+		pictures(_G["BattlefieldListScrollFrame"], "ui-character-scrollbar")
+		trough("battles", _G["BattlefieldListScrollFrame"])
+	end
+	local f = _G["ArenaRegistrarFrame"]
+	if f and (on or frames[f]) then
+		pictures(f, "ui-questgreeting")
+		away(_G["ArenaRegistrarFramePortrait"])
+		local w, fresh = portrayed(f, -18, 351, -446, _G["ArenaRegistrarFrameNpcNameText"], QUEUE, "npc", _G["ArenaRegistrarFrameCloseButton"])
+		field(w, "words", 6, -58, -6, 30)
+		lit(_G["ArenaRegistrarFrameText"])
+		input(_G["ArenaRegistrarFrameEditBox"], on)
+		if fresh then f:HookScript("OnShow", function() if Skin.Has("window") then contest() end end) end
+	end
+	boxed(_G["ArenaFrameDetailsFrame"])
+	-- the scores of a battleground are in a window of ours
+	local score = _G["WorldStateScoreFrame"] and _G["WorldStateScoreFrame"].foreverSkin
+	if score then
+		view("score", _G["WorldStateScoreFrame"], score.band, score.band, 20, 0)
+	end
+end
+
+local SLOTS = { "Head", "Shoulder", "Back", "Chest", "Shirt", "Tabard", "Wrist", "Hands", "Waist", "Legs", "Feet", "MainHand", "SecondaryHand", "Ranged" }
+-- one of the looks to choose from: the client's ground and glow stay, with a line around
+local function look(b)
+	if not b.foreverPlace then
+		b.foreverPlace = b:CreateTexture(nil, "BACKGROUND")
+		b.foreverPlace.foreverTheme = true
+		b.foreverPlace:SetPoint("TOPLEFT", b, "TOPLEFT", 0, -5)
+		b.foreverPlace:SetPoint("BOTTOMRIGHT", b, "TOPLEFT", 87, -121)
+		b.foreverPlace:SetTexture(0, 0, 0, 0.35)
+	end
+	if Skin.Has("window") then b.foreverPlace:Show() else b.foreverPlace:Hide() end
+	view(b, b, b.foreverPlace, b.foreverPlace, 20, 0)
+end
+local wardrobe
+function wardrobe()
+	local f, on = _G["TransmogFrame"], Skin.Has("window")
+	if not f or not on and not frames[f] then return end
+	for _, name in ipairs({ "Background1", "Background2", "Portrait", "RaceBackground" }) do away(_G["TransmogFrame" .. name]) end
+	local w, fresh = portrayed(f, -14, 733, -502, _G["TransmogFrameTitleText"], QUEUE, "npc", _G["TransmogFrameCloseButton"])
+	-- the land behind oneself, of which the client showed what its picture left open
+	if not w.land then
+		w.land = w:CreateTexture(nil, "BORDER")
+		w.land.foreverTheme = true
+		w.land:SetPoint("TOPLEFT", f, "TOPLEFT", 23, -109)
+		w.land:SetPoint("BOTTOMRIGHT", f, "TOPLEFT", 247, -473)
+		w.land:SetTexCoord(5 / 442, 229 / 442, 39 / 442, 403 / 442)
+	end
+	if on then w.land:SetTexture(_G["TransmogFrameRaceBackground"]:GetTexture()) end
+	view("land", w, w.land, w.land, 24, 0)
+	field(w, "looks", 236, -59, -7, 7)
+	field(w, "coins", 6, -462, -652, 5, 10)
+	input(_G["TransmogFrameSearch"], on)
+	for _, slot in ipairs(SLOTS) do
+		local b = _G[slot .. "Slot"]
+		if b and b:GetParent() == f then
+			away(_G[slot .. "SlotBorder"])
+			around(b, _G[slot .. "SlotItemIcon"], "BORDER")
+		end
+	end
+	for _, name in ipairs({ "TransmogFrameItemsButton", "TransmogFrameSetsButton" }) do
+		local b = _G[name]
+		if not b.foreverPlace then
+			b.foreverPlace = b:CreateTexture(nil, "BACKGROUND")
+			b.foreverPlace.foreverTheme = true
+			b.foreverPlace:SetPoint("TOPLEFT", b, "TOPLEFT", 1, -2)
+			b.foreverPlace:SetPoint("BOTTOMRIGHT", b, "TOPLEFT", 82, -27)
+		end
+		view(b, b, b.foreverPlace, b.foreverPlace, 12, 0)
+	end
+	for _, name in ipairs({ "TransmogFrameLeftArrow", "TransmogFrameRightArrow" }) do W.Over(_G[name], "chat-button") end
+	local i = 1
+	while _G["TransmogLook" .. i .. "Button"] do
+		look(_G["TransmogLook" .. i .. "Button"])
+		i = i + 1
+	end
+	if fresh then
+		w.known = i
+		-- (the client makes them when it first has so many to show)
+		w.foreverEach = function()
+			local b = _G["TransmogLook" .. w.known .. "Button"]
+			if b then
+				look(b)
+				w.known = w.known + 1
+			end
+		end
+		f:HookScript("OnShow", function() if Skin.Has("window") then wardrobe() end end)
 	end
 end
 
@@ -865,6 +1011,8 @@ function W.Pages()
 	finding()
 	vault()
 	help()
+	contest()
+	wardrobe()
 	for texture in pairs(maps) do W.Chart(texture) end
 end
 
@@ -988,8 +1136,14 @@ local function checks()
 		if c then Sk.Check(c) end
 	end
 	if _G["LFTNewGroupUseRolesButton"] then Sk.Check(_G["LFTNewGroupUseRolesButton"]) end
+	-- who is in an arena team: beside the buttons at our character window, not under them
+	local members = _G["ArenaFrameDetailsFrame"]
+	if members and _G["ArenaFrame"] then
+		members:ClearAllPoints()
+		members:SetPoint("TOPLEFT", _G["ArenaFrame"], "TOPRIGHT", 44, -28)
+	end
 	-- its lists and tabs too
-	for _, name in ipairs({ "LFTFrameDropDown", "LFTNewGroupFramePresetDropDown", "GuildBankFrameTabSettingsAccessDropdown", "GuildBankFrameTabSettingsWithdrawalsDropdown" }) do
+	for _, name in ipairs({ "LFTFrameDropDown", "LFTNewGroupFramePresetDropDown", "GuildBankFrameTabSettingsAccessDropdown", "GuildBankFrameTabSettingsWithdrawalsDropdown", "ArenaRegistrarFrameDropDown", "TransmogFrameOutfits" }) do
 		if _G[name] then Sk.Drop(_G[name]) end
 	end
 	for i = 1, 3 do

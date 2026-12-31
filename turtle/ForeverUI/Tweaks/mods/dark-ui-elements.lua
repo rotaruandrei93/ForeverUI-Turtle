@@ -565,8 +565,11 @@ local function DarkenFrame(frame, r, g, b, a, scan)
           -- monochrome buttons
           -- region:SetDesaturated(true)
         elseif string.find(region:GetName() or "", "^TWTalentFrameBackground")
-          or string.find(string.lower(region:GetTexture() or ""), "\\dressupbackground", 1, true) then
-          -- Scenery behind an inspected talent tree or a model is no frame: it keeps its colors.
+          or string.find(string.lower(region:GetTexture() or ""), "\\dressupbackground", 1, true)
+          or string.find(string.lower(region:GetTexture() or ""), "\\transmogframe\\[^u]")
+          and not string.find(string.lower(region:GetTexture()), "transmog_border", 1, true) then
+          -- Scenery behind an inspected talent tree or a model is no frame: it keeps its colors,
+          -- and so do the pictures and marks of the transmogrifier (all but ui1, ui2 and its slots).
         elseif region.foreverTheme == true then
           -- The art of a ForeverUI theme has its own colors.
         elseif region.stOriginalQuestPaper then
