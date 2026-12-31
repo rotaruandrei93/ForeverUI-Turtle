@@ -68,7 +68,56 @@ local function look(bubble, own)
 	own:ClearAllPoints()
 	-- the game's box ends a little over the lower edge of its frame, the tail in it
 	own:SetPoint("BOTTOM", bubble, "BOTTOM", 0, 12 / k)
-	for _, t in ipairs(own.pieces) do t:SetAlpha(R.Get("bubbleAlpha") / 100) end
+	B.Theme(own)
+end
+
+-- With a theme the edge is that of its windows, and the ground lies within it
+function B.Theme(own)
+	local Skin, a = ForeverUI.Skin, R.Get("bubbleAlpha") / 100
+	local on = Skin.Has("bubble-tail")
+	for _, t in ipairs(own.pieces) do
+		t:SetAlpha(a)
+		if on then t:Hide() else t:Show() end
+	end
+	local o = own.themed
+	if not on then
+		if o then
+			o:Hide()
+			own.ground:Hide()
+		end
+		return
+	end
+	if not o then
+		o = CreateFrame("Frame", nil, own)
+		own.themed = o
+		o.foreverTheme = true
+		o.tail = _M.CreateTexture(o, nil, "OVERLAY")
+		o.tail.foreverTheme = true
+		o.tail:SetWidth(18)
+		o.tail:SetHeight(18)
+		o.tail:SetPoint("TOP", own, "BOTTOM", -4, 2.6)
+		own.ground = _M.CreateTexture(own, nil, "BACKGROUND")
+		own.ground.foreverTheme = true
+		_M.SetTexture(own.ground, 0.075, 0.07, 0.065, 1)
+		own.ground:SetPoint("TOPLEFT", own, "TOPLEFT", 1, -1)
+		own.ground:SetPoint("BOTTOMRIGHT", own, "BOTTOMRIGHT", -1, 1)
+	end
+	local edge = math.min(24, math.floor(math.min(_M.GetWidth(own), _M.GetHeight(own)) / 2))
+	local file = Skin.Art("window")
+	if o.edge ~= edge or o.file ~= file then
+		o.edge, o.file = edge, file
+		local out = edge / 4 - 1
+		o:ClearAllPoints()
+		o:SetPoint("TOPLEFT", own, "TOPLEFT", -out, out)
+		o:SetPoint("BOTTOMRIGHT", own, "BOTTOMRIGHT", out, -out)
+		o:SetBackdrop({ edgeFile = file, edgeSize = edge })
+	end
+	o:SetBackdropBorderColor(1, 1, 1, a)
+	_M.SetTexture(o.tail, Skin.Art("bubble-tail"))
+	o.tail:SetAlpha(a)
+	own.ground:SetAlpha(a)
+	own.ground:Show()
+	o:Show()
 end
 
 local function dress(bubble)

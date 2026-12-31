@@ -47,7 +47,8 @@ local function plate(frame, x)
 	local over = CreateFrame("Frame", nil, frame)
 	over:SetFrameLevel(frame:GetFrameLevel() + 2)
 	local rim = _M.CreateTexture(over, nil, "ARTWORK")
-	_M.SetTexture(rim, SKIN .. "compact-rim")
+	_M.SetTexture(rim, ForeverUI.Skin.Art("compact-rim"))
+	rim.foreverTheme = ForeverUI.Skin.Has("compact-rim")
 	for _, t in ipairs({ back, rim }) do
 		t:SetWidth(128)
 		t:SetHeight(64)
@@ -55,7 +56,7 @@ local function plate(frame, x)
 	end
 	under:Hide()
 	over:Hide()
-	return { under = under, over = over }
+	return { under = under, over = over, rim = rim }
 end
 
 local mine, theirs
@@ -101,6 +102,16 @@ local function build()
 	light:Hide()
 	P.light = light
 	hooksecurefunc("TargetFrame_CheckClassification", P.Dragon)
+end
+
+function P.Theme()
+	if not mine then return end
+	for _, p in ipairs({ mine, theirs }) do
+		_M.SetTexture(p.rim, ForeverUI.Skin.Art("compact-rim"))
+		p.rim:SetVertexColor(1, 1, 1)
+		p.rim.foreverTheme = ForeverUI.Skin.Has("compact-rim")
+		ForeverUI.DarkMode.Now(p.rim)
+	end
 end
 
 function P.Apply()

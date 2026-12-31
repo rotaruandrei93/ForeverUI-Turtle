@@ -41,6 +41,8 @@ module.enable = function(self)
         castbar.texture:SetBackdropBorderColor(edge.r, edge.g, edge.b, edge.a or 1)
     end
 
+    if ShaguTweaks.OnCastbar then ShaguTweaks.OnCastbar(nil, castbar.texture) end
+
     castbar.spellText = castbar:CreateFontString(nil, "OVERLAY", "GameFontWhite")
     ShaguTweaks.PlaceCastbarText(castbar.spellText, CastingBarFrame, 3)
     local font, size, opts = castbar.spellText:GetFont()

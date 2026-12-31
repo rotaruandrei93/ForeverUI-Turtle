@@ -524,17 +524,34 @@ def tracking(T, name, src):
 
 
 def cast(T, name, src):
-    R = Relief(256, 64)
-    t = T(R, 3)
-    for x, s in ((28, 1), (228, -1)):
-        t.rail([(x, 44), (x, 25.4)], .95, (.5, 1))
-        t.rail([(x, 25.4), (x + s * 52, 25.4)], .92, (1, .12))
-        t.rail([(x, 43.6), (x + s * 34, 43.6)], .82, (1, .12))
-        t.corner(x, 25.6, -2.36 if s > 0 else -.78, 6.6)
-        t.corner(x, 43.4, 2.36 if s > 0 else .78, 5)
-    out = toned(src(name), T.tone)
-    out.alpha_composite(R.shade(Z))
-    return out
+    """the bar lies between 30.5 and 225.5, 28 and 41"""
+    return rim(T, 256, 64, [(28, 25.6), (228, 25.6), (228, 43.4), (28, 43.4)], True, 1.3, 5, 4)
+
+
+def thin(T, name, src):
+    """around the bar of the global cooldown: 195 by 5 and five of room"""
+    out = groove(205, 15, 3.4, 3.4, 201.6, 11.6, 1.5, 5, (12, 11, 10), 215)
+    out.alpha_composite(rim(T, 205, 15, [(3.4, 3.4), (201.6, 3.4), (201.6, 11.6), (3.4, 11.6)], True, .85, 5, 5))
+    return out.convert("RGBa").resize((1024, 64), Image.LANCZOS).convert("RGBA")
+
+
+def compact(T, name, src):
+    """the two wells of the frames without a portrait"""
+    x1, x2, y1, y2, y3 = 3.4, 123.6, 22.2, 35, 47.4
+    im = rim(T, 128, 64, [(x1 + 1, y2), (x2 - 1, y2)], False, .72, 9, 8)
+    im.alpha_composite(rim(T, 128, 64, [(x1, y1), (x2, y1), (x2, y3), (x1, y3)], True, 1.08, 5, 8))
+    return im.convert("RGBa").resize((512, 256), Image.LANCZOS).convert("RGBA")
+
+
+def tail(T, name, src):
+    """of a speech bubble, over the line of its box"""
+    k, f = 4, 8
+    im = Image.new("RGBA", (16 * f * k, 16 * f * k))
+    way = [(2.6, .9), (6.4, 8), (12.6, 12.2), (10.6, 5), (11.4, .9)]
+    ImageDraw.Draw(im).polygon([(x * f * k, y * f * k) for x, y in [(2.6, 0)] + way[1:4] + [(11.4, 0)]], fill=(20, 19, 17, 255))
+    im = im.resize((16 * f, 16 * f), Image.LANCZOS)
+    im.alpha_composite(rim(T, 16, 16, way, False, .72, 5, f))
+    return im
 
 
 def gryphon(T, name, src):
@@ -876,7 +893,7 @@ def header(T, f):
     return im
 
 
-SETS = {"aura": aura, "aura-tint": aura, "raid-rim": raid, "swing-frame": swing, "plate-edge": plate, "plate-rim": plate, "chat-button": chat, "chat-tab": chat, "minimalcheckboxc60": check, "minimalsliderbarc60": slider, "minimalscrollbarproportionalc60": scroll, "minimalscrollbarverticalc60": scroll}
+SETS = {"cast-thin": thin, "compact-rim": compact, "bubble-tail": tail, "aura": aura, "aura-tint": aura, "raid-rim": raid, "swing-frame": swing, "plate-edge": plate, "plate-rim": plate, "chat-button": chat, "chat-tab": chat, "minimalcheckboxc60": check, "minimalsliderbarc60": slider, "minimalscrollbarproportionalc60": scroll, "minimalscrollbarverticalc60": scroll}
 
 REDS = [("_" if p == "center" else "") + "128-redbutton-" + p + s + "-c60" for p in ("left", "center", "right") for s in ("", "-pressed", "-disabled")]
 

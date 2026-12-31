@@ -20,7 +20,9 @@ local function paint(o)
 		t = _M.CreateTexture(o.parent, nil, "OVERLAY")
 		t.foreverTheme = true
 		o.texture = t
-		if o.icon then
+		if o.place then
+			o.place(t)
+		elseif o.icon then
 			-- the line of the picture runs a twelfth inside of it: that is just inside the edge of the icon
 			o.fit = function()
 				local out = (_M.GetWidth(o.icon) or 0) / 14
@@ -38,7 +40,7 @@ local function paint(o)
 	end
 	if o.fit then o.fit() end
 	local c = o.color
-	local file = Skin.Art(c and "aura-tint" or "aura")
+	local file = Skin.Art(o.picture or c and "aura-tint" or "aura")
 	if o.file ~= file then
 		o.file = file
 		_M.SetTexture(t, file)
@@ -102,6 +104,27 @@ local function border(b, e)
 	o.update()
 end
 
+-- one that says nothing with its color: unseen while there is a theme, whose picture lies where `place` puts it
+local function plain(e, picture, place)
+	if not e or e.foreverRim then return end
+	local o = add({ parent = e, picture = picture, place = place })
+	e.foreverRim = o
+	local set = e.SetBackdropBorderColor
+	local r, g, b, a = e:GetBackdropBorderColor()
+	o.wish = { r or 1, g or 1, b or 1, a or 1 }
+	function o.update()
+		local w, on = o.wish, Skin.Has("aura")
+		set(e, w[1], w[2], w[3], on and 0 or w[4])
+		e.foreverTheme = on or nil
+		paint(o)
+	end
+	e.SetBackdropBorderColor = function(self, r, g, b, a)
+		o.wish = { r, g, b, a or 1 }
+		o.update()
+	end
+	o.update()
+end
+
 -- the client's own colored edge around the debuffs of the target, the party and the pet
 local function edge(b)
 	local name = b and b:GetName()
@@ -130,6 +153,19 @@ local st = _G["ShaguTweaks"]
 if st then
 	st.OnBorder = border
 	st.OnDebuff = edge
+	-- a cast bar, or the frame around the icon of its spell
+	st.OnCastbar = function(bar, icon)
+		if bar then
+			Skin.Castbar(bar)
+			-- (the thin border, when that is chosen: the bar's own part of the picture)
+			plain(bar.rim, "cast", function(t)
+				t:SetTexCoord(22 / 256, 234 / 256, 19 / 64, 50 / 64)
+				t:SetPoint("TOPLEFT", bar, "TOPLEFT", -8.5, 9)
+				t:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", 8.5, -9)
+			end)
+		end
+		plain(icon)
+	end
 end
 
 local function auras()
@@ -206,9 +242,37 @@ local function swing()
 end
 if st then st.OnSwingBars = swing end
 
+-- ------------------------------------------------------------------- The global cooldown
+
+function W.Cooldown()
+	local gcd = _G["ForeverUIGlobalCooldown"]
+	if not gcd then return end
+	-- (a setting puts the ground away, the theme's with it)
+	local R = ForeverUI.More
+	local wanted = not R or R.Get("gcdBack") ~= false
+	local on, t = Skin.Has("cast-thin") and wanted, gcd.rim
+	if on and not t then
+		t = _M.CreateTexture(gcd, nil, "BACKGROUND")
+		t.foreverTheme = true
+		gcd.rim = t
+		t:SetPoint("TOPLEFT", gcd, "TOPLEFT", -5, 5)
+		t:SetPoint("BOTTOMRIGHT", gcd, "BOTTOMRIGHT", 5, -5)
+	end
+	if on then
+		_M.SetTexture(t, Skin.Art("cast-thin"))
+		t:Show()
+	elseif t then
+		t:Hide()
+	end
+	if wanted and not on then gcd.back:Show() else gcd.back:Hide() end
+end
+
 function W.Hud()
 	auras()
 	for _, f in ipairs(ForeverUI.RaidFrame and ForeverUI.RaidFrame.buttons or {}) do W.Raid(f) end
 	swing()
+	W.Cooldown()
+	if ForeverUI.Compact then ForeverUI.Compact.Theme() end
+	if ForeverUI.Bubbles then ForeverUI.Bubbles.Refresh() end
 end
 end)

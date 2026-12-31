@@ -393,7 +393,7 @@ R.Add("castbars/player", D["Global Cooldown"], function()
 	local c = Get("gcdColor")
 	gcd:SetStatusBarColor(c[1], c[2], c[3])
 	gcd.spark:SetHeight(Get("gcdHeight") + 13)
-	X.Shown(gcd.back, Get("gcdBack"))
+	ForeverUI.ThemeWindows.Cooldown()
 	X.Shown(gcd.spark, Get("gcdSpark"))
 	X.Shown(track, X.DB().gcd and Get("gcdTrack"))
 end, {

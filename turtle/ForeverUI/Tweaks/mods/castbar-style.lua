@@ -77,6 +77,8 @@ ShaguTweaks.ThemeCastbar = function(bar, icon)
   local r, g, b, a = edge and edge.r or 1, edge and edge.g or 1, edge and edge.b or 1, edge and edge.a or 1
   if bar.rim then bar.rim:SetBackdropBorderColor(r, g, b, a) end
   if icon then icon:SetBackdropBorderColor(r, g, b, a) end
+  -- ForeverUI's themes (ThemeHud.lua)
+  if ShaguTweaks.OnCastbar then ShaguTweaks.OnCastbar(bar, icon) end
 end
 
 -- The player's own bar takes the chosen border
