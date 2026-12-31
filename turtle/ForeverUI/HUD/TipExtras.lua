@@ -1,35 +1,20 @@
 ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- What other addons write into an item's tooltip. BoW-EPGP puts its prices under the item, or, when the tooltip
--- has no lines left, in a box of its own below it: a thin line over the first, and the second as the item's own foot.
+-- has no lines left (the client knows 30), in a box of its own. Here both look the same: a thin line, and the rows
+-- below it in the item's own frame, which grows by the height of that box.
 
 local ForeverUI = ForeverUI or {}
 _G.ForeverUI = ForeverUI
 
-local R, T = ForeverUI.More, ForeverUI.Tooltips
+local T = ForeverUI.Tooltips
 local MARK = "BoW-EPGP"
 
 local function line(tip, i, side)
 	return _G[tip:GetName() .. "Text" .. (side or "Left") .. i]
 end
 
--- the line in the middle of the empty row that comes before the prices
-local foot
-local function rule(tip)
-	-- (its box is made some time after the login)
-	if _G["shootyepgp_tooltip"] then foot(_G["shootyepgp_tooltip"]) end
-	local at
-	if R.Get("skinAddons") then
-		for i = tip:NumLines() or 0, 2, -1 do
-			local text = line(tip, i) and line(tip, i):GetText()
-			if text and string.find(text, MARK, 1, true) then at = i - 1 break end
-		end
-	end
+local function thread(tip)
 	local r = tip.foreverRule
-	local before = at and line(tip, at)
-	if not before or before:GetText() ~= " " then
-		if r then r:Hide() end
-		return
-	end
 	if not r then
 		r = _M.CreateTexture(tip, nil, "ARTWORK")
 		_M.SetTexture(r, 1, 1, 1, 1)
@@ -37,10 +22,52 @@ local function rule(tip)
 		tip.foreverRule = r
 	end
 	r:SetVertexColor(0.62, 0.45, 0.25, 0.8)
+	r:SetAlpha(0.8)
 	r:ClearAllPoints()
+	r:Show()
+	return r
+end
+
+-- the box in the item's tooltip: its height and the client's own one for the tooltip
+local GAP = 6
+local function fit(box, tip)
+	local natural = _M.GetHeight(tip)
+	-- (already grown, and the client has not set its size anew)
+	if tip.foreverGrown and math.abs(natural - tip.foreverGrown) < 0.5 then natural = tip.foreverNatural end
+	local need = 0
+	for i = 1, box:NumLines() do
+		local left, right = line(box, i), line(box, i, "Right")
+		need = math.max(need, (left:GetStringWidth() or 0) + (right:GetStringWidth() or 0) + 40)
+	end
+	if _M.GetWidth(tip) < need then tip:SetWidth(need) end
+	tip.foreverNatural = natural
+	tip:SetHeight(natural + _M.GetHeight(box) - GAP)
+	tip.foreverGrown = _M.GetHeight(tip)
+end
+
+-- the line in the middle of the empty row that comes before the prices
+local foot
+local function rule(tip)
+	local box = _G["shootyepgp_tooltip"]
+	if box then
+		-- (its box is made some time after the login)
+		foot(box)
+		-- shown anew, with more lines: the client has given it its own height again
+		if box.foreverTip == tip and box:IsShown() then fit(box, tip) end
+	end
+	local at
+	for i = tip:NumLines() or 0, 2, -1 do
+		local text = line(tip, i) and line(tip, i):GetText()
+		if text and string.find(text, MARK, 1, true) then at = i - 1 break end
+	end
+	local before = at and line(tip, at)
+	if not before or before:GetText() ~= " " then
+		if tip.foreverRule then tip.foreverRule:Hide() end
+		return
+	end
+	local r = thread(tip)
 	r:SetPoint("LEFT", before, "LEFT", 0, 0)
 	r:SetWidth(math.max(1, _M.GetWidth(tip) - 20))
-	r:Show()
 end
 
 local seen = {}
@@ -50,20 +77,30 @@ local function follow(tip)
 	hooksecurefunc(tip, "Show", rule)
 	_M.HookScript(tip, "OnTooltipCleared", function(self)
 		if self.foreverRule then self.foreverRule:Hide() end
+		-- another item: the rows of the last one go
+		local box = _G["shootyepgp_tooltip"]
+		if box and box.foreverTip == self then
+			box.foreverTip = nil
+			box:Hide()
+		end
+		self.foreverGrown = nil
 	end)
 end
 
--- its own box: the name and the price in one row, in the item's colors, its edge on the edge of the item's
+-- the box without a ground and a frame; the name and the price in one row
 function foot(box)
 	if box.foreverFoot then return end
 	box.foreverFoot = true
 	local busy
 	hooksecurefunc(box, "Show", function(self)
-		if busy or not R.Get("skinAddons") then return end
+		if busy then return end
+		local _, tip = _M.GetPoint(self, 1)
+		if not tip or tip == UIParent or not tip.NumLines then return end
 		busy = true
 		local rows, title = {}, line(self, 1):GetText()
 		for i = 2, self:NumLines() do rows[_len(rows) + 1] = { line(self, i):GetText(), line(self, i, "Right"):GetText() } end
-		if title and rows[1] and rows[1][1] == " " and rows[1][2] then
+		-- (once: after that the first row has its right half)
+		if title and rows[1] and rows[1][1] == " " and rows[1][2] and not line(self, 1, "Right"):IsShown() then
 			self:ClearLines()
 			self:AddDoubleLine(title, rows[1][2], 1, 0.82, 0, 1, 0.82, 0)
 			for i = 2, _len(rows) do self:AddDoubleLine(rows[i][1] or " ", rows[i][2] or " ", 1, 0.82, 0, 1, 0.82, 0) end
@@ -73,20 +110,25 @@ function foot(box)
 			end
 			self:Show()
 		end
-		T.Skin(self)
-		local point, tip, at = _M.GetPoint(self, 1)
-		local own, its = self.foreverNineSlice, tip and tip.foreverNineSlice
-		if own and its then
-			for name, t in pairs(own) do
-				if its[name] then t:SetVertexColor(its[name]:GetVertexColor()) end
-			end
+		follow(tip)
+		self.foreverTip = tip
+		fit(self, tip)
+		self:ClearAllPoints()
+		self:SetPoint("BOTTOMLEFT", tip, "BOTTOMLEFT", 0, 0)
+		self:SetPoint("BOTTOMRIGHT", tip, "BOTTOMRIGHT", 0, 0)
+		self:SetScale(_M.GetEffectiveScale(tip) / _M.GetEffectiveScale(self:GetParent()))
+		self:SetFrameLevel(tip:GetFrameLevel() + 3)
+		for _, r in ipairs({ _M.GetRegions(self) }) do
+			if r:GetObjectType() == "Texture" then r:SetAlpha(0) end
 		end
-		if tip and (point == "TOPLEFT" or point == "BOTTOMLEFT") then
-			local y = point == "TOPLEFT" and 3 or -3
-			self:ClearAllPoints()
-			self:SetPoint(point, tip, at, 0, y)
-			self:SetPoint(point == "TOPLEFT" and "TOPRIGHT" or "BOTTOMRIGHT", tip, at == "BOTTOMLEFT" and "BOTTOMRIGHT" or "TOPRIGHT", 0, y)
+		for _, c in ipairs({ self:GetChildren() }) do c:Hide() end
+		if self.GetBackdrop and self:GetBackdrop() then
+			self:SetBackdropColor(0, 0, 0, 0)
+			self:SetBackdropBorderColor(0, 0, 0, 0)
 		end
+		local r = thread(self)
+		r:SetPoint("TOPLEFT", self, "TOPLEFT", 10, -GAP / 2)
+		r:SetWidth(math.max(1, _M.GetWidth(tip) - 20))
 		busy = nil
 	end)
 end
@@ -115,8 +157,12 @@ function T.Who()
 	local f = EnumerateFrames()
 	while f do
 		if f:IsVisible() and (f:GetFrameStrata() == "TOOLTIP") then
-			for _, o in ipairs({ _M.GetRegions(f) }) do
-				local text = o:GetObjectType() == "FontString" and o:IsVisible() and o:GetText()
+			local parts = { _M.GetRegions(f) }
+			-- (what is typed in a field is not among its regions)
+			if f:GetObjectType() == "EditBox" then parts[_len(parts) + 1] = f end
+			for _, o in ipairs(parts) do
+				local kind = o:GetObjectType()
+				local text = (kind == "FontString" or kind == "EditBox") and o:IsVisible() and o:GetText()
 				local _, _, n = string.find(o:GetName() or "", "^GameTooltipText%a+(%d+)$")
 				if text and text ~= "" and text ~= " " and not (n and tonumber(n) <= lines) then
 					local ol, oright, ot, ob = box(o)
