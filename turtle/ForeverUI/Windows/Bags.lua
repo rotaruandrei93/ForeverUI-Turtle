@@ -798,7 +798,7 @@ local function layoutTools()
 	sortButton:SetPoint("TOPRIGHT", host, "TOPRIGHT", R.sortX, R.sortY)
 	sortButton:Show()
 	-- their settings, beside the padlock or the cross
-	if ForeverUI.Options then ForeverUI.Options.Gear("bags", host, one and -44 or -22) end
+	if ForeverUI.Options then ForeverUI.Options.Gear("bags", host, one and _G["ForeverUIBagLock"] or _G[host:GetName() .. "CloseButton"]) end
 end
 
 -- Purse border: two ends and a stretched middle, 17 high.

@@ -1738,9 +1738,9 @@ function O.Small(id, gear)
 	f:Show()
 end
 
--- the red button with the gear, as large as the cross; x: from the right end of the window
+-- the red button with the gear, as large as the cross; beside: the button at its right
 local gears = {}
-function O.Gear(id, host, x)
+function O.Gear(id, host, beside)
 	local b = gears[id]
 	if not b then
 		b = CreateFrame("Button", "ForeverUIGear_" .. id, UIParent)
@@ -1766,7 +1766,7 @@ function O.Gear(id, host, x)
 	b:SetParent(host)
 	b:SetFrameLevel(host:GetFrameLevel() + 22)
 	b:ClearAllPoints()
-	b:SetPoint("TOPRIGHT", host, "TOPRIGHT", x, 0)
+	b:SetPoint("TOPRIGHT", beside, "TOPLEFT", 1, 0)
 	b:Show()
 	return b
 end
