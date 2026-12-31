@@ -799,7 +799,7 @@ end
 -- where one signs up for arenas and battlegrounds, where a team is founded, and where clothes change their looks
 local function lit(s)
 	if not s then return end
-	if Skin.Has("window") then
+	if dressed() then
 		if not s.foreverInk then s.foreverInk = { s:GetTextColor() } end
 		s:SetTextColor(0.9, 0.88, 0.82)
 	elseif s.foreverInk then
@@ -864,7 +864,7 @@ end
 local QUEUE = "Interface\\BattlefieldFrame\\UI-Battlefield-Icon"
 local contest
 function contest()
-	local on = Skin.Has("window")
+	local on = dressed()
 	for _, name in ipairs({ "ArenaQueueFrame", "BattlefieldFrame" }) do
 		local f = _G[name]
 		if f and (on or frames[f]) then
@@ -874,12 +874,13 @@ function contest()
 			field(w, "words", 6, -275, -6, 27)
 			lit(_G[name .. "ArenaDescription"])
 			lit(_G[name .. "ZoneDescription"])
-			if fresh then f:HookScript("OnShow", function() if Skin.Has("window") then contest() end end) end
+			if fresh then f:HookScript("OnShow", function() contest() end) end
 		end
 	end
 	if _G["BattlefieldListScrollFrame"] then
 		pictures(_G["BattlefieldListScrollFrame"], "ui-character-scrollbar")
 		trough("battles", _G["BattlefieldListScrollFrame"])
+		if on then ForeverUI.Templates.Bar(_G["BattlefieldListScrollFrameScrollBar"]) end
 	end
 	local f = _G["ArenaRegistrarFrame"]
 	if f and (on or frames[f]) then
@@ -889,8 +890,12 @@ function contest()
 		field(w, "words", 6, -58, -6, 30)
 		lit(_G["ArenaRegistrarFrameText"])
 		input(_G["ArenaRegistrarFrameEditBox"], on)
-		if fresh then f:HookScript("OnShow", function() if Skin.Has("window") then contest() end end) end
+		if fresh then f:HookScript("OnShow", function() contest() end) end
 	end
+end
+contest = always(contest)
+-- what a battle leaves behind, with a theme only
+local function scores()
 	boxed(_G["ArenaFrameDetailsFrame"])
 	-- the scores of a battleground are in a window of ours
 	local score = _G["WorldStateScoreFrame"] and _G["WorldStateScoreFrame"].foreverSkin
@@ -1429,6 +1434,7 @@ function W.Pages()
 	vault()
 	help()
 	contest()
+	scores()
 	wardrobe()
 	shop()
 	others()
@@ -1598,6 +1604,7 @@ first:SetScript("OnEvent", function(self)
 	checks()
 	-- (with a theme they have been dressed along with the rest)
 	finding()
+	contest()
 	wardrobe()
 	shop()
 end)

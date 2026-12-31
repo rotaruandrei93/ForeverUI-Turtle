@@ -22,17 +22,19 @@ ForeverUI.Merchant = M
 local SEP = string.char(92)
 
 local N = {
-	window = { 336, 444 },
+	-- (as large as the window of what an NPC says, which it takes the place of: 52 higher than
+	-- camelot's, shared out between the rows)
+	window = { 338, 496 }, rows = 19, rowsBack = 25,
 	portrait = { side = 48, x = 1, y = 1.5 },
 	inset = { 4, -60, -6, 26 },
 	buybackBackground = { 7, -60, -7, 26, a = 0.2 },
-	bottomFrame = { l = 334, h = 61, x = 1, y = 26 },
-	first = { 11, -69 },
+	bottomFrame = { l = 336, h = 61, x = 1, y = 26 },
+	first = { 12, -71 },
 	page = { x = 0, y = 86, l = 104 },
-	previous = { 25, 96 }, following = { 310, 96 },
+	previous = { 25, 96 }, following = { 312, 96 },
 	repair = { side = 36, background = { 64, -13, 14 }, single = { x = 118, y = 33, gap = -8 },
 		guild = { x = 96, y = 33, gap = -9, right = 8 } },
-	buyback = { l = 115, h = 37, x = 30, y = -53, nameFrame = { 90, 64 }, name = { 70, 35, -5, 2 },
+	buyback = { l = 115, h = 37, x = 207, y = 70, nameFrame = { 90, 64 }, name = { 70, 35, -5, 2 },
 		arrow = { side = 20, x = 0, y = -1 }, count = 0.65 },
 	money = { inset = { -171, 27, -5, 4 }, edge = { -166, 6, -7, 25 }, purse = { -4, 8 } },
 	tab = { x = 50, y = -15, gap = 3 },
@@ -122,10 +124,18 @@ local function updateArrow()
 	if t then _M.SetDesaturated(t, GetNumBuybackItems() == 0) end
 end
 
+local function rows(gap)
+	for i = 3, 11, 2 do
+		local it = _G["MerchantItem" .. i]
+		if it then place(it, "TOPLEFT", _G["MerchantItem" .. (i - 2)], "BOTTOMLEFT", 0, -gap) end
+	end
+end
+
 -- After the client: merchant tab
 function M.AfterMerchant()
 	local h = MerchantFrame.foreverSkin
 	if not h then return end
+	rows(N.rows)
 	SetPortraitTexture(h.portrait, "npc")
 	M.buybackBackground:Hide()
 	local number = MerchantFrame.page or 1
@@ -150,6 +160,7 @@ function M.AfterBuyback()
 	if not h then return end
 	_M.SetTexture(h.portrait, ART.buyback)
 	M.buybackBackground:Show()
+	rows(N.rowsBack)
 	local n = GetNumBuybackItems()
 	for i = 1, BUYBACK_ITEMS_PER_PAGE do
 		local b = _G["MerchantItem" .. i .. "ItemButton"]
@@ -223,7 +234,7 @@ local function buyback()
 	local it = MerchantBuyBackItem
 	it:SetWidth(R.l)
 	it:SetHeight(R.h)
-	place(it, "TOPLEFT", MerchantItem10, "BOTTOMLEFT", R.x, R.y)
+	place(it, "TOPLEFT", MerchantFrame, "BOTTOMLEFT", R.x, R.y)
 	MerchantBuyBackItemNameFrame:SetWidth(R.nameFrame[1])
 	MerchantBuyBackItemNameFrame:SetHeight(R.nameFrame[2])
 	MerchantBuyBackItemNameFrame:Hide()

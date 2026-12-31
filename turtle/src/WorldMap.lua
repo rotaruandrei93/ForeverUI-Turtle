@@ -104,7 +104,8 @@ function W.Minimized()
 		local t = _G["WorldMapFrameMinimizedTexture" .. i]
 		if t then t:Hide() end
 	end
-	W.window:Show()
+	W.window:ClearAllPoints()
+	W.window:SetAllPoints(f)
 	-- offsets of a scaled frame are counted in its own scale
 	WorldMapDetailFrame:SetScale(N.scale)
 	WorldMapButton:SetScale(N.scale)
@@ -127,28 +128,37 @@ end
 
 function W.Maximized()
 	WorldMapFrame:SetScale(1)
-	W.window:Hide()
-	WorldMapFrameTitle:SetAlpha(1)
+	-- the same frame around the large map, in place of the client's pictures (1024 x 768 around the
+	-- guide, the map 10 from the left and 69 from the top)
+	for i = 1, 12 do
+		local t = _G["WorldMapFrameTexture" .. i]
+		if t then t:Hide() end
+	end
+	place(W.window, "TOPLEFT", WorldMapPositioningGuide, "TOP", -511, -3)
+	W.window:SetPoint("BOTTOMRIGHT", WorldMapPositioningGuide, "TOP", 511, -768)
+	WorldMapFrameTitle:SetAlpha(0)
 	place(WorldMapContinentDropDown, "TOP", WorldMapPositioningGuide, "TOP", -150, -38)
 	place(WorldMapZoneDropDown, "LEFT", WorldMapContinentDropDown, "RIGHT", 40, 0)
 	place(WorldMapZoomOutButton, "LEFT", WorldMapZoneDropDown, "RIGHT", 18, 0)
-	-- both in the middle of their openings in the frame
-	side(WorldMapFrameCloseButton, 22)
-	side(WorldMapFrameMinimizeButton, 22)
-	place(WorldMapFrameCloseButton, "CENTER", WorldMapPositioningGuide, "TOPRIGHT", -12, -12)
-	place(WorldMapFrameMinimizeButton, "CENTER", WorldMapPositioningGuide, "TOPRIGHT", -32, -12)
+	place(WorldMapFrameCloseButton, "TOPRIGHT", W.window, "TOPRIGHT", 1, 1)
+	side(WorldMapFrameCloseButton, 24)
+	side(WorldMapFrameMinimizeButton, 24)
+	place(WorldMapFrameMinimizeButton, "RIGHT", WorldMapFrameCloseButton, "LEFT", 1, 0)
 end
 
 function W.Skin()
 	local f = WorldMapFrame
 	if not f or f.foreverSkin or not WorldMapFrame_Minimize then return end
-	-- the metal frame, on a carrier shown in window mode only
+	-- the metal frame, on a carrier that fits both modes
 	local window = CreateFrame("Frame", "ForeverUIWorldMapWindow", f)
 	window:SetAllPoints(f)
 	window:SetFrameLevel(f:GetFrameLevel())
 	W.window = window
 	local skin = Tpl.PortraitWindow(window, { portraitSide = 48, portraitX = 1, portraitY = 1.5 })
 	f.foreverSkin = skin
+	-- (over the black behind the large map, which lies on the same level)
+	skin.rock:SetDrawLayer("BORDER")
+	skin.stripes:SetDrawLayer("ARTWORK")
 	SetPortraitToTexture(skin.portrait, "Interface" .. SEP .. "Icons" .. SEP .. "INV_Misc_Map_01")
 	W.title = skin.title
 	W.player = skin.banner:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")

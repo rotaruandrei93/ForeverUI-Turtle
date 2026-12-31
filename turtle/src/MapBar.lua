@@ -171,19 +171,19 @@ end
 
 local function apply()
 	local small = _G["WORLDMAP_WINDOWED"] == 1
-	local on = small and R.Get("mapBar")
+	local on = R.Get("mapBar")
+	-- (the large map has the box for the unexplored places to the left of it)
+	bar:SetPoint("TOPLEFT", W.window, "TOPLEFT", small and 64 or 150, -28)
 	X.Shown(bar, on)
 	for _, d in ipairs({ WorldMapContinentDropDown, WorldMapZoneDropDown }) do
 		d:SetAlpha(on and 0 or 1)
 		_G[d:GetName() .. "Button"]:EnableMouse(not on and true or false)
 	end
-	if small then
-		WorldMapZoomOutButton:ClearAllPoints()
-		if on then
-			WorldMapZoomOutButton:SetPoint("RIGHT", W.window, "TOPRIGHT", -12, -44)
-		else
-			WorldMapZoomOutButton:SetPoint("LEFT", WorldMapZoneDropDown, "RIGHT", 18, 0)
-		end
+	WorldMapZoomOutButton:ClearAllPoints()
+	if on then
+		WorldMapZoomOutButton:SetPoint("RIGHT", W.window, "TOPRIGHT", -12, -44)
+	else
+		WorldMapZoomOutButton:SetPoint("LEFT", WorldMapZoneDropDown, "RIGHT", 18, 0)
 	end
 	bar.text = nil
 	W.UpdateBar()
