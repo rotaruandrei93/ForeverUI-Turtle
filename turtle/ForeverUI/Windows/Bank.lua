@@ -182,14 +182,29 @@ function B.Layout()
 	else
 		-- as high as the screen allows, then wider
 		local most = math.max(4, math.floor((_M.GetHeight(UIParent) / ForeverUI.WindowWanted("BankFrame") - 40 + N.first[2] - N.bottom) / stepY))
-		while math.ceil(displayedCount / columns) > most do columns = columns + 1 end
+		if not Get("bankSections") then
+			while math.ceil(displayedCount / columns) > most do columns = columns + 1 end
+		end
 	end
 	local ranks = math.ceil(displayedCount / columns)
+	-- under headings, or as they come
+	local S, groups, packed, high = ForeverUI.BagSections, nil, nil, ranks * stepY
+	if Get("bankSections") then
+		local unknown
+		for _, c in ipairs(cells) do c.slot = c.i end
+		groups, unknown = S.Group(cells, Get("bankAllFree"))
+		S.Unknown("bankFolded", unknown, function()
+			if BankFrame:IsShown() then B.Layout() end
+		end)
+		local room = _M.GetHeight(UIParent) / ForeverUI.WindowWanted("BankFrame") - 110 + N.first[2] - N.bottom
+		columns, packed = S.Fit(groups, "bankFolded", columns, stepY, room, rows > 0)
+		high = math.max(stepY, S.High(groups, "bankFolded", columns, stepY, packed))
+	end
 	-- (the row of the bags below needs its room too)
 	local width = math.max(400, 2 * N.first[1] + columns * stepX - gap)
 	local left = (width - columns * stepX + gap) / 2
 	f:SetWidth(width)
-	f:SetHeight(-N.first[2] + ranks * stepY - gap + N.bottom)
+	f:SetHeight(-N.first[2] + high - gap + N.bottom)
 	-- smaller when it is still too large for the screen
 	ForeverUI.WindowFit("BankFrame")
 	-- a row that is not full is the last one, or the first, at its right end
@@ -197,24 +212,66 @@ function B.Layout()
 	local info = UIPanelWindows["BankFrame"]
 	if info then info.width = width * f:GetScale() + 16 end
 	-- Hide everything, then lay out the page
-	for i = 1, NUM_BANKGENERIC_SLOTS do _G["BankFrameItem" .. i]:Hide() end
+	-- (not those that stay: the one under the mouse would lose its tip)
+	if groups then
+		S.Place(groups, { key = "bankFolded", frame = f, holder = B.heads(), columns = columns, packed = packed, step = stepX, x = left, y = -N.first[2], again = B.Layout,
+			put = function(c, x, y)
+				local b = cellOf(c.bag, c.i)
+				b:SetScale(k)
+				place(b, "TOPLEFT", f, "TOPLEFT", x / k, y / k)
+				b:Show()
+			end })
+	else
+		S.Clear("bankFolded")
+	end
+	local stays = {}
+	for _, c in ipairs(cells) do
+		if not c.away then stays[cellOf(c.bag, c.i)] = true end
+	end
+	for i = 1, NUM_BANKGENERIC_SLOTS do
+		if not stays[_G["BankFrameItem" .. i]] then _G["BankFrameItem" .. i]:Hide() end
+	end
 	for _, p in pairs(B.carriers) do
-		for _, b in pairs(p.cells) do b:Hide() end
+		for _, b in pairs(p.cells) do
+			if not stays[b] then b:Hide() end
+		end
 	end
 	for at = start + 1, start + displayedCount do
 		local c = cells[at]
 		local b = cellOf(c.bag, c.i)
 		local n = at - start - 1 + before
-		b:SetScale(k)
-		place(b, "TOPLEFT", f, "TOPLEFT", (left + (_mod(n, columns)) * stepX) / k,
-			(N.first[2] - math.floor(n / columns) * stepY) / k)
-		b:Show()
+		if not groups then
+			b:SetScale(k)
+			place(b, "TOPLEFT", f, "TOPLEFT", (left + (_mod(n, columns)) * stepX) / k,
+				(N.first[2] - math.floor(n / columns) * stepY) / k)
+		end
+		if not c.away then b:Show() end
 		if c.bag ~= BANK_CONTAINER then
 			updateCell(b, c.bag, c.i)
 		else
 			B.AfterBankCell(b)
 		end
 	end
+end
+
+-- The headings lie as high as the slots
+function B.heads()
+	if not B.holder then
+		B.holder = CreateFrame("Frame", nil, BankFrame)
+		B.holder:SetAllPoints(BankFrame)
+	end
+	B.holder:SetFrameLevel(BankFrame:GetFrameLevel() + 4)
+	return B.holder
+end
+-- Under headings what comes or goes changes the place of the others: once for all that comes together
+local anew = CreateFrame("Frame")
+anew:Hide()
+_M.SetScript(anew, "OnUpdate", function(self)
+	self:Hide()
+	if BankFrame:IsShown() then B.Layout() end
+end)
+function B.Soon()
+	if ForeverUI.More.Get("bankSections") then anew:Show() end
 end
 
 -- After BankFrameItemButton_Update: quality and frame of a bank cell (bag cells use
@@ -489,7 +546,10 @@ end
 local watcher = CreateFrame("Frame")
 _M.SetScript(watcher, "OnEvent", function(self, event, bag)
 	if not BankFrame or not BankFrame:IsShown() then return end
-	if event == "BAG_UPDATE" and bag and bag > NUM_BAG_SLOTS then
+	if event == "PLAYERBANKSLOTS_CHANGED" then
+		B.Soon()
+	elseif event == "BAG_UPDATE" and bag and bag > NUM_BAG_SLOTS then
+		B.Soon()
 		local p = B.carriers[bag]
 		local n = GetContainerNumSlots(bag) or 0
 		if not p or n ~= (p.count or 0) then
@@ -516,7 +576,7 @@ _M.SetScript(watcher, "OnEvent", function(self, event, bag)
 		B.Layout()
 	end
 end)
-for _, e in ipairs({ "BAG_UPDATE", "ITEM_LOCK_CHANGED", "PLAYERBANKBAGSLOTS_CHANGED", "BAG_UPDATE_COOLDOWN" }) do
+for _, e in ipairs({ "BAG_UPDATE", "PLAYERBANKSLOTS_CHANGED", "ITEM_LOCK_CHANGED", "PLAYERBANKBAGSLOTS_CHANGED", "BAG_UPDATE_COOLDOWN" }) do
 	_M.RegisterEvent(watcher, e)
 end
 

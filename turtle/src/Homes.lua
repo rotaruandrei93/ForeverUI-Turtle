@@ -87,8 +87,8 @@ end
 -- (not the auction house: its lists are written small already.)
 -- On top of that, everyone can choose. The three that WindowStack fits to the screen take the size from there.
 local LARGE = 0.8
-local BASE = { CharacterFrame = LARGE, InspectFrame = LARGE, TradeSkillFrame = LARGE, BankFrame = LARGE }
-local SIZED = { "FriendsFrame", "CharacterFrame", "InspectFrame", "TradeSkillFrame", "GuildBankFrame", "LFTFrame" }
+local BASE = { CharacterFrame = LARGE, InspectFrame = LARGE, TradeSkillFrame = LARGE, BankFrame = LARGE, ForeverUIProfessionsBook = LARGE }
+local SIZED = { "FriendsFrame", "CharacterFrame", "InspectFrame", "TradeSkillFrame", "GuildBankFrame", "LFTFrame", "ForeverUIProfessionsBook" }
 for _, name in ipairs(waiting) do SIZED[#SIZED + 1] = name end
 -- these are not windows of the game world: only kept inside the screen
 local FITTED = { OptionsFrame = true, GameMenuFrame = true }

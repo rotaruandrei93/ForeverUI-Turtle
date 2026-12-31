@@ -7,7 +7,7 @@ local ForeverUI = ForeverUI or {}
 _G.ForeverUI = ForeverUI
 
 local R, X, D, K = ForeverUI.More, ForeverUI.Extras, ForeverUI.PanelTexts, ForeverUI.Kit
-local Get = R.Get
+local Get, S = R.Get, ForeverUI.BagSections
 local B = { kind = "all" }
 ForeverUI.OneBag = B
 
@@ -245,21 +245,6 @@ local function belongs(link, bag, slot)
 	if kind == "quest" then return name and class == nil or false end
 	return true
 end
--- Under headings instead of tabs. What is worth nothing comes last, the free slots are only counted.
-local PARTS = { { "quest", D["Quest Items"] }, { "gear", D["Equipment"] }, { "use", D["Consumables"] }, { "goods", D["Trade Goods"] },
-	{ "other", D["Miscellaneous"] }, { "junk", D["Junk"] }, { "free", D["Free Slots"] } }
-local HEAD = 18
-local function part(link)
-	if not link then return "free" end
-	local name, _, quality, _, _, group = GetItemInfo(X.ItemID(link) or 0)
-	local class = name and X.Kind(group)
-	if quality == 0 then return "junk" end
-	if class == "weapon" or class == "armor" then return "gear" end
-	if class == "consumable" or class == "projectile" then return "use" end
-	if class == "goods" or class == "reagent" or class == "recipe" then return "goods" end
-	if name and class == nil then return "quest" end
-	return "other"
-end
 local function quality(link)
 	local _, _, _, hex = string.find(link or "", "(|c(%x%x)(%x%x%x%x%x%x))")
 	for q = 0, 5 do
@@ -267,73 +252,6 @@ local function quality(link)
 		if code and hex and string.lower(string.sub(code, -6)) == string.lower(hex) then return q end
 	end
 	return nil
-end
-local heads = {}
-local function head(main, i)
-	local h = heads[i]
-	if not h then
-		h = CreateFrame("Button", nil, tabs)
-		h:SetHeight(HEAD)
-		h.text = _M.CreateFontString(h, nil, "ARTWORK", "GameFontNormalSmall")
-		h.text:SetPoint("LEFT", h, "LEFT", 1, 0)
-		h.line = _M.CreateTexture(h, nil, "ARTWORK")
-		_M.SetTexture(h.line, "Interface\\Buttons\\WHITE8X8")
-		h.line:SetVertexColor(1, 0.82, 0, 0.25)
-		h.line:SetHeight(1)
-		h.line:SetPoint("LEFT", h.text, "RIGHT", 6, 0)
-		h.line:SetPoint("RIGHT", h, "RIGHT", -2, 0)
-		_M.SetScript(h, "OnClick", function(self)
-			if self.part == "free" then return end
-			local db = X.DB()
-			db.bagFolded = db.bagFolded or {}
-			db.bagFolded[self.part] = not db.bagFolded[self.part] or nil
-			PlaySound("igMainMenuOptionCheckBoxOn")
-			B.Lay()
-		end)
-		_M.SetScript(h, "OnEnter", function(self) self.text:SetTextColor(1, 1, 1) end)
-		_M.SetScript(h, "OnLeave", function(self) self.text:SetTextColor(1, 0.82, 0) end)
-		heads[i] = h
-	end
-	return h
-end
--- places the slots of the list under their headings, and answers how high all of it is
-local function sections(main, list, columns, top)
-	local by = {}
-	for i = _len(list), 1, -1 do
-		local b = list[i]
-		local kind = part(GetContainerItemLink(b:GetParent():GetID(), b:GetID()))
-		by[kind] = by[kind] or {}
-		table.insert(by[kind], 1, b)
-	end
-	local folded, y, n = X.DB().bagFolded or {}, 0, 0
-	for _, p in ipairs(PARTS) do
-		local own = by[p[1]]
-		if own then
-			n = n + 1
-			local h = head(main, n)
-			local shut = p[1] ~= "free" and folded[p[1]]
-			h.part = p[1]
-			h.text:SetText((shut and "+ " or "") .. p[2] .. "  |cffa0a0a0" .. _len(own) .. "|r")
-			h:SetWidth(columns * (SLOT + GAP) - GAP)
-			h:ClearAllPoints()
-			h:SetPoint("TOPLEFT", main, "TOPLEFT", SIDE, -top - y)
-			h:Show()
-			y = y + HEAD
-			-- one free slot is enough to put things on
-			local most = shut and 0 or p[1] == "free" and 1 or _len(own)
-			for i, b in ipairs(own) do
-				if i <= most then
-					local row = math.floor((i - 1) / columns)
-					put(b, main, SIDE + (i - 1 - row * columns) * (SLOT + GAP), -top - y - row * (SLOT + GAP))
-				else
-					b:Hide()
-				end
-			end
-			y = y + math.ceil(most / columns) * (SLOT + GAP)
-		end
-	end
-	for i = n + 1, _len(heads) do heads[i]:Hide() end
-	return y
 end
 local KINDS = {
 	{ "all", D["All"], "INV_Misc_Bag_08", "bagTabAll" }, { "gear", D["Equipment"], "INV_Chest_Chain", "bagTabGear" },
@@ -438,6 +356,10 @@ function B.Lock(main)
 	lock:Show()
 end
 
+local function again()
+	B.Lay()
+	if ForeverUI.BagsStack then ForeverUI.BagsStack() end
+end
 function B.Lay()
 	local bags = open()
 	local main = bags[0]
@@ -450,7 +372,7 @@ function B.Lay()
 	if not tabs then buildTabs() end
 	local columns = measures(bags)
 	-- all slots, or those of the chosen kind; on a tab the empty ones are left out
-	local list = {}
+	local list, all, full = {}, 0, 0
 	if not Get("bagQuality") then B.shade = nil end
 	local function fits(link) return not B.shade or link and quality(link) == B.shade end
 	for bag = 0, 4 do
@@ -461,6 +383,7 @@ function B.Lay()
 			for i = f.size, 1, -1 do
 				local b = _G[f:GetName() .. "Item" .. i]
 				local link = GetContainerItemLink(bag, b:GetID())
+				all, full = all + 1, full + (link and 1 or 0)
 				if belongs(link, bag, b:GetID()) and fits(link) then list[_len(list) + 1] = b else b:Hide() end
 			end
 		end
@@ -479,7 +402,26 @@ function B.Lay()
 			t.icon:SetVertexColor(chosen and 1 or 0.6, chosen and 1 or 0.6, chosen and 1 or 0.6)
 		end
 	end
-	local shades, width = Get("bagQuality"), columns * (SLOT + GAP) - GAP
+	local everything, headed = B.kind == "all" and not B.shade, Get("bagSections")
+	local shades, step, groups, unknown, packed = Get("bagQuality"), SLOT + GAP
+	if headed then
+		local items = {}
+		for i, b in ipairs(list) do items[i] = { b = b, bag = b:GetParent():GetID(), slot = b:GetID() } end
+		groups, unknown = S.Group(items, Get("bagAllFree"))
+		for _, o in ipairs(items) do
+			if o.away then o.b:Hide() end
+		end
+		S.Unknown("bagFolded", unknown, B.Ask)
+		-- headings take room: side by side rather than higher than the screen, or it would have to shrink
+		if everything then
+			local room = (_M.GetHeight(UIParent) - 120) / (0.8 * Get("windowSize") * Get("bagSize") / 10000) - TOP - BOTTOM - ((shown > 0 or shades) and TABS + 6 or 0)
+			columns, packed = S.Fit(groups, "bagFolded", columns, step, room, Get("bagRows") > 0)
+			B.columns, B.packed = columns, packed
+		else
+			columns, packed = B.columns or columns, B.packed
+		end
+	end
+	local width = columns * step - GAP
 	for q = 0, 4 do
 		local t = tabs.shades[q]
 		X.Shown(t, shades)
@@ -497,13 +439,19 @@ function B.Lay()
 	end
 	local top = TOP + ((shown > 0 or shades) and TABS + 6 or 0) + (below and 19 or 0)
 	local rows = math.max(1, math.ceil(_len(list) / columns))
-	local everything, headed = B.kind == "all" and not B.shade, Get("bagSections")
 	-- a tab does not make the window jump: it stays as high as with everything
 	local high
 	if headed then
-		high = sections(main, list, columns, top)
+		high = math.max(step, S.High(groups, "bagFolded", columns, step, packed))
+		S.Place(groups, { key = "bagFolded", frame = main, holder = tabs, columns = columns, packed = packed, step = step, x = SIDE, y = top,
+			put = function(o, x, y) put(o.b, main, x, y) end, again = again })
+		for _, g in ipairs(groups) do
+			for _, o in ipairs(g.list) do
+				if o.away then o.b:Hide() end
+			end
+		end
 	else
-		for _, h in ipairs(heads) do h:Hide() end
+		S.Clear("bagFolded")
 		high = rows * (SLOT + GAP)
 	end
 	B.high = everything and high or math.max(high, B.high or 1)
@@ -545,7 +493,7 @@ function B.Lay()
 		purse:Show()
 	end
 	local title = main.foreverTitle
-	if title then title:SetText(D["Combined Backpack"]) end
+	if title then title:SetText(D["Combined Backpack"] .. (headed and "  " .. full .. "/" .. all or "")) end
 	B.Lock(main)
 	if ForeverUI.BagsLayout then ForeverUI.BagsLayout() end
 end
@@ -632,8 +580,9 @@ R.Add("bags", D["One Window"], change, {
 	{ "slider", "bagRows", D["Rows"], D["0: as many as the slots per row make. Otherwise the slots are spread over this many rows."], 0, 0, 20, 1, usable = on },
 	{ "slider", "bagSlot", D["Slot Size"], nil, 37, 24, 56, 1, usable = on },
 	{ "slider", "bagGap", D["Slot Spacing"], nil, 5, 0, 16, 1, usable = on },
-	{ "check", "bagShortLast", D["Short Row at the Bottom"], D["The row that is not full comes last instead of first."], false, usable = on },
-	{ "check", "bagSections", D["Sections"], D["Items under headings: quest, equipment, consumables... A click on a heading folds it up."], false, usable = on },
+	{ "check", "bagShortLast", D["Short Row at the Bottom"], D["The row that is not full comes last instead of first."], false, usable = function() return on() and not Get("bagSections") end },
+	{ "check", "bagSections", D["Sections"], D["Items under headings: quest, equipment, consumables... A click on a heading folds it up."], true, usable = on },
+	{ "check", "bagAllFree", D["All Free Slots"], D["Otherwise only one of them is shown."], true, usable = function() return on() and Get("bagSections") end },
 	{ "check", "bagQuality", D["Quality Filter Row"], D["Five colors above the slots: a click shows only the items of that quality."], false, usable = on },
 	{ "check", "bagTabAll", D["Show 'All' Tab"], nil, false, usable = on },
 	{ "check", "bagTabGear", D["Show Equipment Tab"], nil, false, usable = on },
@@ -652,7 +601,9 @@ end, {
 	{ "slider", "bankRows", D["Rows"], D["0: as many as the slots per row make. Otherwise the slots are spread over this many rows."], 0, 0, 20, 1 },
 	{ "slider", "bankSlot", D["Slot Size"], nil, 37, 24, 56, 1 },
 	{ "slider", "bankGap", D["Slot Spacing"], nil, 4, 0, 16, 1 },
-	{ "check", "bankShortLast", D["Short Row at the Bottom"], D["The row that is not full comes last instead of first."], true },
+	{ "check", "bankShortLast", D["Short Row at the Bottom"], D["The row that is not full comes last instead of first."], true, usable = function() return not Get("bankSections") end },
+	{ "check", "bankSections", D["Sections"], D["Items under headings: quest, equipment, consumables... A click on a heading folds it up."], true },
+	{ "check", "bankAllFree", D["All Free Slots"], D["Otherwise only one of them is shown."], true, usable = function() return Get("bankSections") end },
 })
 
 R.Add("bags", D["Position"], nil, {

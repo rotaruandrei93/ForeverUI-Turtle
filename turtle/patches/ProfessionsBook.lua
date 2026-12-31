@@ -75,6 +75,8 @@ local SPELLS = {
 	-- 1.12 reads a panel's place in this table only; without it the window stays at the very edge
 	UIPanelWindows["ForeverUIProfessionsBook"] = PANEL
 	PB.book = f
+	-- as large as the window of a profession, which takes its place
+	ForeverUI.WindowFit("ForeverUIProfessionsBook")
 	return f
 >>>>
 <<<<
