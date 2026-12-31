@@ -382,3 +382,27 @@ end
 			end
 			if frame:IsShown() and not frame.foreverMoving then
 >>>>
+<<<<
+	while s > R.minScale do
+====
+	-- (the one window of all bags can be made larger than any bag, and has to fit as well)
+	local least = ForeverUI.OneBag and ForeverUI.OneBag.On() and 0.3 or R.minScale
+	while s > least do
+>>>>
+<<<<
+			if height > available then
+====
+			if height > available or ForeverUI.OneBag and ForeverUI.OneBag.Wide(frame, k, GetScreenWidth() - rightBarsWidth() - R.rightEdge - 20) then
+>>>>
+<<<<
+	return math.max(s, R.minScale) * R.scale
+====
+	return math.max(s, least) * R.scale
+>>>>
+<<<<
+			button:SetWidth(R.slot)
+====
+			-- (in one window the slots have a size of their own)
+			button:SetScale(1)
+			button:SetWidth(R.slot)
+>>>>

@@ -118,7 +118,7 @@ local function resizeAll()
 	for _, name in ipairs(SIZED) do resize(name) end
 	ForeverUI.WindowStack.size = LARGE * R.Get("windowSize") / 100
 	ForeverUI.WindowStack.refit()
-	ForeverUI.BagsScale(LARGE * R.Get("windowSize") / 100)
+	ForeverUI.BagsScale(LARGE * R.Get("windowSize") / 100 * (R.Get("bagSize") or 100) / 100)
 	local map = ForeverUI.WorldMap
 	if map and map.window and map.window:IsShown() then WorldMapFrame:SetScale(map.Scale()) end
 end

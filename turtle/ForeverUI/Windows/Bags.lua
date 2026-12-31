@@ -1080,6 +1080,8 @@ local function layoutGrid(frame)
 	for index = 1, size do
 		local button = _G[name .. "Item" .. index]
 		if button then
+			-- (in one window the slots have a size of their own)
+			button:SetScale(1)
 			button:SetWidth(R.slot)
 			button:SetHeight(R.slot)
 			button:ClearAllPoints()
@@ -1155,13 +1157,15 @@ local function containerScale(bags)
 			- R.bankMargin
 	end
 	local s = 1
-	while s > R.minScale do
+	-- (the one window of all bags can be made larger than any bag, and has to fit as well)
+	local least = ForeverUI.OneBag and ForeverUI.OneBag.On() and 0.3 or R.minScale
+	while s > least do
 		local k = s * R.scale
 		local available = (GetScreenHeight() - R.bottomEdge - R.topMargin) / k
 		local free, columns, fits = available, 1, true
 		for index, frame in ipairs(bags) do
 			local height = _M.GetHeight(frame)
-			if height > available then
+			if height > available or ForeverUI.OneBag and ForeverUI.OneBag.Wide(frame, k, GetScreenWidth() - rightBarsWidth() - R.rightEdge - 20) then
 				fits = false
 				break
 			end
@@ -1181,7 +1185,7 @@ local function containerScale(bags)
 		end
 		s = s - 0.01
 	end
-	return math.max(s, R.minScale) * R.scale
+	return math.max(s, least) * R.scale
 end
 
 -- UpdateContainerFrameAnchors: bags stack bottom to top, CONTAINER_SPACING apart, and start

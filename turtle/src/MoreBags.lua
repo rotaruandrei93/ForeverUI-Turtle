@@ -13,6 +13,27 @@ ForeverUI.OneBag = B
 local SLOT, GAP, SIDE, TOP, BOTTOM = 37, 5, 9, 74, 34
 local TABS = 26
 
+-- How large a slot is, how far apart they are, and how many lie in a row: as chosen, or as many as the
+-- chosen number of rows takes
+local function measures(bags)
+	SLOT, GAP = Get("bagSlot"), Get("bagGap")
+	local rows, all = Get("bagRows"), 0
+	if rows == 0 then return Get("bagColumns") end
+	for bag = 0, 4 do all = all + (bags[bag] and bags[bag].size or 0) end
+	-- (narrower than that the title and the search field have no room)
+	return math.max(math.ceil(200 / (SLOT + GAP)), math.ceil(all / rows))
+end
+-- The size of a slot is a scale: its edges, its numbers and the cooldown grow with it
+local function put(b, main, x, y)
+	local k = SLOT / 37
+	b:SetScale(k)
+	b:SetWidth(37)
+	b:SetHeight(37)
+	b:ClearAllPoints()
+	b:SetPoint("TOPLEFT", main, "TOPLEFT", x / k, y / k)
+	b:Show()
+end
+
 local tabs
 local function on() return Get("oneBag") end
 -- the frames of the bags that are open, by the number of the bag
@@ -32,6 +53,11 @@ function B.Holds(frame)
 	if id < 0 or id > 4 or (frame.size or 0) <= 1 then return false end
 	return open()[0] ~= nil
 end
+-- true when it is wider at this scale than the room there is
+function B.Wide(frame, scale, room)
+	return on() and frame:GetID() == 0 and frame:GetWidth() * scale > room
+end
+B.On = on
 function B.Stacked(list)
 	if not on() or not open()[0] then return list end
 	local rest = {}
@@ -114,6 +140,12 @@ function B.Placed(list, scale)
 		end
 	end
 	placed = list
+	-- the bags in the window of the backpack are as large as it
+	if on() then
+		for _, f in pairs(open()) do
+			if f.foreverIn then f:SetScale(scale) end
+		end
+	end
 	return rest
 end
 -- From the lower right corner upwards, then in columns to the left; around those that were dragged.
@@ -291,11 +323,7 @@ local function sections(main, list, columns, top)
 			for i, b in ipairs(own) do
 				if i <= most then
 					local row = math.floor((i - 1) / columns)
-					b:SetWidth(SLOT)
-					b:SetHeight(SLOT)
-					b:ClearAllPoints()
-					b:SetPoint("TOPLEFT", main, "TOPLEFT", SIDE + (i - 1 - row * columns) * (SLOT + GAP), -top - y - row * (SLOT + GAP))
-					b:Show()
+					put(b, main, SIDE + (i - 1 - row * columns) * (SLOT + GAP), -top - y - row * (SLOT + GAP))
 				else
 					b:Hide()
 				end
@@ -419,7 +447,7 @@ function B.Lay()
 		return
 	end
 	if not tabs then buildTabs() end
-	local columns = Get("bagColumns")
+	local columns = measures(bags)
 	-- all slots, or those of the chosen kind; on a tab the empty ones are left out
 	local list = {}
 	if not Get("bagQuality") then B.shade = nil end
@@ -496,17 +524,13 @@ function B.Lay()
 			f.foreverIn = true
 		end
 	end
-	-- a row that is not full is the first one, at its right end
-	local before = everything and rows * columns - #list or 0
+	-- a row that is not full is the first one, at its right end, or the last one
+	local before = everything and not Get("bagShortLast") and rows * columns - #list or 0
 	if #list == 0 then before = 0 end
 	for at, b in ipairs(headed and {} or list) do
 		local i = at + before
 		local row = math.floor((i - 1) / columns)
-		b:SetWidth(SLOT)
-		b:SetHeight(SLOT)
-		b:ClearAllPoints()
-		b:SetPoint("TOPLEFT", main, "TOPLEFT", SIDE + (i - 1 - row * columns) * (SLOT + GAP), -top - row * (SLOT + GAP))
-		b:Show()
+		put(b, main, SIDE + (i - 1 - row * columns) * (SLOT + GAP), -top - row * (SLOT + GAP))
 	end
 	for bag = 0, 4 do
 		if bags[bag] then rises(bags[bag], false) end
@@ -592,6 +616,8 @@ local function change(key)
 		end
 		B.Lay()
 		if ForeverUI.BagsApply then ForeverUI.BagsApply() end
+	elseif key == "bagSize" then
+		ForeverUI.WindowSize()
 	else
 		B.kind, B.shade = "all", nil
 		B.Lay()
@@ -600,7 +626,12 @@ local function change(key)
 end
 R.Add("bags", D["One Window"], change, {
 	{ "check", "oneBag", D["All Bags in One Window"], nil, false },
-	{ "slider", "bagColumns", D["Slots per Row"], nil, 10, 5, 16, 1, usable = on },
+	{ "slider", "bagSize", D["Bag Size"], D["Of all bags, on top of Window Size. They get smaller by themselves when the screen has no room."], 125, 50, 200, 5, "%" },
+	{ "slider", "bagColumns", D["Slots per Row"], nil, 10, 5, 24, 1, usable = function() return on() and Get("bagRows") == 0 end },
+	{ "slider", "bagRows", D["Rows"], D["0: as many as the slots per row make. Otherwise the slots are spread over this many rows."], 0, 0, 20, 1, usable = on },
+	{ "slider", "bagSlot", D["Slot Size"], nil, 37, 24, 56, 1, usable = on },
+	{ "slider", "bagGap", D["Slot Spacing"], nil, 5, 0, 16, 1, usable = on },
+	{ "check", "bagShortLast", D["Short Row at the Bottom"], D["The row that is not full comes last instead of first."], false, usable = on },
 	{ "slider", "bankColumns", D["Slots per Row in the Bank"], D["More are taken when the bank would not fit the screen."], 14, 8, 24, 1 },
 	{ "check", "bagSections", D["Sections"], D["Items under headings: quest, equipment, consumables... A click on a heading folds it up."], false, usable = on },
 	{ "check", "bagQuality", D["Quality Filter Row"], D["Five colors above the slots: a click shows only the items of that quality."], false, usable = on },
