@@ -349,3 +349,12 @@ function ForeverUI.BagsScale(scale)
 	layoutBags()
 end
 >>>>
+<<<<
+					outline:SetVertexColor(color.r, color.g, color.b)
+				else
+					outline:SetVertexColor(FRAME_GRAY, FRAME_GRAY, FRAME_GRAY)
+====
+					ForeverUI.ThemeWindows.Outline(outline, color.r, color.g, color.b)
+				else
+					ForeverUI.ThemeWindows.Outline(outline, FRAME_GRAY, FRAME_GRAY, FRAME_GRAY)
+>>>>

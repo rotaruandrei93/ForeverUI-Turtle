@@ -189,6 +189,7 @@ function T.Skin()
 	portrait:SetHeight(N.portrait.side)
 	portrait:SetPoint("TOPLEFT", corner, "TOPLEFT", A.portrait[1], A.portrait[2])
 	skin.otherCorner, skin.otherPortrait = corner, portrait
+	ForeverUI.ThemeWindows.Ring(corner)
 
 	-- Names, copied above the metal
 	skin.names = {}

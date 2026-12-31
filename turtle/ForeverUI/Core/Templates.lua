@@ -1092,10 +1092,10 @@ function Tpl.QualityOutline(b, q)
 	local c = q and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[q]
 	if q == 1 then
 		local g = QUALITY.commonGray
-		t:SetVertexColor(g[1], g[2], g[3])
+		ForeverUI.ThemeWindows.Outline(t, g[1], g[2], g[3])
 		t:Show()
 	elseif q and q >= 2 and c then
-		t:SetVertexColor(c.r, c.g, c.b)
+		ForeverUI.ThemeWindows.Outline(t, c.r, c.g, c.b)
 		t:Show()
 	else
 		t:Hide()

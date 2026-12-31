@@ -1056,6 +1056,12 @@ INSIDE = {
         "ground": (1, 190, 211, 604), "leaf1": (1, 133, 186, 188), "leaf2": (67, 67, 252, 122), "corner1": (1, 1, 65, 65), "corner2": (67, 1, 131, 65),
         "corner3": (133, 1, 197, 65), "entry": (1, 769, 225, 850), "chosen": (1, 606, 225, 687)}),
     "bluemenu-vert": ("common", 1, {"^all": ("tone",)}, {"all": (0, 0, 128, 128)}),
+    # the bank and the auction house
+    "bankframepanelc60": ("bankframe", 2, {r"-slotframe$": ("rim", 1.9), r"^(bank-divider|bankslot-icon-lock)$": ("tone",)}),
+    "bankframebackgroundc60": ("bankframe", 1, {"^all": ("dusk",)}, {"all": (0, 0, 256, 256)}),
+    "auctionhouse-background-categories": ("auctionframe", 1, {"^all": ("dusk",)}, {"all": (0, 0, 138, 433)}),
+    "auctionhouse": ("auctionframe", 1, {r"-itemheaderframe$": ("box", 5.4, 60, 50), r"-itemicon-empty$": ("rim", 5.4), r"-itemicon-small-border$": ("rim", 1.7),
+        r"-nav-button$|-nav-button-secondary$": ("box", 3.6, 40, 0), r"-nav-button.*-(highlight|select)$|-ui-row-(highlight|select)$": ("light",)}),
     # the trainer, the merchant and the mail
     "trainertextures": ("classtrainerframe", 2, {"^ground": ("earth",), "^row": ("box", 1.6, 40, 0), "^(chosen|under)": ("light",)}, {
         "ground": (0, 0, 301, 336), "row": (1, 337, 294, 384), "under": (1, 386, 294, 433), "chosen": (1, 435, 294, 482)}),
@@ -1101,26 +1107,34 @@ BOXES = {
     "professions-recipe-header-middle": (1, 32, [((0, 0, 1, 26), (-FAR, 2.2, 1 + FAR, 23.6))]),
     "professions-recipe-header-right": (16, 32, [((0, 0, 16, 26), (-FAR, 2.2, 12.2, 23.6))]),
     "label-slot": (128, 64, [((0, 0, 128, 64), (1.8, 1.8, 106.2, 38.6))]),
+    "name-slot": (128, 64, [((0, 0, 128, 64), (11.8, 11.8, 116.2, 51.2))]),
     "mail-row": (256, 64, [((0, 0, 256, 64), (1.9, 1.9, 40.6, 41))]),
 }
+
+
+def slot(T, name, src):
+    """over the whole of an item in a bag; the other in greys, for the color of its quality"""
+    f = 128 / 32
+    im = rim(T, 32, 32, [(1.7, 1.7), (30.3, 1.7), (30.3, 30.3), (1.7, 30.3)], True, 1.45, 5, f)
+    return im if name == "slot-rim" else greys(im, 240)
 
 
 def boxes(T, name, src):
     f = 4
     W, H, pieces = BOXES[name]
     im = Image.new("RGBA", (W * f, H * f))
-    slim = .75 if name == "label-slot" else 1.35 if name in ("commoncoinbox", "mail-row") or "header" in name else 1.05
+    slim = .75 if name in ("label-slot", "name-slot") else 1.35 if name in ("commoncoinbox", "mail-row") or "header" in name else 1.05
     for (x1, y1, x2, y2), (a, b, c, d) in pieces:
         w, h = x2 - x1, y2 - y1
         # drawn whole, with room for the ends that are cut off
         m = FAR + 8
-        one = groove(w + 2 * m, h, a + m, b, c + m, d, 2, f, (30, 28, 25) if "header" in name else (12, 11, 10), 235 if name != "label-slot" else 190)
+        one = groove(w + 2 * m, h, a + m, b, c + m, d, 2, f, (30, 28, 25) if "header" in name else (12, 11, 10), 235 if name not in ("label-slot", "name-slot") else 190)
         line = rim(T, w + 2 * m, h, [(a + m, b), (c + m, b), (c + m, d), (a + m, d)], True, slim, 5, f)
         if c - a > 60:
             # even from where the pieces meet, so that any length of the middle goes with both ends
             lo, hi = (a if a > -20 else -FAR) + 9, (c if c < w + 20 else w + FAR) - 9
             line = even(line, (lo + m) * f, (hi + m) * f, 2 * f)
-        if name == "label-slot": line = lit(line, 1.2)        # (the client lays grey over it)
+        if name in ("label-slot", "name-slot"): line = lit(line, 1.2)        # (the client lays grey over it)
         one.alpha_composite(line)
         im.paste(one.crop((m * f, 0, (m + w) * f, h * f)), (x1 * f, y1 * f))
     if name == "mail-row":
@@ -1320,7 +1334,7 @@ def splitter(T, name, src):
     return im
 
 
-SETS = {**{n: inside for n in INSIDE}, **{n: boxes for n in BOXES}, **{"fold-" + n: fold for n in ("minus", "plus", "minus-down", "plus-down")}, "column-tabs": column, "uiframediamondmetalheader2xc60": plate_title, "dragonbreath": breath, "split": splitter, **{n: micro_face for n in MICRO}, "loot-card": card, "cs_helptextures": nav, "cs_helptextures_tile": nav, **{n: compact_dragon for n in DRAGONS}, "coin-ring": tracking, "cast-thin": thin, "compact-rim": compact, "bubble-tail": tail, "aura": aura, "aura-tint": aura, "raid-rim": raid, "swing-frame": swing, "plate-edge": plate, "plate-rim": plate, "chat-button": chat, "chat-tab": chat, "minimalcheckboxc60": check, "minimalsliderbarc60": slider, "minimalscrollbarproportionalc60": scroll, "minimalscrollbarverticalc60": scroll}
+SETS = {**{n: inside for n in INSIDE}, "slot-rim": slot, "slot-tint": slot, **{n: boxes for n in BOXES}, **{"fold-" + n: fold for n in ("minus", "plus", "minus-down", "plus-down")}, "column-tabs": column, "uiframediamondmetalheader2xc60": plate_title, "dragonbreath": breath, "split": splitter, **{n: micro_face for n in MICRO}, "loot-card": card, "cs_helptextures": nav, "cs_helptextures_tile": nav, **{n: compact_dragon for n in DRAGONS}, "coin-ring": tracking, "cast-thin": thin, "compact-rim": compact, "bubble-tail": tail, "aura": aura, "aura-tint": aura, "raid-rim": raid, "swing-frame": swing, "plate-edge": plate, "plate-rim": plate, "chat-button": chat, "chat-tab": chat, "minimalcheckboxc60": check, "minimalsliderbarc60": slider, "minimalscrollbarproportionalc60": scroll, "minimalscrollbarverticalc60": scroll}
 
 REDS = [("_" if p == "center" else "") + "128-redbutton-" + p + s + "-c60" for p in ("left", "center", "right") for s in ("", "-pressed", "-disabled")]
 

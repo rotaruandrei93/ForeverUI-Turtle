@@ -16,7 +16,7 @@ local THEMED = {}
 for name in string.gmatch([[bar bar-keys button button-free reputation maxlevel pill level gryphon minimap tracking cast
 	frame frame-elite frame-rare frame-big frame-big-elite frame-big-rare pet tot party
 	modern-player modern-target modern-elite modern-rare modern-pet modern-tot modern-party
-	window window-ring portrait micro-frame plate-edge plate-rim chat-button chat-tab aura aura-tint raid-rim swing-frame
+	window window-ring portrait micro-frame plate-edge plate-rim chat-button chat-tab aura aura-tint slot-rim slot-tint raid-rim swing-frame
 	cast-thin compact-rim compact-gold compact-goldwinged compact-silverwinged bubble-tail coin-ring loot-card dragonbreath micro-keyring-up micro-keyring-down]], "%S+") do THEMED[name] = true end
 for name in string.gmatch("character professions spellbook talents honor quest socials groupfinder world mainmenu help", "%S+") do
 	for _, state in ipairs({ "up", "down", "disabled" }) do THEMED["micro-" .. name .. "-" .. state] = true end
@@ -267,6 +267,8 @@ for folder, names in pairs({
 	mailframe = "ui-mailframebg",
 	merchantframe = "merchant",
 	moneyframe = "ui-moneyframe-border",
+	bankframe = "bankframepanelc60 bankframebackgroundc60",
+	auctionframe = "auctionhouse auctionhouse-background-categories",
 	helpframe = "cs_helptextures cs_helptextures_tile",
 }) do
 	for name in string.gmatch(names, "%S+") do SHEETS["Interface\\AddOns\\ForeverUI\\art\\" .. folder .. "\\" .. name] = name end
@@ -289,6 +291,10 @@ local FINER = "Interface\\AddOns\\ForeverUI\\art\\buttons\\minimalsliderbarc60-h
 SHEETS[FINER] = "minimalsliderbarc60"
 local TRACKER = "Interface\\AddOns\\ForeverUI\\art\\questframe\\questtrackerc60"
 SHEETS[TRACKER .. "#"] = "questtrackerc60"
+-- (what is on parchment keeps the client's: only those of the trade window)
+local NAMES = "Interface\\QuestFrame\\UI-QuestItemNameFrame"
+SHEETS[NAMES .. "#"] = "name-slot"
+function ForeverUI.Skin.TradeName(texture) texture:SetTexture(_M.Themed(texture, NAMES .. "#")) end
 -- a theme's copy -> what it is one of: some textures are given again what they show
 local plain = {}
 for path, name in pairs(SHEETS) do

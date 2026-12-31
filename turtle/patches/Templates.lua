@@ -65,3 +65,13 @@
 	h:SetTexture(PANEL .. "Highlight")        -- (through the function that knows the theme)
 	h:SetTexCoord(0, 0.625, 0, 0.6875)
 >>>>
+<<<<
+		t:SetVertexColor(g[1], g[2], g[3])
+====
+		ForeverUI.ThemeWindows.Outline(t, g[1], g[2], g[3])
+>>>>
+<<<<
+		t:SetVertexColor(c.r, c.g, c.b)
+====
+		ForeverUI.ThemeWindows.Outline(t, c.r, c.g, c.b)
+>>>>

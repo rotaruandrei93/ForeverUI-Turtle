@@ -210,6 +210,108 @@ local function trade()
 	end
 end
 
+-- the outline of an item says its quality: the theme's rim in that color, or in its own where there is none
+local outlines = {}
+local function outline(t, r, g, b)
+	local c = outlines[t] or {}
+	outlines[t] = c
+	c[1], c[2], c[3] = r, g, b
+	local on = Skin.Has("slot-rim")
+	if not on and not c.file then
+		t:SetVertexColor(r, g, b)
+		return
+	end
+	local plain = math.max(r, g, b) - math.min(r, g, b) < 0.1
+	-- (where there is a rim around the button already it covers that one)
+	local button = t:GetParent()
+	local wide = button.foreverTheme and button.foreverTheme ~= true
+	local file = on and Skin.Art(wide and (plain and "aura" or "aura-tint") or plain and "slot-rim" or "slot-tint") or nil
+	if c.file ~= file then
+		if not c.file then c.old = { t:GetTexture(), t:GetWidth(), t:GetHeight() } end
+		c.file = file
+		t:SetTexture(file or c.old[1])
+		if wide then
+			t:ClearAllPoints()
+			if on then
+				t:SetPoint("TOPLEFT", button, "TOPLEFT", -2, 2)
+				t:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", 2, -2)
+			else
+				t:SetWidth(c.old[2])
+				t:SetHeight(c.old[3])
+				t:SetPoint("CENTER", button, "CENTER", 0, 0)
+			end
+		end
+	end
+	if on and plain then t:SetVertexColor(1, 1, 1) else t:SetVertexColor(r, g, b) end
+end
+W.Outline = outline
+
+-- the second portrait of the trade window
+local rings = {}
+function W.Ring(corner)
+	local t = rings[corner]
+	if not Skin.Has("portrait") then
+		if t then t:Hide() end
+		rings[corner] = t or false
+		return
+	end
+	if not t then
+		t = corner:GetParent():CreateTexture(nil, "OVERLAY")
+		t.foreverTheme = true
+		t:SetWidth(72)
+		t:SetHeight(72)
+		t:SetPoint("CENTER", corner, "TOPLEFT", 38, -37.5)
+		rings[corner] = t
+	end
+	t:SetTexture(Skin.Art("portrait"))
+	t:Show()
+end
+
+local COLUMNS = {}
+for of, names in pairs({ Browse = "Quality Level Duration HighBidder CurrentBid", Bid = "Quality Level Duration Buyout Status Bid", Auctions = "Quality Duration HighBidder Bid" }) do
+	for name in string.gmatch(names, "%S+") do COLUMNS[#COLUMNS + 1] = of .. name .. "Sort" end
+end
+-- the theme's art has its colors: the tone ShaguTweaks laid over the client's goes, and comes back without it
+local function natural(t)
+	if not t then return end
+	local on = Skin.Has("window")
+	if on and not t.foreverTone then
+		local r, g, b = ForeverUI.DarkMode.Below(t)
+		t.foreverTone = { r or 1, g or 1, b or 1 }
+	end
+	if not t.foreverTone then return end
+	local c = on and { 1, 1, 1 } or t.foreverTone
+	t:SetVertexColor(c[1], c[2], c[3])
+	if not on then t.foreverTone = nil end
+	ForeverUI.DarkMode.Now(t)
+end
+local function stores()
+	for i = 1, 7 do
+		for _, side in ipairs({ "TradePlayerItem", "TradeRecipientItem" }) do
+			local item, b, name = _G[side .. i], _G[side .. i .. "ItemButton"], _G[side .. i .. "NameFrame"]
+			around(item, b, "ARTWORK")
+			around(b, b)
+			if name then
+				Skin.TradeName(name)
+				natural(name)
+			end
+		end
+	end
+	for _, name in ipairs({ "ForeverUIBagSortButton", "ForeverUIBankSortButton" }) do around(_G[name], _G[name]) end
+	for _, name in ipairs(COLUMNS) do
+		for _, part in ipairs({ "Left", "Middle", "Right" }) do
+			Skin.Client(_G[name .. part])
+			natural(_G[name .. part])
+		end
+	end
+	for i = 1, 15 do
+		local b = _G["AuctionFilterButton" .. i]
+		if b then natural(b:GetNormalTexture()) end
+	end
+	for corner in pairs(rings) do W.Ring(corner) end
+	for t, c in pairs(outlines) do outline(t, c[1], c[2], c[3]) end
+end
+
 -- the pictures of what a quest gives or wants, and what a recipe needs
 local function icons()
 	for _, kind in ipairs({ "QuestLogItem", "QuestDetailItem", "QuestRewardItem", "QuestProgressItem", "ForeverUITradeSkillReagent" }) do
@@ -247,6 +349,7 @@ local function lists()
 	folds()
 	icons()
 	trade()
+	stores()
 	for texture, p in pairs(sheets) do page(texture, p) end
 	for texture, c in pairs(lights) do W.Light(texture, c[1], c[2], c[3]) end
 	for texture in pairs(grounds) do ground(texture) end

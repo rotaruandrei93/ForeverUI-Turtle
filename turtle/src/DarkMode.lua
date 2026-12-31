@@ -134,6 +134,12 @@ local function texture(t)
 end
 -- one that has just been given its art and that art's own colors (Skin.lua)
 K.Bronze = bronze
+-- its color without the dark
+function K.Below(t)
+	local rec = mine[t]
+	if rec and untouched(t, rec.set) then return rec.base[1], rec.base[2], rec.base[3] end
+	return t:GetVertexColor()
+end
 function K.Now(t)
 	if not on then return end
 	if mine[t] then mine[t].path = nil end

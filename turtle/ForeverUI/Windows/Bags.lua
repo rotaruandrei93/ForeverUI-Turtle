@@ -340,9 +340,9 @@ function Search.Apply(frame)
 				local color = link and quality and quality >= TINTED_QUALITY
 					and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality]
 				if color then
-					outline:SetVertexColor(color.r, color.g, color.b)
+					ForeverUI.ThemeWindows.Outline(outline, color.r, color.g, color.b)
 				else
-					outline:SetVertexColor(FRAME_GRAY, FRAME_GRAY, FRAME_GRAY)
+					ForeverUI.ThemeWindows.Outline(outline, FRAME_GRAY, FRAME_GRAY, FRAME_GRAY)
 				end
 				outline:Show()
 			end
