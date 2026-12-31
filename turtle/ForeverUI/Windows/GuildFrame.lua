@@ -29,7 +29,8 @@ local N = {
 	-- 20 wider here, taken from the gap before the views
 	list = { x1 = -1, y1 = -23, x2 = 190, y2 = 29 },
 	-- CommunitiesListEntryTemplate, 178 x 68 (here as wide as the column)
-	entry = { h = 68, y = -4 },
+	-- (below the round picture in the corner of the window)
+	entry = { h = 68, y = -34 },
 	-- RightSideTabTemplate: 32 x 32, the first at the frame's TOPRIGHT (0, -36), 20 apart
 	tab = { side = 32, x = 0, y = -36, gap = 20, border = 64, borderX = -3, borderY = 11, icon = 30 },
 	-- side popups (member detail, guild control) leave the tabs room
@@ -331,15 +332,15 @@ local function buildColumn(f)
 	local banner = _M.CreateTexture(e, nil, "ARTWORK")
 	ForeverUI.SetAtlas(banner, "communities-guildbanner-background")
 	banner:SetWidth(52) banner:SetHeight(51)
-	banner:SetPoint("TOPLEFT", e, "TOPLEFT", 8, -17)
+	banner:SetPoint("TOPLEFT", e, "TOPLEFT", 8, -11)
 	local emblem = _M.CreateTexture(e, nil, "ARTWORK")
 	_M.SetTexture(emblem, EMBLEMS_LG)
 	emblem:SetWidth(36) emblem:SetHeight(42)
-	emblem:SetPoint("CENTER", e, "TOPLEFT", 34, -37)
+	emblem:SetPoint("CENTER", e, "TOPLEFT", 34, -31)
 	local bannerBorder = _M.CreateTexture(e, nil, "OVERLAY")
 	ForeverUI.SetAtlas(bannerBorder, "communities-guildbanner-border")
 	bannerBorder:SetWidth(52) bannerBorder:SetHeight(51)
-	bannerBorder:SetPoint("TOPLEFT", e, "TOPLEFT", 8, -17)
+	bannerBorder:SetPoint("TOPLEFT", e, "TOPLEFT", 8, -11)
 	local name = _M.CreateFontString(e, nil, "OVERLAY", "GameFontNormal")
 	name:SetJustifyH("LEFT")
 	name:SetPoint("LEFT", e, "LEFT", 60, 0)

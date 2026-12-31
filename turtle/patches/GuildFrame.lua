@@ -27,15 +27,21 @@
 <<<<
 	banner:SetPoint("TOPLEFT", e, "TOPLEFT", 6, -11)
 ====
-	banner:SetPoint("TOPLEFT", e, "TOPLEFT", 8, -17)
+	banner:SetPoint("TOPLEFT", e, "TOPLEFT", 8, -11)
 >>>>
 <<<<
 	emblem:SetPoint("CENTER", e, "TOPLEFT", 32, -31)
 ====
-	emblem:SetPoint("CENTER", e, "TOPLEFT", 34, -37)
+	emblem:SetPoint("CENTER", e, "TOPLEFT", 34, -31)
 >>>>
 <<<<
 	bannerBorder:SetPoint("TOPLEFT", e, "TOPLEFT", 6, -11)
 ====
-	bannerBorder:SetPoint("TOPLEFT", e, "TOPLEFT", 8, -17)
+	bannerBorder:SetPoint("TOPLEFT", e, "TOPLEFT", 8, -11)
+>>>>
+<<<<
+	entry = { h = 68, y = -4 },
+====
+	-- (below the round picture in the corner of the window)
+	entry = { h = 68, y = -34 },
 >>>>

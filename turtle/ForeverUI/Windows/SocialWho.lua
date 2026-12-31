@@ -24,7 +24,8 @@ local P = {
 	selectedItem = "common-button-list-large-selected",
 	hover = "common-button-list-large-hover",
 	totalsY = 58, inputY = 30, inputH = 20, inputX = 12,
-	buttonBottom = 4, buttonRight = -6, refreshW = 85, buttonW = 120,
+	-- (as wide together as the field above them)
+	buttonBottom = 4, buttonRight = -12, refreshW = 97, buttonW = 134,
 }
 
 local txt = S.txt

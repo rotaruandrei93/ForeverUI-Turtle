@@ -65,6 +65,14 @@ local function ask()
 	return first == second and first or nil
 end
 
+local function told(text)
+	local _, _, background, design, color = string.find(text or "", "(%d+):(%d+):(%d+)")
+	if not background then return nil end
+	local ground, tint = colors.background[tonumber(background)], colors.emblem[tonumber(color)]
+	if not (ground and tint) then return nil end
+	return ground, tonumber(design), tint
+end
+
 -- colors of the ground, number of the emblem, color of the emblem; nil when unknown
 function ForeverUI.GuildTabard()
 	local k = key()
@@ -79,11 +87,7 @@ function ForeverUI.GuildTabard()
 		end
 	end
 	local text = known and known[1] == k and known[2] or store()[k]
-	local _, _, background, design, color = string.find(text or "", "(%d+):(%d+):(%d+)")
-	if not background then return nil end
-	local ground, tint = colors.background[tonumber(background)], colors.emblem[tonumber(color)]
-	if not (ground and tint) then return nil end
-	return ground, tonumber(design), tint
+	return told(text)
 end
 
 -- at the designer the guild's own comes first; after saving it is another one
@@ -104,4 +108,59 @@ _M.SetScript(watcher, "OnUpdate", function(self, elapsed)
 	local G = ForeverUI.Guild
 	if G and G.entry and G.entry:IsVisible() and not known and tries < 12 then G.updateTabard() end
 end)
+
+-- The designer: the client lays the emblem beside the character in four pieces, of which it draws the lower ones
+-- only, partly outside of the window. One banner in their place, as it will look on the guild page.
+local SHEET = "Interface\\AddOns\\ForeverUI\\art\\guildframe\\guildemblemslg_01"
+local shown
+local function preview()
+	local f, m = _G["TabardFrame"], _G["TabardModel"]
+	if not f or not m then return end
+	for _, part in ipairs({ "TopLeft", "TopRight", "BottomLeft", "BottomRight" }) do
+		if _G["TabardFrameEmblem" .. part] then _G["TabardFrameEmblem" .. part]:Hide() end
+	end
+	if not shown then
+		shown = CreateFrame("Frame", "ForeverUITabardPreview", f)
+		shown:SetWidth(116)
+		shown:SetHeight(114)
+		shown:SetPoint("CENTER", f, "TOPLEFT", 243, -166)
+		local function part(layer)
+			local t = _M.CreateTexture(shown, nil, layer)
+			t:SetAllPoints(shown)
+			return t
+		end
+		shown.ground, shown.edge = part("BORDER"), part("OVERLAY")
+		ForeverUI.SetAtlas(shown.ground, "communities-guildbanner-background", true)
+		ForeverUI.SetAtlas(shown.edge, "communities-guildbanner-border", true)
+		shown.emblem = _M.CreateTexture(shown, nil, "ARTWORK")
+		_M.SetTexture(shown.emblem, SHEET)
+		shown.emblem:SetWidth(80)
+		shown.emblem:SetHeight(94)
+		shown.emblem:SetPoint("CENTER", shown, "CENTER", 0, 12)
+		if not probe then
+			probe = _M.CreateTexture(shown, nil, "BACKGROUND")
+			probe:SetAlpha(0)
+		end
+	end
+	local ground, design, tint = told(read(m))
+	if not ground then
+		shown:SetAlpha(0)
+		return
+	end
+	shown:SetAlpha(1)
+	shown.ground:SetVertexColor(ground[1], ground[2], ground[3])
+	local x, y = math.mod(design, 16) / 16, math.floor(design / 16) / 16
+	shown.emblem:SetTexCoord(x, x + 1 / 16, y, y + 1 / 16)
+	shown.emblem:SetVertexColor(tint[1], tint[2], tint[3])
+end
+if _G["TabardFrame"] then
+	hooksecurefunc("TabardFrame_UpdateTextures", preview)
+	-- (the model tells what it wears a moment after it is shown)
+	local since = 0
+	_M.HookScript(_G["TabardFrame"], "OnShow", function() since = 0 preview() end)
+	_M.HookScript(_G["TabardFrame"], "OnUpdate", function()
+		since = since + arg1
+		if since > 0.3 then since = 0 preview() end
+	end)
+end
 end)

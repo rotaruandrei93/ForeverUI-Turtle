@@ -55,3 +55,9 @@
 		l.tooltipFrame = { name .. (guild and guild ~= "" and " <" .. guild .. ">" or ""),
 			levelText(level) .. " " .. (race or "") .. " " .. (className or ""), zone }
 >>>>
+<<<<
+	buttonBottom = 4, buttonRight = -6, refreshW = 85, buttonW = 120,
+====
+	-- (as wide together as the field above them)
+	buttonBottom = 4, buttonRight = -12, refreshW = 97, buttonW = 134,
+>>>>

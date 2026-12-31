@@ -27,6 +27,29 @@ local EDGES = {
 local CROSSES = { "LFTGroupReadyStatusFrameCloseButton", "GuildInfoCloseButton", "GuildMemberDetailCloseButton", "RaidInfoCloseButton", "ReputationDetailCloseButton" }
 local BOXES = { "EditBox", "WideEditBox", "MoneyInputFrameGold", "MoneyInputFrameSilver", "MoneyInputFrameCopper" }
 
+-- Turtle's own windows (its group finder, its wardrobe, its shop) get our frame without a theme too: while one of
+-- these is dressed, plainly is true
+local plainly = false
+local function dressed() return Skin.Has("window") or plainly end
+local function always(run)
+	return function(a)
+		local was = plainly
+		plainly = true
+		run(a)
+		plainly = was
+	end
+end
+
+-- (what looks well as Turtle made it, and is dressed with a theme only)
+local function themed(run)
+	return function(a)
+		local was = plainly
+		plainly = false
+		run(a)
+		plainly = was
+	end
+end
+
 local used = false       -- a theme was on since the login: only then there is something to take back
 
 -- a button of three pieces (UIPanelButtonTemplate2): the client gives them their picture anew at each click
@@ -379,7 +402,7 @@ end
 local gone = {}
 local function away(t)
 	if not t then return end
-	if Skin.Has("window") then
+	if dressed() then
 		if t:IsShown() then
 			gone[t] = true
 			t:Hide()
@@ -456,8 +479,22 @@ end
 
 -- the stable, the tabards and the dressing room: a line around what one looks at, rims on its buttons
 local views = {}
+local rims = {}
 local function view(key, parent, first, last, edge, inset)
 	local on = Skin.Has("window")
+	local rim = rims[key]
+	if plainly and not on and not rim and parent and first and last then
+		-- without a theme: the thin rim of our insets
+		rim = above(CreateFrame("Frame", nil, parent), parent)
+		rim:SetPoint("TOPLEFT", first, "TOPLEFT", 0, 0)
+		rim:SetPoint("BOTTOMRIGHT", last, "BOTTOMRIGHT", 0, 0)
+		ForeverUI.DecorateInset(rim)
+		rim.background:Hide()
+		rims[key] = rim
+	end
+	if rim then
+		if on then rim:Hide() else rim:Show() end
+	end
 	if not (parent and first and last) or not on and not views[key] then return end
 	views[key] = views[key] or above(W.Edged(parent), parent)
 	if on then W.Line(views[key], first, last, edge, inset) else views[key]:Hide() end
@@ -518,7 +555,7 @@ end
 -- the ground of a small window, below its own words, and the edge around it
 local floors = {}
 local function floor(f, x1, y1, x2, y2)
-	local on, t = Skin.Has("window"), floors[f]
+	local on, t = dressed(), floors[f]
 	if not on and not t then return end
 	if not t then
 		t = _M.CreateTexture(f, nil, "BACKGROUND")
@@ -528,7 +565,7 @@ local function floor(f, x1, y1, x2, y2)
 		floors[f] = t
 	end
 	if on then
-		local g = CARD[Skin.Which("window") or ""]
+		local g = CARD[Skin.Which("window") or ""] or { 0.05, 0.045, 0.04 }
 		_M.SetTexture(t, g[1], g[2], g[3], 0.96)
 		t:Show()
 	else
@@ -591,7 +628,7 @@ end
 
 -- the client's cross in the corner of a frame of ours
 local function crossed(b, frame)
-	local on = Skin.Has("window")
+	local on = dressed()
 	W.Cross(b, on)
 	for _, state in ipairs(on and b and { "Normal", "Pushed" } or {}) do
 		local t = b["Get" .. state .. "Texture"](b)
@@ -606,7 +643,7 @@ end
 -- stay above. Its places are counted from the upper left of the client's window.
 local frames = {}
 local function framed(f, x1, y1, x2, y2, title, round)
-	local on, w = Skin.Has("window"), frames[f]
+	local on, w = dressed(), frames[f]
 	if not on then
 		if w then w:Hide() end
 		return w
@@ -639,7 +676,7 @@ local function framed(f, x1, y1, x2, y2, title, round)
 		end)
 	end
 	if not round then
-		local g = CARD[Skin.Which("window") or ""]
+		local g = CARD[Skin.Which("window") or ""] or { 0.05, 0.045, 0.04 }
 		_M.SetTexture(w.skin.background, g[1] * 1.4, g[2] * 1.4, g[3] * 1.4, 0.96)
 	end
 	w:Show()
@@ -661,8 +698,8 @@ local function field(w, key, x1, y1, x2, y2, edge)
 	view(t, w, t, t, edge or 24, 0)
 end
 local function clear(t)
-	if t and (Skin.Has("window") or t.foreverClear) then
-		t.foreverClear = Skin.Has("window") or nil
+	if t and (dressed() or t.foreverClear) then
+		t.foreverClear = dressed() or nil
 		t:SetAlpha(t.foreverClear and 0 or 1)
 	end
 end
@@ -776,15 +813,15 @@ local function portrayed(f, y1, x2, y2, name, picture, unit, cross)
 	local fresh = not frames[f]
 	local w = framed(f, 16, y1, x2, y2, name:GetText() or "", picture)
 	if not w then return end
-	if Skin.Has("window") then
+	if dressed() then
 		w.skin.title:SetText(name:GetText() or "")
 		if unit then SetPortraitTexture(w.skin.portrait, unit) end
 	end
-	name:SetAlpha(Skin.Has("window") and 0 or 1)
+	name:SetAlpha(dressed() and 0 or 1)
 	if fresh then hooksecurefunc(name, "SetText", function() w.skin.title:SetText(name:GetText() or "") end) end
 	if cross then
 		if not w.crossAt then w.crossAt = cross:GetFrameLevel() - f:GetFrameLevel() end
-		cross:SetFrameLevel(f:GetFrameLevel() + (Skin.Has("window") and 22 or w.crossAt))
+		cross:SetFrameLevel(f:GetFrameLevel() + (dressed() and 22 or w.crossAt))
 		crossed(cross, w)
 	end
 	return w, fresh
@@ -858,12 +895,13 @@ local function look(b)
 		b.foreverPlace:SetPoint("BOTTOMRIGHT", b, "TOPLEFT", 87, -121)
 		_M.SetTexture(b.foreverPlace, 0, 0, 0, 0.35)
 	end
-	if Skin.Has("window") then b.foreverPlace:Show() else b.foreverPlace:Hide() end
+	if dressed() then b.foreverPlace:Show() else b.foreverPlace:Hide() end
 	view(b, b, b.foreverPlace, b.foreverPlace, 20, 0)
 end
+look = themed(look)
 local wardrobe
 function wardrobe()
-	local f, on = _G["TransmogFrame"], Skin.Has("window")
+	local f, on = _G["TransmogFrame"], dressed()
 	if not f or not on and not frames[f] then return end
 	for _, name in ipairs({ "Background1", "Background2", "Portrait", "RaceBackground" }) do away(_G["TransmogFrame" .. name]) end
 	local w, fresh = portrayed(f, -14, 733, -502, _G["TransmogFrameTitleText"], QUEUE, "npc", _G["TransmogFrameCloseButton"])
@@ -879,11 +917,16 @@ function wardrobe()
 	view("land", w, w.land, w.land, 24, 0)
 	field(w, "looks", 236, -59, -7, 7)
 	field(w, "coins", 6, -462, -652, 5, 10)
-	input(_G["TransmogFrameSearch"], on)
+	input(_G["TransmogFrameSearch"], Skin.Has("window"))
 	for _, slot in ipairs(SLOTS) do
 		local b = _G[slot .. "Slot"]
 		if b and b:GetParent() == f then
-			away(_G[slot .. "SlotBorder"])
+			if Skin.Has("window") or gone[_G[slot .. "SlotBorder"]] then
+				local was = plainly
+				plainly = false
+				away(_G[slot .. "SlotBorder"])
+				plainly = was
+			end
 			around(b, _G[slot .. "SlotItemIcon"], "BORDER")
 		end
 	end
@@ -895,7 +938,7 @@ function wardrobe()
 			b.foreverPlace:SetPoint("TOPLEFT", b, "TOPLEFT", 1, -2)
 			b.foreverPlace:SetPoint("BOTTOMRIGHT", b, "TOPLEFT", 82, -27)
 		end
-		view(b, b, b.foreverPlace, b.foreverPlace, 12, 0)
+		if Skin.Has("window") then view(b, b, b.foreverPlace, b.foreverPlace, 12, 0) elseif views[b] then views[b]:Hide() end
 	end
 	for _, name in ipairs({ "TransmogFrameLeftArrow", "TransmogFrameRightArrow" }) do W.Over(_G[name], "page") end
 	local i = 1
@@ -913,9 +956,17 @@ function wardrobe()
 				w.known = w.known + 1
 			end
 		end
-		_M.HookScript(f, "OnShow", function() if Skin.Has("window") then wardrobe() end end)
+		_M.HookScript(f, "OnShow", function() wardrobe() end)
+	end
+	-- (what it says at first was wider than the room it had, and lost its end)
+	local words, none = _G["TransmogFrameInstructions"], _G["TransmogFrameNoTransmogs"]
+	for t, y in pairs({ [words] = -431, [none] = -267 }) do
+		t:ClearAllPoints()
+		t:SetWidth(452)
+		t:SetPoint("CENTER", f, "TOPLEFT", 489, y)
 	end
 end
+wardrobe = always(wardrobe)
 
 -- the rest: Turtle's shop, its barber and the merchants who want tokens, enchanting, and small windows
 local function again(f, fresh, run)
@@ -931,40 +982,15 @@ local function kind(b)
 		b.foreverPlace:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -2, 2)
 		_M.SetTexture(b.foreverPlace, 0, 0, 0, 0.45)
 	end
-	if Skin.Has("window") then b.foreverPlace:Show() else b.foreverPlace:Hide() end
+	if dressed() then b.foreverPlace:Show() else b.foreverPlace:Hide() end
 	view(b, b, b.foreverPlace, b.foreverPlace, 12, 0)
 end
+kind = themed(kind)
 local shop, others
-function shop()
-	local f, on = _G["ShopFrame"], Skin.Has("window")
-	if not f or not on and not frames[f] then return end
-	local fresh = not frames[f]
-	for _, name in ipairs({ "Background1", "Background2", "Portrait" }) do away(_G["ShopFrame" .. name]) end
-	local name = _G["ShopFrameTitleText"]
-	local w = framed(f, 14, -13, 697, -456, name:GetText() or "")
-	name:SetAlpha(on and 0 or 1)
-	crossed(_G["ShopFrameCloseButton"], w)
-	field(w, "kinds", 7, -57, -469, 27)
-	field(w, "goods", 216, -57, -7, 53)
-	input(_G["ShopFrameSearchBox"], on)
-	trough("shop", _G["ShopFrameCategoriesScrollFrame"])
-	for i = 1, 8 do
-		local b = _G["ShopFrameEntryFrame" .. i]
-		if b then view(b, b, b, b, 20, 2) end
-	end
-	for _, name in ipairs({ "ShopFramePreviousButton", "ShopFrameNextButton" }) do W.Over(_G[name], "page") end
-	local kinds = _G["ShopFrameCategoriesScrollFrameChild"]
-	for _, b in ipairs({ kinds:GetChildren() }) do
-		if b:GetObjectType() == "Button" then kind(b) end
-	end
-	w.known = kinds:GetNumChildren()
-	-- (the server names them when the shop is first opened)
-	w.foreverEach = function()
-		if kinds:GetNumChildren() ~= w.known then shop() end
-	end
-	-- where one tries on what it sells: our dressing room's scenery in the place of the client's frame
+-- where one tries on what it sells: our dressing room's scenery in the place of the client's frame
+local fitting = themed(function()
 	local room = _G["ShopDressUpFrame"]
-	if room then
+	if room and (Skin.Has("window") or floors[room]) then
 		away(_G["ShopDressUpBackground"])
 		away(_G["ShopDressUpBorder"])
 		floor(room, 0, 10, 278, -409)
@@ -980,11 +1006,41 @@ function shop()
 				room.foreverScene[i] = t
 			end
 		end
-		for _, t in ipairs(room.foreverScene) do if on then t:Show() else t:Hide() end end
+		for _, t in ipairs(room.foreverScene) do if Skin.Has("window") then t:Show() else t:Hide() end end
 		crossed(_G["ShopDressUpFrameCloseButton"], floors[room])
 	end
-	again(f, fresh, shop)
+end)
+function shop()
+	local f, on = _G["ShopFrame"], dressed()
+	if not f or not on and not frames[f] then return end
+	local fresh = not frames[f]
+	for _, name in ipairs({ "Background1", "Background2", "Portrait" }) do away(_G["ShopFrame" .. name]) end
+	local name = _G["ShopFrameTitleText"]
+	local w = portrayed(f, -13, 697, -456, name, QUEUE, nil, _G["ShopFrameCloseButton"])
+	-- (the client's round picture is painted into its ground: the crate its button at the minimap has)
+	SetPortraitToTexture(w.skin.portrait, "Interface\\Icons\\INV_Crate_03")
+	field(w, "kinds", 7, -57, -469, 27)
+	field(w, "goods", 216, -57, -7, 53)
+	input(_G["ShopFrameSearchBox"], Skin.Has("window"))
+	trough("shop", _G["ShopFrameCategoriesScrollFrame"])
+	for i = 1, 8 do
+		local b = _G["ShopFrameEntryFrame" .. i]
+		if b and Skin.Has("window") then view(b, b, b, b, 20, 2) elseif views[b] then views[b]:Hide() end
+	end
+	for _, name in ipairs({ "ShopFramePreviousButton", "ShopFrameNextButton" }) do W.Over(_G[name], "page") end
+	local kinds = _G["ShopFrameCategoriesScrollFrameChild"]
+	for _, b in ipairs({ kinds:GetChildren() }) do
+		if b:GetObjectType() == "Button" then kind(b) end
+	end
+	w.known = kinds:GetNumChildren()
+	-- (the server names them when the shop is first opened)
+	w.foreverEach = function()
+		if kinds:GetNumChildren() ~= w.known then shop() end
+	end
+	fitting()
+	if fresh then _M.HookScript(f, "OnShow", function() shop() end) end
 end
+shop = always(shop)
 
 function others()
 	local on = Skin.Has("window")
@@ -1102,8 +1158,19 @@ end
 local finder
 local LFT = "Interface\\FrameXML\\LFT\\images\\"
 local finding
+-- one's own group
+local founding = themed(function()
+	local new = _G["LFTNewGroupFrame"]
+	if new then
+		pictures(new, "newgroupframe")
+		floor(new, 2, -4, 287, -353)
+		boxed(_G["LFTNewGroupTitleBackground"])
+		boxed(_G["LFTNewGroupDescriptionBackground"])
+		for i = 1, 3 do input(_G["LFTNewGroupRole" .. i .. "EditBox"], Skin.Has("window")) end
+	end
+end)
 function finding()
-	local f, on = _G["LFTFrame"], Skin.Has("window")
+	local f, on = _G["LFTFrame"], dressed()
 	if not f or not on and not finder then return end
 	pictures(f, "\\lft\\images\\")
 	for _, r in ipairs({ _M.GetRegions(f) }) do
@@ -1141,7 +1208,7 @@ function finding()
 		end
 		-- (ShaguTweaks gives title and boxes their tone some time after the login)
 		for _, name in ipairs({ "LFTFrame", "LFTNewGroupFrame" }) do
-			if _G[name] then _M.HookScript(_G[name], "OnShow", function() if Skin.Has("window") then finding() end end) end
+			if _G[name] then _M.HookScript(_G[name], "OnShow", function() finding() end) end
 		end
 		-- the cross of the client over the metal
 		for _, b in ipairs({ f:GetChildren() }) do
@@ -1159,26 +1226,19 @@ function finding()
 		finder.said:SetText(warning:GetText() or "")
 	end
 	if on then
-		local g = CARD[Skin.Which("window") or ""]
+		local g = CARD[Skin.Which("window") or ""] or { 0, 0, 0 }
 		_M.SetTexture(finder.roles, g[1], g[2], g[3], 0.75)
-		local c = PAPER[Skin.Which("window") or ""]
+		local c = PAPER[Skin.Which("window") or ""] or { 1, 1, 1 }
 		finder.wall:SetVertexColor(c[1] * 0.9, c[2] * 0.9, c[3] * 0.9)
 	end
 	view("roles", finder.words, finder.roles, finder.roles, 24, 0)
 	view("wall", finder.words, finder.wall, finder.wall, 24, 0)
 	trough("finder", scroll)
 	W.Over(_G["LFTFrameRefreshButton"], "page")
-	-- one's own group
-	local new = _G["LFTNewGroupFrame"]
-	if new then
-		pictures(new, "newgroupframe")
-		floor(new, 2, -4, 287, -353)
-		boxed(_G["LFTNewGroupTitleBackground"])
-		boxed(_G["LFTNewGroupDescriptionBackground"])
-		for i = 1, 3 do input(_G["LFTNewGroupRole" .. i .. "EditBox"], on) end
-	end
-	input(_G["LFTFrameSearch"], on)
+	founding()
+	input(_G["LFTFrameSearch"], Skin.Has("window"))
 end
+finding = always(finding)
 
 -- the page of a map in the tone the others have
 local maps = {}
@@ -1385,5 +1445,9 @@ _M.RegisterEvent(first, "PLAYER_ENTERING_WORLD")
 _M.SetScript(first, "OnEvent", function(self)
 	_M.UnregisterEvent(self, "PLAYER_ENTERING_WORLD")
 	checks()
+	-- (with a theme they have been dressed along with the rest)
+	finding()
+	wardrobe()
+	shop()
 end)
 end)
