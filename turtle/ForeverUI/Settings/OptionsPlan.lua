@@ -66,7 +66,7 @@ Plan.groups = {
 				{ "Size of Each Member", "PartyMemberFrame1", "PartyMemberFrame2", "PartyMemberFrame3", "PartyMemberFrame4" },
 				{ "Buffs", "partyBuffs", "@unitframes/party#Auras" } },
 			{ "raid", "Raid", "The frames of your raid.",
-				{ "Raid Frames", { "raidParty", "Raid Frames for My Party Too" }, "raidHideParty", "raidTitles", { "raidframe", "Frame Size" }, "raidWidth", "raidHeight", "Compact Layout", "Full Layout" },
+				{ "Raid Frames", "raidOff", { "raidParty", "Raid Frames for My Party Too" }, "raidHideParty", "raidTitles", { "raidframe", "Frame Size" }, "raidWidth", "raidHeight", "Compact Layout", "Full Layout" },
 				{ "What Each Frame Shows", "@unitframes/raid", words = "healing decurse" } },
 			{ "clicks", "Click Casting", "Cast on your group with a click on their frames.",
 				{ "Click Casting", "clickCast", "Choose Spells and Buttons", "clickOthers", words = "healer heal clique mouse bind" } } } },

@@ -956,6 +956,8 @@ TEXTS.frFR = {
 	["With all characters"] = "Chez tous les personnages",
 	["Search all characters"] = "Chercher partout",
 	["None of your characters has this."] = "Aucun de vos personnages n'en a.",
+	["Hide Raid Frames"] = "Masquer les cadres de raid",
+	["No raid frames at all, also in a raid. Your party keeps its own frames."] = "Aucun cadre de raid, même en raid. Votre groupe garde ses cadres.",
 }
 TEXTS.deDE = {
 	["Core"] = "Grundlagen",
@@ -1910,6 +1912,8 @@ TEXTS.deDE = {
 	["With all characters"] = "Bei allen Charakteren",
 	["Search all characters"] = "Alle durchsuchen",
 	["None of your characters has this."] = "Keiner Eurer Charaktere hat das.",
+	["Hide Raid Frames"] = "Schlachtzugfenster verbergen",
+	["No raid frames at all, also in a raid. Your party keeps its own frames."] = "Gar keine Schlachtzugfenster, auch nicht im Schlachtzug. Eure Gruppe behält ihre Fenster.",
 }
 TEXTS.esES = {
 	["Core"] = "Principal",
@@ -2866,6 +2870,8 @@ TEXTS.esES = {
 	["With all characters"] = "En todos los personajes",
 	["Search all characters"] = "Buscar en todos",
 	["None of your characters has this."] = "Ninguno de tus personajes lo tiene.",
+	["Hide Raid Frames"] = "Ocultar marcos de banda",
+	["No raid frames at all, also in a raid. Your party keeps its own frames."] = "Sin marcos de banda, tampoco en banda. Tu grupo conserva sus marcos.",
 }
 TEXTS.ruRU = {
 	["Core"] = "Основное",
@@ -3825,6 +3831,8 @@ TEXTS.ruRU = {
 	["With all characters"] = "У всех персонажей",
 	["Search all characters"] = "Поиск у всех",
 	["None of your characters has this."] = "Ни у кого из персонажей этого нет.",
+	["Hide Raid Frames"] = "Скрыть рамки рейда",
+	["No raid frames at all, also in a raid. Your party keeps its own frames."] = "Никаких рамок рейда, даже в рейде. У группы остаются свои рамки.",
 }
 
 local own = TEXTS[GetLocale()] or {}

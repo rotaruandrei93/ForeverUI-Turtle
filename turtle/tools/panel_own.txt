@@ -733,3 +733,5 @@ Not seen yet: play this character once.|Pas encore vu : jouez ce personnage une 
 With all characters|Chez tous les personnages|Bei allen Charakteren|En todos los personajes|У всех персонажей
 Search all characters|Chercher partout|Alle durchsuchen|Buscar en todos|Поиск у всех
 None of your characters has this.|Aucun de vos personnages n'en a.|Keiner Eurer Charaktere hat das.|Ninguno de tus personajes lo tiene.|Ни у кого из персонажей этого нет.
+Hide Raid Frames|Masquer les cadres de raid|Schlachtzugfenster verbergen|Ocultar marcos de banda|Скрыть рамки рейда
+No raid frames at all, also in a raid. Your party keeps its own frames.|Aucun cadre de raid, même en raid. Votre groupe garde ses cadres.|Gar keine Schlachtzugfenster, auch nicht im Schlachtzug. Eure Gruppe behält ihre Fenster.|Sin marcos de banda, tampoco en banda. Tu grupo conserva sus marcos.|Никаких рамок рейда, даже в рейде. У группы остаются свои рамки.

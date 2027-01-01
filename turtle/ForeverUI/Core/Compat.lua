@@ -676,7 +676,7 @@ local function followDrivers()
 	local raid = GetNumRaidMembers() > 0
 	local group = raid or GetNumPartyMembers() > 0
 	-- the raid frames can stand in for those of the party
-	raid = raid or ForeverUI.PartyAsRaid and group
+	raid = not ForeverUI.NoRaidFrames and (raid or ForeverUI.PartyAsRaid and group)
 	for f, rule in pairs(drivers) do
 		local result
 		for part in string.gfind(rule, "[^;]+") do
@@ -711,7 +711,8 @@ local function fillHeader(h)
 	local group = tonumber(M.GetAttribute(h, "groupFilter"))
 	local size = M.GetAttribute(h, "unitsPerColumn") or 5
 	local n = 0
-	for i = 1, GetNumRaidMembers() do
+	-- (hidden ones have nobody to look after)
+	for i = 1, ForeverUI.NoRaidFrames and 0 or GetNumRaidMembers() do
 		local name, _, subgroup = GetRaidRosterInfo(i)
 		if name and subgroup == group and n < size then
 			n = n + 1

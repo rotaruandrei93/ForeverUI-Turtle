@@ -17,7 +17,8 @@ end
 -- ------------------------------------------------------------------- Party frames
 
 local function party()
-	local away = shown() and (GetNumRaidMembers() > 0 and Get("raidHideParty") or GetNumRaidMembers() == 0 and ForeverUI.PartyAsRaid)
+	local raid = GetNumRaidMembers() > 0
+	local away = raid and Get("raidHideParty") or not raid and shown() and ForeverUI.PartyAsRaid
 	for i = 1, 4 do
 		local f = _G["PartyMemberFrame" .. i]
 		if away then
@@ -152,7 +153,8 @@ end)
 -- ------------------------------------------------------------------- Shape
 
 local function apply()
-	ForeverUI.PartyAsRaid = Get("raidParty") or nil
+	ForeverUI.NoRaidFrames = Get("raidOff") or nil
+	ForeverUI.PartyAsRaid = not Get("raidOff") and Get("raidParty") or nil
 	F.noTitles, F.noDispels = not Get("raidTitles"), not Get("raidDispels")
 	F.noBuffs, F.noDebuffs = not Get("raidBuffs"), not Get("raidDebuffs")
 	P.width, P.height = WIDTH * Get("raidWidth") / 100, HEIGHT * Get("raidHeight") / 100
@@ -188,20 +190,22 @@ local function whole()
 	apply()
 end
 
+local function on() return not Get("raidOff") end
 R.Add("unitframes/raid", D["Raid Frames"], apply, {
-	{ "check", "raidParty", D["Use for a Party Too"], D["You and your party in the raid frames, in place of the party frames."], false },
+	{ "check", "raidOff", D["Hide Raid Frames"], D["No raid frames at all, also in a raid. Your party keeps its own frames."], false },
+	{ "check", "raidParty", D["Use for a Party Too"], D["You and your party in the raid frames, in place of the party frames."], false, usable = on },
 	{ "check", "raidHideParty", D["Hide Party Frames in a Raid"], nil, false },
-	{ "check", "raidTitles", D["Show Group Headers"], nil, true },
-	{ "button", compact, D["Compact Layout"] }, { "button", whole, D["Full Layout"] },
-	{ "slider", "raidWidth", D["Width"], nil, 100, 50, 160, 5, "%" },
-	{ "slider", "raidHeight", D["Height"], nil, 100, 45, 160, 5, "%" },
-	{ "check", "raidPower", D["Show Power Bar"], nil, true },
-	{ "check", "raidBuffs", D["Show Buffs"], nil, true },
-	{ "check", "raidDebuffs", D["Show Debuffs"], nil, true },
-	{ "check", "raidDispels", D["Show Dispel Indicators"], D["Colors the frame of who has a magic, curse, poison or disease effect."], true },
-	{ "check", "raidAggro", D["Show Aggro Indicators"], D["Marks who is being attacked by what the group is fighting."], true },
-	{ "check", "raidHeals", D["Show Healing Predictions"], D["Heals that are being cast, as far as others announce them."], true },
-	{ "check", "raidNumbers", D["Show Combat Numbers"], D["Damage and healing taken, on the frame of each member."], false },
+	{ "check", "raidTitles", D["Show Group Headers"], nil, true, usable = on },
+	{ "button", compact, D["Compact Layout"], usable = on }, { "button", whole, D["Full Layout"], usable = on },
+	{ "slider", "raidWidth", D["Width"], nil, 100, 50, 160, 5, "%", usable = on },
+	{ "slider", "raidHeight", D["Height"], nil, 100, 45, 160, 5, "%", usable = on },
+	{ "check", "raidPower", D["Show Power Bar"], nil, true, usable = on },
+	{ "check", "raidBuffs", D["Show Buffs"], nil, true, usable = on },
+	{ "check", "raidDebuffs", D["Show Debuffs"], nil, true, usable = on },
+	{ "check", "raidDispels", D["Show Dispel Indicators"], D["Colors the frame of who has a magic, curse, poison or disease effect."], true, usable = on },
+	{ "check", "raidAggro", D["Show Aggro Indicators"], D["Marks who is being attacked by what the group is fighting."], true, usable = on },
+	{ "check", "raidHeals", D["Show Healing Predictions"], D["Heals that are being cast, as far as others announce them."], true, usable = on },
+	{ "check", "raidNumbers", D["Show Combat Numbers"], D["Damage and healing taken, on the frame of each member."], false, usable = on },
 })
 
 local watcher = CreateFrame("Frame")
