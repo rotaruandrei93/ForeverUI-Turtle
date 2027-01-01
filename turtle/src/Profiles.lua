@@ -11,7 +11,7 @@ local X, D = ForeverUI.Extras, ForeverUI.PanelTexts
 local db = X.DB
 -- what is no setting of one profile; plateBase and plateSet: the client's own state
 P.KEEP = { layouts = true, owners = true, characters = true, items = true, gold = true, profiles = true, cvars = true, mapWindowChosen = true,
-	plateBase = true, plateSet = true }
+	plateBase = true, plateSet = true, clicks = true }
 
 local function config()
 	_G["ShaguTweaks_config"] = _G["ShaguTweaks_config"] or {}
