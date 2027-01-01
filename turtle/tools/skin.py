@@ -104,7 +104,8 @@ def big_frame(A, dragon=None, rows=((24, 41), (42.5, 52.5), (54, 63.5))):
         lines = (lines[0], lines[2], lines[3])
     # the bracket at the ring is of one piece with the lines: its edges go on in theirs
     k = 27 / 25.6
-    xs = [(0, 26.5), (5, 31), (124, 145.4), (126, 147), (148, 181 - 11 * k)]
+    # (at the other end the rim alone: its shade would be a dark strip beside a full bar)
+    xs = [(0, 27), (4, 31), (124, 145.4), (126, 147), (148, 181 - 11 * k)]
     ys = [(lines[0][0] - 2, rows[0][0] - 5)]
     for i, (top, bottom) in enumerate(rows):
         ys += [(lines[i][1], top), (lines[i + 1][0], bottom)]
@@ -143,7 +144,7 @@ def small_frame(A, ring, right, rows, r):
     piece = piece.copy()
     piece.paste(piece.crop((46, 33, 120, 40)).transpose(Image.FLIP_TOP_BOTTOM), (46, 15))
     # (from behind the ring on, and without the piece's own bracket, which would stick out of the lines)
-    warp(im, piece, [(48, ring[0]), (60, left + 1), (114, right), (119, right + 4)],
+    warp(im, piece, [(48, ring[0]), (60, left + 1), (115, right), (119, right + 4)],
          [(15, a - 4), (19, a), (28, b), (31, c), (36, d), (44, d + 6)])
     clear(im, left - 2, a, right, b)
     clear(im, left - 2, c, right, d)
@@ -925,9 +926,9 @@ def make(A, dst):
         "frame": big_frame(A),
         "frame-elite": big_frame(A, ("ui-hud-unitframe-target-portraiton-boss-gold-c60", -46, -50.5)),
         "frame-rare": big_frame(A, ("ui-hud-unitframe-target-portraiton-boss-rare-silver-c60", -46, -50.5)),
-        "pet": small_frame(A, (24, 23.5), 112.5, ((22, 28), (30, 36)), 15.5),
+        "pet": small_frame(A, (24, 23.5), 116, ((22, 28), (30, 36)), 15.5),
         "tot": small_frame(A, (24, 23), 118.5, ((16, 22), (24, 30)), 17),
-        "party": small_frame(A, (25, 24), 114.5, ((11, 17), (19, 25)), 15.5),
+        "party": small_frame(A, (25, 24), 116, ((11, 17), (19, 25)), 15.5),
         "bar": bar_file(A, False),
         "bar-cut": bar_cut(bar_file(A, False)),
         "bar-keys": bar_file(A, True),

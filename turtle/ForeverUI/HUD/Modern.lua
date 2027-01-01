@@ -111,7 +111,7 @@ local function targetsFrame(on)
 	if on then
 		small("TargetofTarget", TargetofTargetFrame, true, 41.7, 41.7, 119.5)
 	else
-		small("TargetofTarget", TargetofTargetFrame, true, 45, 45, 118)
+		small("TargetofTarget", TargetofTargetFrame, true, 42, 42, 118)
 	end
 	targetsName()
 end
@@ -138,6 +138,15 @@ local function groupTab()
 	end
 	tab:ClearAllPoints()
 	tab:SetPoint("BOTTOMRIGHT", PlayerFrame, "TOPLEFT", 226, O.On() and -22.8 or P.On() and -21.6 or -21.5)
+end
+
+-- the pet and the party, in both looks from under the ring to the edge
+local function groupFrames(on)
+	if on then small("PetFrame", PetFrame, true, 40.2, 38.4, 113.5) else small("PetFrame", PetFrame, true, 41, 39.5, 117) end
+	for i = 1, 4 do
+		local name = "PartyMemberFrame" .. i
+		if on then small(name, _G[name], true, 39, 41.2, 115.5) else small(name, _G[name], true, 39.2, 42, 117) end
+	end
 end
 
 local was = false
@@ -185,8 +194,7 @@ function O.Apply()
 		P.Move(_G["PlayerFrame" .. bar .. "BarText"], on, "CENTER", _G["PlayerFrame" .. bar .. "Bar"], "CENTER", 0, 0)
 	end
 	targetsFrame(on)
-	small("PetFrame", PetFrame, on, 40.2, 38.4, 113.5)
-	for i = 1, 4 do small("PartyMemberFrame" .. i, _G["PartyMemberFrame" .. i], on, 39, 41.2, 115.5) end
+	groupFrames(on)
 	local light = ForeverUI.Effects.light
 	if light and not P.On() then _M.SetTexture(light, X.SKIN .. (on and "modern-status" or "status")) end
 end
@@ -209,6 +217,7 @@ end
 
 X.Late(function()
 	targetsFrame(false)
+	groupFrames(false)
 	O.Apply()
 	groupTab()
 	targetName()

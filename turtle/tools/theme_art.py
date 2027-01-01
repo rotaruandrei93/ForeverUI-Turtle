@@ -688,7 +688,7 @@ def big(T, name, src):
     plain = src({"modern": "modern-target", "frame": "frame-big" if "big" in name else "frame"}[name.split("-")[0]]) if dragon else base
     R = Relief(256, 128)
     t = T(R, 4)
-    top, left, low = (21.2, 25.6, 69.3) if modern else (21.4, 28.3, 66.2)
+    top, left, low = (21.2, 25.6, 69.3) if modern else (21.4, 29.2, 66.2)
     t.rail([(left, low + 1), (left, top)], 1.15, (.35, 1))
     t.rail([(left, top), (114, top)], 1.12, (1, .15))
     t.rail([(150, low), (106, low)], .95, (1, .15))
@@ -719,6 +719,8 @@ def big(T, name, src):
 def small(T, name, src):
     kind = name.replace("modern-", "")
     (cx, cy), right, top, low = SMALL[kind]
+    # (the client's bars end at 117 there; src/Modern.lua makes them shorter)
+    if name in ("pet", "party"): right = 116
     R = Relief(128, 64)
     t = T(R, len(kind) + 3)
     r = {"pet": 18.0, "tot": 19.2, "party": 18.0}[kind]
