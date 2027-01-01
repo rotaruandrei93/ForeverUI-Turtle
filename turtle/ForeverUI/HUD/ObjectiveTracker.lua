@@ -322,4 +322,21 @@ local watcher = CreateFrame("Frame")
 _M.RegisterEvent(watcher, "PLAYER_LOGIN")
 _M.RegisterEvent(watcher, "QUEST_LOG_UPDATE")
 _M.SetScript(watcher, "OnEvent", T.Update)
+
+-- The time left for a quest stood under the minimap, where this list begins: beside it, on the side with room
+local timer = _G["QuestTimerFrame"]
+if timer then
+	local function aside()
+		if not frame:IsShown() or not frame:GetLeft() then return end
+		local k = _M.GetEffectiveScale(frame) / _M.GetEffectiveScale(timer)
+		timer:ClearAllPoints()
+		if frame:GetLeft() * k > _M.GetWidth(timer) + 20 then
+			timer:SetPoint("TOPRIGHT", frame, "TOPLEFT", -10, 0)
+		else
+			timer:SetPoint("TOPLEFT", frame, "TOPRIGHT", 10, 0)
+		end
+	end
+	hooksecurefunc("UIParent_ManageFramePositions", aside)
+	_M.HookScript(timer, "OnShow", aside)
+end
 end)

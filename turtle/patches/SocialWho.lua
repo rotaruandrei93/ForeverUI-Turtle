@@ -3,7 +3,7 @@
 ====
 	-- two lines a player instead of three: twice as many in view
 	cardH = 34, corner = 9, textH = 13, textX = 10, textY = -3, rowGap = 2, wordGap = 6,
-	sideW = 118,
+	guildW = 170, sideW = 145,
 >>>>
 <<<<
 	-- centres of rows 2 and 3, to bound class and guild to the right edge
@@ -28,7 +28,7 @@
 	-- line 1: name, guild on the right; line 2: level, race, class, zone on the right
 	local y2 = P.textY - P.textH - P.rowGap
 	l.guild = text(gray)
-	l.guild:SetWidth(P.sideW)
+	l.guild:SetWidth(P.guildW)
 	l.guild:SetJustifyH("RIGHT")
 	l.guild:SetPoint("TOPRIGHT", l, "TOPRIGHT", -P.textX, P.textY)
 	l.variable = text(gray)

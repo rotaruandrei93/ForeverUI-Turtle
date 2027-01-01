@@ -156,6 +156,15 @@ if (_G["NUM_OPTIONS_TO_DISPLAY"] or 12) < 12 then _G["NUM_OPTIONS_TO_DISPLAY"] =
 
 -- they are made when their page is first opened
 local function controls()
+	-- ("24-bit color 24-bit depth 4x multisample" found room for half of it)
+	local c = part("DisplayMultisamplingDropDownControl")
+	local middle, words = part("DisplayMultisamplingDropDownControlMiddle"), part("DisplayMultisamplingDropDownControlText")
+	if c and middle and words and not c.foreverWide then
+		c.foreverWide = true
+		c:SetWidth(_M.GetWidth(c) + 105)
+		middle:SetWidth(_M.GetWidth(middle) + 105)
+		words:SetWidth(_M.GetWidth(words) + 105)
+	end
 	if child then Sk.Inside(child, 3) end
 end
 hooksecurefunc("OptionsListButton_OnClick", controls)

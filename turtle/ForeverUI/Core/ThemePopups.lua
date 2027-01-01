@@ -503,7 +503,7 @@ end
 local function boxed(f)
 	if not f then return end
 	view(f, f, f, f, 11, 2.5)
-	if Skin.Has("window") then
+	if dressed() then
 		-- (it can have got a color since)
 		local r, g, b, a = f:GetBackdropBorderColor()
 		if not f.foreverRim or (a or 1) > 0 and (r or 0) + (g or 0) + (b or 0) > 0 then f.foreverRim = { r or 1, g or 1, b or 1 } end
@@ -571,6 +571,15 @@ local function floor(f, x1, y1, x2, y2)
 	else
 		t:Hide()
 	end
+	if on and not Skin.Has("window") and not rims[f] then
+		-- without a theme: the metal our questions have
+		local rim = above(CreateFrame("Frame", nil, f), f)
+		rim:SetPoint("TOPLEFT", t, "TOPLEFT", -5, 5)
+		rim:SetPoint("BOTTOMRIGHT", t, "BOTTOMRIGHT", 5, -5)
+		ForeverUI.Templates.NineSlice(rim, "Dialog")
+		for _, r in ipairs({ _M.GetRegions(rim) }) do ForeverUI.DarkMode.Now(r) end
+		rims[f] = rim
+	end
 	view(f, f, t, t, 32, 2)
 end
 -- its scroll bar, where the client drew a trough
@@ -583,6 +592,7 @@ local function trough(key, scroll)
 		c:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", 3, -19)
 	end)
 	for _, way in ipairs({ "Up", "Down" }) do around(_G[name .. "Scroll" .. way .. "Button"], _G[name .. "Scroll" .. way .. "Button"]) end
+	if plainly then ForeverUI.Templates.Bar(bar) end
 end
 
 -- macros: their places and the pictures to choose from
@@ -592,6 +602,7 @@ local function choices()
 		if b and (Skin.Has("window") or b.foreverTheme) then around(b, b, "ARTWORK") end
 	end
 end
+local picker
 local function macros()
 	local f, popup = _G["MacroFrame"], _G["MacroPopupFrame"]
 	if not f or not f.foreverSkin then return end
@@ -604,6 +615,9 @@ local function macros()
 		c:SetPoint("BOTTOMRIGHT", f, "TOPRIGHT", -9, -213)
 	end)
 	if not popup then return end
+	picker(popup)
+end
+function picker(popup)
 	pictures(popup, "macropopup-")
 	floor(popup, 7, -6, 291, -291)
 	local scroll = _G["MacroPopupScrollFrame"]
@@ -618,6 +632,7 @@ local function macros()
 	input(_G["MacroPopupEditBox"], Skin.Has("window"))
 	input(_G["MacroPopupFrameSearchBox"], Skin.Has("window"))
 end
+picker = always(picker)
 local function keys()
 	local f = _G["KeyBindingFrame"]
 	local skin = f and f.foreverSkin
@@ -707,14 +722,25 @@ end
 -- one of its places: a ground and a rim of its own
 local function place(b)
 	if not b then return end
-	local on = Skin.Has("window")
+	local on = dressed()
 	if on and not b.foreverHole then
 		b.foreverHole = _M.CreateTexture(b, nil, "BACKGROUND")
 		b.foreverHole.foreverTheme = true
-		_M.SetTexture(b.foreverHole, "Interface\\Buttons\\UI-EmptySlot-Disabled")
-		b.foreverHole:SetWidth(64)
-		b.foreverHole:SetHeight(64)
 		b.foreverHole:SetPoint("CENTER", b, "CENTER", 0, -1)
+	end
+	if on then
+		-- the client's hollow in the rim of a theme, or the place our bags have
+		local themed = Skin.Has("window")
+		if themed then
+			_M.SetTexture(b.foreverHole, "Interface\\Buttons\\UI-EmptySlot-Disabled")
+			b.foreverHole:SetTexCoord(0, 1, 0, 1)
+		else
+			ForeverUI.SetAtlas(b.foreverHole, "bags-item-slot64", true)
+		end
+		b.foreverHole:ClearAllPoints()
+		b.foreverHole:SetPoint("CENTER", b, "CENTER", 0, themed and -1 or 0)
+		b.foreverHole:SetWidth(themed and 64 or _M.GetWidth(b))
+		b.foreverHole:SetHeight(themed and 64 or _M.GetHeight(b))
 	end
 	if b.foreverHole then
 		if on then b.foreverHole:Show() else b.foreverHole:Hide() end
@@ -737,7 +763,7 @@ end
 local vault
 function vault()
 	local f, on = _G["GuildBankFrame"], Skin.Has("window")
-	if not f or not on and not frames[f] then return end
+	if not f then return end
 	local fresh = not frames[f]
 	pictures(f, "ui-guildbankframe-")
 	field(framed(f, 12, -13, 766, -434, ""), "vault", 10, -49, -11, 53)
@@ -765,16 +791,19 @@ function vault()
 	end
 	if fresh then
 		for _, o in ipairs({ f, set }) do
-			_M.HookScript(o, "OnShow", function() if Skin.Has("window") then vault() end end)
+			_M.HookScript(o, "OnShow", function() vault() end)
 		end
 	end
 end
+
+vault = always(vault)
+W.Templates = always(W.Templates)
 
 -- help, and the options
 local help
 function help()
 	local f, on = _G["HelpFrame"], Skin.Has("window")
-	if f and (on or frames[f]) then
+	if f then
 		local fresh = not frames[f]
 		pictures(f, "\\helpframe-")
 		away(_G["HelpFrameHeader"])
@@ -787,7 +816,7 @@ function help()
 			pictures(_G[name], "ui-character-scrollbar")
 			trough(name, _G[name])
 		end
-		if fresh then _M.HookScript(f, "OnShow", function() if Skin.Has("window") then help() end end) end
+		if fresh then _M.HookScript(f, "OnShow", function() help() end) end
 	end
 	boxed(_G["TicketStatusFrame"])
 	local o = _G["OptionsFrame"]
@@ -796,6 +825,7 @@ function help()
 		input(_G["OptionsFrameSearchBox"], on)
 	end
 end
+help = always(help)
 
 -- where one signs up for arenas and battlegrounds, where a team is founded, and where clothes change their looks
 local function lit(s)
@@ -844,13 +874,13 @@ end
 -- What ClassicAPI puts beside the client's title and places anew with every text: beside ours, over the window
 local function beside(b, f, w)
 	if not b or not w then return end
-	local on = Skin.Has("window")
+	local on = dressed()
 	if not b.foreverBeside then
 		b.foreverBeside = { level = b:GetFrameLevel() - f:GetFrameLevel(), at = { _M.GetPoint(b, 1) } }
 		local set = b.SetPoint
 		b.SetPoint = function(self, point, to, other, x, y)
 			self.foreverBeside.at = { point, to, other, x, y }
-			if Skin.Has("window") then
+			if w:IsShown() then
 				set(self, "LEFT", w.skin.title, "CENTER", (w.skin.title:GetStringWidth() or 0) / 2 + 5, 0)
 			else
 				set(self, point, to, other, x, y)
@@ -1032,7 +1062,7 @@ wardrobe = always(wardrobe)
 
 -- the rest: Turtle's shop, its barber and the merchants who want tokens, enchanting, and small windows
 local function again(f, fresh, run)
-	if fresh then _M.HookScript(f, "OnShow", function() if Skin.Has("window") then run() end end) end
+	if fresh then _M.HookScript(f, "OnShow", function() run() end) end
 end
 -- a kind of goods in the shop: our own ground in the place of the client's
 local function kind(b)
@@ -1050,9 +1080,9 @@ end
 kind = themed(kind)
 local shop, others
 -- where one tries on what it sells: our dressing room's scenery in the place of the client's frame
-local fitting = themed(function()
+local fitting = always(function()
 	local room = _G["ShopDressUpFrame"]
-	if room and (Skin.Has("window") or floors[room]) then
+	if room then
 		away(_G["ShopDressUpBackground"])
 		away(_G["ShopDressUpBorder"])
 		floor(room, 0, 10, 278, -409)
@@ -1068,7 +1098,6 @@ local fitting = themed(function()
 				room.foreverScene[i] = t
 			end
 		end
-		for _, t in ipairs(room.foreverScene) do if Skin.Has("window") then t:Show() else t:Hide() end end
 		crossed(_G["ShopDressUpFrameCloseButton"], floors[room])
 	end
 end)
@@ -1187,7 +1216,7 @@ local battlemap = always(function()
 	fade()
 end)
 function others()
-	local on = Skin.Has("window")
+	local on = dressed()
 	-- merchants whose goods cost tokens
 	local f = _G["CustomMerchantFrame"]
 	if f and (on or frames[f]) then
@@ -1221,6 +1250,8 @@ function others()
 		-- (the client's list of reagents reaches below the window)
 		_G["CraftDetailScrollFrame"]:SetHeight(on and 290 or 400)
 		_G["CraftDetailScrollFrame"]:SetPoint("TOPRIGHT", f, "TOPRIGHT", on and -112 or -100, -110)
+		-- (19 lines of 16)
+		_G["CraftListScrollFrame"]:SetHeight(304)
 		trough("crafts", _G["CraftListScrollFrame"])
 		trough("craft", _G["CraftDetailScrollFrame"])
 		input(_G["CraftFrameSearchBox"], on)
@@ -1245,6 +1276,9 @@ function others()
 		pictures(f, "mailpopup-")
 		pictures(_G["StationeryPopupScrollFrame"], "ui-classtrainer-scrollbar")
 		floor(f, 6, -6, 214, -291)
+		-- (our mail window is as wide as it looks, the client's was not)
+		f:ClearAllPoints()
+		f:SetPoint("TOPLEFT", _G["MailFrame"], "TOPRIGHT", 2, -34)
 		trough("papers", _G["StationeryPopupScrollFrame"])
 		for i = 1, 5 do around(_G["StationeryPopupButton" .. i], _G["StationeryPopupButton" .. i], "ARTWORK") end
 		again(f, fresh, others)
@@ -1279,13 +1313,14 @@ function others()
 	end
 	battlemap()
 end
+others = always(others)
 
 -- the group finder is Turtle's, one picture with holes in it: with a theme it gets the frame our windows have
 local finder
 local LFT = "Interface\\FrameXML\\LFT\\images\\"
 local finding
 -- one's own group
-local founding = themed(function()
+local founding = always(function()
 	local new = _G["LFTNewGroupFrame"]
 	if new then
 		pictures(new, "newgroupframe")
@@ -1561,7 +1596,9 @@ _M.SetScript(later, "OnEvent", function(self) self:Show() end)
 _M.SetScript(later, "OnUpdate", function(self)
 	self:Hide()
 	W.Popups()
-	battlemap()
+	vault()
+	macros()
+	others()
 	W.Ticks()
 end)
 later:Hide()
@@ -1632,5 +1669,9 @@ _M.SetScript(first, "OnEvent", function(self)
 	contest()
 	wardrobe()
 	shop()
+	vault()
+	help()
+	macros()
+	others()
 end)
 end)
