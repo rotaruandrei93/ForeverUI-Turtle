@@ -14,10 +14,12 @@ Z = 2
 class Atlas:
     def __init__(self, src, out):
         self.src, self.entries, self.sheets = src, {}, {}
-        for f in sorted(glob.glob(os.path.join(out, "Atlas", "UIAtlas_0*.lua"))):
+        # (upstream's own lists first: those of the addon here hold only what it shows itself)
+        whole = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "addon", "ForeverUI")
+        for f in sorted(glob.glob(os.path.join(whole, "UIAtlas_0*.lua"))) + sorted(glob.glob(os.path.join(out, "Atlas", "UIAtlas_0*.lua"))):
             t = open(f, encoding="utf-8").read()
             s = {int(a): b.replace("\\\\", "/") for a, b in
-                 re.findall(r'\[(\d+)\] = "Interface\\\\AddOns\\\\ForeverUI\\\\art\\\\([^"]+)"', t)}
+                 re.findall(r'\[(\d+)\] = "[Ii]nterface\\\\(?:AddOns\\\\ForeverUI\\\\art|ForeverUI)\\\\([^"]+)"', t)}
             for n, v in re.findall(r'\["([^"]+)"\] = \{([^}"]*)\}', t):
                 v = [float(x) for x in v.split(",") if x.strip()]
                 if len(v) >= 7 and int(v[0]) in s:
@@ -100,21 +102,26 @@ def big_frame(A, dragon=None, rows=((24, 41), (42.5, 52.5), (54, 63.5))):
     lines = ((9, 12), (26, 29), (42, 45), (53, 57))
     if len(rows) == 2:
         lines = (lines[0], lines[2], lines[3])
-    xs = [(0, 26.5), (5, 31), (125, 148), (133, 153)]
+    # the bracket at the ring is of one piece with the lines: its edges go on in theirs
+    k = 27 / 25.6
+    xs = [(0, 26.5), (5, 31), (124, 145.4), (126, 147), (148, 181 - 11 * k)]
     ys = [(lines[0][0] - 2, rows[0][0] - 5)]
     for i, (top, bottom) in enumerate(rows):
         ys += [(lines[i][1], top), (lines[i + 1][0], bottom)]
     ys.append((lines[-1][1] + 1, rows[-1][1] + 4))
-    warp(im, box.crop((0, 0, 133, 68)), xs, ys)
+    warp(im, box.crop((0, 0, 148, 68)), xs, ys)
     for top, bottom in rows:
-        clear(im, 31, top, 150, bottom)
-    # ring: opening 27 wide around 181, 45
-    k = 27 / 25.6
+        clear(im, 31, top, 146, bottom)
+    # ring: opening 27 wide around 181, 45, without what the piece has of the bracket
     x, y = 181 - 159 * k, 45 - 33.5 * k
     ringed = ring.copy()
     ringed.paste((0, 0, 0, 0), (0, 0, 126, 68))
     round_ring = canvas(256, 128)
     put(round_ring, ringed, x, y, 194 * k, 68 * k)
+    cut = Image.new("RGBA", im.size, (0, 0, 0, 255))
+    disc(cut, 181, 45, 34.4)
+    cut.paste((0, 0, 0, 0), (160 * Z, 0, 256 * Z, 128 * Z))
+    round_ring.putalpha(ImageChops.multiply(round_ring.getchannel("A"), ImageChops.invert(cut.getchannel("A"))))
     disc(im, 181, 45, 30)
     im.alpha_composite(round_ring)
     disc(im, 181, 45, 26.6)
@@ -132,7 +139,11 @@ def small_frame(A, ring, right, rows, r):
     piece = A("ui-hud-unitframe-party-portraiton")
     (a, b), (c, d) = rows
     left = ring[0] + r + 6
-    warp(im, piece, [(42, left - 2), (46, left + 1), (114, right), (119, right + 4)],
+    # its rim goes on upwards at the right, to the name: the upper edge as the lower one
+    piece = piece.copy()
+    piece.paste(piece.crop((46, 33, 120, 40)).transpose(Image.FLIP_TOP_BOTTOM), (46, 15))
+    # (from behind the ring on, and without the piece's own bracket, which would stick out of the lines)
+    warp(im, piece, [(48, ring[0]), (60, left + 1), (114, right), (119, right + 4)],
          [(15, a - 4), (19, a), (28, b), (31, c), (36, d), (44, d + 6)])
     clear(im, left - 2, a, right, b)
     clear(im, left - 2, c, right, d)
