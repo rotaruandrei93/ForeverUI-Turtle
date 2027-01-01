@@ -408,8 +408,7 @@ local function build()
 	local s = P.Scroll(left, "ForeverUIAltsList")
 	window.list = s
 	s:SetPoint("TOPLEFT", left, "TOPLEFT", 5, -6)
-	s:SetPoint("BOTTOMRIGHT", left, "BOTTOMRIGHT", -24, 6)
-	s.child:SetWidth(LIST - 29)
+	s.Spread(left, LIST - 29, 24, 5, 6)
 	local v = P.Scroll(right, "ForeverUIAltsItems")
 	window.view = v
 	v:SetPoint("TOPLEFT", right, "TOPLEFT", 8, -6)

@@ -263,6 +263,7 @@ local function step(b, way)
 	C.Paint()
 end
 
+local WIDTH, ACROSS, SIDE = 400, 12, 26
 local function row(i)
 	local w = rows[i]
 	if w then return w end
@@ -286,6 +287,9 @@ local function row(i)
 	w.key = K.Text(w, 12, K.color.gold, "RIGHT")
 	w.key:SetPoint("RIGHT", w, "RIGHT", -28, 0)
 	w.steps = {}
+	w:EnableMouse(true)
+	_M.SetScript(w, "OnEnter", function(self) if self.full then P.Tip(self, self.full, {}) end end)
+	_M.SetScript(w, "OnLeave", function() GameTooltip:Hide() end)
 	for _, way in ipairs({ -1, 1 }) do local way = way;
 		local way = way
 		local b = CreateFrame("Button", nil, w)
@@ -349,7 +353,8 @@ function C.Paint(lit)
 		else
 			w.name:SetText(action(b.kind)[2])
 		end
-		_M.SetTexture(w.icon, icon or "Interface\\Icons\\INV_Misc_QuestionMark")
+		_M.SetTexture(w.icon, icon)
+		if not w.icon:GetTexture() then _M.SetTexture(w.icon, "Interface\\Icons\\INV_Misc_QuestionMark") end
 		_M.SetDesaturated(w.icon, not known and 1 or nil)
 		w.name:ClearAllPoints()
 		w.name:SetPoint("LEFT", w, "LEFT", 38, sub and 7 or 0)
@@ -362,6 +367,12 @@ function C.Paint(lit)
 		local c = known and { 0.6, 0.6, 0.6 } or { 1, 0.4, 0.3 }
 		w.sub:SetTextColor(c[1], c[2], c[3])
 		w.key:SetText(keyText(b.key))
+		-- a long name ends before the keys
+		w.name:SetWidth(0)
+		local room = WIDTH - 60 - 38 - 28 - 8 - w.key:GetStringWidth()
+		w.full = w.name:GetStringWidth() > room and w.name:GetText() or nil
+		if w.full then w.name:SetWidth(room) end
+		w.name:SetHeight(14)
 		X.Shown(w.light, b.key == lit)
 		if b.key == lit then at = i end
 	end
@@ -393,7 +404,6 @@ local function giver(parent, side, icon, title, click)
 	return b
 end
 
-local WIDTH, ACROSS, SIDE = 400, 12, 26
 local function macros()
 	local all, own = GetNumMacros()
 	local n = 0
@@ -409,6 +419,8 @@ local function macros()
 					b:SetPoint("TOPLEFT", window, "TOPLEFT", 20 + math.mod(n - 1, ACROSS) * (SIDE + 4), -178 - math.floor((n - 1) / ACROSS) * (SIDE + 4))
 				end
 				_M.SetTexture(b.icon, icon)
+				-- (one without a picture, or with one that the client does not have)
+				if not b.icon:GetTexture() then _M.SetTexture(b.icon, "Interface\\Icons\\INV_Misc_QuestionMark") end
 				b.title = name
 				b:Show()
 			end
@@ -460,8 +472,7 @@ local function build()
 	local s = P.Scroll(window.inset, "ForeverUIClickCastList")
 	window.list = s
 	s:SetPoint("TOPLEFT", window.inset, "TOPLEFT", 6, -6)
-	s:SetPoint("BOTTOMRIGHT", window.inset, "BOTTOMRIGHT", -26, 6)
-	s.child:SetWidth(WIDTH - 28 - 32)
+	s.Spread(window.inset, WIDTH - 28 - 32, 26, 6, 6)
 	window.none = K.Text(window.inset, 12, { 0.6, 0.6, 0.6 }, "CENTER")
 	window.none:SetPoint("CENTER", window.inset, "CENTER", 0, 0)
 	window.none:SetText(D["Nothing chosen yet."])

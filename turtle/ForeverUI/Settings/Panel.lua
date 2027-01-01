@@ -799,6 +799,15 @@ function P.Scroll(parent, name)
 		bar:SetValue(at)
 	end
 	function s.At() return at end
+	-- in a box: what lies in it goes up to the right edge while there is no scroll bar
+	-- (width: of the content beside the bar; bar, edge: how far from the box's edge it ends with and without)
+	function s.Spread(box, width, withBar, without, bottom)
+		s.spread = function(barred)
+			s:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", -(barred and withBar or without), bottom)
+			s.child:SetWidth(barred and width or width + withBar - without)
+		end
+		s.spread(true)
+	end
 	function s.Fit(height)
 		s.child:SetHeight(height)
 		range = math.max(0, height - _M.GetHeight(s))
@@ -807,6 +816,7 @@ function P.Scroll(parent, name)
 		bar:GetThumbTexture():SetHeight(math.max(30, h * _M.GetHeight(s) / math.max(1, height)))
 		s:UpdateScrollChildRect()
 		if range > 0 then bar:Show() else bar:Hide() end
+		if s.spread then s.spread(range > 0) end
 		s.To(at)
 	end
 	_M.SetScript(s, "OnMouseWheel", function(self, delta)
