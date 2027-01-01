@@ -83,6 +83,8 @@ Sound and video stay in the game's own options.
 - *Bags > One Window*: all bags in one window, with tabs. Bags are moved by dragging their frame. *Panels > World Map > Map Pins*: flight points, inns, dungeons, raids and
   graveyards of the old zones (Turtle's own zones have none). *Profiles*: all settings under a name, for all characters.
 - The swing bars understand [SP_SwingTimer](https://github.com/MarcelineVQ/SP_SwingTimer) macros without that addon: `st_timer`, `st_timerMax`, `st_timerOff`, `st_timerRange`, `SP_ST_InRange()` and `/st`.
+- Your characters: `/alts`, the button on the bags and the bank, or a click on their money line shows the gold, worn items, bags and bank of every character, with a search over all. Each is listed once you have played it; its bank once you have opened it.
+- Click casting: `/clicks`, or the mouse button in the spellbook's title bar, gives each mouse button a spell, macro or action on party, raid, player and target frames. With SuperWoW your target never changes; without it, it changes for a moment.
 - With [SuperCleveRoidMacros](https://github.com/brues-code/SuperCleveRoidMacros), extra bars run and show its macros, and raid frames count as `[@mouseover]`.
 - AtlasLoot, Outfitter, TurtleMail, Postal, TrinketMenu, LazyPig and other addons with the client's dialog frame get the Forever look (AddOns & System).
 - *Swing Timer*, *Wand Timer*, *Personal Resource Display* and *Square Minimap* are off until you turn them on.

@@ -505,13 +505,8 @@ local function build()
 	table.insert(UISpecialFrames, "ForeverUIClickCast")
 end
 
-function C.Toggle()
-	if not window then build() end
-	if window:IsShown() then return window:Hide() end
-	if ForeverUI.Options and ForeverUI.Options.Close then ForeverUI.Options.Close() end
-	if not SpellBookFrame:IsVisible() then ToggleSpellBook(BOOKTYPE_SPELL) end
-	window:Show()
-	-- beside the book, not on its pages (the client's own frame is smaller than what one sees)
+-- beside the book, not on its pages (the client's own frame is smaller than what one sees)
+local function beside()
 	local book = _G["ForeverUISpellBookContent"]
 	if not book or not book:GetRight() then return end
 	local mine, k = _M.GetEffectiveScale(window), _M.GetEffectiveScale(book) / _M.GetEffectiveScale(window)
@@ -522,6 +517,41 @@ function C.Toggle()
 	window:ClearAllPoints()
 	window:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x, book:GetTop() * k + 20)
 end
+
+function C.Toggle()
+	if not window then build() end
+	if window:IsShown() then return window:Hide() end
+	if ForeverUI.Options and ForeverUI.Options.Close then ForeverUI.Options.Close() end
+	if not SpellBookFrame:IsVisible() then ToggleSpellBook(BOOKTYPE_SPELL) end
+	window:Show()
+	beside()
+end
+
+-- the red button in the title bar of the spellbook, left of the one for its size
+local opener
+local function button()
+	local book = S.book
+	if opener or not book or not book.size then return end
+	opener = CreateFrame("Button", "ForeverUIClickCastButton", book)
+	K.Size(opener, _M.GetWidth(book.size), _M.GetHeight(book.size))
+	opener:SetFrameLevel(book:GetFrameLevel() + 22)
+	opener:SetPoint("TOPRIGHT", book.size, "TOPLEFT", 0, 0)
+	ForeverUI.Skin.Title(opener, "bag-mouse")
+	local shine = ForeverUI.AtlasEntry("redbutton-highlight")
+	opener:SetHighlightTexture(shine[1], "ADD")
+	if opener:GetHighlightTexture() then ForeverUI.SetAtlas(opener:GetHighlightTexture(), "redbutton-highlight", true) end
+	_M.SetScript(opener, "OnClick", function()
+		GameTooltip:Hide()
+		PlaySound("igMainMenuOption")
+		C.Toggle()
+	end)
+	_M.SetScript(opener, "OnEnter", function(self) P.Tip(self, D["Click Casting"], { { D["Cast on your group with a click on their frames."] } }, "ANCHOR_TOP") end)
+	_M.SetScript(opener, "OnLeave", function() GameTooltip:Hide() end)
+	-- a book of another size: beside it again
+	_M.HookScript(book.size, "OnClick", function() if window and window:IsShown() then beside() end end)
+end
+_M.HookScript(SpellBookFrame, "OnShow", button)
+X.Late(button)
 _G["SLASH_FOREVERUICLICKS1"] = "/clicks"
 _G["SLASH_FOREVERUICLICKS2"] = "/clickcast"
 SlashCmdList["FOREVERUICLICKS"] = C.Toggle

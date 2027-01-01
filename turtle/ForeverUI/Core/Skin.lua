@@ -18,7 +18,7 @@ for name in string.gmatch([[bar bar-cut bar-keys button button-free reputation m
 	frame frame-elite frame-rare frame-big frame-big-elite frame-big-rare pet tot party
 	modern-player modern-target modern-elite modern-rare modern-pet modern-tot modern-party
 	window window-ring growth portrait micro-frame plate-edge plate-rim chat-button chat-tab aura aura-tint slot-rim slot-tint raid-rim swing-frame
-	cast-thin compact-rim compact-gold compact-goldwinged compact-silverwinged bubble-tail coin-ring loot-card dragonbreath micro-keyring-up micro-keyring-down]], "%S+") do THEMED[name] = true end
+	cast-thin compact-rim compact-gold compact-goldwinged compact-silverwinged bubble-tail bag-gear bag-lock bag-unlock bag-people bag-mouse coin-ring loot-card dragonbreath micro-keyring-up micro-keyring-down]], "%S+") do THEMED[name] = true end
 for name in string.gmatch("character professions spellbook talents honor quest socials groupfinder world mainmenu help", "%S+") do
 	for _, state in ipairs({ "up", "down", "disabled" }) do THEMED["micro-" .. name .. "-" .. state] = true end
 end
@@ -43,7 +43,7 @@ for part, names in pairs({
 	Map = "map",
 	Loot = "loot loot-card",
 	Tips = "tips",
-	Buttons = "128-redbutton-left-c60 128-redbutton-left-pressed-c60 128-redbutton-left-disabled-c60 _128-redbutton-center-c60 _128-redbutton-center-pressed-c60 _128-redbutton-center-disabled-c60 128-redbutton-right-c60 128-redbutton-right-pressed-c60 128-redbutton-right-disabled-c60 128-redbutton-highlight redbuttonsc60 panel-up panel-down panel-disabled panel-highlight popup-up popup-down popup-disabled popup-highlight silver-up silver-down silver-highlight minimalsliderbarc60 minimalscrollbarproportionalc60 minimalscrollbarverticalc60 minimalcheckboxc60 commondropdownc60 commondropdown",
+	Buttons = "bag-gear bag-lock bag-unlock bag-people bag-mouse 128-redbutton-left-c60 128-redbutton-left-pressed-c60 128-redbutton-left-disabled-c60 _128-redbutton-center-c60 _128-redbutton-center-pressed-c60 _128-redbutton-center-disabled-c60 128-redbutton-right-c60 128-redbutton-right-pressed-c60 128-redbutton-right-disabled-c60 128-redbutton-highlight redbuttonsc60 panel-up panel-down panel-disabled panel-highlight popup-up popup-down popup-disabled popup-highlight silver-up silver-down silver-highlight minimalsliderbarc60 minimalscrollbarproportionalc60 minimalscrollbarverticalc60 minimalcheckboxc60 commondropdownc60 commondropdown",
 }) do
 	for name in string.gmatch(names, "%S+") do PART[name] = part end
 end
@@ -440,6 +440,12 @@ function ForeverUI.Skin.Left(path)
 	return without[part] or false
 end
 -- the theme; with a name only where that has it
+-- a red button of our own in a title bar: its picture, that of the theme too
+local titled = {}
+function ForeverUI.Skin.Title(button, name)
+	titled[button] = name
+	button:SetNormalTexture(art(name))
+end
 function ForeverUI.Skin.Which(name)
 	if name and not has(name) then return nil end
 	return theme
@@ -457,6 +463,7 @@ function ForeverUI.Skin.Theme()
 		for name, file in pairs(b[2]) do b[1]["Set" .. name .. "Texture"](b[1], file) end
 	end
 	ForeverUI.MainBar.Art()
+	for b, name in pairs(titled) do b:SetNormalTexture(art(name)) end
 	resheet()
 	ForeverUI.ThemeWindows.Apply()
 	ForeverUI.DarkMode.Apply()

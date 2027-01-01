@@ -405,7 +405,7 @@ end
 -- The square button beside the cross: the window stays where it is
 local lock
 local function lockLook()
-	lock:SetNormalTexture(X.SKIN .. (X.DB().bagLock and "bag-lock" or "bag-unlock"))
+	ForeverUI.Skin.Title(lock, X.DB().bagLock and "bag-lock" or "bag-unlock")
 end
 local function lockTip(self)
 	GameTooltip:SetOwner(self, "ANCHOR_TOP")

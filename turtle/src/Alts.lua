@@ -464,7 +464,7 @@ function A.Button(id, host, beside)
 		b = CreateFrame("Button", "ForeverUIAltsButton_" .. id, UIParent)
 		buttons[id] = b
 		K.Size(b, 24, 24)
-		b:SetNormalTexture(X.SKIN .. "bag-people")
+		ForeverUI.Skin.Title(b, "bag-people")
 		local shine = ForeverUI.AtlasEntry("redbutton-highlight")
 		b:SetHighlightTexture(shine[1], "ADD")
 		if b:GetHighlightTexture() then ForeverUI.SetAtlas(b:GetHighlightTexture(), "redbutton-highlight", true) end

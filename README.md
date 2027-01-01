@@ -61,7 +61,7 @@ Or mix them: 18 checkmarks decide which parts of the interface wear the theme.
 | 🖱️ **Move anything** | Hold **Ctrl + Shift + Alt** and drag. Mouse wheel to resize, right-click to put it back. |
 | 🎒 **All bags in one window** | With search, sorting, tabs or headings, and a filter by quality. |
 | 👥 **All your characters** | Their gold, gear, bags and bank in one window, with a search over all of them. |
-| ⚔️ **Made for fighting** | Swing timer, nameplates with cast bars, combo points, cooldown numbers, raid frames. |
+| ⚔️ **Made for fighting** | Swing timer, nameplates with cast bars, combo points, cooldown numbers, raid frames, click casting for healers. |
 | 🌳 **Modern talents** | All three trees side by side. Plan, save and share your builds. |
 | 🗺️ **A better map** | Pins for flight points, inns, dungeons, raids and graveyards of the old zones. |
 | ⚙️ **More than 200 options** | In one searchable window that starts with what you want to do. Most apply at once, without a reload. |

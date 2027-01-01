@@ -603,6 +603,29 @@ def people(A):
     return im.convert("RGBa").resize((64, 64), Image.LANCZOS).convert("RGBA")
 
 
+def mouse(A):
+    """the button for click casting: a gold mouse, its left button pressed"""
+    from PIL import ImageDraw
+    im = red_ground(A)
+    big = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+    d = ImageDraw.Draw(big)
+    gold, dark, light = (255, 206, 40, 255), (48, 12, 4, 255), (255, 244, 180, 255)
+    d.rounded_rectangle((154, 88, 358, 424), 102, fill=dark)
+    d.rounded_rectangle((170, 104, 342, 408), 86, fill=gold)
+    # the left button is the lighter one
+    left = Image.new("L", big.size, 0)
+    ImageDraw.Draw(left).rounded_rectangle((170, 104, 342, 408), 86, fill=255)
+    ImageDraw.Draw(left).rectangle((256, 0, 512, 512), fill=0)
+    ImageDraw.Draw(left).rectangle((0, 232, 512, 512), fill=0)
+    big.paste(Image.new("RGBA", big.size, light), (0, 0), left)
+    d.rectangle((170, 226, 342, 244), fill=dark)
+    d.rectangle((247, 104, 265, 232), fill=dark)
+    d.rounded_rectangle((236, 138, 276, 206), 20, fill=dark)
+    d.rounded_rectangle((248, 150, 264, 194), 8, fill=gold)
+    im.alpha_composite(big.resize((128, 128), Image.LANCZOS))
+    return im.convert("RGBa").resize((64, 64), Image.LANCZOS).convert("RGBA")
+
+
 def lock(A, shut):
     """the button that holds the bags in their place: a gold padlock on the red ground of the close button"""
     from PIL import ImageDraw
@@ -624,6 +647,21 @@ def lock(A, shut):
     d.rectangle((246, 312, 266, 362), fill=dark)
     im.alpha_composite(big.resize((128, 128), Image.LANCZOS))
     return im.convert("RGBa").resize((64, 64), Image.LANCZOS).convert("RGBA")
+
+
+def title_buttons(A, dst):
+    """these buttons on the ground a theme gives to the close button"""
+    done = 0
+    for theme in ("wildwood", "crypt"):
+        sheet = Image.open(os.path.join(dst, "skin", theme, "redbuttonsc60.tga")).convert("RGBA")
+        def themed(name):
+            u1, u2, v1, v2 = A.entries[name][1:5]
+            w, h = sheet.size
+            return sheet.crop((round(u1 * w), round(v1 * h), round(u2 * w), round(v2 * h)))
+        for name, im in (("gear", gear(themed)), ("people", people(themed)), ("mouse", mouse(themed)), ("lock", lock(themed, True)), ("unlock", lock(themed, False))):
+            art.tga(im, os.path.join(dst, "skin", theme, "bag-%s.tga" % name))
+            done += 1
+    return done
 
 
 def bag_ground(A):
@@ -950,6 +988,7 @@ def make(A, dst):
     files["bag-lock"], files["bag-unlock"] = lock(A, True), lock(A, False)
     files["bag-gear"] = gear(A)
     files["bag-people"] = people(A)
+    files["bag-mouse"] = mouse(A)
     files["bag-ground"] = bag_ground(A)
     for ring in ("runes", "line", "rays", "leaves"):
         files["ring-" + ring] = map_ring(ring)

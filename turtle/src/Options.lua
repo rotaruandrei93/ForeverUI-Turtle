@@ -2129,7 +2129,7 @@ function O.Gear(id, host, beside)
 		gears[id] = b
 		b:SetWidth(24)
 		b:SetHeight(24)
-		b:SetNormalTexture("Interface\\AddOns\\ForeverUI\\art\\skin\\bag-gear")
+		ForeverUI.Skin.Title(b, "bag-gear")
 		local shine = ForeverUI.AtlasEntry("redbutton-highlight")
 		b:SetHighlightTexture(shine[1], "ADD")
 		if b:GetHighlightTexture() then ForeverUI.SetAtlas(b:GetHighlightTexture(), "redbutton-highlight", true) end
