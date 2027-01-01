@@ -586,6 +586,8 @@ local function targetUnit(unit)
 end
 
 local function secureClick(self, mouse)
+	-- a frame of the raid: what was chosen for this button (ClickCast.lua)
+	if self.display and ForeverUI.ClickCast and ForeverUI.ClickCast.Click(self.display, mouse, self.menu and function() self.menu(self, self.unit, mouse) end) then return end
 	local n = mouse == "RightButton" and 2 or mouse == "MiddleButton" and 3 or 1
 	local kind = attribute(self, "type", n)
 	local unit = attribute(self, "unit", n)

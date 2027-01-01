@@ -66,7 +66,9 @@ Plan.groups = {
 				{ "Buffs", "partyBuffs", "@unitframes/party#Auras" } },
 			{ "raid", "Raid", "The frames of your raid.",
 				{ "Raid Frames", { "raidParty", "Raid Frames for My Party Too" }, "raidHideParty", "raidTitles", { "raidframe", "Frame Size" }, "raidWidth", "raidHeight", "Compact Layout", "Full Layout" },
-				{ "What Each Frame Shows", "@unitframes/raid", words = "healing decurse" } } } },
+				{ "What Each Frame Shows", "@unitframes/raid", words = "healing decurse" } },
+			{ "clicks", "Click Casting", "Cast on your group with a click on their frames.",
+				{ "Click Casting", "clickCast", "Choose Spells and Buttons", "clickOthers", words = "healer heal clique mouse bind" } } } },
 		{ "nameplates", "Nameplates", "Names and health bars over heads.", tabs = {
 			{ "basics", "Basics", "Which names and bars you see, and how large.",
 				{ "Nameplates", "plates", "plateScale", "plateWidth", "plateHeight" },
