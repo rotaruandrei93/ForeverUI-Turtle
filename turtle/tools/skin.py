@@ -559,6 +559,25 @@ def gear(A):
     return im.convert("RGBa").resize((64, 64), Image.LANCZOS).convert("RGBA")
 
 
+def people(A):
+    """the button with one's characters: two gold heads, one behind the other"""
+    from PIL import ImageDraw
+    im = red_ground(A)
+    big = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+    d = ImageDraw.Draw(big)
+    gold, dark, light, far = (255, 206, 40, 255), (48, 12, 4, 255), (255, 236, 130, 255), (206, 150, 30, 255)
+    for x, y, k, color in ((322, 190, 0.84, far), (216, 212, 1.0, gold)):
+        for fill, more in ((dark, 16), (color, 0)):
+            r = 58 * k + more
+            d.ellipse((x - r, y - r, x + r, y + r), fill=fill)
+            w, top, foot = 104 * k + more, y + 66 * k - more, y + 176 * k + more
+            d.pieslice((x - w, top, x + w, top + 2 * (foot - top)), 180, 360, fill=fill)
+        if color == gold:
+            d.arc((x - 50, y - 50, x + 50, y + 50), 200, 320, fill=light, width=12)
+    im.alpha_composite(big.resize((128, 128), Image.LANCZOS))
+    return im.convert("RGBa").resize((64, 64), Image.LANCZOS).convert("RGBA")
+
+
 def lock(A, shut):
     """the button that holds the bags in their place: a gold padlock on the red ground of the close button"""
     from PIL import ImageDraw
@@ -904,6 +923,7 @@ def make(A, dst):
             files["micro-%s-%s" % (name, state)] = micro(A, icon, state)
     files["bag-lock"], files["bag-unlock"] = lock(A, True), lock(A, False)
     files["bag-gear"] = gear(A)
+    files["bag-people"] = people(A)
     files["bag-ground"] = bag_ground(A)
     for ring in ("runes", "line", "rays", "leaves"):
         files["ring-" + ring] = map_ring(ring)

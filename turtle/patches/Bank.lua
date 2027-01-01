@@ -61,7 +61,7 @@ function B.Layout()
 	local before = Get("bankShortLast") and 0 or ranks * columns - displayedCount
 	local info = UIPanelWindows["BankFrame"]
 	if info then info.width = width * f:GetScale() + 16 end
-	if ForeverUI.Options then ForeverUI.Options.Gear("bank", f, BankCloseButton) end
+	if ForeverUI.Options then ForeverUI.Alts.Button("bank", f, ForeverUI.Options.Gear("bank", f, BankCloseButton)) end
 >>>>
 <<<<
 	local stepX, stepY = N.cell + N.gapX, N.cell + N.gapY

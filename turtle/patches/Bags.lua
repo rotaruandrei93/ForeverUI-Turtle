@@ -452,7 +452,11 @@ end
 	sortButton:SetPoint("TOPRIGHT", host, "TOPRIGHT", R.sortX, R.sortY)
 	sortButton:Show()
 	-- their settings, beside the padlock or the cross
-	if ForeverUI.Options then ForeverUI.Options.Gear("bags", host, one and _G["ForeverUIBagLock"] or _G[host:GetName() .. "CloseButton"]) end
+	if ForeverUI.Options then
+		local gear = ForeverUI.Options.Gear("bags", host, one and _G["ForeverUIBagLock"] or _G[host:GetName() .. "CloseButton"])
+		-- (a single bag has no room for one more)
+		ForeverUI.Alts.Button("bags", one and host or nil, gear)
+	end
 >>>>
 <<<<
 		field:Hide()
@@ -460,5 +464,8 @@ end
 ====
 		field:Hide()
 		sortButton:Hide()
-		if ForeverUI.Options then ForeverUI.Options.Gear("bags") end
+		if ForeverUI.Options then
+			ForeverUI.Options.Gear("bags")
+			ForeverUI.Alts.Button("bags")
+		end
 >>>>

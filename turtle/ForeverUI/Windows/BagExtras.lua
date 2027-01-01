@@ -1,6 +1,6 @@
 ForeverUI_File(function() setfenv(1, ForeverUI_Env)
 -- More from the bags: what the character cannot use is red, full bags point out what is worth least,
--- and tooltips tell which of one's characters have an item, the purse how much gold each has.
+-- and tooltips tell which of one's characters have an item. What each has is kept here and in Alts.lua.
 -- After DragonUI's bags_usability.lua, bags_triage.lua, itemownership.lua and altmoney.lua.
 
 local ForeverUI = ForeverUI or {}
@@ -210,6 +210,7 @@ function G.Note()
 		if id then me.worn[id] = (me.worn[id] or 0) + 1 end
 	end
 	if atBank then me.bank = count(BANK, {}) end
+	if ForeverUI.Alts then ForeverUI.Alts.Note(me, atBank and BANK) end
 end
 
 local function hex(class)
@@ -271,47 +272,6 @@ for method, link in pairs(LINKS) do local link = link; local link = link
 		end
 	end
 end
-
--- the purse of the backpack
-local function purse()
-	local frame = _G["ContainerFrame1MoneyFrame"]
-	if not frame then return end
-	local over = CreateFrame("Frame", nil, frame)
-	over:SetAllPoints(frame)
-	over:SetFrameLevel(frame:GetFrameLevel())
-	local function show()
-		if db().noOwners then return end
-		G.Note()
-		local _, realm = mine()
-		local list, sum = {}, 0
-		for name, c in pairs(realm) do
-			if c.money then
-				list[_len(list) + 1] = { name, c }
-				sum = sum + c.money
-			end
-		end
-		if _len(list) < 2 then return end
-		table.sort(list, function(a, b) return a[2].money > b[2].money end)
-		GameTooltip:SetOwner(frame, "ANCHOR_TOPRIGHT")
-		GameTooltip:SetText(T.gold, 1, 0.82, 0)
-		for _, e in ipairs(list) do GameTooltip:AddDoubleLine(hex(e[2].class) .. e[1] .. "|r", X.Money(e[2].money), 1, 1, 1, 1, 1, 1) end
-		GameTooltip:AddDoubleLine(T.total, X.Money(sum), 1, 0.82, 0, 1, 1, 1)
-		GameTooltip:Show()
-	end
-	local function hide() GameTooltip:Hide() end
-	over:EnableMouse(true)
-	_M.SetScript(over, "OnEnter", show)
-	_M.SetScript(over, "OnLeave", hide)
-	-- the coins are buttons (to pick money up) and lie on top
-	for _, kind in ipairs({ "Gold", "Silver", "Copper" }) do
-		local button = _G["ContainerFrame1MoneyFrame" .. kind .. "Button"]
-		if button then
-			_M.HookScript(button, "OnEnter", show)
-			_M.HookScript(button, "OnLeave", hide)
-		end
-	end
-end
-purse()
 
 -- ------------------------------------------------------------------- When
 

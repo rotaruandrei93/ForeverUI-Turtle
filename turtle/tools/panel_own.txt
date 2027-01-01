@@ -714,3 +714,22 @@ Remove|Retirer|Entfernen|Quitar|Убрать
 Cast on your group with a click on their frames.|Lancez des sorts sur votre groupe d'un clic sur leurs cadres.|Zaubere auf deine Gruppe mit einem Klick auf ihre Rahmen.|Lanza hechizos a tu grupo con un clic en sus marcos.|Применяйте заклинания на группу щелчком по её рамкам.
 Left Click|Clic gauche|Linksklick|Clic izquierdo|Левый щелчок
 Right Click|Clic droit|Rechtsklick|Clic derecho|Правый щелчок
+Your Characters|Vos personnages|Eure Charaktere|Tus personajes|Ваши персонажи
+Show Your Characters|Voir vos personnages|Eure Charaktere zeigen|Ver tus personajes|Показать персонажей
+Button on Bags and Bank|Bouton sur les sacs et la banque|Knopf an Taschen und Bank|Botón en bolsas y banco|Кнопка на сумках и банке
+Opens the gold, bags and bank of all your characters. Also: /alts|Ouvre l'or, les sacs et la banque de tous vos personnages. Aussi : /alts|Öffnet Gold, Taschen und Bank aller Eurer Charaktere. Auch: /alts|Abre el oro, las bolsas y el banco de todos tus personajes. También: /alts|Открывает золото, сумки и банк всех ваших персонажей. Также: /alts
+Their gold, and what they wear and have in their bags and bank.|Leur or, leur équipement, leurs sacs et leur banque.|Ihr Gold, was sie tragen und was in Taschen und Bank liegt.|Su oro, lo que llevan puesto y lo que tienen en bolsas y banco.|Их золото, надетое и содержимое сумок и банка.
+See what my other characters have|Voir ce qu'ont mes autres personnages|Sehen, was meine anderen Charaktere haben|Ver qué tienen mis otros personajes|Посмотреть вещи других персонажей
+Your other characters are listed once you have played them with this addon.|Vos autres personnages apparaissent une fois joués avec cet addon.|Eure anderen Charaktere stehen hier, sobald Ihr sie mit diesem Addon gespielt habt.|Tus otros personajes aparecen cuando los hayas jugado con este addon.|Другие персонажи появятся, когда вы зайдёте ими с этим аддоном.
+Click beside the coins to see what your characters have.|Cliquez à côté des pièces pour voir ce qu'ont vos personnages.|Klickt neben die Münzen, um zu sehen, was Eure Charaktere haben.|Haz clic junto a las monedas para ver qué tienen tus personajes.|Щёлкните рядом с монетами, чтобы увидеть вещи персонажей.
+just now|à l'instant|gerade eben|ahora mismo|только что
+%d h ago|il y a %d h|vor %d Std.|hace %d h|%d ч назад
+%d days ago|il y a %d j|vor %d Tagen|hace %d días|%d дн. назад
+Last played: %s|Joué : %s|Zuletzt gespielt: %s|Jugado: %s|Был в игре: %s
+Remove %s from this list? The character itself stays. It comes back when you play it.|Retirer %s de la liste ? Le personnage reste. Il revient quand vous le jouez.|%s aus der Liste entfernen? Der Charakter bleibt. Er kommt wieder, wenn Ihr ihn spielt.|¿Quitar a %s de la lista? El personaje se conserva. Vuelve cuando lo juegues.|Убрать %s из списка? Сам персонаж останется. Он вернётся, когда вы им зайдёте.
+Worn|Porté|Angelegt|Puesto|Надето
+Not seen yet: open the bank once with this character.|Pas encore vu : ouvrez la banque une fois avec ce personnage.|Noch nicht gesehen: öffnet mit diesem Charakter einmal die Bank.|Aún sin ver: abre el banco una vez con este personaje.|Ещё не видели: откройте банк этим персонажем.
+Not seen yet: play this character once.|Pas encore vu : jouez ce personnage une fois.|Noch nicht gesehen: spielt diesen Charakter einmal.|Aún sin ver: juega una vez con este personaje.|Ещё не видели: зайдите этим персонажем.
+With all characters|Chez tous les personnages|Bei allen Charakteren|En todos los personajes|У всех персонажей
+Search all characters|Chercher partout|Alle durchsuchen|Buscar en todos|Поиск у всех
+None of your characters has this.|Aucun de vos personnages n'en a.|Keiner Eurer Charaktere hat das.|Ninguno de tus personajes lo tiene.|Ни у кого из персонажей этого нет.
