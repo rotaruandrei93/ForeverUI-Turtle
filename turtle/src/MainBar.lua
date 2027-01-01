@@ -99,7 +99,7 @@ end
 
 local grounds = {}
 function P.Art()
-	for _, t in ipairs(grounds) do t:SetTexture(ForeverUI.Skin.Art("bar")) end
+	for _, t in ipairs(grounds) do t:SetTexture(ForeverUI.Skin.Art("bar-cut")) end
 end
 for _, p in ipairs(panels) do local p = p
 	local f = p.frame
@@ -111,7 +111,7 @@ for _, p in ipairs(panels) do local p = p
 		local a, b = math.max(p.from, (i - 1) * 256), math.min(p.to, i * 256)
 		if a < b then
 			local t = f.art:CreateTexture(nil, "BACKGROUND")
-			t:SetTexture(ForeverUI.Skin.Art("bar"))
+			t:SetTexture(ForeverUI.Skin.Art("bar-cut"))
 			grounds[#grounds + 1] = t
 			t:SetTexCoord(a / 256 - i + 1, b / 256 - i + 1, ROWS[i][1], ROWS[i][2])
 			t:SetWidth(b - a)
@@ -192,6 +192,11 @@ local function shape()
 	end
 	for i = 2, 3 do
 		if on then _G["MainMenuXPBarTexture" .. i]:Hide() else _G["MainMenuXPBarTexture" .. i]:Show() end
+	end
+	-- the same bar with and without its corners
+	for _, name in ipairs({ "MainMenuBarTexture0", "MainMenuBarTexture1", "MainMenuBarTexture2", "MainMenuBarTexture3", "BonusActionBarTexture0", "BonusActionBarTexture1" }) do
+		local t = _G[name]
+		if t and t.foreverPath then t:SetTexture(t.foreverPath) end
 	end
 	-- where the statues stand
 	for name, x in pairs({ MainMenuBarLeftEndCap = -1, MainMenuBarRightEndCap = 1 }) do

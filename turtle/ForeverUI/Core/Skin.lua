@@ -14,7 +14,7 @@ local ART = "Interface\\AddOns\\ForeverUI\\art\\skin\\"
 -- not have stays ours
 local THEMES, OLD = { wildwood = true, crypt = true }, { elfwood = "wildwood", undead = "crypt" }
 local THEMED = {}
-for name in string.gmatch([[bar bar-keys button button-free reputation maxlevel pill level gryphon minimap tracking cast
+for name in string.gmatch([[bar bar-cut bar-keys button button-free reputation maxlevel pill level gryphon minimap tracking cast
 	frame frame-elite frame-rare frame-big frame-big-elite frame-big-rare pet tot party
 	modern-player modern-target modern-elite modern-rare modern-pet modern-tot modern-party
 	window window-ring growth portrait micro-frame plate-edge plate-rim chat-button chat-tab aura aura-tint slot-rim slot-tint raid-rim swing-frame
@@ -28,7 +28,7 @@ for name in pairs(SAME) do THEMED[name] = true end
 -- The parts that can be left without the theme (Themes.lua), and what belongs to them; the rest are windows
 local PART = {}
 for part, names in pairs({
-	Bars = "bar bar-keys button button-free reputation maxlevel pill",
+	Bars = "bar bar-cut bar-keys button button-free reputation maxlevel pill",
 	Ends = "gryphon",
 	Minimap = "minimap tracking coin-ring",
 	Units = "frame frame-elite frame-rare frame-big frame-big-elite frame-big-rare pet tot party level modern-player modern-target modern-elite modern-rare modern-pet modern-tot modern-party compact-rim compact-gold compact-goldwinged compact-silverwinged",
@@ -176,6 +176,8 @@ local function find(set, path, texture)
 	if modern and set == FILES.units and MODERN[set[path]] then
 		return art(texture and texture == _G["PlayerFrameTexture"] and "modern-player" or MODERN[set[path]])
 	end
+	-- (on its own the bar has nothing behind its corners: they are cut)
+	if set[path] == "bar" and Bars.Apart() then return art("bar-cut", texture) end
 	return set[path] and art(set[path], texture) or nil
 end
 

@@ -13,7 +13,7 @@ ForeverUI.DarkMode = K
 -- ------------------------------------------------------------------- What is frame and not picture
 
 local SKIN = {}
-for name in string.gmatch([[bar bar-keys button button-free slot frame frame-elite frame-rare frame-big frame-big-elite frame-big-rare gryphon wyvern
+for name in string.gmatch([[bar bar-cut bar-keys button button-free slot frame frame-elite frame-rare frame-big frame-big-elite frame-big-rare gryphon wyvern
 	level maxlevel minimap minimap-rounded minimap-square modern-player modern-target modern-elite modern-rare modern-party modern-pet modern-tot modern-name
 	party pet tot pill plate-edge plate-rim reputation compact-rim compact-gold compact-goldwinged compact-silverwinged micro-rim group-tab group-tab-soft pageup-up pageup-down pageup-disabled
 	pagedown-up pagedown-down pagedown-disabled tracking cast swing-frame resource-rim bag-ground dial]], "%S+") do SKIN[name] = true end

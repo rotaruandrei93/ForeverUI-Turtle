@@ -300,6 +300,31 @@ def bar_file(A, keyring):
     return im
 
 
+def bar_cut(im):
+    """the bar for when its three parts stand on their own: nothing outside the cut corners of their rims"""
+    whole = canvas(1024, 43)
+    for i in range(4):
+        whole.paste(im.crop((0, (i * 64 + 21) * Z, 256 * Z, (i * 64 + 64) * Z)), ((3 - i) * 256 * Z, 0))
+    px, high = whole.load(), 43 * Z
+    for a, b in ((0, 512), (512, 806), (806, 1024)):
+        for side in (0, 1):
+            at = lambda x: a * Z + x if side == 0 else b * Z - 1 - x
+            # the ground beside the rim went up to the experience bar: as further down
+            for y in range(16):
+                px[at(0), y] = px[at(0), 24]
+            for x in range(12):
+                for y in range(12):
+                    # (a little of the dark stays as the shadow of the rim)
+                    k = max(0.0, min(1.0, (x + y - 7.0) / 2))
+                    for Y in (y, high - 1 - y):
+                        c = px[at(x), Y]
+                        px[at(x), Y] = c[:3] + (int(c[3] * k),)
+    out = canvas(256, 256)
+    for i in range(4):
+        out.paste(whole.crop(((3 - i) * 256 * Z, 0, (4 - i) * 256 * Z, high)), (0, (i * 64 + 21) * Z))
+    return out
+
+
 def xp_frame(A, h):
     im = canvas(1024, h)
     frame = A("ui-hud-experiencebar-frame-camelot")
@@ -855,6 +880,7 @@ def make(A, dst):
         "tot": small_frame(A, (24, 23), 118.5, ((16, 22), (24, 30)), 17),
         "party": small_frame(A, (25, 24), 114.5, ((11, 17), (19, 25)), 15.5),
         "bar": bar_file(A, False),
+        "bar-cut": bar_cut(bar_file(A, False)),
         "bar-keys": bar_file(A, True),
         "reputation": rep_file(A),
         "maxlevel": max_level(A),
